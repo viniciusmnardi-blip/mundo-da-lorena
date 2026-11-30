@@ -22,7 +22,8 @@ Depois acesse http://localhost:8000. Funciona no celular (joystick na tela) e no
 ## Novidades da v13
 
 - Sala do trono centralizada: trono, passadeira, castiçais e capacho no mesmo eixo.
-- Divisórias do castelo em madeira com vão de porta e pilastra na parede do fundo.
+- Divisórias do castelo como parede fina com vão de porta; piso e papel de parede encostam nela.
+- Botão de tela cheia.
 - Sombras arredondadas, câmera do castelo sem cobrir os móveis, placa do castelo ajustada.
 - Boutique vende só o que aparece na personagem; cartões das lojas padronizados.
 - Minijogos e capa ajustados para celular deitado.

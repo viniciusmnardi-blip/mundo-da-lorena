@@ -422,7 +422,9 @@ canvas#game,#tcan,.ditem canvas,.bcard canvas,.scard canvas,.opt canvas,.chars c
   .rcard .re{font-size:20px}.rchip{font-size:18px;padding:0 8px}.bowlz .ai,.oven .ai{width:clamp(50px,22vh,120px)}.ingr .ai{width:clamp(34px,14vh,72px)}
   .win .wbig .ai{width:80px;height:80px}.win h1{font-size:40px}.win .wstars{font-size:30px}.roundbtn{width:70px;height:70px;font-size:32px}
   .dot{width:clamp(40px,15vh,80px);height:clamp(40px,15vh,80px)}
+  #fsBtn .door{width:44px;height:44px}
 }
+#fsBtn .door svg{width:62%;height:62%}#fsBtn b{margin-top:1px}#fsBtn.on .door{background:#ffe9a8}
 </style>
 </head>
 <body>
@@ -434,6 +436,7 @@ canvas#game,#tcan,.ditem canvas,.bcard canvas,.scard canvas,.opt canvas,.chars c
 </div>
 <div id="side">
   <button class="sb main" id="menuBtn"><img src="assets/ui/menu.webp" alt=""></button>
+  <button class="sb" id="fsBtn" aria-label="Tela cheia"><span class="door"><svg viewBox="0 0 24 24" fill="none" stroke="#8a5530" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span><b>TELA CHEIA</b></button>
   <div id="sidePanel" class="hidden">
     <button class="sb" data-act="mochila"><img src="assets/ui/mochila.webp" alt=""><b>MOCHILA</b></button>
     <button class="sb" data-act="roupas"><img src="assets/ui/roupas.webp" alt=""><b>ROUPAS</b></button>
@@ -2500,24 +2503,26 @@ ITEMS.trono.w=2;ITEMS.tapete.n='TAPETE ROSA';ITEMS.tapeteazul.n='TAPETE AZUL';IT
 function chairFace(tx,ty){const L=scene==='world'?S.garden:scene==='castle'?S.castleItems:[];const tb=(x,y)=>L.some(i=>i.id==='mesa'&&occ(i,x,y));
   return tb(tx+1,ty)?2:tb(tx-1,ty)?3:tb(tx,ty-1)?1:0;}
 
-/* divisórias do castelo: pilastra na parede do fundo + moldura de madeira com vão de porta (arte divisoria_porta) */
-function vtile13(c,im,sy0,sy1,X,dy0,dy1){const h=sy1-sy0;let y=dy0;while(y<dy1-.01){const n=Math.min(h,dy1-y);c.drawImage(im,0,sy0,64,n,X,y/2,32,n/2);y+=n;}}
-function pilaster13(c,X){const F=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h);};const D='#4a2a1c',B='#b9773f',H='#dca468',M='#c98a4e',Sd='#96602f';
-  F(X,0,16,32,D);F(X+.5,0,15,32,B);F(X+.5,0,2.5,32,H);F(X+13,0,2.5,32,Sd);
-  for(const fx of[5.5,8,10.5]){F(X+fx-.5,6,.5,20,Sd);F(X+fx,6,.5,20,H);}
-  F(X-1.5,0,19,5,D);F(X-1,.5,18,1.5,H);F(X-1,2,18,2.5,M);F(X,4.5,16,1,Sd);
-  F(X-1.5,26.5,19,5.5,D);F(X-1,27,18,1.5,H);F(X-1,28.5,18,3,M);}
-const _drawPartitions13=drawPartitions;
-drawPartitions=function(c){const im=art('interior/divisoria_porta');if(!im)return _drawPartitions13(c);
-  const F=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h);};
-  for(const x of[12,25]){const X=x*16,X0=X-8;
-    pilaster13(c,X);
-    F(X,95,16,34,'#b9773f');for(let k=0;k<4;k++){F(X,96+k*8,16,.5,'#8a5530');F(X,96.5+k*8,16,.5,'#d9a05f');}
-    for(let k=0;k<4;k++)F(X+(k%2?5:11),96+k*8,.5,8,'#96602f');
-    F(X,96,16,2.5,'rgba(40,20,40,.22)');F(X,98.5,16,1.5,'rgba(40,20,40,.1)');
-    vtile13(c,im,0,20,X0,58,78);vtile13(c,im,20,44,X0,78,183);vtile13(c,im,44,62,X0,183,201);vtile13(c,im,62,106,X0,201,256);
-    vtile13(c,im,106,118,X0,256,268);vtile13(c,im,118,146,X0,268,306);vtile13(c,im,146,160,X0,306,320);}};
-art('interior/divisoria_porta');
+/* divisórias do castelo: parede fina vista de cima (tampo claro e rodapé na ponta) com vão de porta.
+   O piso e o papel de parede de cada cômodo continuam até encostar nela. */
+const WALL13={x:4.5,w:7,h:10};
+function wallCap13(c,X,y0,y1){const F=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h);};const x=X+WALL13.x,w=WALL13.w,h=y1-y0;
+  F(x+w,y0+2,2,h,'rgba(40,20,40,.13)');
+  F(x,y0,w,h,'#5b3a29');F(x+1,y0,w-2,h-1,'#f1dfc6');F(x+1,y0,1,h-1,'#fff6e6');F(x+w-2.5,y0,1.5,h-1,'#dcc5a4');}
+function wallFace13(c,X,y1){const F=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h);};const x=X+WALL13.x,w=WALL13.w,h=WALL13.h,y0=y1-h;
+  F(x+w,y0+2,2,h-1,'rgba(40,20,40,.13)');
+  F(x,y0,w,h,'#5b3a29');F(x+1,y0,w-2,h-.5,'#f7e8d2');F(x+1,y0,w-2,1.5,'#e3cfb0');F(x+w-2.5,y0,1.5,h-.5,'#e6d3b6');
+  F(x+1,y1-3.5,w-2,3,'#b9773f');F(x+1,y1-3.5,w-2,.5,'#dca468');}
+function roomCv13(k){const r=S.rooms[k];return roomBgPx('c'+k+r.wall+'_'+r.floor,12,10,WALLS[r.wall],FLOORS[r.floor],true);}
+drawPartitions=function(c){const F=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h);};
+  for(const[x,lk,rk]of[[12,'quarto','trono'],[25,'trono','cozinha']]){const X=x*16,Lc=roomCv13(lk),Rc=roomCv13(rk),q=Lc.width/192,p=Rc.width/192;
+    c.drawImage(Lc,64*q,0,8*q,32*q,X,0,8,32);c.drawImage(Rc,72*p,0,8*p,32*p,X+8,0,8,32);            /* papel de parede */
+    c.drawImage(Lc,160*q,32*q,8*q,128*q,X,32,8,128);c.drawImage(Rc,24*p,32*p,8*p,128*p,X+8,32,8,128);/* piso */
+    F(X+3.5,96,9,32,'#7a4a24');F(X+4,96,8,32,'#b9773f');for(let k=0;k<4;k++){F(X+4,96+k*8,8,.5,'#96602f');F(X+4,96.5+k*8,8,.5,'#dca468');}  /* soleira */
+    wallCap13(c,X,-3,96-WALL13.h);wallFace13(c,X,96);}};
+/* o trecho de baixo é desenhado por último: quem passa pela porta fica atrás dele */
+function partitionFront13(c){for(const x of[12,25]){const X=x*16;wallCap13(c,X,128-WALL13.h,160-WALL13.h);wallFace13(c,X,160);}}
+const _applyLighting13=applyLighting;applyLighting=function(c,lights,t){if(scene==='castle')partitionFront13(c);return _applyLighting13(c,lights,t);};
 
 /* câmera do castelo: sobe um pouco além da parede para o topo da tela não cobrir os móveis encostados */
 const _updateCam13=updateCam;updateCam=function(){_updateCam13();if(scene!=='castle')return;const mh=dims()[1];const pad=64/KY,extra=(decorOn?150:0)/KY;
@@ -2532,6 +2537,17 @@ function lookPreview(L2,K,head){if(S.char==='lorena'&&lorenaV3()){const fr=l3fra
   if(charV2())return l2canvas(L2,0,0,1.4,null,S.char);return spriteCanvas(L2,K,head);}
 /* cartões das lojas: todos os móveis no mesmo tamanho visual */
 function itemCanvasFit(id,box){const c=itemCanvas(id),s=itemSprite(id);const k=Math.min(box/s.w,box/s.h,3);c.style.width=Math.round(s.w*k)+'px';c.style.height=Math.round(s.h*k)+'px';return c;}
+
+/* botão de tela cheia (dentro de um site que não permite, abre o jogo sozinho em outra aba) */
+(function(){const b=$('#fsBtn');if(!b)return;const el=document.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen,exit=document.exitFullscreen||document.webkitExitFullscreen;
+  const can=!!(req&&(document.fullscreenEnabled||document.webkitFullscreenEnabled));let framed=false;try{framed=window.self!==window.top;}catch(e){framed=true;}
+  const isFs=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+  if(!can&&!framed){b.classList.add('hidden');return;}
+  const alone=()=>window.open(location.href,'_blank');
+  const upd=()=>{b.classList.toggle('on',isFs());b.querySelector('b').textContent=isFs()?'SAIR':'TELA CHEIA';};
+  b.onclick=()=>{ac();SFX.pop();if(isFs()){exit.call(document);return;}if(!can){alone();return;}
+    try{const p=req.call(el);if(p&&p.catch)p.catch(()=>{});}catch(e){if(framed)alone();}};
+  document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd);})();
 
 })();
 </script>
