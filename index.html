@@ -2549,6 +2549,61 @@ function itemCanvasFit(id,box){const c=itemCanvas(id),s=itemSprite(id);const k=M
     try{const p=req.call(el);if(p&&p.catch)p.catch(()=>{});}catch(e){if(framed)alone();}};
   document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd);})();
 
+/* v14: capa da prancha 13 na tela inicial + botões da prancha 11 */
+(function(){
+  const st=document.createElement('style');
+  st.textContent='#title.capa .tbox{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;display:block;padding:0;margin:0}'+
+    '#title.capa .tlogoimg{position:absolute;height:auto;max-width:none;filter:drop-shadow(0 6px 8px rgba(80,20,50,.35))}'+
+    '#title.capa #play{position:absolute;pointer-events:auto;opacity:0;animation:none;box-shadow:none;border:none;background:transparent;margin:0}'+
+    '#title.capa{cursor:pointer}'+
+    '#title.capa.capaport #play{opacity:1;background:linear-gradient(#ffe3ef,#ffb8d4);border:5px solid #d6aa58;border-radius:42px;color:#8e3f59;font:800 38px/1 "Baloo 2",sans-serif;box-shadow:0 6px 0 #b8863c,0 12px 24px rgba(80,20,50,.3);animation:pulse 1.4s infinite;letter-spacing:1px}'+
+    '#fsBtn .door{background:none!important;border:none!important;border-radius:0!important}#fsBtn .door img{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 0 rgba(0,0,0,.18))}#fsBtn.on .door img{filter:brightness(.92)}';
+  document.head.appendChild(st);
+  const fd=$('#fsBtn .door');if(fd)fd.innerHTML='<img src="assets/ui/tela_cheia.webp" alt="">';
+})();
+const CAPA=new Image();CAPA.src='assets/ui/capa.webp';
+/* retângulo do botão JOGAR pintado na capa, em fração da imagem */
+const CAPA_BTN=[.635,.69,.94,.94];
+let capaKey='';
+const _drawTitle14=drawTitle;
+drawTitle=function(){
+  if(!CAPA.complete||!CAPA.naturalWidth)return _drawTitle14();
+  const T=$('#title');if(!T.classList.contains('capa'))T.classList.add('capa');
+  const w=innerWidth,h=innerHeight,cw=Math.round(w*DPR),ch=Math.round(h*DPR);
+  if(tcan.width!==cw||tcan.height!==ch){tcan.width=cw;tcan.height=ch;}
+  const iw=CAPA.naturalWidth,ih=CAPA.naturalHeight;
+  /* cobre a tela, mas sempre deixa a família e o botão JOGAR à vista (faixa .10–.97 da largura) */
+  const port=w/h<1.1;
+  let s,dw,dh,ox,oy;
+  if(port){/* celular em pé: família e castelo grandes, logo em cima e botão JOGAR de verdade embaixo */
+    s=Math.min(cw/(.62*iw),ch*.42/ih);dw=iw*s;dh=ih*s;ox=cw/2-.33*dw;
+    const lh=Math.min(w*.88,420)*.625*DPR,bh2=96*DPR,gap=14*DPR,tot=lh+gap+dh+gap+bh2;oy=Math.max(lh+gap,(ch-tot)/2+lh+gap);
+  }else{
+    s=Math.min(Math.max(cw/iw,ch/ih),cw/(.87*iw));dw=iw*s;dh=ih*s;
+    ox=dw>cw?cw/2-.535*dw:(cw-dw)/2;ox=dw>cw?Math.min(0,Math.max(cw-dw,ox)):ox;
+    oy=dh>ch?ch-dh:(ch-dh)/2;}
+  const c=tctx;c.setTransform(1,0,0,1,0,0);
+  if(dh<ch||dw<cw){const g=c.createLinearGradient(0,0,0,ch);g.addColorStop(0,'#a8d8f6');g.addColorStop(Math.max(.01,Math.min(.99,(oy+dh*.55)/ch)),'#d3efff');g.addColorStop(Math.max(.02,Math.min(1,(oy+dh*.6)/ch)),'#9fd06e');g.addColorStop(1,'#7fbf57');c.fillStyle=g;c.fillRect(0,0,cw,ch);}
+  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+  c.drawImage(CAPA,ox,oy,dw,dh);
+  /* brilho pulsando em volta do botão pintado */
+  const bx=ox+CAPA_BTN[0]*dw,by=oy+CAPA_BTN[1]*dh,bw=(CAPA_BTN[2]-CAPA_BTN[0])*dw,bh=(CAPA_BTN[3]-CAPA_BTN[1])*dh;
+  const t=performance.now()/1000;
+  if(!port)for(let i=0;i<5;i++){const a=t*1.3+i*1.2566;const px=bx+bw/2+Math.cos(a)*bw*.55,py=by+bh/2+Math.sin(a)*bh*.6;const r=(3+2*Math.sin(t*4+i))*DPR*1.3;
+    c.fillStyle='rgba(255,250,210,'+(.55+.35*Math.sin(t*3+i))+')';c.beginPath();c.moveTo(px,py-r*2);c.lineTo(px+r*.6,py-r*.6);c.lineTo(px+r*2,py);c.lineTo(px+r*.6,py+r*.6);c.lineTo(px,py+r*2);c.lineTo(px-r*.6,py+r*.6);c.lineTo(px-r*2,py);c.lineTo(px-r*.6,py-r*.6);c.closePath();c.fill();}
+  /* logo no céu e botão invisível em cima do JOGAR pintado */
+  const k=[cw,ch,ox|0,oy|0].join(',');if(k===capaKey)return;capaKey=k;
+  const L=$('#title .tlogoimg'),P=$('#play');const d=DPR;
+  const topSky=oy/d;T.classList.toggle('capaport',port);
+  if(port){const lw=Math.min(w*.88,420);L.style.width=lw+'px';L.style.left=(w-lw)/2+'px';L.style.top=(oy/d-14-lw*.625)+'px';
+    const pw=Math.min(w*.7,280);P.style.width=pw+'px';P.style.height='84px';P.style.left=(w-pw)/2+'px';P.style.top=(oy+dh)/d+14+'px';return;}
+  if(topSky>90){const lw=Math.min(w*.88,460,topSky*1.5);L.style.width=lw+'px';L.style.left=(w-lw)/2+'px';L.style.top=Math.max(6,topSky-lw*.625-6)+'px';}
+  else{const lw=Math.min(dw/d*.3,w*.5);L.style.width=lw+'px';L.style.left=(ox/d+.565*dw/d-lw/2)+'px';L.style.top=Math.max(4,oy/d+.012*dh/d)+'px';}
+  P.style.left=bx/d+'px';P.style.top=by/d+'px';P.style.width=bw/d+'px';P.style.height=bh/d+'px';
+};
+$('#play').textContent='▶ JOGAR';
+$('#title').addEventListener('click',e=>{if(titleOff||e.target===$('#play'))return;$('#play').click();});
+
 })();
 </script>
 </body>
