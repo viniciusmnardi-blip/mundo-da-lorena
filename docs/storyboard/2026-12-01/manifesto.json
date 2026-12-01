@@ -1,0 +1,148 @@
+{
+  "projeto": "O Maravilhoso Mundo da Lorena",
+  "data": "2026-12-01",
+  "etapa": "storyboard-conceitual",
+  "quantidade": 14,
+  "pranchas": [
+    {
+      "numero": 0,
+      "titulo": "Guia de estilo",
+      "arquivo": "pranchas/00-guia-de-estilo.png",
+      "largura": 1672,
+      "altura": 941,
+      "bytes": 2027522,
+      "sha256": "a3debdea92eec13d62125e8fadb9924af7129e511b9c54de4ffd1ac33026e40d",
+      "git_blob_sha": "35f6ff7625e74dcc4ed727d05467d2bef9f4429a"
+    },
+    {
+      "numero": 1,
+      "titulo": "Família",
+      "arquivo": "pranchas/01-familia.png",
+      "largura": 1672,
+      "altura": 941,
+      "bytes": 2155548,
+      "sha256": "c16f0e3e593929db481baa0fae807e461cd835448d47c155e7c17eb3090b7124",
+      "git_blob_sha": "d4fa6944cfec643a097ec45954b659b8d146fe00"
+    },
+    {
+      "numero": 2,
+      "titulo": "Sala de games do Papai",
+      "arquivo": "pranchas/02-sala-de-games-do-papai.png",
+      "largura": 1672,
+      "altura": 941,
+      "bytes": 2278597,
+      "sha256": "c6c86f30096c632072c5b7c9bbc8559020d4681777337743fdd104a5348819c9",
+      "git_blob_sha": "cd9f8ec0cb6ad05e8868348da6acdaf33edc65b6"
+    },
+    {
+      "numero": 3,
+      "titulo": "Boutique da Mamãe Roberta",
+      "arquivo": "pranchas/03-boutique-da-mamae.png",
+      "largura": 1672,
+      "altura": 941,
+      "bytes": 2519866,
+      "sha256": "0fedbe652e8186c8889a5df7e723305d4b15156ab076cf52086cdd24f10ba5ee",
+      "git_blob_sha": "40851636484c96034717b2bdfc800642e4957414"
+    },
+    {
+      "numero": 4,
+      "titulo": "Terreno e natureza",
+      "arquivo": "pranchas/04-terreno-e-natureza.png",
+      "largura": 1672,
+      "altura": 941,
+      "bytes": 2233178,
+      "sha256": "44bd8b0062d278c64e7ee4b404012b887603ac1cafeb9f0731eb92cf6d5f4b4c",
+      "git_blob_sha": "a5acc9e2a93b78772db3ca828e11ff07e08fb237"
+    },
+    {
+      "numero": 5,
+      "titulo": "Prédios e barracas",
+      "arquivo": "pranchas/05-predios-e-barracas.png",
+      "largura": 1672,
+      "altura": 941,
+      "bytes": 2740259,
+      "sha256": "a5db5ce2e9934e37c1be09aa9cdb9743c5718bac98a0f9fdffa25c8431c998a5",
+      "git_blob_sha": "0ab8cd8591d3c4650d946849c987c99981da57f4"
+    },
+    {
+      "numero": 6,
+      "titulo": "Castelo: paredes e pisos",
+      "arquivo": "pranchas/06-castelo-paredes-e-pisos.png",
+      "largura": 1672,
+      "altura": 941,
+      "bytes": 1860596,
+      "sha256": "a4aced660457aa5985b7ad66000ecbef5a4e41625c395dbfa17f90b27dd024f2",
+      "git_blob_sha": "0373096b9e2c4029b2d6d2e6463b727d75bf9b35"
+    },
+    {
+      "numero": 7,
+      "titulo": "Castelo: móveis e decoração",
+      "arquivo": "pranchas/07-castelo-moveis-e-decoracao.png",
+      "largura": 1672,
+      "altura": 941,
+      "bytes": 2348200,
+      "sha256": "1dd51023dbf14d2f0f30e2e2ee5c1724ab428916503dfd7dee5c88446a53af4b",
+      "git_blob_sha": "c5931813a693dcc94abe5655a9eb2e1cd25560fc"
+    },
+    {
+      "numero": 8,
+      "titulo": "Interiores das lojas",
+      "arquivo": "pranchas/08-interiores-das-lojas.png",
+      "largura": 1672,
+      "altura": 941,
+      "bytes": 2507985,
+      "sha256": "ef19fe151f3430fc8a71f7116a2309c01e9a9bd82535e63c5b029504cfba85d1",
+      "git_blob_sha": "371fce08a8b7368918d2110b452df3556ddc019d"
+    },
+    {
+      "numero": 9,
+      "titulo": "Moradores e bichos",
+      "arquivo": "pranchas/09-moradores-e-bichos.png",
+      "largura": 1672,
+      "altura": 941,
+      "bytes": 2334709,
+      "sha256": "b7da32a8f79375b9542a259e634e4a5d8cf5a8219e01dad56752944c14d89cba",
+      "git_blob_sha": "c4c1b9808dcdb8ccebec6ded221843c8990b64e8"
+    },
+    {
+      "numero": 10,
+      "titulo": "Itens e rua",
+      "arquivo": "pranchas/10-itens-e-rua.png",
+      "largura": 1671,
+      "altura": 941,
+      "bytes": 2023577,
+      "sha256": "170dba71d0e7ea22fb72073517f96ce48337900a1070b5fc007aca6075d23f18",
+      "git_blob_sha": "61cea7501da5b8ccc55ee0d1ec9a07bf5de7bd37"
+    },
+    {
+      "numero": 11,
+      "titulo": "Interface",
+      "arquivo": "pranchas/11-interface.png",
+      "largura": 1672,
+      "altura": 941,
+      "bytes": 2004100,
+      "sha256": "a2f05de074d2dd65f8d773f0b16062e722a5890d2ba40638fcccd1181a0c49af",
+      "git_blob_sha": "515abea2a20006839898ab3bd3763cddf9bd35bd"
+    },
+    {
+      "numero": 12,
+      "titulo": "Minijogos",
+      "arquivo": "pranchas/12-minijogos.png",
+      "largura": 1672,
+      "altura": 941,
+      "bytes": 1991786,
+      "sha256": "dc63e4127925a5334d15fd63c5796ea66c51d470f81730725850044ccd69b967",
+      "git_blob_sha": "4070e25b8ebb5952d23b92b4853681993740fdfd"
+    },
+    {
+      "numero": 13,
+      "titulo": "Capa: tela inicial",
+      "arquivo": "pranchas/13-capa-tela-inicial.png",
+      "largura": 1672,
+      "altura": 941,
+      "bytes": 2458499,
+      "sha256": "f60965a2aebb0c0d4a910ce0a2002aedf47ec9314c9830df64f1f7f604f76a64",
+      "git_blob_sha": "c48fc2be61f0a244c08a7e9557ac1e5bab9e7a48"
+    }
+  ]
+}
