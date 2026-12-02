@@ -1,0 +1,21 @@
+{
+  "arquivo": "cadeira.png",
+  "quadro": {
+    "largura": 64,
+    "altura": 88
+  },
+  "quadros": 4,
+  "linhas": 1,
+  "ordem": [
+    "frente",
+    "direita",
+    "costas",
+    "esquerda"
+  ],
+  "pivo": [
+    32,
+    87
+  ],
+  "origem": "Arte nova gerada; recorte por alfa e redução nearest-neighbor; sem reutilizar pixels das referências.",
+  "status": "preparado; conferir no jogo na integração"
+}

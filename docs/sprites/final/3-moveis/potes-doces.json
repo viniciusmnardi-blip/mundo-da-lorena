@@ -1,0 +1,21 @@
+{
+  "arquivo": "potes-doces.png",
+  "quadro": {
+    "largura": 140,
+    "altura": 64
+  },
+  "quadros": 4,
+  "linhas": 1,
+  "ordem": [
+    "frente",
+    "direita",
+    "costas",
+    "esquerda"
+  ],
+  "pivo": [
+    70,
+    63
+  ],
+  "origem": "Arte nova gerada; recorte por alfa e redução nearest-neighbor; sem reutilizar pixels das referências.",
+  "status": "preparado; conferir no jogo na integração"
+}

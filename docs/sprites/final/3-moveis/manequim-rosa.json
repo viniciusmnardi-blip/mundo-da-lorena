@@ -1,0 +1,21 @@
+{
+  "arquivo": "manequim-rosa.png",
+  "quadro": {
+    "largura": 72,
+    "altura": 96
+  },
+  "quadros": 4,
+  "linhas": 1,
+  "ordem": [
+    "frente",
+    "direita",
+    "costas",
+    "esquerda"
+  ],
+  "pivo": [
+    36,
+    95
+  ],
+  "origem": "Arte nova gerada; recorte por alfa e redução nearest-neighbor; sem reutilizar pixels das referências.",
+  "status": "preparado; conferir no jogo na integração"
+}

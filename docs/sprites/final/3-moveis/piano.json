@@ -1,0 +1,21 @@
+{
+  "arquivo": "piano.png",
+  "quadro": {
+    "largura": 136,
+    "altura": 128
+  },
+  "quadros": 4,
+  "linhas": 1,
+  "ordem": [
+    "frente",
+    "direita",
+    "costas",
+    "esquerda"
+  ],
+  "pivo": [
+    68,
+    127
+  ],
+  "origem": "Arte nova gerada; recorte por alfa e redução nearest-neighbor; sem reutilizar pixels das referências.",
+  "status": "preparado; conferir no jogo na integração"
+}
