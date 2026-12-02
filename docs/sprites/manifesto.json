@@ -7,7 +7,7 @@
     {
       "numero": 0,
       "titulo": "Guia de estilo",
-      "arquivo": "pranchas/00-guia-de-estilo.png",
+      "arquivo": "00-guia-de-estilo.png",
       "largura": 1672,
       "altura": 941,
       "bytes": 2027522,
@@ -17,7 +17,7 @@
     {
       "numero": 1,
       "titulo": "Família",
-      "arquivo": "pranchas/01-familia.png",
+      "arquivo": "01-familia.png",
       "largura": 1672,
       "altura": 941,
       "bytes": 2155548,
@@ -27,7 +27,7 @@
     {
       "numero": 2,
       "titulo": "Sala de games do Papai",
-      "arquivo": "pranchas/02-sala-de-games-do-papai.png",
+      "arquivo": "02-sala-de-games-do-papai.png",
       "largura": 1672,
       "altura": 941,
       "bytes": 2278597,
@@ -37,7 +37,7 @@
     {
       "numero": 3,
       "titulo": "Boutique da Mamãe Roberta",
-      "arquivo": "pranchas/03-boutique-da-mamae.png",
+      "arquivo": "03-boutique-da-mamae.png",
       "largura": 1672,
       "altura": 941,
       "bytes": 2519866,
@@ -47,7 +47,7 @@
     {
       "numero": 4,
       "titulo": "Terreno e natureza",
-      "arquivo": "pranchas/04-terreno-e-natureza.png",
+      "arquivo": "04-terreno-e-natureza.png",
       "largura": 1672,
       "altura": 941,
       "bytes": 2233178,
@@ -57,7 +57,7 @@
     {
       "numero": 5,
       "titulo": "Prédios e barracas",
-      "arquivo": "pranchas/05-predios-e-barracas.png",
+      "arquivo": "05-predios-e-barracas.png",
       "largura": 1672,
       "altura": 941,
       "bytes": 2740259,
@@ -67,7 +67,7 @@
     {
       "numero": 6,
       "titulo": "Castelo: paredes e pisos",
-      "arquivo": "pranchas/06-castelo-paredes-e-pisos.png",
+      "arquivo": "06-castelo-paredes-e-pisos.png",
       "largura": 1672,
       "altura": 941,
       "bytes": 1860596,
@@ -77,7 +77,7 @@
     {
       "numero": 7,
       "titulo": "Castelo: móveis e decoração",
-      "arquivo": "pranchas/07-castelo-moveis-e-decoracao.png",
+      "arquivo": "07-castelo-moveis-e-decoracao.png",
       "largura": 1672,
       "altura": 941,
       "bytes": 2348200,
@@ -87,7 +87,7 @@
     {
       "numero": 8,
       "titulo": "Interiores das lojas",
-      "arquivo": "pranchas/08-interiores-das-lojas.png",
+      "arquivo": "08-interiores-das-lojas.png",
       "largura": 1672,
       "altura": 941,
       "bytes": 2507985,
@@ -97,7 +97,7 @@
     {
       "numero": 9,
       "titulo": "Moradores e bichos",
-      "arquivo": "pranchas/09-moradores-e-bichos.png",
+      "arquivo": "09-moradores-e-bichos.png",
       "largura": 1672,
       "altura": 941,
       "bytes": 2334709,
@@ -107,7 +107,7 @@
     {
       "numero": 10,
       "titulo": "Itens e rua",
-      "arquivo": "pranchas/10-itens-e-rua.png",
+      "arquivo": "10-itens-e-rua.png",
       "largura": 1671,
       "altura": 941,
       "bytes": 2023577,
@@ -117,7 +117,7 @@
     {
       "numero": 11,
       "titulo": "Interface",
-      "arquivo": "pranchas/11-interface.png",
+      "arquivo": "11-interface.png",
       "largura": 1672,
       "altura": 941,
       "bytes": 2004100,
@@ -127,7 +127,7 @@
     {
       "numero": 12,
       "titulo": "Minijogos",
-      "arquivo": "pranchas/12-minijogos.png",
+      "arquivo": "12-minijogos.png",
       "largura": 1672,
       "altura": 941,
       "bytes": 1991786,
@@ -137,7 +137,7 @@
     {
       "numero": 13,
       "titulo": "Capa: tela inicial",
-      "arquivo": "pranchas/13-capa-tela-inicial.png",
+      "arquivo": "13-capa-tela-inicial.png",
       "largura": 1672,
       "altura": 941,
       "bytes": 2458499,

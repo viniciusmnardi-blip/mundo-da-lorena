@@ -30,4 +30,4 @@ Depois acesse http://localhost:8000. Funciona no celular (joystick na tela) e no
 
 ## Storyboard visual
 
-[Ver as 14 pranchas de conceito e o guia de direção de arte](docs/storyboard/2026-12-01/README.md), com as versões corrigidas da família, da sala de games e da ponte horizontal. Este conjunto orienta a próxima produção de sprites.
+[Ver as 14 pranchas de conceito e o guia de direção de arte](docs/sprites/README.md), com as versões corrigidas da família, da sala de games e da ponte horizontal. Este conjunto orienta a próxima produção de sprites.
