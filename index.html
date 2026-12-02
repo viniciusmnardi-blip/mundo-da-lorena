@@ -2576,7 +2576,7 @@ drawTitle=function(){
   const port=w/h<1.1;
   let s,dw,dh,ox,oy;
   if(port){/* celular em pé: família e castelo grandes, logo em cima e botão JOGAR de verdade embaixo */
-    s=Math.min(cw/(.62*iw),ch*.42/ih);dw=iw*s;dh=ih*s;ox=cw/2-.33*dw;
+    s=Math.min(cw/(.62*iw),ch*.42/ih);dw=iw*s;dh=ih*s;ox=dw<=cw?(cw-dw)/2:Math.min(0,Math.max(cw-dw,cw/2-.33*dw));
     const lh=Math.min(w*.88,420)*.625*DPR,bh2=96*DPR,gap=14*DPR,tot=lh+gap+dh+gap+bh2;oy=Math.max(lh+gap,(ch-tot)/2+lh+gap);
   }else{
     s=Math.min(Math.max(cw/iw,ch/ih),cw/(.87*iw));dw=iw*s;dh=ih*s;
