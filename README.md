@@ -19,6 +19,12 @@ Depois acesse http://localhost:8000. Funciona no celular (joystick na tela) e no
 - `assets/v3/` — artes da etapa 3 em 2× (64 px por tile)
 - `assets/ui/`, `assets/atividades/` — botões e ícones dos minijogos
 
+## Novidades da v17
+
+- **Lojas completas no lugar das barracas**: Mercado (ao sul da estrada, com caminho novo; compra a colheita e vende sementes e doces; as barracas antigas ficam lá dentro), Fliperama do Papai (ao lado da escola; o Papai está no sofá e chama para os minijogos) e Boutique da Mamãe (a Mamãe Roberta atende no balcão).
+- **Interiores novos**: balcões, vitrines, prateleiras e móveis da boutique, confeitaria, floricultura e loja de móveis recortados das pranchas 03 e 08; sala de games da prancha 02.
+- As fachadas do Mercado e do Fliperama são as de lojas atuais recoloridas, até a arte final chegar (ver `docs/sprites/PEDIDO-DE-ASSETS-v16.md`).
+
 ## Novidades da v16
 
 - **Sem barraquinhas**: as barracas saíram do mapa. A venda da mochila passou para o balcão de qualquer loja (botão "Vender o que está na mochila").

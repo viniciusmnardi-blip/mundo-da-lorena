@@ -75,41 +75,42 @@ Três arquivos no mesmo quadro, perfeitamente alinhados:
 Dossel rosa com laços, moldura dourada, coração na cabeceira, igual à prancha.
 ```
 
-## 3. Lojas completas no lugar das barraquinhas (prioridade 1)
+## 3. Lojas completas (prioridade 1)
 
-As barracas saíram do jogo. Proposta: duas lojas novas, **Mercado da Vila** (frutas e verduras; é onde a Lorena vende a colheita) e **Sorveteria** (sorvete e limonada). Doces e flores já têm loja.
+Já no jogo, com arte provisória:
 
-Anexar: `assets/v3/predios/confeitaria.png`, `confeitaria_porta_aberta.png`, `confeitaria_janelas.png`, uma tela de interior de loja, `assets/v2/personagens/npcs/confeiteira.png` e `assets/v2/retratos/confeiteira.png`.
+- **Mercado**: fachada é a da floricultura recolorida; por dentro usa as barracas antigas (frutas, doces, flores, limonada, sorvete). É onde a Lorena vende a colheita.
+- **Fliperama do Papai**: fachada é a da loja de móveis recolorida; interior recortado da prancha 02, com o Papai no sofá.
+- **Boutique da Mamãe**: interior recortado da prancha 03, com a Mamãe Roberta no balcão (parada, sem animação).
+
+O pedido abaixo troca o provisório pela arte final. Anexar: `assets/v3/predios/confeitaria.png`, `confeitaria_porta_aberta.png`, `confeitaria_janelas.png`, uma tela de interior de loja, as pranchas 01, 02 e 03, `assets/v2/personagens/npcs/confeiteira.png` e `assets/v2/retratos/confeiteira.png`.
 
 ```text
-Para CADA loja (Mercado da Vila e Sorveteria), entregue:
-
-FACHADA: quadro de 320 x 384 px (5 tiles de largura por 6 de altura), porta
-de 64 px de largura no centro, encostada embaixo, mesma proporção e
-perspectiva da confeitaria em anexo. Três arquivos alinhados:
+FACHADAS do Mercado e do Fliperama do Papai: quadro de 320 x 384 px (5 tiles
+de largura por 6 de altura), porta de 64 px de largura no centro, encostada
+embaixo, mesma proporção e perspectiva da confeitaria em anexo. Três arquivos
+alinhados para cada uma:
   a) porta fechada;
   b) porta aberta, mostrando um pouco do interior;
   c) só as luzes da noite: brilho das janelas e lanternas, resto transparente.
-Placa da loja com desenho, sem texto (o jogo escreve o nome).
+Placa com espaço liso para o nome (o jogo escreve o texto).
+Mercado: telhado cor de palha, toldo listrado, caixotes de frutas na frente.
+Fliperama: telhado azul, toldo lilás, estrelas e um controle na decoração.
 
-INTERIOR: sala de 10 tiles de largura por 8 de altura.
-  d) fundo sem móveis, 640 x 512 px: parede com 128 px de altura em cima e
-     piso embaixo; uma janela com cortina na parede;
-  e) balcão com caixa registradora, 256 x 128 px;
-  f) seis móveis de exposição, um arquivo cada:
-     Mercado: prateleira de frutas (192x128), caixotes de verduras (128x128),
-       cestos de vime (64x128), barril (64x128), balança (64x128), sacos de
-       grãos (128x128).
-     Sorveteria: freezer de vidro com potes de sorvete (192x128), máquina de
-       casquinha (64x128), mesa redonda com dois banquinhos (128x128),
-       prateleira de coberturas e copinhos (192x128), jarra de limonada com
-       copos (64x128), geladeira de picolés (64x128).
+INTERIOR do Mercado (sala de 10 x 8 tiles): balcão com balança e caixa
+registradora (256x128) e seis móveis, um arquivo cada: prateleira de frutas
+(192x128), caixotes de verduras (128x128), cestos de vime (64x128), barril
+(64x128), freezer de sorvete (128x128), carrinho de limonada (128x128).
 
-ATENDENTE (o feirante do Mercado, a sorveteira da Sorveteria):
-  g) folha de personagem no mesmo layout da confeiteira em anexo (8 colunas
-     por 8 linhas), com quadros de 128 x 160 px;
-  h) retrato de conversa no mesmo layout do retrato em anexo, no dobro do
-     tamanho (1536 x 768 px).
+PAPAI VINICIUS e MAMÃE ROBERTA, iguais à prancha 01:
+  d) folha de personagem de cada um, no mesmo layout da confeiteira em anexo
+     (8 colunas por 8 linhas), com quadros de 128 x 160 px;
+  e) Papai sentado no sofá jogando, com o controle na mão: 6 quadros em laço,
+     128 x 160, sem o sofá (o sofá é outro sprite);
+  f) Mamãe atendendo no balcão: 6 quadros em laço (pisca, sorri, acena);
+  g) retrato de conversa de cada um, no mesmo layout do retrato em anexo, no
+     dobro do tamanho (1536 x 768 px).
+  h) feirante do Mercado: folha de personagem e retrato, nos mesmos formatos.
 ```
 
 ## 4. O que ainda está em baixa resolução (prioridade 2)

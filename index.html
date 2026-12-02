@@ -467,12 +467,23 @@ canvas#game,#tcan,.ditem canvas,.bcard canvas,.scard canvas,.opt canvas,.chars c
 
 
 
+
+
 /* ===== v16 css ===== */
 .sell16{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:2px 0 8px;padding:8px 10px;border-radius:14px;border:4px solid #e0b24a;background:linear-gradient(#fff6c8,#ffe08a);box-shadow:0 4px 0 #d39a2b;font-weight:800;font-size:17px;color:#7a4a12}
 .sell16:active{transform:translateY(3px);box-shadow:0 1px 0 #d39a2b}
 .sell16 small{font-weight:700;font-size:13px;opacity:.8}
 
 /* ===== fim v16 css ===== */
+
+
+
+/* ===== v17 css ===== */
+.npcpic img,.sk img{display:block;border-radius:14px;border:4px solid #f0cfa0;background:#fff8ee}
+.npcpic img{width:150px;height:auto;margin:0 auto}
+.sk img{width:62px;height:auto;border-width:3px;border-radius:10px}
+
+/* ===== fim v17 css ===== */
 </style>
 </head>
 <body>
@@ -1160,6 +1171,11 @@ addBuilding('moveis',()=>shopArt('moveis'),80,96,46,11,5,[48,11],()=>enterShop('
 addBuilding('doceria',()=>shopArt('doceria'),80,96,52,11,5,[54,11],()=>enterShop('doceria'),'DOCES',[40,27],5.4);
 addBuilding('floricultura',()=>shopArt('floricultura'),80,96,14,12,5,[16,12],()=>enterShop('floricultura'),'FLORES',[40,27],5.4);
 addBuilding('escola',schoolArt,96,96,50,25,5,[52,25],()=>{say('Escola! Vamos aprender brincando?');openGamesMenu();},'ESCOLA',[48,37],6.5);
+/* v17: Mercado (ao sul da estrada, com caminho novo) e Fliperama do Papai (ao lado da escola) */
+for(let x=19;x<=27;x++)G[25][x]='p';
+FRONT.mercado=FRONT.floricultura;FRONT.games=FRONT.moveis;
+addBuilding('mercado',()=>shopArt('mercado'),80,96,20,25,5,[22,25],()=>enterShop('mercado'),'MERCADO',[40,27],5.4);
+addBuilding('games',()=>shopArt('games'),80,96,45,25,5,[47,25],()=>enterShop('games'),'FLIPERAMA',[40,27],5.4);
 addBuilding('casinha',()=>houseArt(S.houseColor),64,64,40,24,3,null,()=>say(S.houseColor?'A casinha do pintor ficou '+S.houseColor+'!':'A casinha do pintor ainda não foi pintada.'));
 function updateHouse(){}
 addBuilding('galinheiro',coopArt,64,56,4,9,3,[6,9],()=>say('Galinheiro! Có có có!'));
@@ -1187,7 +1203,7 @@ const FORAGE=[{id:'c1',x:9,y:30,k:'cogumelo'},{id:'c2',x:5,y:33,k:'cogumelo'},{i
   {id:'f1',x:46,y:29,k:'flor'},{id:'f2',x:50,y:31,k:'flor'},{id:'f3',x:53,y:36,k:'flor'},{id:'f4',x:47,y:39,k:'flor'},{id:'f5',x:43,y:34,k:'flor'},{id:'f6',x:55,y:28,k:'flor'}];
 {const sand=[];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(G[y][x]==='a'&&!(x>=27&&x<=30))sand.push([x,y]);const r=mulberry(5);for(let i=0;i<4&&sand.length;i++){const s=sand.splice(Math.floor(r()*sand.length),1)[0];FORAGE.push({id:'s'+i,x:s[0],y:s[1],k:'concha'});}}
 const GBOX_SPOTS=[[24,19],[26,19],[31,19],[33,19],[24,21],[33,21],[25,23],[32,23]];
-const RESERVED=new Set([...NPCDEF.map(n=>n.hx+','+n.hy),...FORAGE.map(f=>f.x+','+f.y),...GBOX_SPOTS.map(p=>p[0]+','+p[1]),'28,13','28,12','27,14','42,11','48,11','54,11','16,12','52,25','6,9','8,14','8,15','16,18','30,15','19,20','20,20','21,20','46,19','47,19','48,19']);
+const RESERVED=new Set([...NPCDEF.map(n=>n.hx+','+n.hy),...FORAGE.map(f=>f.x+','+f.y),...GBOX_SPOTS.map(p=>p[0]+','+p[1]),'28,13','28,12','27,14','42,11','48,11','54,11','16,12','52,25','6,9','8,14','8,15','16,18','30,15','24,26','25,26','26,26','27,26','21,26','22,26','23,26','46,26','47,26','48,26']);
 const TREES=[];
 function addTree(x,y,kind,force){if(x<0||y<0||x>=MW||y>=MH)return;if(!force&&(G[y][x]!=='g'||BLOCK.has(x+','+y)||RESERVED.has(x+','+y)))return;if(!force&&NPCDEF.some(n=>Math.abs(x-n.hx)<=2&&y>=n.hy&&y<=n.hy+3))return;if(G[y][x]==='w')return;bk(x,y);const tr={x,y,kind,id:TREES.length,wig:0};TREES.push(tr);
   STATIC.push({base:(y+1)*TS-1,x0:x*TS-20,y0:(y+1)*TS-66,x1:x*TS+36,y1:(y+1)*TS,tree:tr,draw:(c,t)=>{const s=TREE_SPR[kind];const w=tr.wig>0?Math.sin(t*40)*tr.wig*1.6:0;shadowE(c,x*TS+8,(y+1)*TS-2,12,3.4,.16);c.drawImage(s,x*TS+8-s.w/2+w,(y+1)*TS-s.h+2,s.w,s.h);}});}
@@ -1555,7 +1571,7 @@ function enterCastle(){stopFishing();dropCarry();fadeTo(()=>{worldPos={fx:28.5,f
   const hasBox=S.boxes.some(b=>b.scope==='casa');
   if(!S.visitedCastle){S.visitedCastle=true;save();setTimeout(()=>say('Bem-vinda ao seu castelo, Lorena! Tem um presente para você abrir!'),400);}else setTimeout(()=>say(hasBox?'Tem caixa de presente para abrir!':ROOMS.find(r=>r.id===S.room).n.toLowerCase()),400);}
 function enterShop(id){stopFishing();dropCarry();fadeTo(()=>{worldPos={fx:SHOPDOOR[id][0]+.5,fy:SHOPDOOR[id][1]+.5};shopId=id;scene='shop';P.fx=4.5;P.fy=6.5;P.path=[];P.dir='up';setPix();updateHUD();});SFX.magic();setTimeout(()=>say(SHOPS[id].greet),500);}
-const SHOPDOOR={boutique:[42,11],moveis:[48,11],doceria:[54,11],floricultura:[16,12]};
+const SHOPDOOR={boutique:[42,11],moveis:[48,11],doceria:[54,11],floricultura:[16,12],mercado:[22,25],games:[47,25]};
 function exitInterior(){if(decorOn)setDecor(false);dropCarry();fadeTo(()=>{scene='world';P.fx=worldPos.fx;P.fy=worldPos.fy;P.path=[];P.dir='down';setPix();assignBoxes();updateHUD();});SFX.magic();}
 function teleport(x,y){stopFishing();dropCarry();fadeTo(()=>{if(scene!=='world'){scene='world';setPix();}P.fx=x+.5;P.fy=y+.5;P.path=[];P.dir='down';assignBoxes();updateHUD();});SFX.magic();}
 function renderRoomTabs(){const el=$('#roomTabs');el.innerHTML=ROOMS.map(r=>`<button data-r="${r.id}" class="${r.id===S.room?'on':''}">${r.i}<b>${r.n}</b></button>`).join('');
@@ -1649,7 +1665,7 @@ let shopTab={};
 function shopHead(id){const s=SHOPS[id];return `<div class="shophead" style="--sc:${s.col}"><div class="sk" id="skp"></div><div><div class="sname">${s.e} ${s.n}</div><div class="sstars">⭐ ${S.stars}</div></div></div>`;}
 function mountKeeper(id){const el=$('#skp');const kp=SHOPS[id].keeper;if(el)el.appendChild(bigSprite(princessSprite(kp.look,'down',0,false),2.4));}
 function shopTalk(id){if(id!=='doceria')return openShopUI(id);showModal(`<div class="npcbox"><div class="npcpic" id="npcpic"></div><div class="npctxt" id="npct">O QUE VAMOS FAZER?</div><div class="row"><button class="cbtn pink txt" id="kBuy">🛍️ COMPRAR</button><button class="cbtn green txt" id="kCook">👩‍🍳 COZINHAR</button></div></div>`);$('#npcpic').appendChild(bigSprite(princessSprite(SHOPS[id].keeper.look,'down',0,false),5));$('#kBuy').onclick=()=>openShopUI(id);$('#kCook').onclick=()=>openGame('cozinhar');const v='Oi, Lorena! Quer comprar um docinho mágico ou aprender a cozinhar pães e bolos?';say(v);$('#npct').onclick=()=>say(v);}
-function openShopUI(id){if(id==='boutique')return openBoutique();const s=SHOPS[id];const tabs=id==='moveis'?[['casa','🛋️ MÓVEIS']]:id==='floricultura'?[['sementes','🌱 SEMENTES'],['jardim','🌳 JARDIM']]:[['doces','🍭 DOCES']];
+function openShopUI(id){if(id==='boutique')return openBoutique();const s=SHOPS[id];const tabs=id==='moveis'?[['casa','🛋️ MÓVEIS']]:id==='floricultura'?[['sementes','🌱 SEMENTES'],['jardim','🌳 JARDIM']]:id==='mercado'?[['sementes','🌱 SEMENTES'],['doces','🍭 DOCES']]:[['doces','🍭 DOCES']];
   const tab=shopTab[id]&&tabs.some(t=>t[0]===shopTab[id])?shopTab[id]:tabs[0][0];shopTab[id]=tab;
   showModal(shopHead(id)+(tabs.length>1?`<div class="tabs">${tabs.map(t=>`<button data-t="${t[0]}" class="${t[0]===tab?'on':''}">${t[1]}</button>`).join('')}</div>`:'')+`<div class="grid" id="sgrid"></div>`+(id==='moveis'||tab==='jardim'?'<div class="snote">🎁 VEM NUMA CAIXA DE PRESENTE!</div>':''),'shop');
   mountKeeper(id);$('#modal').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{shopTab[id]=b.dataset.t;SFX.pop();openShopUI(id);});
@@ -1972,7 +1988,7 @@ $('#stars').onclick=()=>{SFX.coin();say(`Você tem ${S.stars} estrelas!`);};
 $('#day').onclick=()=>{SFX.pop();say(`Hoje é ${DAYV[new Date().getDay()]}!`);};
 
 resize();applyCtrl();assignBoxes();updateCam();updateHUD();requestAnimationFrame(loop);
-window.__lorena={G,BLOCK,STATIC,NPCS,ITEMS,S,P,openGame,openDress,openShopUI,openBag,openMap,enterCastle,enterShop,exitInterior,setDecor,handleTap,teleport,interact,jump,grab,startFishing:(x,y)=>startFishing(x,y),w2s:(x,y)=>w2s(x,y),setDecorOn:v=>setDecor(v)};
+window.__lorena={G,BLOCK,STATIC,BUILD,NPCS,ITEMS,S,P,openGame,openDress,openShopUI,openBag,openMap,enterCastle,enterShop,exitInterior,setDecor,handleTap,teleport,interact,jump,grab,startFishing:(x,y)=>startFishing(x,y),w2s:(x,y)=>w2s(x,y),setDecorOn:v=>setDecor(v)};
 
 /* ===== v8: artes v2 — Lorena em camadas, retratos e conversa ilustrada ===== */
 const V2={},V2SRC='assets/v2/';
@@ -2222,6 +2238,9 @@ const S2=k=>V3K.has(k)?.25:.5;
 /* v15: sprites recortados das pranchas de docs/sprites (64 px por tile), mesmas chaves das artes antigas */
 const A15={"moveis/trono":[124,166,124,166,62,164,62,116],"moveis/cama_princesa":[140,132,140,132,70,130,-1,-1],"moveis/cama_princesa_cobertor":[140,132,140,132,70,130,-1,-1],"moveis/cama_princesa_frente":[140,132,140,132,70,130,-1,-1],"moveis/guarda_roupa":[124,156,124,156,62,154,-1,-1],"moveis/guarda_roupa_aberto":[152,156,152,156,76,154,-1,-1],"moveis/guarda_roupa_animacao":[304,156,152,156,76,154,-1,-1],"moveis/bau_brinquedos":[84,64,84,64,42,62,-1,-1],"moveis/bau_brinquedos_aberto":[86,82,86,82,43,80,-1,-1],"moveis/bau_brinquedos_animacao":[172,82,86,82,43,80,-1,-1],"moveis/espelho_pe":[84,116,84,116,42,114,-1,-1],"moveis/estante_livros":[124,140,124,140,62,138,-1,-1],"moveis/mesa_cha":[124,128,124,128,62,126,-1,-1],"moveis/cadeira":[280,80,70,80,35,78,35,48],"moveis/piano":[132,124,132,124,66,122,66,98],"moveis/sofa":[140,94,140,94,70,92,70,56],"moveis/tenda":[140,128,140,128,70,126,-1,-1],"decor/arcoiris_luminaria":[72,56,72,56,36,54,-1,-1],"decor/bolo_andares":[68,62,68,62,34,60,-1,-1],"decor/castelinho_brinquedo":[92,62,92,62,46,60,-1,-1],"decor/cupcakes_prato":[80,30,80,30,40,28,-1,-1],"decor/planta_vaso":[72,62,72,62,36,60,-1,-1],"decor/unicornio_pelucia":[80,60,80,60,40,58,-1,-1],"decor/ursinho_pelucia":[64,70,64,70,32,68,-1,-1],"decor/baloes":[384,72,64,72,32,70,-1,-1],"decor/presente_decor":[112,58,56,58,28,56,-1,-1],"decor/vela":[132,56,44,56,22,54,-1,-1],"interior/castical_alto_animacao":[138,112,46,112,23,110,-1,-1],"interior/castical_alto":[46,104,46,104,23,102,-1,-1],"tapetes/tapete_coracao":[128,74,128,74,64,72,-1,-1],"tapetes/tapete_nuvem":[192,90,192,90,96,88,-1,-1],"tapetes/tapete_urso":[192,98,192,98,96,96,-1,-1],"tapetes/tapete_redondo_rosa":[192,124,192,124,96,122,-1,-1],"plantas/abobora":[564,56,94,56,47,54,-1,-1],"plantas/cenoura":[468,60,78,60,39,58,-1,-1],"plantas/girassol":[444,72,74,72,37,70,-1,-1],"plantas/milho":[456,72,76,72,38,70,-1,-1],"plantas/morango":[528,56,88,56,44,54,-1,-1],"plantas/tomate":[456,68,76,68,38,66,-1,-1],"mundo/coletar_amora":[48,52,48,52,24,50,-1,-1],"mundo/coletar_amora_animacao":[104,60,52,60,26,58,-1,-1],"mundo/coletar_cogumelo":[48,50,48,50,24,48,-1,-1],"mundo/coletar_cogumelo_animacao":[104,58,52,58,26,56,-1,-1],"mundo/coletar_concha":[52,44,52,44,26,42,-1,-1],"mundo/coletar_concha_animacao":[112,52,56,52,28,50,-1,-1],"mundo/coletar_flor":[52,52,52,52,26,50,-1,-1],"mundo/coletar_flor_animacao":[112,60,56,60,28,58,-1,-1],"mundo/coletar_ovo":[36,44,36,44,18,42,-1,-1],"mundo/coletar_ovo_animacao":[80,52,40,52,20,50,-1,-1],"rua/poste_luz":[54,122,54,122,27,120,-1,-1],"rua/poste_luz_acesa":[54,122,54,122,27,120,-1,-1],"rua/poste_luz_animacao":[108,122,54,122,27,120,-1,-1],"rua/banco_jardim":[164,70,164,70,82,68,82,42],"rua/fonte_praca":[204,126,204,126,102,124,-1,-1],"rua/fonte_praca_animacao":[816,126,204,126,102,124,-1,-1],"rua/fonte_jardim":[132,108,132,108,66,106,-1,-1],"rua/fonte_jardim_animacao":[528,108,132,108,66,106,-1,-1],"rua/espantalho":[92,96,92,96,46,94,-1,-1],"rua/espantalho_animacao":[184,96,92,96,46,94,-1,-1],"rua/placa_madeira":[84,84,84,84,42,82,-1,-1],"rua/lanterna_jardim":[44,78,44,78,22,76,-1,-1],"jardim/arvore_pequena":[112,124,112,124,56,122,-1,-1],"jardim/arvore_pequena_animacao":[224,124,112,124,56,122,-1,-1],"jardim/cerejeira_pequena":[124,102,124,102,62,100,-1,-1],"jardim/cerejeira_pequena_animacao":[248,102,124,102,62,100,-1,-1],"jardim/canteiro_flores":[264,46,88,46,44,44,-1,-1],"jardim/girassois":[100,72,100,72,50,70,-1,-1],"jardim/girassois_animacao":[200,72,100,72,50,70,-1,-1],"jardim/cogumelos":[216,48,72,48,36,46,-1,-1]};
 Object.assign(A2,A15);for(const k in A15)V3K.add(k);
+/* v17: interiores das lojas, sala de games, Papai e Mamãe, fachadas do Mercado e do Fliperama */
+const A17={"lojas/balcao_boutique":[252,146,252,146,126,144,-1,-1],"lojas/arara_vestidos":[188,130,188,130,94,128,-1,-1],"lojas/manequim":[72,94,72,94,36,92,-1,-1],"lojas/manequim_azul":[72,94,72,94,36,92,-1,-1],"lojas/manequim_amarelo":[72,96,72,96,36,94,-1,-1],"lojas/manequim_animacao":[216,94,72,94,36,92,-1,-1],"lojas/provador":[124,158,124,158,62,156,-1,-1],"lojas/sapatos_chapeus":[128,114,128,114,64,112,-1,-1],"lojas/pilha_caixas":[116,102,116,102,58,100,-1,-1],"lojas/sofa_vitrine":[172,110,172,110,86,108,-1,-1],"lojas/luminaria_pe":[56,106,56,106,28,104,-1,-1],"lojas/balcao_confeitaria":[252,134,252,134,126,132,-1,-1],"lojas/forno_padaria":[124,124,124,124,62,122,-1,-1],"lojas/vitrine_bolos":[192,94,192,94,96,92,-1,-1],"lojas/potes_doces":[140,64,140,64,70,62,-1,-1],"lojas/balcao_floricultura":[252,150,252,150,126,148,-1,-1],"lojas/prateleira_sementes":[180,144,180,144,90,142,-1,-1],"lojas/vasos_loja":[172,74,172,74,86,72,-1,-1],"lojas/regador_decor":[84,52,84,52,42,50,-1,-1],"lojas/balcao_moveis":[252,148,252,148,126,146,-1,-1],"lojas/poltrona_mesa":[180,106,180,106,90,104,-1,-1],"lojas/armario_banquinho":[180,102,180,102,90,100,-1,-1],"lojas/g_sofa":[172,94,172,94,86,92,-1,-1],"personagens/papai":[58,132,58,132,29,130,-1,-1],"personagens/papai_sentado":[62,120,62,120,31,118,-1,-1],"lojas/g_sofa_papai":[180,134,180,134,90,132,-1,-1],"lojas/g_pufe":[80,66,80,66,40,64,-1,-1],"lojas/g_tv":[172,120,172,120,86,118,-1,-1],"lojas/g_estante":[140,124,140,124,70,122,-1,-1],"lojas/g_fliperama":[96,136,96,136,48,134,-1,-1],"lojas/g_led":[76,64,76,64,38,62,-1,-1],"lojas/g_mesinha":[112,92,112,92,56,90,-1,-1],"lojas/g_posteres":[164,92,164,92,82,90,-1,-1],"lojas/g_console":[108,66,108,66,54,64,-1,-1],"lojas/g_tapete":[260,136,260,136,130,134,-1,-1],"personagens/mamae":[64,134,64,134,32,132,-1,-1],"predios/fliperama":[320,384,320,384,160,380,-1,-1],"predios/fliperama_porta_aberta":[320,384,320,384,160,380,-1,-1],"predios/fliperama_janelas":[320,384,320,384,160,380,-1,-1],"predios/mercado":[320,384,320,384,160,380,-1,-1],"predios/mercado_porta_aberta":[320,384,320,384,160,380,-1,-1],"predios/mercado_janelas":[320,384,320,384,160,380,-1,-1]};
+Object.assign(A2,A17);for(const k in A17)V3K.add(k);
 const FC2={};
 function frameCv(k,col,row){const key=k+'#'+(col||0)+'#'+(row||0);if(FC2[key])return FC2[key];const im=art(k);if(!im)return null;const a=A2[k];const c=document.createElement('canvas');c.width=a[2];c.height=a[3];c.getContext('2d').drawImage(im,(col||0)*a[2],(row||0)*a[3],a[2],a[3],0,0,a[2],a[3]);const q=S2(k);c.w=a[2]*q;c.h=a[3]*q;c.foot=a[5]*q;return FC2[key]=c;}
 function drawA(c,k,col,row,x,y,flip){const im=art(k);if(!im)return false;const a=A2[k];const fw=a[2],fh=a[3],q=S2(k);if(flip){c.save();c.translate(x,y);c.scale(-1,1);c.drawImage(im,col*fw,(row||0)*fh,fw,fh,-a[4]*q,-a[5]*q,fw*q,fh*q);c.restore();}
@@ -2816,6 +2835,8 @@ window.__lorena.renderAudio=async function(kind,sec){const real=AC,rb=BUS15;cons
     return{peak:pk,rms:Math.sqrt(sq/d.length),names:Object.keys(SFX),b64:btoa(bin)};}finally{AC=real;BUS15=rb;NT15=0;}};
 /* ===== fim v15 ===== */
 
+
+
 /* ===== v16: sem barracas (venda no balcão das lojas) e avisos onde há ação ===== */
 /* --- vender no balcão: aparece em todas as lojas quando há coisas na mochila --- */
 function sellable16(){let n=0,tot=0;for(const k in S.bag)if(GOODS[k]){n+=S.bag[k];tot+=GOODS[k][2]*S.bag[k];}return{n,tot};}
@@ -2849,10 +2870,63 @@ renderUI=function(t){_renderUI16(t);if(decorOn||titleOff===false)return;
     if(!S.tidy)badge16(8.5*TS,7*TS-8,'🧸',t,'ARRUMAR');
     for(const b of S.boxes)if(b.scope==='casa'&&b.gx!=null)badge16(b.gx*TS+8,b.gy*TS-10,'🎁',t,'ABRIR');
   }else if(scene==='shop'){
-    badge16(5*TS,2.6*TS-30,shopId==='doceria'?'💬':'🛍️',t,sellable16().n?'COMPRAR E VENDER':'COMPRAR');
+    if(shopId==='games'){badge16(5*TS,2.6*TS-36,'🎮',t,'JOGAR');badge16(1.5*TS,5*TS-24,'💬',t,'FALAR');}
+    else badge16(5*TS,2.6*TS-30,shopId==='doceria'?'💬':'🛍️',t,sellable16().n?'COMPRAR E VENDER':'COMPRAR');
     if(shopId==='doceria')badge16(1.5*TS,5*TS-6,'👩‍🍳',t,'COZINHAR');}
 };
 /* ===== fim v16 ===== */
+
+/* ===== v17: lojas completas (Mercado, Fliperama do Papai, Boutique da Mamãe) e interiores novos ===== */
+Object.assign(IT2,{L_sapatos:{k:'lojas/sapatos_chapeus'},L_poltrona:{k:'lojas/poltrona_mesa'},L_armario:{k:'lojas/armario_banquinho'},
+  G_sofa_papai:{k:'lojas/g_sofa_papai'},G_pufe:{k:'lojas/g_pufe'},G_tv:{k:'lojas/g_tv'},G_led:{k:'lojas/g_led'},G_mesinha:{k:'lojas/g_mesinha'},G_posteres:{k:'lojas/g_posteres'},
+  M_limonada:{k:'rua/quiosque_limonada',fps:2},M_sorvete:{k:'rua/quiosque_sorvete',fps:2},M_doces:{k:'rua/barraca_doces',fps:2},M_flores:{k:'rua/barraca_flores',fps:2}});
+Object.assign(PROPN,{L_sapatos:'sapatos e chapéus',L_poltrona:'poltrona',L_armario:'armário',G_sofa_papai:'papai',G_pufe:'pufe',G_tv:'televisão',G_led:'luminária',G_mesinha:'lanche',G_posteres:'pôsteres',
+  M_limonada:'limonada',M_sorvete:'sorvete',M_doces:'doces',M_flores:'flores'});
+/* lojas que já existiam: mesmos lugares, móveis novos */
+Object.assign(SHOPS.boutique,{n:'BOUTIQUE DA MAMÃE',keeper:{id:'mamae',name:'MAMÃE ROBERTA',pic:'mamae_feliz',look:SHOPS.boutique.keeper.look},greet:'Oi, filha! Bem-vinda à boutique da mamãe. Vamos escolher uma roupa nova?',
+  props:[['arara',0,2,3],['espelho',7,2],['provador',8,2,2],['L_sapatos',0,5,2],['manequim',2,5],['manequim',7,5],['manequim',9,5]]});
+SHOPS.moveis.props=[['sofa_vitrine',0,2,3],['L_armario',7,2,3],['L_poltrona',0,5,3],['pilha_caixas',7,5,2],['luminaria',9,5]];
+SHOPS.floricultura.props=[['prateleira_sementes',0,2,3],['vasos',7,2,3],['vasos',0,5,3],['regador',9,5]];
+SHOPS.doceria.props=[['vitrine_bolos',0,2,3],['potes_doces',8,2,2],['forno',0,5,2],['mesa',8,5]];
+/* lojas novas */
+SHOPS.mercado={n:'MERCADO',e:'🧺',col:'#e8a23a',keeper:{id:'feirante',name:'FEIRANTE',look:{skin:2,hair:'curto',hairColor:'castanho',dress:'macacao',dressColor:'verde',crown:'chapeu',shoes:'marrom',acc:'nada'}},
+  wall:['#ffe2cf','#ffd0b0'],floor:['wood','#e8c9a0','#d2ad80'],counter:'#e8a23a',greet:'Bom dia, Lorena! Aqui no mercado eu compro a sua colheita e vendo sementes e doces.',wk:'parede_creme',fk:'madeira_natural',
+  props:[['M_limonada',0,2,2],['M_sorvete',8,2,2],['M_doces',0,5,3],['M_flores',7,5,3]]};
+SHOPS.games={n:'FLIPERAMA DO PAPAI',e:'🕹️',col:'#8f86e8',keeper:{id:'nenhum',name:'JOGOS',pic:'papai_feliz',look:SHOPS.moveis.keeper.look},
+  wall:['#d3efff','#bfe5ff'],floor:['chk','#e9dcff','#d4c2ff'],counter:'#8f86e8',greet:'Oi, filha! Senta aqui com o papai. Vamos jogar?',wk:'parede_azul',fk:'xadrez_lilas',
+  props:[['G_posteres',0,1,3],['G_led',2,2],['G_tv',7,2,3],['G_sofa_papai',0,5,3],['G_pufe',7,5],['G_mesinha',8,6,2]]};
+Object.assign(BKEY,{mercado:'predios/mercado',games:'predios/fliperama'});Object.assign(JKEY,{mercado:'predios/mercado_janelas',games:'predios/fliperama_janelas'});Object.assign(PLAQUE,{mercado:50,games:51.5});
+Object.assign(DOOR16,{mercado:['🧺','ENTRAR'],games:['🕹️','ENTRAR']});
+['predios/mercado','predios/mercado_porta_aberta','predios/mercado_janelas','predios/fliperama','predios/fliperama_porta_aberta','predios/fliperama_janelas','personagens/mamae','lojas/g_estante','lojas/g_fliperama','rua/barraca_frutas',
+  ...Object.values(IT2).flatMap(d=>d.ks||[d.k]).filter(k=>/^(lojas|rua\/(quiosque|barraca))/.test(k))].forEach(k=>art(k));
+/* balcões: o Mercado usa a banca de frutas; o Fliperama tem a estante de jogos entre duas máquinas */
+const _drawCounter17=drawCounter2;
+drawCounter2=function(c){
+  if(shopId==='mercado'){if(!art('rua/barraca_frutas'))return false;drawA(c,'rua/barraca_frutas',Math.floor(TT*2)%2,0,5*16,4*16-1);return true;}
+  if(shopId==='games'){if(!art('lojas/g_estante')||!art('lojas/g_fliperama'))return false;drawA(c,'lojas/g_estante',0,0,5*16,4*16-3);drawA(c,'lojas/g_fliperama',0,0,3*16+7,4*16-1);drawA(c,'lojas/g_fliperama',0,0,7*16-7,4*16-1,true);return true;}
+  return _drawCounter17(c);};
+/* Mamãe atende na boutique com o desenho dela; no Fliperama o Papai está no sofá (ninguém atrás do "balcão") */
+const _drawChar17=drawChar;
+drawChar=function(c,L,kid,id,fx,fy,dir,flip,walk,t,lift,carry){
+  if(id==='nenhum')return;
+  if(id==='mamae'&&art('personagens/mamae')){const px=RP(fx*TS),py=RP(fy*TS)+3;shadowE(c,px,py+.5,7,2.2,.2);drawA(c,'personagens/mamae',0,0,px,py+Math.round(Math.sin(t*2.2)*.6));return;}
+  return _drawChar17.apply(this,arguments);};
+const _mountKeeper17=mountKeeper;
+mountKeeper=function(id){const kp=SHOPS[id].keeper,el=$('#skp');if(kp.pic&&el){el.innerHTML=`<img src="assets/v3/retratos/${kp.pic}.png" alt="">`;return;}_mountKeeper17(id);};
+function papaiTalk(){showModal(`<div class="npcbox"><div class="npcpic"><img src="assets/v3/retratos/papai_feliz.png" alt=""></div><div class="npctxt" id="npct">VAMOS JOGAR, FILHA?</div><div class="row"><button class="cbtn green txt" id="pPlay">🎮 JOGAR</button></div></div>`);
+  const v='Oi, filha! Senta aqui com o papai. Qual jogo vamos jogar?';say(v);$('#npct').onclick=()=>say(v);$('#pPlay').onclick=()=>{SFX.pop();openGamesMenu();};}
+const _shopTalk17=shopTalk;
+shopTalk=function(id){if(id==='games')return papaiTalk();return _shopTalk17(id);};
+const _targetAt17=targetAt;
+targetAt=function(wx,wy,gx,gy,btn){const r=_targetAt17(wx,wy,gx,gy,btn);
+  if(scene==='shop'&&shopId==='games'&&r){if(r.lbl==='COMPRAR')r.lbl='JOGAR';else if(r.lbl==='OLHAR'){const pr=SHOPS.games.props.find(p=>p[2]===gy&&gx>=p[1]&&gx<p[1]+(p[3]||1));if(pr&&(pr[0]==='G_sofa_papai'||pr[0]==='G_tv'))return{tx:r.tx,ty:r.ty,lbl:pr[0]==='G_tv'?'JOGAR':'FALAR',run:papaiTalk};}}
+  return r;};
+/* enfeites de jardim e presentes que estavam onde as lojas novas foram construídas voltam para a mochila de enfeites */
+(function(){if(S.v17)return;S.v17=1;const inB=(x,y)=>(((x>=20&&x<=24)||(x>=45&&x<=49))&&y>=20&&y<=25)||(y===25&&x>=19&&x<=27);
+  for(const g of (S.garden||[]).slice()){let hit=false;for(let q=0;q<iw(g.id);q++)if(inB(g.gx+q,g.gy))hit=true;if(hit){S.garden.splice(S.garden.indexOf(g),1);S.inv[g.id]=(S.inv[g.id]||0)+1;}}
+  for(const b of (S.boxes||[]))if(b.scope==='jardim'&&b.gx!=null&&inB(b.gx,b.gy)){b.gx=null;b.gy=null;}
+  save();})();
+/* ===== fim v17 ===== */
 
 })();
 </script>
