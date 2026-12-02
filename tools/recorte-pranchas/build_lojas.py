@@ -41,6 +41,12 @@ blit(cv,sofa,4,fh-2-sofa.shape[0]-6);blit(cv,pst,(fw-pst.shape[1])//2+6,fh-2-pst
 put('lojas/g_sofa_papai',[cv])
 one('lojas/g_pufe',C['g_pufe'],19);one('lojas/g_tv',C['g_tv'],42);one('lojas/g_estante',C['g_estante'],34);one('lojas/g_fliperama',C['g_fliperama'],23);one('lojas/g_led',C['g_led'],18)
 one('lojas/g_mesinha',C['g_mesinha'],27);one('lojas/g_posteres',C['g_posteres'],40);one('lojas/g_console',C['g_console'],26);one('lojas/g_tapete',C['g_tapete'],64)
+# ---- tapetes de peça única para o chão das lojas (prancha 07) ----
+import b07
+im07=b07.im
+for nome,k in (('rosa','t_rosa'),('azul','t_azul'),('lilas','t_lilas'),('verde','t_verde')):
+    fr=fit(cut(im07,b07.BOX[k]),58);fh=fr.shape[0]+(fr.shape[0]%2);cv2.imwrite(OUT+f'tapetes/peca_{nome}.png',cv2.cvtColor(fr[:fh] if fr.shape[0]>=fh else np.vstack([fr,np.zeros((fh-fr.shape[0],fr.shape[1],4),np.uint8)]),cv2.COLOR_RGBA2BGRA))
+    A[f'tapetes/peca_{nome}']=[fr.shape[1],fh,fr.shape[1],fh,fr.shape[1]//2,fh-2,-1,-1]
 # ---- Mamãe e retratos ----
 ms=33.5/C['mamae'].shape[0];put('personagens/mamae',[fit(cut(b_lojas.load('01'),b_lojas.B01['mamae'],keep='largest'),scale=ms)])
 for k in ('papai_feliz','papai_surpreso','papai_pensando','mamae_feliz','mamae_surpresa','mamae_pensando'):

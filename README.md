@@ -19,17 +19,27 @@ Depois acesse http://localhost:8000. Funciona no celular (joystick na tela) e no
 - `assets/v3/` — artes da etapa 3 em 2× (64 px por tile)
 - `assets/ui/`, `assets/atividades/` — botões e ícones dos minijogos
 
+## Novidades da v18
+
+- **Mini cidade**: as lojas ficam em quarteirões com ruas de pedra (praça, rua B e rua C ligadas por uma travessa). Cada prédio encosta na sua rua, com a porta no meio da fachada, sem cobrir rua nem caminho. O Mercado foi para a rua C e não tem mais barracas dentro.
+- **Cidade viva**: gente andando pelas ruas, sombras de nuvens passando e clima que muda (sol, nublado, chuva). A chuva rega a plantação. Quando chove aparece o botão do guarda-chuva.
+- **Móveis**: ao tocar em um móvel no modo decorar ele fica marcado, com os botões de girar, guardar e o visto para salvar o lugar. Girar espelha o móvel (a cadeira tem 4 direções).
+- **Cômodos**: nenhum sprite passa da parede do cômodo; nas lojas, janelas em lugares diferentes, tapete no meio e móveis reorganizados.
+- **Ponte**: a ponte do rio foi refeita (tábuas atravessadas, pontas abertas, corrimão só nos dois lados, o da frente passa por cima da Lorena); ela atravessa pelo meio, na ponte e no píer do lago.
+- **Ajustes do teste jogando**: árvores não cobrem mais as ruas da vila, dá para pôr móvel em cima de tapete, a barra de girar/guardar/salvar fica ao lado do móvel, o guarda-chuva fica na mão da Lorena e o painel de enfeites é mais baixo no celular deitado.
+- **Pedido de assets** reescrito em `docs/sprites/PEDIDO-DE-ASSETS.md`: tudo redesenhado do zero, móveis em 4 direções, Lorena com todas as ações, roupas, gôndolas do mercado, cidade, pessoas, cachorros e clima.
+
 ## Novidades da v17
 
-- **Lojas completas no lugar das barracas**: Mercado (ao sul da estrada, com caminho novo; compra a colheita e vende sementes e doces; as barracas antigas ficam lá dentro), Fliperama do Papai (ao lado da escola; o Papai está no sofá e chama para os minijogos) e Boutique da Mamãe (a Mamãe Roberta atende no balcão).
+- **Lojas completas no lugar das barracas**: Mercado (ao sul da estrada, com caminho novo; compra a colheita e vende sementes e doces), Fliperama do Papai (ao lado da escola; o Papai está no sofá e chama para os minijogos) e Boutique da Mamãe (a Mamãe Roberta atende no balcão).
 - **Interiores novos**: balcões, vitrines, prateleiras e móveis da boutique, confeitaria, floricultura e loja de móveis recortados das pranchas 03 e 08; sala de games da prancha 02.
-- As fachadas do Mercado e do Fliperama são as de lojas atuais recoloridas, até a arte final chegar (ver `docs/sprites/PEDIDO-DE-ASSETS-v16.md`).
+- As fachadas do Mercado e do Fliperama são as de lojas atuais recoloridas, até a arte final chegar (ver `docs/sprites/PEDIDO-DE-ASSETS.md`).
 
 ## Novidades da v16
 
 - **Sem barraquinhas**: as barracas saíram do mapa. A venda da mochila passou para o balcão de qualquer loja (botão "Vender o que está na mochila").
 - **Avisos de ação**: um balão com ícone flutua na frente de cada lugar onde dá para fazer algo (portas, cama, guarda-roupa, bagunça, presentes, plantação, lago, balcões); de perto aparece o nome da ação.
-- **Pedido de assets**: `docs/sprites/PEDIDO-DE-ASSETS-v16.md` lista, com medidas, o que falta produzir (Lorena sentada de lado, cama 2×2, lojas completas, itens em baixa resolução).
+- **Pedido de assets**: `docs/sprites/PEDIDO-DE-ASSETS.md` lista, com medidas, o que falta produzir (Lorena sentada de lado, cama 2×2, lojas completas, itens em baixa resolução).
 
 ## Novidades da v15
 
