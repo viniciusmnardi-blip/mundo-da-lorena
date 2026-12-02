@@ -1,18 +1,9 @@
-# Sprites finais — produção em andamento
+# Sprites de produção — em andamento
 
-Pedido vigente: [PEDIDO-DE-ASSETS.md](PEDIDO-DE-ASSETS.md).
+Este salvamento contém 31 PNGs de móveis, com metadados de células e pivôs. O pacote completo do PEDIDO-DE-ASSETS.md ainda não foi concluído.
 
-Este é um salvamento parcial de produção, não o pacote completo nem uma integração no jogo. Até este commit: **26 folhas de móveis, 104 vistas**. Quadros nas medidas do pedido, PNG transparente, base inferior e metadados JSON por folha. As artes foram geradas do zero a partir das referências de estilo; as imagens das pranchas não foram recortadas para formar sprites. Houve redução nearest-neighbor e tratamento de alfa para preparar os arquivos.
+O ambiente de arquivos ficou indisponível durante a produção e o envio. Parte da arte está sendo recuperada a partir das imagens originais desta conversa. Os testes de animação da Lorena que apresentaram falhas de articulação não foram publicados como produção final.
 
-## Disponível
+Arte nova, preparada nas dimensões solicitadas com recorte por alfa e redução por vizinho mais próximo. Conferir registro entre estados, direção das vistas, profundidade da cama, mesa de chá e piano durante a revisão visual. Faltam as camadas de primeiro plano da cama e o castiçal, além das demais categorias do pedido.
 
-- `3-moveis/`: primeiros móveis do castelo, balcões e objetos das lojas.
-- JSON ao lado de cada PNG: tamanho de célula, número de quadros, ordem e pivô.
-
-## Ainda em produção
-
-- Restante do bloco 3 e todos os demais blocos do pedido.
-- Camadas e ciclos completos da Lorena; os testes ainda não foram liberados nesta pasta.
-- Conferência visual e de escala no jogo. Na cama, falta a camada frontal e a revisão de profundidade. Piano, mesa de chá e vistas laterais ainda exigem revisão de oclusão/consistência.
-
-O código e os assets usados atualmente pelo jogo não foram alterados.
+O código do jogo não foi alterado.
