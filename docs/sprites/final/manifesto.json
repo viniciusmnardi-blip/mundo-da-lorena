@@ -1,0 +1,580 @@
+{
+  "status": "parcial — pedido completo ainda não concluído",
+  "pngs": 52,
+  "quadros": 185,
+  "validacao": "Dimensões e transparência verificadas. Os 26 PNGs recuperados também passaram pela verificação de codificação/decodificação sem alteração dos pixels. Revisão visual e integração ainda necessárias.",
+  "arquivos": [
+    {
+      "arquivo": "3-moveis/cadeira.png",
+      "largura": 256,
+      "altura": 88,
+      "celula": [
+        64,
+        88
+      ],
+      "quadros": 4,
+      "git_blob_sha": "79d5e703141e1d373fc1f4c2c2fdf338411810ac"
+    },
+    {
+      "arquivo": "3-moveis/trono.png",
+      "largura": 512,
+      "altura": 168,
+      "celula": [
+        128,
+        168
+      ],
+      "quadros": 4,
+      "git_blob_sha": "a2410e550911e6078766a65054f2dbe4cb0ad5c3"
+    },
+    {
+      "arquivo": "3-moveis/sofa.png",
+      "largura": 576,
+      "altura": 100,
+      "celula": [
+        144,
+        100
+      ],
+      "quadros": 4,
+      "git_blob_sha": "82fd669507649abcfeb4c31cb71d0db68972c5b2"
+    },
+    {
+      "arquivo": "3-moveis/poltrona.png",
+      "largura": 320,
+      "altura": 96,
+      "celula": [
+        80,
+        96
+      ],
+      "quadros": 4,
+      "git_blob_sha": "3a9309f2a39536e99357240f7abd49ab9a20f72d"
+    },
+    {
+      "arquivo": "3-moveis/cama.png",
+      "largura": 576,
+      "altura": 208,
+      "celula": [
+        144,
+        208
+      ],
+      "quadros": 4,
+      "git_blob_sha": "2cb30946b206e44e1f23b8e3b879859578c62c8c"
+    },
+    {
+      "arquivo": "3-moveis/estante.png",
+      "largura": 512,
+      "altura": 144,
+      "celula": [
+        128,
+        144
+      ],
+      "quadros": 4,
+      "git_blob_sha": "e4a62146ac5280f65d2dbfb8be2dbf4d854c4c7c"
+    },
+    {
+      "arquivo": "3-moveis/piano.png",
+      "largura": 544,
+      "altura": 128,
+      "celula": [
+        136,
+        128
+      ],
+      "quadros": 4,
+      "git_blob_sha": "d4b9bef04675782614df84723b73fac7779d99b2"
+    },
+    {
+      "arquivo": "3-moveis/mesa-cha.png",
+      "largura": 512,
+      "altura": 128,
+      "celula": [
+        128,
+        128
+      ],
+      "quadros": 4,
+      "git_blob_sha": "3024806b780ebc264cabcb56efc934734b5a1ce2"
+    },
+    {
+      "arquivo": "3-moveis/espelho.png",
+      "largura": 352,
+      "altura": 120,
+      "celula": [
+        88,
+        120
+      ],
+      "quadros": 4,
+      "git_blob_sha": "7ec103e5be30eb1c614cb79ecd7cfea9f4ea687c"
+    },
+    {
+      "arquivo": "3-moveis/tenda.png",
+      "largura": 576,
+      "altura": 132,
+      "celula": [
+        144,
+        132
+      ],
+      "quadros": 4,
+      "git_blob_sha": "b0a50fcdcd28a706f060400cd5c6b8ae16c1cbfd"
+    },
+    {
+      "arquivo": "3-moveis/balcao-boutique.png",
+      "largura": 1024,
+      "altura": 128,
+      "celula": [
+        256,
+        128
+      ],
+      "quadros": 4,
+      "git_blob_sha": "ece0734d7429449e078ed039fb501d0b00d1a94c"
+    },
+    {
+      "arquivo": "3-moveis/balcao-confeitaria.png",
+      "largura": 1024,
+      "altura": 128,
+      "celula": [
+        256,
+        128
+      ],
+      "quadros": 4,
+      "git_blob_sha": "c6742dcee7dcaae5191f7926ebbd736640079608"
+    },
+    {
+      "arquivo": "3-moveis/balcao-floricultura.png",
+      "largura": 1024,
+      "altura": 128,
+      "celula": [
+        256,
+        128
+      ],
+      "quadros": 4,
+      "git_blob_sha": "374b17d3ba4d8c4bfd98463a6c37ceb498639f83"
+    },
+    {
+      "arquivo": "3-moveis/balcao-moveis.png",
+      "largura": 1024,
+      "altura": 128,
+      "celula": [
+        256,
+        128
+      ],
+      "quadros": 4,
+      "git_blob_sha": "20cb17abf9eb12059512b4ec9d568d82d935d223"
+    },
+    {
+      "arquivo": "3-moveis/balcao-mercado.png",
+      "largura": 1024,
+      "altura": 128,
+      "celula": [
+        256,
+        128
+      ],
+      "quadros": 4,
+      "git_blob_sha": "925315c7a69b9fb800a6a09633632e3be3373364"
+    },
+    {
+      "arquivo": "3-moveis/arara-vestidos.png",
+      "largura": 768,
+      "altura": 128,
+      "celula": [
+        192,
+        128
+      ],
+      "quadros": 4,
+      "git_blob_sha": "9bab2db17056f1d7aa7bb201efe811f2ddc4b156"
+    },
+    {
+      "arquivo": "3-moveis/manequim-rosa.png",
+      "largura": 288,
+      "altura": 96,
+      "celula": [
+        72,
+        96
+      ],
+      "quadros": 4,
+      "git_blob_sha": "4d957036146e62d04b4a10e0b4f4b23988a75f97"
+    },
+    {
+      "arquivo": "3-moveis/manequim-azul.png",
+      "largura": 288,
+      "altura": 96,
+      "celula": [
+        72,
+        96
+      ],
+      "quadros": 4,
+      "git_blob_sha": "021c1032a27c82f247a9495454f2fc6328c10b89"
+    },
+    {
+      "arquivo": "3-moveis/manequim-amarelo.png",
+      "largura": 288,
+      "altura": 96,
+      "celula": [
+        72,
+        96
+      ],
+      "quadros": 4,
+      "git_blob_sha": "264ae80f540b105c1cfbf6d53d5394fc996b86e8"
+    },
+    {
+      "arquivo": "3-moveis/provador.png",
+      "largura": 512,
+      "altura": 160,
+      "celula": [
+        128,
+        160
+      ],
+      "quadros": 4,
+      "git_blob_sha": "1a34ada501d9aa7f477867d7754a816ea0ce7adc"
+    },
+    {
+      "arquivo": "3-moveis/prateleira-sapatos-chapeus.png",
+      "largura": 512,
+      "altura": 116,
+      "celula": [
+        128,
+        116
+      ],
+      "quadros": 4,
+      "git_blob_sha": "58039adef038f9e0f7c68df1806c2aee916dada6"
+    },
+    {
+      "arquivo": "3-moveis/pilha-caixas.png",
+      "largura": 464,
+      "altura": 104,
+      "celula": [
+        116,
+        104
+      ],
+      "quadros": 4,
+      "git_blob_sha": "93968b962937348ba3a4f9426324fd29e845b497"
+    },
+    {
+      "arquivo": "3-moveis/forno.png",
+      "largura": 496,
+      "altura": 124,
+      "celula": [
+        124,
+        124
+      ],
+      "quadros": 4,
+      "git_blob_sha": "f270c8cd62efcea78ff16a3295cec8842d0d3f54"
+    },
+    {
+      "arquivo": "3-moveis/vitrine-bolos.png",
+      "largura": 768,
+      "altura": 96,
+      "celula": [
+        192,
+        96
+      ],
+      "quadros": 4,
+      "git_blob_sha": "d0eeec9013d6e60bb5abae85d3ec2200938f5d2f"
+    },
+    {
+      "arquivo": "3-moveis/potes-doces.png",
+      "largura": 560,
+      "altura": 64,
+      "celula": [
+        140,
+        64
+      ],
+      "quadros": 4,
+      "git_blob_sha": "db84a6ed82eaa9d1775bf165e27b1a4ca7cc19b4"
+    },
+    {
+      "arquivo": "3-moveis/prateleira-sementes.png",
+      "largura": 720,
+      "altura": 144,
+      "celula": [
+        180,
+        144
+      ],
+      "quadros": 4,
+      "git_blob_sha": "2cac240b436f9f1c0f7505ed427e8a12f8608bd0"
+    },
+    {
+      "arquivo": "3-moveis/vasos-flores.png",
+      "largura": 688,
+      "altura": 76,
+      "celula": [
+        172,
+        76
+      ],
+      "quadros": 4,
+      "git_blob_sha": "30ee1734f5a6c1bd468b120377bd1839e6859d13"
+    },
+    {
+      "arquivo": "3-moveis/regador.png",
+      "largura": 336,
+      "altura": 52,
+      "celula": [
+        84,
+        52
+      ],
+      "quadros": 4,
+      "git_blob_sha": "2cff9f3857ac31093865d0acf1359755917cf3cd"
+    },
+    {
+      "arquivo": "3-moveis/poltrona-mesinha.png",
+      "largura": 720,
+      "altura": 108,
+      "celula": [
+        180,
+        108
+      ],
+      "quadros": 4,
+      "git_blob_sha": "de0da967ac9bb36c04ded956dd4af6400e5b2c11"
+    },
+    {
+      "arquivo": "3-moveis/armario-banquinho.png",
+      "largura": 720,
+      "altura": 104,
+      "celula": [
+        180,
+        104
+      ],
+      "quadros": 4,
+      "git_blob_sha": "9ba6d4c9c20113bf1fb765c9e5ea5d839d01e655"
+    },
+    {
+      "arquivo": "3-moveis/luminaria-pe.png",
+      "largura": 224,
+      "altura": 108,
+      "celula": [
+        56,
+        108
+      ],
+      "quadros": 4,
+      "git_blob_sha": "49af3c78e33fb4b32180feb780dd5766855c4d2e"
+    },
+    {
+      "arquivo": "3-moveis/games-sofa.png",
+      "largura": 784,
+      "altura": 108,
+      "celula": [
+        196,
+        108
+      ],
+      "quadros": 4,
+      "git_blob_sha": "ebcb88d5ac6ff5d4298b8cdfcf99c6d7d2c82c45"
+    },
+    {
+      "arquivo": "3-moveis/games-pufe.png",
+      "largura": 320,
+      "altura": 68,
+      "celula": [
+        80,
+        68
+      ],
+      "quadros": 4,
+      "git_blob_sha": "7dbc1c9bffd7df5de85c405f1e72b25501cff00f"
+    },
+    {
+      "arquivo": "3-moveis/games-tv-rack.png",
+      "largura": 688,
+      "altura": 120,
+      "celula": [
+        172,
+        120
+      ],
+      "quadros": 4,
+      "git_blob_sha": "e6aefc07d84720a570d6716c6473c7064483be7d"
+    },
+    {
+      "arquivo": "3-moveis/games-estante.png",
+      "largura": 560,
+      "altura": 124,
+      "celula": [
+        140,
+        124
+      ],
+      "quadros": 4,
+      "git_blob_sha": "e904f602bdf6aea9c3cdd0bc19e77bcc21fce297"
+    },
+    {
+      "arquivo": "3-moveis/games-fliperama.png",
+      "largura": 384,
+      "altura": 136,
+      "celula": [
+        96,
+        136
+      ],
+      "quadros": 4,
+      "git_blob_sha": "6118c2fb876643908ec8d5c59f409d58f1bfc291"
+    },
+    {
+      "arquivo": "3-moveis/games-mesinha.png",
+      "largura": 448,
+      "altura": 92,
+      "celula": [
+        112,
+        92
+      ],
+      "quadros": 4,
+      "git_blob_sha": "5e49d7c6bde8d6135772fca3eed714f2159b5478"
+    },
+    {
+      "arquivo": "3-moveis/games-luminaria.png",
+      "largura": 304,
+      "altura": 64,
+      "celula": [
+        76,
+        64
+      ],
+      "quadros": 4,
+      "git_blob_sha": "12a9e514ed64695339e076349cf16d64be9c8693"
+    },
+    {
+      "arquivo": "3-moveis/guarda-roupa-fechado.png",
+      "largura": 608,
+      "altura": 156,
+      "celula": [
+        152,
+        156
+      ],
+      "quadros": 4,
+      "git_blob_sha": "0b670a5e0eb01a7cec64fb715b8f1df9af4a7593"
+    },
+    {
+      "arquivo": "3-moveis/guarda-roupa-aberto.png",
+      "largura": 608,
+      "altura": 156,
+      "celula": [
+        152,
+        156
+      ],
+      "quadros": 4,
+      "git_blob_sha": "30c002e2ab7fd584fcfe8ed9406ea30c998e9ba3"
+    },
+    {
+      "arquivo": "3-moveis/bau-fechado.png",
+      "largura": 352,
+      "altura": 84,
+      "celula": [
+        88,
+        84
+      ],
+      "quadros": 4,
+      "git_blob_sha": "9b50dcb15251f0b7ab3160c46d28e554dacd9035"
+    },
+    {
+      "arquivo": "3-moveis/bau-aberto.png",
+      "largura": 352,
+      "altura": 84,
+      "celula": [
+        88,
+        84
+      ],
+      "quadros": 4,
+      "git_blob_sha": "0ed222bbccb80fc935916d915fb88c956c7f2ffe"
+    },
+    {
+      "arquivo": "3-moveis/ursinho.png",
+      "largura": 64,
+      "altura": 80,
+      "celula": [
+        64,
+        80
+      ],
+      "quadros": 1,
+      "git_blob_sha": "d3ccaba6dfb5ed03fe627283c41bc64b0fa82c6f"
+    },
+    {
+      "arquivo": "3-moveis/pelucia-unicornio.png",
+      "largura": 80,
+      "altura": 80,
+      "celula": [
+        80,
+        80
+      ],
+      "quadros": 1,
+      "git_blob_sha": "29485bfc7937c5c9295c0556a5883b7f8e3c0b43"
+    },
+    {
+      "arquivo": "3-moveis/castelinho.png",
+      "largura": 96,
+      "altura": 96,
+      "celula": [
+        96,
+        96
+      ],
+      "quadros": 1,
+      "git_blob_sha": "613daffdbd1e3c7bbc952e808202d268ab705063"
+    },
+    {
+      "arquivo": "3-moveis/bolo.png",
+      "largura": 96,
+      "altura": 128,
+      "celula": [
+        96,
+        128
+      ],
+      "quadros": 1,
+      "git_blob_sha": "dfe385077e60ef7e30018925bf047ba6112d7d44"
+    },
+    {
+      "arquivo": "3-moveis/cupcakes.png",
+      "largura": 96,
+      "altura": 64,
+      "celula": [
+        96,
+        64
+      ],
+      "quadros": 1,
+      "git_blob_sha": "46a946f0a86e40021405dbbc4c0c92e14d39b55e"
+    },
+    {
+      "arquivo": "3-moveis/presentes.png",
+      "largura": 96,
+      "altura": 96,
+      "celula": [
+        96,
+        96
+      ],
+      "quadros": 1,
+      "git_blob_sha": "6b86c994351bd7e874c16b0714cf80603f3839a9"
+    },
+    {
+      "arquivo": "3-moveis/vaso-planta.png",
+      "largura": 64,
+      "altura": 96,
+      "celula": [
+        64,
+        96
+      ],
+      "quadros": 1,
+      "git_blob_sha": "94c2363492c8137dffda3fbfde56af5f7c19fe6e"
+    },
+    {
+      "arquivo": "3-moveis/luminaria-arcoiris.png",
+      "largura": 96,
+      "altura": 80,
+      "celula": [
+        96,
+        80
+      ],
+      "quadros": 1,
+      "git_blob_sha": "bfedb19f0b5b01f8e16cb2c50a2342c803378a0e"
+    },
+    {
+      "arquivo": "3-moveis/baloes.png",
+      "largura": 384,
+      "altura": 72,
+      "celula": [
+        64,
+        72
+      ],
+      "quadros": 6,
+      "git_blob_sha": "2f5f4ea65374203765afacdf34d34cabc662f315"
+    },
+    {
+      "arquivo": "3-moveis/vela.png",
+      "largura": 132,
+      "altura": 56,
+      "celula": [
+        44,
+        56
+      ],
+      "quadros": 3,
+      "git_blob_sha": "47b9fe289b475a3cf1d7588dc640f9795cf3978e"
+    }
+  ]
+}

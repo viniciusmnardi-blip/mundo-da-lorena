@@ -1,0 +1,15 @@
+{
+  "arquivo": "castelinho.png",
+  "quadro": {
+    "largura": 96,
+    "altura": 96
+  },
+  "quadros": 1,
+  "linhas": 1,
+  "pivo": [
+    48,
+    95
+  ],
+  "origem": "Arte nova, redução por vizinho mais próximo, transparência binária e empacotamento nas medidas solicitadas.",
+  "status": "Preparado; revisão visual e integração pendentes."
+}

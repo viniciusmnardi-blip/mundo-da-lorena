@@ -1,0 +1,21 @@
+{
+  "arquivo": "games-mesinha.png",
+  "quadro": {
+    "largura": 112,
+    "altura": 92
+  },
+  "quadros": 4,
+  "linhas": 1,
+  "ordem": [
+    "frente",
+    "direita",
+    "costas",
+    "esquerda"
+  ],
+  "pivo": [
+    56,
+    91
+  ],
+  "origem": "Arte nova, redução por vizinho mais próximo, transparência binária e empacotamento nas medidas solicitadas.",
+  "status": "Preparado; revisão visual e integração pendentes."
+}

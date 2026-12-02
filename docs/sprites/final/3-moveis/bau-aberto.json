@@ -1,0 +1,21 @@
+{
+  "arquivo": "bau-aberto.png",
+  "quadro": {
+    "largura": 88,
+    "altura": 84
+  },
+  "quadros": 4,
+  "linhas": 1,
+  "ordem": [
+    "frente",
+    "direita",
+    "costas",
+    "esquerda"
+  ],
+  "pivo": [
+    44,
+    83
+  ],
+  "origem": "Arte nova, redução por vizinho mais próximo, transparência binária e empacotamento nas medidas solicitadas.",
+  "status": "Preparado; revisão visual e integração pendentes."
+}

@@ -1,0 +1,21 @@
+{
+  "arquivo": "games-luminaria.png",
+  "quadro": {
+    "largura": 76,
+    "altura": 64
+  },
+  "quadros": 4,
+  "linhas": 1,
+  "ordem": [
+    "frente",
+    "direita",
+    "costas",
+    "esquerda"
+  ],
+  "pivo": [
+    38,
+    63
+  ],
+  "origem": "Arte nova, redução por vizinho mais próximo, transparência binária e empacotamento nas medidas solicitadas.",
+  "status": "Preparado; revisão visual e integração pendentes."
+}

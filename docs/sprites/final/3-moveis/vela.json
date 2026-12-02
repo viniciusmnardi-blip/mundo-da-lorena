@@ -1,0 +1,15 @@
+{
+  "arquivo": "vela.png",
+  "quadro": {
+    "largura": 44,
+    "altura": 56
+  },
+  "quadros": 3,
+  "linhas": 1,
+  "pivo": [
+    22,
+    55
+  ],
+  "origem": "Arte nova, redução por vizinho mais próximo, transparência binária e empacotamento nas medidas solicitadas.",
+  "status": "Preparado; revisão visual e integração pendentes."
+}

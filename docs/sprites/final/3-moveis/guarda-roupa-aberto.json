@@ -1,0 +1,21 @@
+{
+  "arquivo": "guarda-roupa-aberto.png",
+  "quadro": {
+    "largura": 152,
+    "altura": 156
+  },
+  "quadros": 4,
+  "linhas": 1,
+  "ordem": [
+    "frente",
+    "direita",
+    "costas",
+    "esquerda"
+  ],
+  "pivo": [
+    76,
+    155
+  ],
+  "origem": "Arte nova, redução por vizinho mais próximo, transparência binária e empacotamento nas medidas solicitadas.",
+  "status": "Preparado; revisão visual e integração pendentes."
+}

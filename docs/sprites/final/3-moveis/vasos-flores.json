@@ -16,6 +16,6 @@
     86,
     75
   ],
-  "origem": "Arte nova gerada; recorte por alfa e redução nearest-neighbor; sem reutilizar pixels das referências.",
-  "status": "preparado; conferir no jogo na integração"
+  "origem": "Arte nova, redução por vizinho mais próximo, transparência binária e empacotamento nas medidas solicitadas.",
+  "status": "Preparado; revisão visual e integração pendentes."
 }

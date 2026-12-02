@@ -1,0 +1,15 @@
+{
+  "arquivo": "luminaria-arcoiris.png",
+  "quadro": {
+    "largura": 96,
+    "altura": 80
+  },
+  "quadros": 1,
+  "linhas": 1,
+  "pivo": [
+    48,
+    79
+  ],
+  "origem": "Arte nova, redução por vizinho mais próximo, transparência binária e empacotamento nas medidas solicitadas.",
+  "status": "Preparado; revisão visual e integração pendentes."
+}

@@ -1,0 +1,15 @@
+{
+  "arquivo": "ursinho.png",
+  "quadro": {
+    "largura": 64,
+    "altura": 80
+  },
+  "quadros": 1,
+  "linhas": 1,
+  "pivo": [
+    32,
+    79
+  ],
+  "origem": "Arte nova, redução por vizinho mais próximo, transparência binária e empacotamento nas medidas solicitadas.",
+  "status": "Preparado; revisão visual e integração pendentes."
+}
