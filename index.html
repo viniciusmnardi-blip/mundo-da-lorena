@@ -464,6 +464,14 @@ canvas#game,#tcan,.ditem canvas,.bcard canvas,.scard canvas,.opt canvas,.chars c
 @media (max-width:520px){.gtitle{font-size:21px;line-height:1.05}.prog{font-size:20px;letter-spacing:0;white-space:nowrap}}
 
 /* ===== fim v15 css ===== */
+
+
+/* ===== v16 css ===== */
+.sell16{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:2px 0 8px;padding:8px 10px;border-radius:14px;border:4px solid #e0b24a;background:linear-gradient(#fff6c8,#ffe08a);box-shadow:0 4px 0 #d39a2b;font-weight:800;font-size:17px;color:#7a4a12}
+.sell16:active{transform:translateY(3px);box-shadow:0 1px 0 #d39a2b}
+.sell16 small{font-weight:700;font-size:13px;opacity:.8}
+
+/* ===== fim v16 css ===== */
 </style>
 </head>
 <body>
@@ -1155,7 +1163,7 @@ addBuilding('casinha',()=>houseArt(S.houseColor),64,64,40,24,3,null,()=>say(S.ho
 function updateHouse(){}
 addBuilding('galinheiro',coopArt,64,56,4,9,3,[6,9],()=>say('Galinheiro! Có có có!'));
 {const x=48*TS-2,base=16*TS;for(const[a,b]of[[48,14],[49,14],[48,15],[49,15]])bk(a,b);STATIC.push({base,x0:x,y0:base-32,x1:x+36,y1:base,draw:(c,t)=>{const s=fountainArt();c.drawImage(s,x,base-s.h,s.w,s.h);const k=Math.floor(t*6)%3;R(c,x+16+k,base-31,1,2,'#fff');R(c,x+20-k,base-30,1,2,'#fff');}});}
-const BINS=[[20,19],[47,18]];const BINK=1.5;/* v15: barraca de venda 3 blocos de largura; uma na fazenda, outra na praça da vila */
+const BINS=[];const BINK=1.5;/* v16: sem barracas; a venda é feita no balcão das lojas */
 for(const[x,y]of BINS){bk(x-1,y);bk(x,y);bk(x+1,y);STATIC.push({base:(y+1)*TS-2,x0:(x-1)*TS-4,y0:y*TS-64,x1:(x+2)*TS+4,y1:(y+1)*TS,draw:c=>{const s=binArt();const w=s.w*BINK,h=s.h*BINK;c.drawImage(s,x*TS+8-w/2,(y+1)*TS-h+1,w,h);}});}
 const FENCE=new Set();for(let x=3;x<=13;x++){FENCE.add(x+',5');if(x!==8)FENCE.add(x+',13');}for(let y=5;y<=13;y++){FENCE.add('3,'+y);FENCE.add('13,'+y);}
 FENCE.forEach(k=>{const[x,y]=k.split(',').map(Number);bk(x,y);const has=(a,b)=>FENCE.has(a+','+b);const mask=(has(x,y-1)?1:0)|(has(x-1,y)?2:0)|(has(x+1,y)?4:0);STATIC.push({base:(y+1)*TS-3,x0:x*TS,y0:y*TS-8,x1:x*TS+16,y1:(y+1)*TS,draw:c=>{if(!drawFence2(c,x,y))c.drawImage(fenceArt(mask),x*TS,(y+1)*TS-20,16,20);}});});
@@ -1165,7 +1173,7 @@ for(const[x,y]of[[41,12],[56,12],[41,18],[56,18],[21,12],[35,12]]){bk(x,y);STATI
 const NPCDEF=[
   {id:'coelho',name:'COELHO',hx:24,hy:14,ani:'coelho',game:'mover',icon:'✋',text:'ME AJUDA A GUARDAR?',voice:'Oi, Lorena! Eu sou o coelho. Me ajuda a levar as coisas para o lugar certo?'},
   {id:'rainha',name:'RAINHA',hx:32,hy:13,look:{skin:1,hair:'coque',hairColor:'preto',dress:'babado',dressColor:'lilas',crown:'coroa',shoes:'dourado',acc:'capa'},game:'cha',icon:'🫖',text:'HORA DO CHÁ!',voice:'Olá, princesa Lorena! Vamos arrumar a mesa do chá para as amigas?'},
-  {id:'jardineiro',name:'JARDINEIRO',hx:16,hy:23,look:{skin:2,hair:'curto',hairColor:'castanho',dress:'macacao',dressColor:'azul',crown:'chapeu',shoes:'marrom',acc:'nada'},game:'bichos',icon:'🌽',text:'OS BICHOS TÊM FOME!',voice:'Oi, Lorena! Os bichinhos estão com fome. Me ajuda a dar a comida certa para cada um?',tip:'Toque na terra marrom para plantar. Depois regue e espere crescer. Coloque a colheita na caixa de venda para ganhar estrelas!'},
+  {id:'jardineiro',name:'JARDINEIRO',hx:16,hy:23,look:{skin:2,hair:'curto',hairColor:'castanho',dress:'macacao',dressColor:'azul',crown:'chapeu',shoes:'marrom',acc:'nada'},game:'bichos',icon:'🌽',text:'OS BICHOS TÊM FOME!',voice:'Oi, Lorena! Os bichinhos estão com fome. Me ajuda a dar a comida certa para cada um?',tip:'Toque na terra marrom para plantar. Depois regue e espere crescer. Venda a colheita em uma loja da vila para ganhar estrelas!'},
   {id:'fazendeira',name:'FAZENDEIRA',hx:12,hy:15,look:{skin:0,hair:'trancas',hairColor:'ruivo',dress:'macacao',dressColor:'vermelho',crown:'chapeu',shoes:'marrom',acc:'nada'},game:'frutas',icon:'🍎',text:'PEGUE AS FRUTAS!',voice:'Oi, Lorena! Quero fazer uma torta. Me ajuda a pegar frutas da árvore?'},
   {id:'fada',name:'FADA',hx:10,hy:32,look:{skin:0,hair:'curto',hairColor:'loiro',dress:'curto',dressColor:'verde',crown:'flores',shoes:'prata',acc:'asas'},kid:true,fly:1,game:'estrelas',icon:'✨',text:'ACENDA AS ESTRELAS!',voice:'As estrelas do céu se apagaram! Toque nos números em ordem para acender?'},
   {id:'coruja',name:'CORUJA',hx:13,hy:35,ani:'coruja',game:'palavras',icon:'🪧',text:'MONTE A PLACA!',voice:'Uh uh! O vento derrubou as letras das placas. Me ajuda a montar as palavras?'},
@@ -1494,7 +1502,7 @@ function dropCarry(){if(P.carry){S.inv[P.carry]=(S.inv[P.carry]||0)+1;P.carry=nu
 /* ===== farm, bag, selling ===== */
 function fieldAct(x,y){const k=x+','+y,pl=S.field[k];
   if(!pl){if(S.seed&&S.bag['s:'+S.seed]){plant(x,y,S.seed);}else openSeeds(x,y);return;}
-  if(pl.st>=3){const cr=CROPS[pl.c];delete S.field[k];bagAdd('c:'+pl.c);SFX.ok();setAct(1);addParts(x*TS+8,y*TS,'@icones/'+pl.c,1,{up:50,spread:10});say(`Você colheu ${cr[2]}! Leve para a caixa de venda.`);return;}
+  if(pl.st>=3){const cr=CROPS[pl.c];delete S.field[k];bagAdd('c:'+pl.c);SFX.ok();setAct(1);addParts(x*TS+8,y*TS,'@icones/'+pl.c,1,{up:50,spread:10});say(`Você colheu ${cr[2]}! Venda em uma loja da vila.`);return;}
   if(!pl.w){pl.w=true;pl.t=Date.now();save();SFX.water();setAct(0,.9);for(let i=0;i<6;i++)pparts.push({x:x*TS+4+Math.random()*8,y:y*TS-4,vx:0,vy:30,life:0,max:.35,col:'#7fc4f2',s:1});say(pick(['Regando!','Água fresquinha!','Muito bem! A plantinha vai crescer.']));return;}
   say('Está crescendo! Espere um pouquinho.');SFX.pop();}
 function plant(x,y,c){if(!bagTake('s:'+c)){openSeeds(x,y);return;}S.field[x+','+y]={c,st:0,w:false,t:0};S.seed=c;save();SFX.pop();addParts(x*TS+8,y*TS,'✨',4);say(`Plantou ${CROPS[c][2]}! Agora regue.`);}
@@ -1612,7 +1620,7 @@ function openBag(){const keys=Object.keys(S.bag);let h='<div class="mtitle">MOCH
   $('#modal').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;SFX.pop();
     if(k.startsWith('d:')){closeModal();eatSweet(k.slice(2));}
     else if(k.startsWith('s:')){S.seed=k.slice(2);save();say(`Semente de ${CROPS[S.seed][1].toLowerCase()} escolhida!`);openBag();}
-    else{const g=GOODS[k];say(`${S.bag[k]} ${g[1].toLowerCase()}. Venda na caixa de venda!`);}});
+    else{const g=GOODS[k];say(`${S.bag[k]} ${g[1].toLowerCase()}. Venda em uma loja da vila!`);}});
   say('Mochila!');}
 function openConfig(){showModal(`<div class="mtitle">AJUSTES</div><div class="cfg">
   <button class="cbtn ${S.music?'green':''}" id="cMusic">🎵 MÚSICA</button></div>
@@ -1645,7 +1653,7 @@ function openShopUI(id){if(id==='boutique')return openBoutique();const s=SHOPS[i
   showModal(shopHead(id)+(tabs.length>1?`<div class="tabs">${tabs.map(t=>`<button data-t="${t[0]}" class="${t[0]===tab?'on':''}">${t[1]}</button>`).join('')}</div>`:'')+`<div class="grid" id="sgrid"></div>`+(id==='moveis'||tab==='jardim'?'<div class="snote">🎁 VEM NUMA CAIXA DE PRESENTE!</div>':''),'shop');
   mountKeeper(id);$('#modal').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{shopTab[id]=b.dataset.t;SFX.pop();openShopUI(id);});
   const g=$('#sgrid');
-  const card=(inner,price,owned,buy)=>{const b=document.createElement('button');b.className='scard'+(S.stars<price?' no':'');b.innerHTML=inner+`<span class="sp">⭐ ${price}</span>${owned?`<span class="so">x${owned}</span>`:''}`;b.onclick=()=>{if(S.stars>=price){S.stars-=price;save();updateHUD();SFX.coin();buy();openShopUI(id);}else{SFX.no();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');say('Precisa de mais estrelas! Venda coisas na caixa de venda e jogue os joguinhos.');}};g.appendChild(b);return b;};
+  const card=(inner,price,owned,buy)=>{const b=document.createElement('button');b.className='scard'+(S.stars<price?' no':'');b.innerHTML=inner+`<span class="sp">⭐ ${price}</span>${owned?`<span class="so">x${owned}</span>`:''}`;b.onclick=()=>{if(S.stars>=price){S.stars-=price;save();updateHUD();SFX.coin();buy();openShopUI(id);}else{SFX.no();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');say('Precisa de mais estrelas! Venda o que está na mochila e jogue os joguinhos.');}};g.appendChild(b);return b;};
   if(tab==='casa'||tab==='jardim'){for(const k in ITEMS){const it=ITEMS[k];if(it.s!==tab)continue;const own=(S.inv[k]||0)+S.boxes.filter(b=>b.id===k).length;const b=card('',it.p,own,()=>{S.boxes.push({id:k,scope:tab});save();burst(30);SFX.magic();say(`Comprou ${it.n.toLowerCase()}! Vai chegar numa caixa de presente ${tab==='casa'?'no castelo':'na frente do castelo'}.`);});b.prepend(itemCanvasFit(k,70));b.insertBefore(Object.assign(document.createElement('span'),{className:'sn',textContent:it.n}),b.querySelector('.sp'));}}
   else if(tab==='sementes'){for(const k in CROPS){const p=SEEDP[k];card(`<span class="semoji">${icon('s:'+k,CROPS[k][0])}</span><span class="sn">${CROPS[k][1]}</span><span class="sub">3 SEMENTES</span>`,p,S.bag['s:'+k]||0,()=>{bagAdd('s:'+k,3);S.seed=k;save();say(`Comprou sementes de ${CROPS[k][1].toLowerCase()}! Plante na terra da fazenda.`);});}}
   else{for(const k in SWEETS){const sw=SWEETS[k];card(`<span class="semoji">${icon('d:'+k,sw[0])}</span><span class="sn">${sw[1]}</span><span class="sub">${sw[4].toUpperCase()}</span>`,sw[2],S.bag['d:'+k]||0,()=>{bagAdd('d:'+k);say(`Comprou ${sw[1].toLowerCase()}! Coma pela mochila para ganhar o poder.`);});}}}
@@ -2516,7 +2524,7 @@ function drawGround3(c){if(!ground3Ready())return false;
   return true;}
 
 /* --- banquinhas novas na vila e perto da floricultura --- */
-const STALLS3=[['barraca_frutas',23,19,4,1.3],['barraca_doces',51,18,4,1.3],['quiosque_limonada',42,14,3,1.45],['quiosque_sorvete',53,14,3,1.45],['barraca_flores',19,14,4,1.3]];
+const STALLS3=[];/* v16: banquinhas retiradas; entram lojas completas quando as artes chegarem */
 for(const[n,tx,ty,w,sk]of STALLS3){const k='rua/'+n;for(let q=0;q<w;q++)bk(tx+q,ty);const cxw=(tx+w/2)*TS,base=(ty+1)*TS-1;
   STATIC.push({base,x0:tx*TS-4,y0:base-48*sk,x1:(tx+w)*TS+4,y1:base+1,draw:c=>{if(!art(k))return;c.save();c.translate(cxw,base);c.scale(sk,sk);drawA(c,k,Math.floor(TT*2+tx)%2,0,0,0);c.restore();}});}
 /* pré-carrega portas abertas, janelas e banquinhas */
@@ -2806,6 +2814,44 @@ window.__lorena.renderAudio=async function(kind,sec){const real=AC,rb=BUS15;cons
     const i16=new Int16Array(d.length);for(let i=0;i<d.length;i++)i16[i]=Math.max(-1,Math.min(1,d[i]))*32767;let bin='';const u8=new Uint8Array(i16.buffer);for(let i=0;i<u8.length;i+=8192)bin+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));
     return{peak:pk,rms:Math.sqrt(sq/d.length),names:Object.keys(SFX),b64:btoa(bin)};}finally{AC=real;BUS15=rb;NT15=0;}};
 /* ===== fim v15 ===== */
+
+/* ===== v16: sem barracas (venda no balcão das lojas) e avisos onde há ação ===== */
+/* --- vender no balcão: aparece em todas as lojas quando há coisas na mochila --- */
+function sellable16(){let n=0,tot=0;for(const k in S.bag)if(GOODS[k]){n+=S.bag[k];tot+=GOODS[k][2]*S.bag[k];}return{n,tot};}
+const _shopHead16=shopHead;
+shopHead=function(id){const v=sellable16();return _shopHead16(id)+(v.n?`<button class="sell16" id="sell16">⭐ VENDER O QUE ESTÁ NA MOCHILA <small>${v.n} ${v.n>1?'coisas':'coisa'} · +${v.tot} ⭐</small></button>`:'');};
+const _showModal16=showModal;
+showModal=function(html,cls){_showModal16(html,cls);const b=$('#sell16');if(b)b.onclick=()=>{const id=shopId;closeModal();sellAll(Math.floor(P.fx),Math.floor(P.fy));setTimeout(()=>{if(scene==='shop'&&shopId===id)openShopUI(id);},1900);};};
+
+/* --- avisos: um balão com ícone flutua na frente de cada lugar onde dá para fazer algo; de perto mostra o que é --- */
+const DOOR16={castelo:['👑','ENTRAR'],boutique:['👗','ENTRAR'],moveis:['🛋️','ENTRAR'],doceria:['🧁','ENTRAR'],floricultura:['🌷','ENTRAR'],escola:['🎮','JOGAR'],galinheiro:['🐔','OLHAR']};
+function badge16(wx,wy,icon,t,txt,small){const d=Math.hypot(wx/TS-P.fx,wy/TS-P.fy);if(d>(small?7:11))return;const nearby=d<3;const s=w2s(wx,wy+Math.sin(t*3+wx*.31)*1.5);const r=small?10:(nearby?21:17);const u=uctx;
+  u.save();u.globalAlpha=d>9?Math.max(0,(11-d)/2):1;u.shadowColor='rgba(60,30,60,.3)';u.shadowBlur=6;u.shadowOffsetY=2;u.fillStyle='#fff8dc';u.beginPath();u.arc(s.x,s.y,r,0,7);u.fill();
+  u.beginPath();u.moveTo(s.x-r*.38,s.y+r-2);u.lineTo(s.x,s.y+r+r*.5);u.lineTo(s.x+r*.38,s.y+r-2);u.fill();u.shadowColor='transparent';
+  u.strokeStyle='#d6aa58';u.lineWidth=small?2:2.5;u.beginPath();u.arc(s.x,s.y,r,0,7);u.stroke();
+  u.font=`${Math.round(r*1.12)}px sans-serif`;u.textAlign='center';u.textBaseline='middle';u.fillStyle='#000';u.fillText(icon,s.x,s.y+1);u.restore();
+  if(txt&&nearby&&!small)label(txt,wx,wy-(r+13)/Z,{size:12,bg:'#fff6c8',border:'#d6aa58',col:'#7a4a12'});}
+const _renderUI16=renderUI;
+renderUI=function(t){_renderUI16(t);if(decorOn||titleOff===false)return;
+  if(!$('#modal').classList.contains('hidden')||!$('#screen').classList.contains('hidden'))return;
+  if(scene==='world'){
+    for(const b of BUILD){const m=DOOR16[b.id];if(!m||!b.door)continue;const dx=(b.door[0]+.5)*TS,dy=(b.door[1]+.5)*TS;
+      if(Math.hypot(dx/TS-P.fx,dy/TS-P.fy)<9){const s=w2s(dx,dy),k=.5+.5*Math.sin(t*3);uctx.save();uctx.strokeStyle=`rgba(255,214,90,${.55+.3*k})`;uctx.lineWidth=3;uctx.beginPath();uctx.ellipse(s.x,s.y,(6+k*2)*Z,(2.6+k)*Z,0,0,7);uctx.stroke();uctx.restore();}
+      badge16(dx,b.door[1]*TS-15,m[0],t,m[1]);}
+    /* plantação: gota onde falta regar, cesta onde dá para colher, broto quando está vazia */
+    let any=false;for(const k in S.field){const pl=S.field[k];const[x,y]=k.split(',').map(Number);any=true;if(pl.st>=3)badge16(x*TS+8,y*TS-12,'🧺',t,null,1);else if(!pl.w)badge16(x*TS+8,y*TS-10,'💧',t,null,1);}
+    if(!any)badge16(10.5*TS,21*TS,'🌱',t,'PLANTAR');
+    badge16(26.5*TS,31*TS-4,'🎣',t,'PESCAR');
+    for(const b of S.boxes)if(b.scope==='jardim'&&b.gx!=null)badge16(b.gx*TS+8,b.gy*TS-10,'🎁',t,'ABRIR');
+  }else if(scene==='castle'){
+    for(const it of S.castleItems){if(it.id==='cama')badge16((it.gx+1)*TS,(it.gy-1)*TS-9,'💤',t,'DORMIR');else if(it.id==='guardaroupa')badge16((it.gx+1)*TS,it.gy*TS-30,'👗',t,'ROUPAS');}
+    if(!S.tidy)badge16(8.5*TS,7*TS-8,'🧸',t,'ARRUMAR');
+    for(const b of S.boxes)if(b.scope==='casa'&&b.gx!=null)badge16(b.gx*TS+8,b.gy*TS-10,'🎁',t,'ABRIR');
+  }else if(scene==='shop'){
+    badge16(5*TS,2.6*TS-30,shopId==='doceria'?'💬':'🛍️',t,sellable16().n?'COMPRAR E VENDER':'COMPRAR');
+    if(shopId==='doceria')badge16(1.5*TS,5*TS-6,'👩‍🍳',t,'COZINHAR');}
+};
+/* ===== fim v16 ===== */
 
 })();
 </script>

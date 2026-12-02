@@ -19,6 +19,12 @@ Depois acesse http://localhost:8000. Funciona no celular (joystick na tela) e no
 - `assets/v3/` — artes da etapa 3 em 2× (64 px por tile)
 - `assets/ui/`, `assets/atividades/` — botões e ícones dos minijogos
 
+## Novidades da v16
+
+- **Sem barraquinhas**: as barracas saíram do mapa. A venda da mochila passou para o balcão de qualquer loja (botão "Vender o que está na mochila").
+- **Avisos de ação**: um balão com ícone flutua na frente de cada lugar onde dá para fazer algo (portas, cama, guarda-roupa, bagunça, presentes, plantação, lago, balcões); de perto aparece o nome da ação.
+- **Pedido de assets**: `docs/sprites/PEDIDO-DE-ASSETS-v16.md` lista, com medidas, o que falta produzir (Lorena sentada de lado, cama 2×2, lojas completas, itens em baixa resolução).
+
 ## Novidades da v15
 
 - **Sprites das pranchas**: móveis e decoração do castelo (prancha 07), plantações em 4 fases, coletáveis, postes, banco, fontes, espantalho, placa e lanterna (prancha 10) e itens de jardim (prancha 04) foram recortados de `docs/sprites` e entram no jogo em 64 px por tile (`assets/v3`). Os scripts estão em `tools/recorte-pranchas`.
