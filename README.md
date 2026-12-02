@@ -19,6 +19,16 @@ Depois acesse http://localhost:8000. Funciona no celular (joystick na tela) e no
 - `assets/v3/` — artes da etapa 3 em 2× (64 px por tile)
 - `assets/ui/`, `assets/atividades/` — botões e ícones dos minijogos
 
+## Novidades da v15
+
+- **Sprites das pranchas**: móveis e decoração do castelo (prancha 07), plantações em 4 fases, coletáveis, postes, banco, fontes, espantalho, placa e lanterna (prancha 10) e itens de jardim (prancha 04) foram recortados de `docs/sprites` e entram no jogo em 64 px por tile (`assets/v3`). Os scripts estão em `tools/recorte-pranchas`.
+- **Cama 2×2**: a cama de princesa ocupa 4 blocos (2 em cima, 2 embaixo); a Lorena deita com a cabeça no travesseiro. Saves antigos são ajustados sozinhos.
+- **Barracas**: a barraca de venda saiu da frente do castelo (agora há uma na praça da vila e outra na fazenda) e todas as barracas ficaram maiores e do mesmo porte.
+- **Minijogos**: menu em três grupos com nome claro e uma linha dizendo o que fazer; a instrução de cada jogo mostra a frase falada; a tela de vitória tem botões com legenda (de novo, outro jogo, voltar).
+- **Áudio**: trilha nova, calma (dó maior, 76 bpm), com eco suave; efeitos sonoros refeitos.
+- **Caminhada**: passada mais longa, quadros mesclados e saída sem tranco.
+- **Capa**: a arte aparece inteira em qualquer tela, com o logo grande no céu, nuvens e pétalas.
+
 ## Novidades da v13
 
 - Sala do trono centralizada: trono, passadeira, castiçais e capacho no mesmo eixo.
