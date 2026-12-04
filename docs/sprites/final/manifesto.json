@@ -1,7 +1,7 @@
 {
   "status": "parcial — pedido completo ainda não concluído",
-  "pngs": 52,
-  "quadros": 185,
+  "pngs": 72,
+  "quadros": 205,
   "validacao": "Dimensões e transparência verificadas. Os 26 PNGs recuperados também passaram pela verificação de codificação/decodificação sem alteração dos pixels. Revisão visual e integração ainda necessárias.",
   "arquivos": [
     {
@@ -575,6 +575,226 @@
       ],
       "quadros": 3,
       "git_blob_sha": "47b9fe289b475a3cf1d7588dc640f9795cf3978e"
+    },
+    {
+      "arquivo": "10-icones/entrar.png",
+      "largura": 64,
+      "altura": 64,
+      "celula": [
+        64,
+        64
+      ],
+      "quadros": 1,
+      "git_blob_sha": "098ca663306d5e18b6f9b924551140b4210d9144"
+    },
+    {
+      "arquivo": "10-icones/jogar.png",
+      "largura": 64,
+      "altura": 64,
+      "celula": [
+        64,
+        64
+      ],
+      "quadros": 1,
+      "git_blob_sha": "09025bbb586349a26df653b4e4f35a097e343e58"
+    },
+    {
+      "arquivo": "10-icones/dormir.png",
+      "largura": 64,
+      "altura": 64,
+      "celula": [
+        64,
+        64
+      ],
+      "quadros": 1,
+      "git_blob_sha": "e592b1abeeeaf56f90447c75b1c86f5a9dff2550"
+    },
+    {
+      "arquivo": "10-icones/roupas.png",
+      "largura": 64,
+      "altura": 64,
+      "celula": [
+        64,
+        64
+      ],
+      "quadros": 1,
+      "git_blob_sha": "0635eba023cef72e8416017e1619463479ddabdc"
+    },
+    {
+      "arquivo": "10-icones/arrumar-brinquedos.png",
+      "largura": 64,
+      "altura": 64,
+      "celula": [
+        64,
+        64
+      ],
+      "quadros": 1,
+      "git_blob_sha": "a972ac6ffde0e774fb7213dfe15e510998fb6aae"
+    },
+    {
+      "arquivo": "10-icones/presente.png",
+      "largura": 64,
+      "altura": 64,
+      "celula": [
+        64,
+        64
+      ],
+      "quadros": 1,
+      "git_blob_sha": "ae00991039aa1cc926c4e1a5b3a53b317f8b119e"
+    },
+    {
+      "arquivo": "10-icones/plantar.png",
+      "largura": 64,
+      "altura": 64,
+      "celula": [
+        64,
+        64
+      ],
+      "quadros": 1,
+      "git_blob_sha": "526fc8641f784e63bedf757640dc6e9e11226c4a"
+    },
+    {
+      "arquivo": "10-icones/regar.png",
+      "largura": 64,
+      "altura": 64,
+      "celula": [
+        64,
+        64
+      ],
+      "quadros": 1,
+      "git_blob_sha": "5b761204960e8f9acc65b40033b5fdca30feceae"
+    },
+    {
+      "arquivo": "10-icones/colher.png",
+      "largura": 64,
+      "altura": 64,
+      "celula": [
+        64,
+        64
+      ],
+      "quadros": 1,
+      "git_blob_sha": "d15e2c36e615a46462d663c217a9835075d35353"
+    },
+    {
+      "arquivo": "10-icones/pescar.png",
+      "largura": 64,
+      "altura": 64,
+      "celula": [
+        64,
+        64
+      ],
+      "quadros": 1,
+      "git_blob_sha": "40d82019e9c21438c9cf54a73c1c6a7dfde4dfd7"
+    },
+    {
+      "arquivo": "10-icones/comprar-vender.png",
+      "largura": 64,
+      "altura": 64,
+      "celula": [
+        64,
+        64
+      ],
+      "quadros": 1,
+      "git_blob_sha": "d3077b8884414d5c8a5ffa2e537ec5b052c7915d"
+    },
+    {
+      "arquivo": "10-icones/cozinhar.png",
+      "largura": 64,
+      "altura": 64,
+      "celula": [
+        64,
+        64
+      ],
+      "quadros": 1,
+      "git_blob_sha": "2583f90cd712ed7ffc48fca9bd6f4175c8c8a338"
+    },
+    {
+      "arquivo": "10-icones/falar.png",
+      "largura": 64,
+      "altura": 64,
+      "celula": [
+        64,
+        64
+      ],
+      "quadros": 1,
+      "git_blob_sha": "6881f9fb9584ae194cb13a3251749a9b0dccaac8"
+    },
+    {
+      "arquivo": "10-icones/girar.png",
+      "largura": 64,
+      "altura": 64,
+      "celula": [
+        64,
+        64
+      ],
+      "quadros": 1,
+      "git_blob_sha": "70841aad2941cc291c775cfc77be01cc9cb66c5f"
+    },
+    {
+      "arquivo": "10-icones/guardar.png",
+      "largura": 64,
+      "altura": 64,
+      "celula": [
+        64,
+        64
+      ],
+      "quadros": 1,
+      "git_blob_sha": "4d054aa3529d65862320542dba459ad77935a21b"
+    },
+    {
+      "arquivo": "10-icones/confirmar.png",
+      "largura": 64,
+      "altura": 64,
+      "celula": [
+        64,
+        64
+      ],
+      "quadros": 1,
+      "git_blob_sha": "0a46f6ae9a893813d7387b94a9a2e95fb2c6078f"
+    },
+    {
+      "arquivo": "10-icones/sol.png",
+      "largura": 64,
+      "altura": 64,
+      "celula": [
+        64,
+        64
+      ],
+      "quadros": 1,
+      "git_blob_sha": "4c6281eb132a9dd51c78d62cfec73646bfcb0de1"
+    },
+    {
+      "arquivo": "10-icones/nuvem.png",
+      "largura": 64,
+      "altura": 64,
+      "celula": [
+        64,
+        64
+      ],
+      "quadros": 1,
+      "git_blob_sha": "51e3519ebba3622d605c351117269b5e7a907a65"
+    },
+    {
+      "arquivo": "10-icones/chuva.png",
+      "largura": 64,
+      "altura": 64,
+      "celula": [
+        64,
+        64
+      ],
+      "quadros": 1,
+      "git_blob_sha": "f995c263e9d398a3886e978e81cb9164e093c4ec"
+    },
+    {
+      "arquivo": "10-icones/guarda-chuva.png",
+      "largura": 64,
+      "altura": 64,
+      "celula": [
+        64,
+        64
+      ],
+      "quadros": 1,
+      "git_blob_sha": "5de4531ccf678c2d1a015f4e10a9be4bca9de91d"
     }
   ]
 }

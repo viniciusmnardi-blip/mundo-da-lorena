@@ -1,0 +1,29 @@
+{
+  "celula": [
+    64,
+    64
+  ],
+  "transparencia": true,
+  "icones": [
+    "entrar",
+    "jogar",
+    "dormir",
+    "roupas",
+    "arrumar-brinquedos",
+    "presente",
+    "plantar",
+    "regar",
+    "colher",
+    "pescar",
+    "comprar-vender",
+    "cozinhar",
+    "falar",
+    "girar",
+    "guardar",
+    "confirmar",
+    "sol",
+    "nuvem",
+    "chuva",
+    "guarda-chuva"
+  ]
+}

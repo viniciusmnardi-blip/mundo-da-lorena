@@ -11,7 +11,7 @@
 | 7 — Clima | Imagens e parte dos arquivos preparados, mas publicação não confirmada. Recuperar, conferir transparências e ciclos. |
 | 8 — Interiores | Geração iniciada; sem arquivos finais publicados. |
 | 9 — Natureza | Plantações, árvores e jardim preparados, mas publicação não confirmada. Faltam coletáveis, solo, cercas, água, fontes e pesca. |
-| 10 — Ícones | 20 ícones preparados antes da interrupção, mas publicação dos PNGs não confirmada. Recuperar e conferir. |
+| 10 — Ícones | Concluído: 20 PNGs 64 × 64 publicados em 10-icones/. |
 
 ## Correções de identidade que continuam obrigatórias
 

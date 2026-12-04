@@ -1,6 +1,6 @@
 # Sprites de produção — O Maravilhoso Mundo da Lorena
 
-**Entrega parcial: 52 PNGs, somando 185 quadros. O pedido completo ainda não está concluído.**
+**Entrega parcial: 72 PNGs, somando 205 quadros. O pedido completo ainda não está concluído.**
 
 Os arquivos publicados estão em `3-moveis/`. Cada PNG acompanha um JSON com tamanho das células, ordem dos quadros e pivô. `manifesto.json` lista os arquivos efetivamente publicados, suas medidas e os identificadores dos blobs no GitHub.
 
@@ -27,3 +27,7 @@ Veja [PENDENCIAS.md](PENDENCIAS.md) e o [pedido completo](PEDIDO-DE-ASSETS.md). 
 - Ajustar ciclos animados durante a integração.
 
 Passar na verificação de PNG, dimensões e alfa não significa que todos os detalhes visuais já estejam aprovados.
+
+## Atualização de 4 de dezembro de 2026
+
+Os 20 ícones do bloco 10 foram recriados e publicados em `10-icones/`, todos em 64 × 64 px com transparência. O restante do pedido permanece parcial.
