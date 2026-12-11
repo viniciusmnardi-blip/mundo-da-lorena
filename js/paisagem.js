@@ -84,6 +84,10 @@ const Paisagem = (()=>{
     const base=4+(id%3)+(n>.71?1:n<.28?-1:0);
     return palette[base+((v===2&&u<8+id%14)?2:v===h-3?-1:0)];
   }
+  function blend(a,b,t){
+    const ch=k=>Math.round(mix((a>>>k)&255,(b>>>k)&255,t));
+    return (0xff000000|ch(0)|ch(8)<<8|ch(16)<<16)>>>0;
+  }
   function landscapePixel(x,y,sea,sand,path,pink,stone,cloud,glint){
     const fine=seed(x>>1,y>>1), jitter=((fine%11)-5)*.0022;
     const level=limit(floor(cloud*7)+(fine%9===0?1:0),7);
@@ -107,6 +111,18 @@ const Paisagem = (()=>{
     if(pink<0)return paver(x,y,pink,0,cloud);
     if(stone<0)return paver(x,y,stone,1,cloud);
     const way=path+jitter;
+    // A trilha vai ficando arenosa antes do píer. A borda de grama faz
+    // uma curva nos dois encontros, em vez de cortar a praia em ângulo reto.
+    if(y>28*TILE&&x>27*TILE&&x<31*TILE&&way<.48&&sand<.45){
+      const cur=union(way,sand,.68);
+      if(cur<0){
+        const fade=clamp(.44+(.22-sand)*.75+way*.34+(glint-.5)*.48+(fine%9-4)*.026);
+        const beachTone=coast<.25+glint*.1?2:3+floor(level*.55);
+        const base=trail[limit(2+floor(level*.59),7)];
+        if(cur>-.042)return beach[1];
+        return blend(base,beach[beachTone],smooth(fade));
+      }
+    }
     if(way<0){
       if(!sandHere&&Math.min(pink,stone)>.06&&way>-.049)return trail[way>-.02?0:1];
       return trail[limit(2+floor(level*.59)+(fine%83===0?1:0),7)];
@@ -162,7 +178,7 @@ const Paisagem = (()=>{
         if(waterline<.19)continue;
         const d=route(X,Y),sand=lake(X,Y)<1.12;
         if(box(X,Y,plaza)<.04||box(X,Y,village)<.04)continue;
-        if(sand||d<0){
+        if(sand||d<0||(X>27&&X<31&&Y>28&&union(d,lake(X,Y)-1.12,.68)<0)){
           if(id%9>2)continue;
           const k=id%3,r=id%6===0?3:1;
           for(let a=-r;a<=r;a++){
@@ -247,9 +263,13 @@ const Paisagem = (()=>{
         c.fillRect(X+u-2,Y+v-1.5,4,3);
         c.fillStyle='#a7dc7d';c.fillRect(X+u-2,Y+v-1.5,3,.5);
       }
+      c.fillStyle='#27687c';c.fillRect(X-2,Y+.5,4,1);
+      c.fillStyle='#d95683';c.fillRect(X-2.5,Y-.5,5,1);c.fillRect(X-3,Y-1.5,6,1);
       c.fillStyle='#f589a3';c.fillRect(X-2,Y-2,4,1.5);
+      c.fillRect(X-3,Y-2.5,1,1.5);c.fillRect(X+2,Y-2.5,1,1.5);
       c.fillStyle='#ffe1e5';c.fillRect(X-1.25,Y-3,2.5,2);c.fillRect(X-2,Y-2.5,.8,1);c.fillRect(X+1.5,Y-2.6,.7,1);
-      c.fillStyle='#fff4b8';c.fillRect(X-.5,Y-2,1,1);
+      c.fillStyle='#f6a358';c.fillRect(X-.75,Y-2,1.5,1.5);
+      c.fillStyle='#fff4b8';c.fillRect(X-.5,Y-2.5,1,1);
     }
     c.restore();
   }

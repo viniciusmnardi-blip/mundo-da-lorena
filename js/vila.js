@@ -39,6 +39,18 @@ const Vila = (()=>{
     return src;
   }
   const windows=new Map();
+  // Não confundir as telhas turquesa com os vitrais das águas-furtadas.
+  function hasGlass(id,u,v){
+    const offset=Math.abs(.5-u);
+    if(v>.86||offset>.445)return false;
+    if(id==='moveis')return (v>.63&&offset<.08)||
+      (v>.402&&v<.467&&Math.abs(offset-.28)<.038)||(v>.126&&v<.18&&offset<.032);
+    if(id==='escola')return (v>.714&&offset<.38)||
+      (v>.47&&v<.532&&Math.abs(offset-.289)<.027)||(v>.23&&v<.301&&offset<.035);
+    if(id==='casinha')return (v>.625&&v<.766)||(v>.29&&v<.386&&offset<.055);
+    if(id==='floricultura')return v>.56;
+    return v>.32;
+  }
   function lightMask(id,s){
     if(windows.has(id))return windows.get(id);
     const out=document.createElement('canvas');
@@ -50,8 +62,7 @@ const Vila = (()=>{
       const i=4*(w*y+x),u=x/w,v=y/h;
       const r=a[i],g=a[i+1],b=a[i+2];
       const glass=(b>r+19&&g>r&&b>105&&g>84);
-      const inside=v>(id==='floricultura'?.54:.32)&&v<.86&&Math.abs(.5-u)<.445;
-      if(!inside||!glass||(id==='moveis'&&v<.58&&Math.abs(.5-u)<.19)){
+      if(!glass||!hasGlass(id,u,v)){
         a[i+3]=0;continue;
       }
       a[i]=255;a[i+1]=Math.min(255,133+g*.56);a[i+2]=30+b*.55;
@@ -80,10 +91,23 @@ const Vila = (()=>{
     c.lineTo(X+W-r,Y);c.quadraticCurveTo(X+W,Y,X+W,Y+r);c.lineTo(X+W,Y+H);c.closePath();
     c.clip();
     const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
-    rect(X,Y,W,H,'#512c49');
-    rect(X+1,Y+H*.3,W-2,H*.7,'#6f344d');
-    rect(X,Y+H*.69,W,H*.31,'#ae515b');
-    rect(X,Y+H*.81,W,H*.19,'#de7c65');
+    rect(X,Y,W,H,'#3d2540');
+    // Batentes internos, soalho e uma passadeira que recua até o salão.
+    for(const sign of [-1,1]){
+      const jamb=center+sign*W*.36;
+      rect(jamb-W*.065,Y+H*.12,W*.13,H*.7,'#643245');
+      rect(jamb-W*.04,Y+H*.18,W*.08,H*.6,'#884350');
+      rect(jamb-W*.045,Y+H*.28,W*.09,.5,'#b06350');
+      rect(jamb-W*.055,Y+H*.7,W*.11,1,'#a45553');
+      rect(jamb-W*.01,Y+H*.33,W*.02,H*.28,'#c37154');
+    }
+    for(let j=0;j<12;j++){
+      const y=Y+H*(.66+.34*j/12);
+      const run=W*(.11+j*.022),h=H*.34/12+.04;
+      rect(X,y,W,h,['#6c3849','#975154','#cb775c','#e1946e'][Math.floor(j/3)]);
+      rect(center-run,y,run*2,h,j<4?'#9b3c50':'#c34a59');
+      for(const sign of [-1,1])rect(center+sign*run-.25,y,.5,h,j<4?'#bb795a':'#ffbd70');
+    }
     rect(X,Y+H-1,W,1,'#ffcf87');
     for(const u of [center-side,center+side-.75]){
       rect(u,Y,.75,H,'#bc7354');
@@ -186,6 +210,6 @@ const Vila = (()=>{
     }
     c.restore();
   }
-  return {bridge,keys,files,register,residents,carts,building,blanket,floor};
+  return {hasGlass,bridge,keys,files,register,residents,carts,building,blanket,floor};
 })();
 if(typeof module!=='undefined')module.exports=Vila;

@@ -514,8 +514,8 @@ canvas#game,#tcan,.ditem canvas,.bcard canvas,.scard canvas,.opt canvas,.chars c
 <dialog id="parents" aria-label="Área dos responsáveis"></dialog>
 <script src="js/rotina.js?v=16.2"></script>
 <script src="js/oficinas.js?v=16"></script>
-<script src="js/paisagem.js?v=17"></script>
-<script src="js/vila.js?v=17"></script>
+<script src="js/paisagem.js?v=17.1"></script>
+<script src="js/vila.js?v=17.1"></script>
 <script>
 (()=>{
 'use strict';
@@ -1018,6 +1018,7 @@ function worldLights(){const L=[];const add=(x,y,r,col,a)=>{
     else if(b.id==='galinheiro')add(b.x+32,b.base-18,18,'255,200,120',.35);else add(b.x+b.w/2,b.base-22,34,'255,205,125',.5);}
   add(48*TS+16,16*TS-12,30,'150,210,255',.35);
   for(const g of S.garden)if(g.id==='lanterna'||g.id==='vela')add(g.gx*TS+8,g.gy*TS-4,38,'255,205,120',.6);
+  for(const n of NPCS)if(n.look)add(n.fx*TS,n.fy*TS-14,19,'255,224,203',.08);
   add(P.fx*TS,P.fy*TS-10,30,'255,240,210',.25);return L;}
 function roomLights(){const L=[];const add=(x,y,r,col,a)=>{
     if(x+r>=camX&&x-r<=camX+VW&&y+r>=camY&&y-r<=camY+VH)L.push({x,y,r,col,a});
@@ -1449,13 +1450,14 @@ function hints17(t){
     if(d>range)return;
     const at=w2s(x*TS,y*TS-raise);
     if(at.x<23||at.x>W-23||at.y<29||at.y>H+25)return;
+    if(icon===0&&title==='SAIR')at.y=Math.min(H-2,at.y);
     options.push({x:at.x,y:at.y,wx:x*TS,wy:y*TS,d,icon,title,act,score:d+rank});
   }
   if(scene==='world'){
     for(const n of NPCS)mark(n.fx,n.fy,npcTop(n),1,'FALAR',9,()=>talkTarget(n),-.6);
     for(const b of BUILD)if(b.door&&b.id!=='galinheiro'){
       const x=(b.x+b.w/2)/TS;
-      mark(x,b.base/TS-.32,b.id==='castelo'?53:35,b.id==='escola'?2:0,b.id==='escola'?'JOGAR':'ENTRAR',9,()=>({door:b.door,run:b.act}));
+      mark(x,b.base/TS-.32,b.id==='castelo'?49:b.id==='escola'?22:27,b.id==='escola'?2:0,b.id==='escola'?'JOGAR':'ENTRAR',9,()=>({door:b.door,run:b.act}));
     }
     for(const cart of Vila.carts)mark(cart[1]+1.5,cart[2]+.5,36,2,cart[4],7.5,()=>cartTarget(cart));
     for(const [x,y] of BINS)mark(x+.5,y+.5,36,3,'VENDER',7,()=>sellTarget(x,y));
@@ -1505,11 +1507,11 @@ function hints17(t){
   c.save();c.imageSmoothingEnabled=false;c.textAlign='center';c.textBaseline='middle';
   c.font='800 13px "Baloo 2", sans-serif';
   for(const opt of options.sort((a,b)=>a.score-b.score)){
-    if(sinais.length>=5)break;
+    if(sinais.length>=(W>=1000?7:5))break;
     const active=opt.d<3.8&&sinais.length===0;
     const r=active?21:17;
     const x=Math.round(opt.x),y=Math.round(opt.y-r-7+Math.sin(t*2.7+opt.wx)*2);
-    const label=active&&y>74?opt.title:'';
+    const label=active&&y>74&&!(opt.title==='SAIR'&&Math.abs(x-face.x)<60&&y-face.y<55+10*Z)?opt.title:'';
     const w=label?Math.ceil(c.measureText(label).width/2)+10:0;
     const half=Math.max(w,23),top=label?46:23;
     if(x-half<0||x+half>W||y-top<2||y>H-23)continue;
@@ -2590,6 +2592,13 @@ const ZS=[.75,1,1.25,1.5,2];
 function artPx(){const L=[];let prev=0;for(const s of ZS){let p=Math.max(1,Math.round(s*DPR));if(p<=prev)p=prev+1;L.push(p);prev=p;}return L;}
 setPix=function(){const L=artPx();let p=L[clamp(S.zoom||0,0,L.length-1)];
   if(scene==='world'){while(W*DPR/(2*p)>MW*TS||H*DPR/(2*p)>MH*TS)p++;}
+  // A sala fica legível em telas grandes sem cortar o topo nem o capacho.
+  else{
+    const roomWidth=scene==='shop'?160:192;
+    const roomHeight=dims()[1]*TS;
+    const fit=Math.floor(Math.min((W-28)/roomWidth,(H-110)/roomHeight)*DPR/2);
+    p=Math.max(p,Math.min(4,fit));
+  }
   KP=2*p;Z=KP/DPR;PIX=Z;VW=W/Z;VH=H/Z;KX=KY=Z;};
 /* lojas maiores que a tela: a câmera acompanha a Lorena */
 const _updateCam10=updateCam;updateCam=function(){_updateCam10();if(scene!=='shop')return;const[mw,mh]=dims();const px=P.fx*TS,py=P.fy*TS-10;

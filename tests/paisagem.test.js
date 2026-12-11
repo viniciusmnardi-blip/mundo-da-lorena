@@ -67,3 +67,13 @@ test('o centro da ponte não recebe travessas nem cercas nas entradas',()=>{
     assert.ok(boards.length>=12);
   }
 });
+
+test('a luz noturna respeita o formato das janelas, inclusive sob os telhados azuis',()=>{
+  for(const name of ['escola','moveis']){
+    assert.equal(vila.hasGlass(name,.33,.46),false);
+    assert.equal(vila.hasGlass(name,.7,.34),false);
+    assert.equal(vila.hasGlass(name,.5,.76),true);
+  }
+  assert.equal(vila.hasGlass('escola',.21,.51),true);
+  assert.equal(vila.hasGlass('moveis',.78,.426),true);
+});
