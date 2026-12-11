@@ -21,7 +21,7 @@ if [ ! -f "$ANDROID_AVD_HOME/testeLorena.ini" ]; then
 fi
 emulator -list-avds
 adb start-server
-emulator -avd testeLorena -port 5572 -no-window -no-audio -no-boot-anim -no-snapshot -camera-back none -gpu swiftshader > "$RUNNER_TEMP/lorena-emulator.log" 2>&1 &
+emulator -avd testeLorena -port 5572 -no-window -memory 4096 -cores 3 -no-audio -no-boot-anim -no-snapshot -camera-back none -gpu swiftshader > "$RUNNER_TEMP/lorena-emulator.log" 2>&1 &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
 for i in {1..100}; do
@@ -29,10 +29,13 @@ for i in {1..100}; do
   if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; then break; fi
   sleep 3
 done
+adb shell wm size 720x1440
+adb shell wm density 320
+adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
 adb shell svc wifi disable
 adb shell svc data disable
-adb install build/Mundo-da-Lorena-teste.apk
+adb install --no-incremental build/Mundo-da-Lorena-teste.apk
 adb shell am start -W -n br.lorena.mundo/.MainActivity
 python3 - <<'PY'
 import re,subprocess as sp,time,xml.etree.ElementTree as ET
@@ -41,10 +44,10 @@ def adb(*args):
 def find(text,click=False):
     for attempt in range(5):
         time.sleep(3)
-        adb('uiautomator','dump','/sdcard/lorena.xml')
         try:
+            adb('uiautomator','dump','/sdcard/lorena.xml')
             root=ET.fromstring(adb('cat','/sdcard/lorena.xml'))
-        except (ET.ParseError, sp.CalledProcessError):
+        except (ET.ParseError, sp.CalledProcessError, sp.TimeoutExpired):
             continue
         labels=[]
         for node in root.iter('node'):
@@ -57,9 +60,12 @@ def find(text,click=False):
                 adb('input','tap',str((x+r)//2),str((y+b)//2))
             return
         print('Rótulos visíveis',labels[:18])
+    sp.run(['adb','logcat','-d','-t','800','AndroidRuntime:E','chromium:W','ActivityManager:W','*:S'])
     raise SystemExit('Controle ausente: '+text)
+time.sleep(8)
+print(adb('dumpsys','meminfo','br.lorena.mundo')[:850])
 find('JOGAR',True)
 # Pode haver boas-vindas na primeira partida. A atividade principal já está desenhada.
-find('Menu')
+find('TOQUE ONDE QUER IR')
 print('Jogo iniciado sem rede.')
 PY
