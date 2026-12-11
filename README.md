@@ -1,6 +1,6 @@
 # O Maravilhoso Mundo da Lorena
 
-Jogo infantil no estilo Stardew Valley feito para a Lorena (4 anos): fazenda, vila, lojas, roupas, decoração e minijogos, com falas que combinam palavras e desenhos para ajudar na leitura.
+Jogo infantil em pixel art feito para a Lorena (4 anos), com exploração, decoração, falas e atividades ilustradas para ajudar na leitura.
 
 ## Como jogar
 
@@ -42,9 +42,19 @@ Em **Menu → Jogos → Aprender brincando**, há quatro novas atividades. As te
 
 Toque nas instruções das oficinas para ouvi-las de novo. Em Ajustes, a música, os sons e a voz têm controles separados. A narração depende de uma voz disponível em português. O arranjo de Ciranda de nuvens fica mais leve durante as atividades e à noite.
 
-### Vila em pixel art 1.7
+### O novo castelo e a vila da versão 1.8
 
-Os balões indicam ações e também aceitam toques. A barraca de frutas abre a colheita, a de doces abre a cozinha, a de flores ensina a cuidar da planta, a limonada ensina contas e o sorvete abre o jogo da memória. A venda da mochila pede confirmação.
+Caminhe em direção à porta ou toque na fachada. Para sair, desça pelo capacho. No castelo, a saída fica no salão do trono. Os corredores conectam os oito ambientes. A barra de cômodos no topo também funciona como atalho.
+
+Em telas de toque, arraste o controle até a borda para correr. Em **Menu → Ajustes → Controle na tela**, ative ou esconda o controle. No teclado, use as setas ou WASD, Shift para correr, E para interagir, espaço para pular e Q para pegar ou soltar.
+
+Em **Menu → Decorar**, toque em um móvel para girar ou guardar. Arraste para reposicionar. A área ocupada acompanha a orientação e não pode cobrir passagens. Os assentos têm frente, costas e dois perfis. Quando não há espaço para um giro, afaste o móvel dos vizinhos.
+
+Em **Mapa → Lojas**, explore o hortifrúti, a casa de bombons, a estufa, a casa do suco e a sorveteria. Para vender, entre no empório e toque no balcão. Mais ao sul ficam as duas casas do bosque e a casa da música.
+
+Os 21 minijogos têm uma apresentação ilustrada com narração opcional. Melodia, Mãos limpas, Colar, Olhe o céu e Bolhas são as novas atividades. A memória tem três pares em uma única partida. As demais atividades têm uma ou duas rodadas.
+
+Os atlas em `assets/v5/` complementam as artes anteriores. Os arquivos `js/arte.js`, `js/brincar.js`, `js/ceu.js` e `js/palacio.js` controlam as novas poses, atividades, clima e ambientes. Durante a exploração ao ar livre, o primeiro evento climático leva de quatro a sete minutos para aparecer. Cada evento dura de 55 a 100 segundos, seguido de cinco a dez minutos de tempo limpo.
 
 A paisagem usa coordenadas globais e blocos de 6 × 6 casas com 64 pixels por casa. Os testes comparam os pixels nas junções, as margens e as medidas de cada folha em `assets/v4`. As seis poses de cada morador estão na ordem frente, passo, perfil direito, passo, costas e passo. O perfil esquerdo é espelhado.
 
@@ -56,7 +66,7 @@ O contador FPS nos ajustes mostra os quadros exibidos por segundo na vila e nos 
 
 ### APK Android para teste
 
-A versão 1.7 de teste usa o identificador `br.lorena.mundo.v17` para funcionar ao lado da 1.6. Cada aplicativo mantém seus próprios dados, incluindo progresso e rotina de sono.
+A versão 1.8 de teste usa o identificador `br.lorena.mundo.v18` para funcionar ao lado da 1.7. Cada aplicativo mantém seus próprios dados, incluindo progresso e rotina de sono.
 
 Em [Android de teste](https://github.com/viniciusmnardi-blip/mundo-da-lorena/actions/workflows/android.yml), abra uma execução concluída e baixe o artefato. A execução manual também instala o pacote em um emulador Android 15 sem rede e verifica a entrada no jogo. O aplicativo requer Android 8 ou superior e um WebView atualizado. A voz brasileira deve estar instalada para uso offline.
 

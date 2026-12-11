@@ -1,0 +1,105 @@
+// Executa o próprio jogo em memória. O canvas simulado valida chamadas e colisões, não a aparência.
+const suite=require('node:test');
+const vm=require('vm'),fs=require('fs');
+const noop=()=>{}, callbacks=[], intervals=[], timers=[], ids={};
+class Elem{
+  constructor(){
+    this.classList={toggle:noop,contains:()=>false,add:noop,remove:noop};
+    this.style={setProperty:noop};this.dataset={};this.children=[];
+    this.height=100;this.width=200;this.isConnected=true;
+    this.open=false;this.hidden=false;
+  }
+  cloneNode(){return new Elem()}
+  appendChild(el){this.children.push(el);return el}
+  append(...els){this.children.push(...els)}
+  getBoundingClientRect(){return {top:240,left:30,width:300,height:300}}
+  getContext(){return c}
+  addEventListener(){}
+  showModal(){this.open=true}
+  close(){this.open=false}
+  querySelector(s){return ids[s]??=new Elem()}
+  querySelectorAll(){return []}
+  focus(){}
+  setAttribute(k,v){this[k]=v}
+  remove(){}
+}
+const c=new Proxy({measureText:()=>({width:14}),createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),getImageData:(a,b,w,h)=>({data:new Uint8ClampedArray(w*h*4)}),createLinearGradient:()=>({addColorStop:noop}),createRadialGradient:()=>({addColorStop:noop})},{get:(self,k)=>self[k]??noop});
+const document=new Elem();document.createElement=()=>new Elem();document.createElementNS=document.createElement;document.body=new Elem();document.head=new Elem();document.documentElement=new Elem();
+const context={document,ImageData:Elem,devicePixelRatio:2.75,innerWidth:390,innerHeight:844,performance,crypto,TextEncoder,Image:Elem,navigator:{},localStorage:{setItem:noop,getItem:()=>null},setTimeout:(f,ms)=>timers.push({f,ms}),clearTimeout:noop,setInterval:f=>intervals.push(f),clearInterval:noop,requestAnimationFrame:f=>callbacks.push(f),addEventListener:noop,console};
+context.window=context;
+const read=n=>fs.readFileSync(n,'utf8');
+vm.createContext(context);
+for(const f of ['js/brincar.js','js/arte.js','js/palacio.js','js/ceu.js','js/vila.js','js/paisagem.js','js/oficinas.js','js/rotina.js','index.html']){
+  const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={S,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,ANIMALS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,musStep15,clearControls};routine=Rotina.mount({'):read(f);
+  vm.runInContext(code,context,{filename:f});
+}
+const {test,__lorena:game}=context;
+const {S,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,ANIMALS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move,Vila,restScene}=test;
+for(const [cols,w,h,img] of Object.values(test.folhas18))img.naturalWidth=img.width=cols*w;
+for(const k in IM2){
+ const im=IM2[k];if(!fs.existsSync(im.src))continue;
+ im.ok=1;[im.width,im.height]=A2[k];im.onload();
+}
+icons17.naturalWidth=896;ids['#play'].onclick(); S.tut=2;
+const assert=require('node:assert/strict');
+const runTimer=ms=>{const i=timers.findIndex(o=>o.ms===ms);assert.ok(i>=0, 'timer '+ms);timers.splice(i,1)[0].f()};
+suite('As 17 entradas podem ser usadas pelas setas, em ambos os sentidos',()=>{
+assert.equal(BUILD.length,17);
+for(const b of BUILD){
+ let [x,y]=b.door;
+ move('world',x,y+1);
+ assert.equal(blocked(x,y),false,b.id);
+ assert.ok(findPath(28,13,(u,v)=>u===x&&v===y),b.id);
+ assert.equal(targetAt((x+.5)*16,(y+.5)*16,x,y,false)?.lbl,'ENTRAR',b.id);
+ test.keys.ArrowUp=true;
+ for(let i=0;i<45;i++)test.updatePlayer(.02);
+ assert.equal(timers.filter(e=>e.ms===205).length,1,b.id);
+ runTimer(205);runTimer(80);
+ assert.equal(P.fy,b.id==='castelo'?8.5:6.5,b.id+' in');
+ render();test.keys.ArrowDown=true;
+ for(let i=0;i<45;i++)test.updatePlayer(.02);
+ runTimer(205);runTimer(80);assert.equal(Math.floor(P.fx),x,b.id+' out');
+ assert.ok(P.fy>y,b.id+' out');
+}
+});
+suite('Os oito ambientes têm caminhos a partir da entrada',()=>{
+move('castle',18,8);
+for(const room of test.Palacio.rooms){
+ const path=findPath(18,8,(x,y)=>x>=room.x&&x<room.x+12&&y>=room.y+3&&y<room.y+10);
+ assert.ok(path,room.id);move('castle',room.x+5,room.y+7);render();
+}
+for(const x of [5,6,31,32,44,45])for(let y=9;y<=13;y++)assert.equal(blocked(x,y),false,x+','+y);
+});
+suite('Giros preservam os móveis e orientam a personagem sentada',()=>{
+move('castle',18,8);
+for(const it of S.castleItems.filter(it=>test.SEATS[it.id]||it.id==='cama')){
+ const {gx,gy,rot}=it;
+ for(let i=0;i<4;i++){
+  assert.ok(test.rotatePiece(S.castleItems,it),it.id);
+  if(test.SEATS[it.id]){test.sitOn(it,it.gx);assert.equal(test.pose18(0,false,null,0),[15,16,17,16][it.rot]);render();test.standUp()}
+ }
+ Object.assign(it,{gx,gy,rot});
+}
+assert.equal(test.canPlace('cadeira',18,9),false);
+assert.equal(test.canPlace('sofa',31,12),false);
+assert.equal(test.canPlace('cadeira',44,16),false);
+});
+suite('As 21 atividades iniciam, com no máximo duas rodadas ou três pares',()=>{
+ assert.equal(Object.keys(test.GAMES).length,21);
+ for(const [id,g] of Object.entries(test.GAMES)){
+   assert.ok(g.rounds>0&&g.rounds<=(id==='memoria'?3:2),id);
+   test.openGame(id);test.closeScreen();
+ }
+});
+suite('O ritual usa as novas poses em todas as etapas',()=>{
+ for(const i of [0,2,3,5,6,7])restScene(c,i,null);
+});
+suite('O clima volta ao sol antes de outro evento e não se repete em seguida',()=>{
+ const sky=require('../js/ceu').create(()=>0);
+ assert.equal(sky.update(239).event,'sol');
+ assert.equal(sky.update(1).event,'chuva');
+ assert.equal(sky.update(6).mix,1);
+ assert.equal(sky.update(49).event,'sol');
+ assert.equal(sky.update(299).event,'sol');
+ assert.equal(sky.update(1).event,'petalas');
+});

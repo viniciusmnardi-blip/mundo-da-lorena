@@ -18,10 +18,14 @@ const Paisagem = (()=>{
     return mix(mix(rand(i,j),rand(i+1,j),u),mix(rand(i,j+1),rand(i+1,j+1),u),v);
   }
   const edges=[
-    [3,16,57,18,.6],[28,14,30,31.3,.4],[17,17,19,29,.51],[8,13,9,17,.35],
+    [3,16,80,18,.6],[57,17,59,40,.8],[57,25,78,28,.82],
+    [77,17,79,39,.65],[60,37,79,40,1],[56,38,63,40,.7],
+    [67,39,69,47,.8],[10,45,69,47,.9],[10,32,12,47,.68],
+    [10,32,19,34,.7],[17,28,19,34,.65],[44,30,46,46,.55],[41,24,45,26,.4],
+    [6,9,7,17,.3],[28,14,30,31.3,.4],[17,17,19,29,.51],[8,13,9,17,.35],
     [16,11,17,17,.35],[44,18,46,31,.54],[45,25,53,26,.38]
   ];
-  const plaza=[22,11.8,35,16,.6],village=[40,10.85,58,19,.64];
+  const plaza=[22,11.8,35,16,.6],village=[40,10.85,79,19,.64];
   function box(x,y,b){
     const u=Math.max(b[0]-x,x-b[2])+b[4],v=Math.max(b[1]-y,y-b[3])+b[4];
     return (u>0&&v>0?Math.sqrt(u*u+v*v):Math.max(u,v))-b[4];
@@ -221,7 +225,7 @@ const Paisagem = (()=>{
       return cv;
     }
     function paint(c,cx,cy,width,height,time){
-      const endX=Math.min(60,(cx+width)/UNIT),endY=Math.min(44,(cy+height)/UNIT);
+      const endX=Math.min(84,(cx+width)/UNIT),endY=Math.min(54,(cy+height)/UNIT);
       // Até no zoom distante o cache deve conter toda a área visível.
       const cols=Math.ceil(endX/SIDE)-Math.max(0,floor(cx/UNIT/SIDE));
       const rows=Math.ceil(endY/SIDE)-Math.max(0,floor(cy/UNIT/SIDE));

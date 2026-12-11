@@ -45,7 +45,7 @@ function instalarOficinas({GAMES, G15, current, body, shuffle, setLine, success,
   register('silabas','SÍLABAS','Junte os sons da palavra','brinquedo_bola',4,'Você juntou as sílabas!',({step,session,sample,answers})=>{
     if(!step)session.words=shuffle(wordBank).slice(0,4);
     const [a,b,icon]=session.words[step], word=a+b;
-    const parts=[a,b], missing=step<2?1:0;
+    const parts=[a,b], missing=step<1?1:0;
     const choices=shuffle([...new Set(wordBank.map(w=>w[missing]))].filter(w=>w!==parts[missing])).slice(0,step<2?1:2);
     choices.push(parts[missing]);
     const paint=done=>{
@@ -56,8 +56,8 @@ function instalarOficinas({GAMES, G15, current, body, shuffle, setLine, success,
     answers(choices.map(v=>[v,v]),parts[missing],'Olhe a dica. '+a+' + '+b,'Muito bem! '+word+'!',()=>paint(true));
   });
   register('contas','CONTINHAS','Junte e tire até cinco','maca',5,'Você contou direitinho!',({step,sample,answers})=>{
-    const minus=step===2 || step===4;
-    const [a,b]=shuffle([[[1,1],[1,2]],[[2,2],[3,1]],[[2,1],[3,2]],[[2,3],[4,1]],[[5,2],[4,3],[3,3]]][step])[0];
+    const minus=step===1||step===2||step===4;
+    const [a,b]=shuffle([[[1,1],[1,2]],[[3,2],[4,1],[5,2]],[[2,1],[3,2]],[[2,3],[4,1]],[[5,2],[4,3],[3,3]]][step])[0];
     const result=minus?a-b:a+b;
     const fruit=['maca','pera','banana','laranja','maca'][step];
     const icon=fruit;

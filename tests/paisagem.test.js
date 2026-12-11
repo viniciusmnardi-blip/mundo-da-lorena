@@ -37,11 +37,15 @@ test('geometria, âncoras e arquivos da vila correspondem às folhas de animaç�
   const meta={},hd=new Set(),src=vila.register(meta,hd);
   assert.equal(vila.residents.length,10);
   assert.equal(Object.keys(vila.keys).length,8);
-  assert.equal(vila.carts.length,5);
-  assert.equal(new Set(vila.carts.map(([,x,y])=>x+','+y)).size,5);
+  assert.equal(vila.carts.length,0);
+  assert.equal(Object.keys(vila.newDoors).length,9);
   for(const [key,file] of Object.entries(src)){
     const png=fs.readFileSync(path.join(base,file));
     const [w,h,fw,fh,ax,ay]=meta[key];
+    if(file.endsWith(".webp")){
+      assert.equal(png.toString("ascii",8,12),"WEBP");
+      assert.deepEqual([png.readUIntLE(24,3)+1,png.readUIntLE(27,3)+1],[w,h]);continue;
+    }
     assert.equal(png.readUInt32BE(16),w,file);
     assert.equal(png.readUInt32BE(20),h,file);
     assert.ok(hd.has(key));
