@@ -520,14 +520,14 @@ canvas#game,#tcan,.ditem canvas,.bcard canvas,.scard canvas,.opt canvas,.chars c
 </dialog>
 <dialog id="parents" aria-label="Área dos responsáveis"></dialog>
 <script src="js/rotina.js?v=16.2"></script>
-<script src="js/oficinas.js?v=18.1"></script>
-<script src="js/paisagem.js?v=18.1"></script>
-<script src="js/palacio.js?v=18.1"></script>
-<script src="js/ceu.js?v=18.1"></script>
-<script src="js/arte.js?v=18.1"></script>
-<script src="js/vila.js?v=18.1"></script>
-<script src="js/brincar.js?v=18.1"></script>
-<link rel="stylesheet" href="js/jogo.css?v=18.1">
+<script src="js/oficinas.js?v=19.0"></script>
+<script src="js/paisagem.js?v=19.0"></script>
+<script src="js/palacio.js?v=19.0"></script>
+<script src="js/ceu.js?v=19.0"></script>
+<script src="js/arte.js?v=19.0"></script>
+<script src="js/vila.js?v=19.0"></script>
+<script src="js/brincar.js?v=19.0"></script>
+<link rel="stylesheet" href="js/jogo.css?v=19.0">
 <script>
 (()=>{
 'use strict';
@@ -1587,7 +1587,7 @@ function hints17(t){
     for(const it of scene==='castle'?S.castleItems:S.garden){
       const x=it.gx+fw(it)/2,y=it.gy+.5;
       if(it.id==='cama')mark(x,y,47,4,'DORMIR',8);
-      if(it.id==='guardaroupa')mark(x,y,29,10,'ROUPAS',6);
+      if(Palacio.dressing(it.id))mark(x,y,29,10,'ROUPAS',6);
       if(Palacio.actions[it.id])mark(x,y,25,2,'JOGAR',3.6,()=>({tx:it.gx,ty:it.gy,run:()=>explain(Palacio.actions[it.id])}),1);
       if(SEATS[it.id])mark(x,y,it.id==='trono'?35:18,12,'SENTAR',3.8,null,1);
     }
@@ -1713,7 +1713,7 @@ function targetAt(wx,wy,gx,gy,btn){
     for(const it of curRoom().items){const I=ITEMS[it.id];if(!I||I.flat)continue;if(btn?occ(it,gx,gy):(wx>=it.gx*TS&&wx<(it.gx+fw(it))*TS&&wy>=(it.gy-fh(it)+1)*TS-14&&wy<it.gy*TS+16)){
       if(Palacio.actions[it.id])return{tx:it.gx,ty:it.gy,lbl:'JOGAR',run:()=>explain(Palacio.actions[it.id])};
       if(it.id==='cama')return{tx:it.gx,ty:it.gy,lbl:'DORMIR',run:()=>sleep()};
-      if(it.id==='guardaroupa')return{tx:it.gx,ty:it.gy,lbl:'ROUPAS',run:()=>openDress()};
+      if(Palacio.dressing(it.id))return{tx:it.gx,ty:it.gy,lbl:'ROUPAS',run:()=>openDress()};
       return{tx:it.gx,ty:it.gy,lbl:'OLHAR',run:()=>{setAct(6);jiggle('r'+it.gx+','+it.gy);SFX.pop();addParts(it.gx*TS+8,it.gy*TS-6,'✨',4);say(I.n.toLowerCase());}};}}
     return null;}
   for(const b of BUILD)if(gx===b.door[0]&&gy===b.door[1])return{door:b.door,lbl:'ENTRAR',run:b.act};
@@ -1980,12 +1980,12 @@ function openShopUI(id){if(id==='boutique')return openBoutique();const s=SHOPS[i
   else if(tab==='sementes'){for(const k in CROPS){const p=SEEDP[k];card(`<span class="semoji">${icon('s:'+k,CROPS[k][0])}</span><span class="sn">${CROPS[k][1]}</span><span class="sub">3 SEMENTES</span>`,p,S.bag['s:'+k]||0,()=>{bagAdd('s:'+k,3);S.seed=k;save();say(`Comprou sementes de ${CROPS[k][1].toLowerCase()}! Plante na terra da fazenda.`);});}}
   else{for(const k in SWEETS){const sw=SWEETS[k];card(`<span class="semoji">${icon('d:'+k,sw[0])}</span><span class="sn">${sw[1]}</span><span class="sub">${sw[4].toUpperCase()}</span>`,sw[2],S.bag['d:'+k]||0,()=>{bagAdd('d:'+k);say(`Comprou ${sw[1].toLowerCase()}! Coma pela mochila para ganhar o poder.`);});}}}
 function openBoutique(){const id='boutique';const BT=boutiqueTabs();const tab=BT.some(t=>t[0]===shopTab[id])?shopTab[id]:BT[0][0];shopTab[id]=tab;const L=look(),K=isKid(S.char);
-  showModal(shopHead(id)+`<div class="tabs wrap">${BT.map(t=>`<button data-t="${t[0]}" class="${t[0]===tab?'on':''}">${t[1]}</button>`).join('')}</div><div class="grid" id="sgrid"></div><div class="snote">${BT.length<BTABS.length?'✨ MAIS ROUPAS, PENTEADOS E COROAS CHEGANDO!':'👗 DEPOIS VISTA NO GUARDA-ROUPA OU EM ROUPAS'}</div>`,'shop');
+  showModal(shopHead(id)+`<div class="tabs wrap">${BT.map(t=>`<button data-t="${t[0]}" class="${t[0]===tab?'on':''}">${t[1]}</button>`).join('')}</div><div class="grid" id="sgrid"></div><div class="snote">${tab==='dressColor'&&S.char==='lorena'?'CORES DO VESTIDO DE LACINHOS':'TOQUE PARA VESTIR'}</div>`,'shop');
   mountKeeper(id);$('#modal').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{shopTab[id]=b.dataset.t;SFX.pop();openBoutique();});
-  const g=$('#sgrid');for(const[k,v,p,lab]of CLOTH){if(k!==tab)continue;const has=owns(k,v);const b=document.createElement('button');b.className='scard'+(!has&&S.stars<p?' no':'');
-    const pv=lookPreview(Object.assign({},L,{[k]:v}),K,k==='crown');pv.classList.add('cprev');b.appendChild(pv);
+  const g=$('#sgrid');for(const[k,v,p,lab]of (tab==="traje"?modelos19():CLOTH)){if(k!==tab)continue;const has=owns(k,v);const b=document.createElement('button');b.className='scard'+(!has&&S.stars<p?' no':'');
+    const pv=lookPreview(provar19(L,k,v),K,k==='crown');pv.classList.add('cprev');b.appendChild(pv);
     b.insertAdjacentHTML('beforeend',`<span class="sn">${lab||COLNAME[v]||v.toUpperCase()}</span>${has?'<span class="sp ok">✔ TEM</span>':`<span class="sp">⭐ ${p}</span>`}`);
-    b.onclick=()=>{if(has){L[k]=v;save();SFX.magic();say('Vestiu! Que linda!');openBoutique();return;}if(S.stars>=p){S.stars-=p;S.owned[k+':'+v]=true;L[k]=v;save();updateHUD();SFX.coin();SFX.magic();burst(40);say('Comprou e já vestiu! Ficou linda!');openBoutique();}else{SFX.no();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');say('Precisa de mais estrelas!');}};g.appendChild(b);}
+    b.onclick=()=>{if(has){vestir19(L,k,v);save();SFX.magic();say('Vestiu! Que linda!');openBoutique();return;}if(S.stars>=p){S.stars-=p;S.owned[k+':'+v]=true;vestir19(L,k,v);save();updateHUD();SFX.coin();SFX.magic();burst(40);say('Comprou e já vestiu! Ficou linda!');openBoutique();}else{SFX.no();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');say('Precisa de mais estrelas!');}};g.appendChild(b);}
   say('Escolha uma roupa nova!');}
 /* ===== atividades (minijogos indiretos) ===== */
 const GAMES={};
@@ -2218,11 +2218,11 @@ const DTABS={
 let dressTab='vestido',dressCan=null,dSpin=0;
 function swatchColor(key,v){if(key==='dressColor')return v==='arcoiris'?'conic-gradient(#ff6b6b,#ffa94d,#ffe066,#69db7c,#74c0fc,#b197fc,#ff6b6b)':v==='dourado'?'radial-gradient(circle at 35% 35%,#fff6b0,#e6a800)':DRESSC[v];if(key==='hairColor')return HAIRC[v];if(key==='shoes')return SHOEC[v];if(key==='skin')return SKIN[v];return '#fff';}
 function spriteCanvas(L,kid,head,id){const s=princessSprite(L,'down',0,kid);const y0=head?(kid?6:1):0,hh=head?15:s.h;const c=mk(s.w,hh);c.getContext('2d').drawImage(s,0,y0*AS,s.w*AS,hh*AS,0,0,s.w,hh);const k=head?3:2.6;c.style.width=s.w*k+'px';c.style.height=hh*k+'px';c.style.imageRendering='pixelated';c.className='spr';return c;}
-function openDress(){closeModal();if(decorOn)setDecor(false);stopFishing();const sc=$('#screen');sc.className='screen';
-  sc.innerHTML=`<div class="shead"><button class="xbtn ok" id="dx">✔</button><div class="gtitle">👗 ROUPAS</div><div class="chars" id="chars"></div></div><div class="dwrap"><div class="dprev" id="dprev"><canvas id="dcan"></canvas></div><div class="dpanel"><div class="dtabs" id="dtabs"></div><div class="dopts" id="dopts"></div></div></div>`;
+function openDress(){dressTab=S.char==='lorena'?'traje':'vestido';closeModal();if(decorOn)setDecor(false);stopFishing();const sc=$('#screen');sc.className='screen';
+  sc.innerHTML=`<div class="shead head19"><button class="xbtn ok" aria-label="Pronto" id="dx">✔</button><div class="gtitle">Roupas</div><div class="chars" id="chars"></div></div><div class="dwrap"><button class="dprev" aria-label="Girar" id="dprev"><canvas id="dcan"></canvas><span>↻ Girar</span></button><div class="dpanel"><div class="dtabs" id="dtabs"></div><div class="dopts" id="dopts"></div></div></div>`;
   $('#dx').onclick=()=>{closeScreen();SFX.ok();say('Que linda!');};dressCan=$('#dcan');$('#dprev').onclick=()=>{SFX.magic();dSpin=1.6;say(CHARS.find(c=>c.id===S.char).name.toLowerCase());};
   renderChars();renderDTabs();renderDOpts();say('Guarda-roupa! Escolha a roupa.');}
-function renderChars(){const el=$('#chars');if(!el)return;el.innerHTML='';for(const ch of CHARS){const b=document.createElement('button');b.className=ch.id===S.char?'on':'';b.appendChild(spriteCanvas(S.looks[ch.id],ch.kid,true,ch.id));b.onclick=()=>{S.char=ch.id;save();SFX.magic();dSpin=1.6;renderChars();renderDOpts();say(ch.name.toLowerCase());};el.appendChild(b);}}
+function renderChars(){const el=$('#chars');if(!el)return;el.innerHTML='';for(const ch of CHARS){const b=document.createElement('button');b.className=ch.id===S.char?'on':'';b.setAttribute('aria-label',ch.name);b.appendChild(spriteCanvas(S.looks[ch.id],ch.kid,true,ch.id));b.onclick=()=>{S.char=ch.id;dressTab=ch.id==='lorena'?'traje':'vestido';save();SFX.magic();dSpin=1.6;renderChars();renderDOpts();say(ch.name.toLowerCase());};el.appendChild(b);}}
 function renderDTabs(){const el=$('#dtabs');el.innerHTML='';for(const k in DTABS){const b=document.createElement('button');b.className=k===dressTab?'on':'';b.innerHTML=`${DTABS[k].i}<b>${DTABS[k].n}</b>`;b.onclick=()=>{dressTab=k;SFX.pop();renderDTabs();renderDOpts();say(DTABS[k].n.toLowerCase());};el.appendChild(b);}}
 function renderDOpts(){const el=$('#dopts');if(!el)return;el.innerHTML='';const L=look(),K=isKid(S.char);
   for(const[key,type]of DTABS[dressTab].parts){const row=document.createElement('div');row.className='orow';const opts=key==='skin'?[0,1,2,3,4]:CLOTH.filter(c=>c[0]===key).map(c=>c[1]);
@@ -2437,11 +2437,70 @@ const _setPix=setPix;setPix=function(){_setPix();let e=KP;if(KP%2){if(scene!=='s
 /* --- guarda-roupa e capa com a Lorena nova --- */
 function l2canvas(L,row,f,scale,crop,id){const sh=lorenaSheet(L,id);const c=document.createElement('canvas');const[cx,cy,cw,ch]=crop||[16,24,32,56];c.width=cw;c.height=ch;const x=c.getContext('2d');x.drawImage(sh,f*64+cx,row*80+cy,cw,ch,0,0,cw,ch);c.style.width=cw*scale+'px';c.style.height=ch*scale+'px';c.style.imageRendering='pixelated';c.className='spr';return c;}
 const _spriteCanvas=spriteCanvas;spriteCanvas=function(L,kid,head,id){if(CH2[id]&&charV2(id)&&L===S.looks[id]){return head?l2canvas(L,0,0,1.6,[18,26,28,26],id):l2canvas(L,0,0,1.4,null,id);}return _spriteCanvas(L,kid,head,id);};
-const L2TABS={vestido:[['dressColor','color']],cabelo:[['hairColor','color']]};
-const _renderDTabs=renderDTabs;renderDTabs=function(){if(!lorenaV2())return _renderDTabs();if(!L2TABS[dressTab])dressTab='vestido';const el=$('#dtabs');el.innerHTML='';
-  for(const k in L2TABS){const b=document.createElement('button');b.className=k===dressTab?'on':'';b.innerHTML=`${DTABS[k].i}<b>${k==='vestido'?'COR DO VESTIDO':'COR DO CABELO'}</b>`;b.onclick=()=>{dressTab=k;SFX.pop();renderDTabs();renderDOpts();say(k==='vestido'?'cor do vestido':'cor do cabelo');};el.appendChild(b);}
-  el.insertAdjacentHTML('beforeend','<div class="soon">✨ Mais roupas, penteados e coroas chegando!</div>');};
-const _renderDOpts=renderDOpts;renderDOpts=function(){if(!lorenaV2())return _renderDOpts();const save0=DTABS[dressTab].parts;DTABS[dressTab].parts=L2TABS[dressTab]||save0;try{_renderDOpts();}finally{DTABS[dressTab].parts=save0;}};
+const _renderDTabs=renderDTabs, _renderDOpts=renderDOpts;
+const tabLabels19={traje:'Roupas',vestido:'Lacinhos',cabelo:'Cabelo'};
+const tabs19=()=>S.char==='lorena'?['traje','vestido','cabelo']:['vestido','cabelo'];
+renderDTabs=function(){
+ if(!lorenaV2()){
+   if(!DTABS[dressTab])dressTab='vestido';
+   return _renderDTabs();
+ }
+ const tabs=tabs19(),el=$('#dtabs');
+ if(!tabs.includes(dressTab))dressTab=tabs[0];
+ el.innerHTML='';el.classList.add('tabs19');
+ for(const k of tabs){
+  const label=k==='vestido'&&S.char!=='lorena'?'Cores':tabLabels19[k];
+  const b=document.createElement('button');
+  b.className=k===dressTab?'on':'';b.setAttribute('aria-pressed',k===dressTab);
+  b.textContent=label;
+  b.onclick=()=>{
+    dressTab=k;SFX.pop();renderDTabs();renderDOpts();$('#dopts').scrollTop=0;
+    say(k==='vestido'&&S.char==='lorena'?'Escolha a cor do vestido de lacinhos.':label);
+  };
+  el.appendChild(b);
+ }
+};
+// Os conjuntos vêm com seus próprios acessórios. As cores da Boutique
+// continuam aplicadas ao vestido de lacinhos, mesmo depois de trocar de roupa.
+function vestir19(L,k,v){
+ L[k]=v;
+ if(k==='dressColor'&&S.char==='lorena')L.traje='lorena';
+}
+function provar19(L,k,v){const copy={...L};vestir19(copy,k,v);return copy}
+function modelos19(){
+ return Object.entries(Trajes19).map(([id,name])=>['traje',id,0,name]);
+}
+renderDOpts=function(){
+ if(!lorenaV2())return _renderDOpts();
+ const el=$('#dopts');if(!el)return;
+ const L=look(),k=dressTab==='traje'?'traje':dressTab==='vestido'?'dressColor':'hairColor';
+ const row=document.createElement('div');
+ const list=k==='traje'?modelos19():CLOTH.filter(o=>o[0]===k);
+ row.className='looks19';const y=el.scrollTop;el.innerHTML='';
+ for(const [,v,p,label] of list){
+   const has=k==='traje'||owns(k,v),name=label||COLNAME[v]||v;
+   const chosen=k==='traje'?trajeAtual(L)===v:L[k]===v&&(k!=='dressColor'||S.char!=='lorena'||trajeAtual(L)==='lorena');
+   const b=document.createElement('button');
+   b.className='look19'+(chosen?' on':'');b.setAttribute('aria-pressed',chosen);
+   b.setAttribute('aria-label',has?name:name+', na Boutique por '+p+' estrelas');
+   const sample=provar19(L,k,v);
+   const miniature=()=>lookPreview(sample,isKid(S.char),false);
+   const canvas=miniature();b.appendChild(canvas);
+   const sheet=folhas18[trajeAtual(sample)][3];
+   if(!sheet.naturalWidth)sheet.addEventListener('load',()=>{
+     if(b.isConnected)canvas.replaceWith(miniature());
+   },{once:true});
+   const text=document.createElement('span');text.textContent=name;b.appendChild(text);
+   if(!has){const lock=document.createElement('small');lock.textContent='★ '+p;b.appendChild(lock)}
+   b.onclick=()=>{
+    if(!has){SFX.no();say('Essa cor está na Boutique da vila.');return}
+    vestir19(L,k,v);save();SFX.magic();dSpin=1.6;renderChars();renderDOpts();
+    say(k==='traje'?name:k==='hairColor'?'Cabelo '+name.toLowerCase():'Vestido '+name.toLowerCase());
+   };
+   row.appendChild(b);
+ }
+ el.appendChild(row);el.scrollTop=y;
+};
 const _renderChars=renderChars;renderChars=function(){_renderChars();const st=$('#dtabs');if(st)renderDTabs();};
 const _drawDressPreview=drawDressPreview;drawDressPreview=function(){const sh=charV2()&&lorenaSheet(look());if(!sh)return _drawDressPreview();const c=dressCan;if(!c||!c.isConnected){dressCan=null;return;}
   const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;if(c.width!==Math.round(w*DPR)||c.height!==Math.round(h*DPR)){c.width=Math.round(w*DPR);c.height=Math.round(h*DPR);}
@@ -2672,6 +2731,11 @@ roomBgPx=function(key,w,h,wl,fl,castle){if(ROOMC[key])return ROOMC[key];
   Vila.floor(c,cv.width,cv.height,fi,seed);
   for(let x=0;x<w;x++){const v=x===0?2:x===w-1?3:hsh(x+seed,3)%2;c.drawImage(W,v*32,0,32,64,x*32,0,32,64);}
   c.fillStyle='rgba(60,30,40,.18)';c.fillRect(0,64,w*32,3);
+  if(folhas18.detalhes[3].naturalWidth){
+    const id=castle?key.slice(1).replace(/[0-9_]+$/,''):key.slice(1);
+    Palacio.finishRoom(c,id,w*16,stamp);
+    return ROOMC[key]=cv;
+  }
   const J=art('interior/janela_cortina'),Q=art('interior/quadros_variados'),QC=art('interior/quadro_coroa');
   const pic=(X)=>{if(J)c.drawImage(J,0,0,64,64,X*2-14,0,64,64);};
   if(castle){pic(30);pic(w*16-50);const room=key.slice(1).replace(/[0-9_]+$/,'');const mid=w*16;
@@ -2831,7 +2895,7 @@ const _drawChar11=drawChar;
 drawChar=function(c,L,kid,id,fx,fy,dir,flip,walk,t,lift,carry){if(id!=='lorena'||!lorenaV3()||L!==look())return _drawChar11.apply(this,arguments);
   const k=.25;lift=lift||0;
   if(P.pose){const p=P.pose;const sway=p.sway?Math.sin(t*2.2)*(p.sway===1?1.5:p.sway):0;const[row,f]=l3pose(t,false,null,0);
-    if(p.k==='lie'){c.save();if(p.it)bedTransform(c,p.it);l3draw(c,L,row,f,p.x,p.y+3,k,false,0,false);c.restore();return;}
+    if(p.k==='lie'){c.save();if(p.it)bedTransform(c,p.it);l3draw(c,{...L,traje:'pijama'},row,f,p.x,p.y+3,k,false,0,false);c.restore();return;}
     const r=p.it?.rot||0,dx=r===1?2:r===3?-2:0;
     l3draw(c,L,row,f,p.x+sway+dx,p.y+8+Math.sin(t*2)*.3,k,r===3,0,false);
     if(r===2&&p.it.id in assento18){
@@ -2853,13 +2917,13 @@ const _lineP11=lineP;lineP=function(c,x1,y1,x2,y2,col){if(FISH&&lorenaV3()&&!P.p
 
 /* --- guarda-roupa, capa e miniaturas --- */
 const _spriteCanvas11=spriteCanvas;spriteCanvas=function(L,kid,head,id){if(id!=='lorena'||!lorenaV3()||L!==S.looks.lorena)return _spriteCanvas11(L,kid,head,id);
-  const fr=l3frame(L,0,0);const[cx,cy,cw,ch]=head?[36,52,56,52]:[30,50,68,108];const c=document.createElement('canvas');c.width=cw;c.height=ch;c.getContext('2d').drawImage(fr,cx,cy,cw,ch,0,0,cw,ch);
+  const fr=l3frame(L,0,0);const[cx,cy,cw,ch]=head?[32,50,64,54]:[20,44,88,108];const c=document.createElement('canvas');c.width=cw;c.height=ch;c.getContext('2d').drawImage(fr,cx,cy,cw,ch,0,0,cw,ch);
   const sc=head?.8:.7;c.style.width=cw*sc+'px';c.style.height=ch*sc+'px';c.style.imageRendering='pixelated';c.className='spr';return c;};
 const _drawDressPreview11=drawDressPreview;drawDressPreview=function(){if(!lorenaV3())return _drawDressPreview11();const c=dressCan;if(!c||!c.isConnected){dressCan=null;return;}
   const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;if(c.width!==Math.round(w*DPR)||c.height!==Math.round(h*DPR)){c.width=Math.round(w*DPR);c.height=Math.round(h*DPR);}
   const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.imageSmoothingEnabled=false;
   let row=0,f=Math.floor(TT*5)%8,flip=false;if(dSpin>0){dSpin-=1/60;const q=Math.floor((1.6-dSpin)*2.5)%4;row=[3,5,4,5][q];flip=q===3;f=Math.floor(TT*14)%12;}
-  const q=Math.max(1,Math.floor(Math.min(c.width*.55/56,c.height*.62/96)));l3draw(x,look(),row,f,Math.round(c.width/2),Math.round(c.height*.86),q,flip,0,true);
+  const q=Math.min(c.width*.78/80,c.height*.73/102);l3draw(x,look(),row,f,Math.round(c.width/2),Math.round(c.height*.86),q,flip,0,true);
   for(let i=0;i<5;i++){const a=TT*.8+i*1.3;star5(x,c.width/2+Math.cos(a)*c.width*.36,c.height*.45+Math.sin(a*1.3)*c.height*.3,(3+Math.sin(TT*4+i)*1.5)*DPR,'rgba(255,211,77,.9)');}};
 const _drawTitle11=drawTitle;drawTitle=function(){if(!lorenaV3())return _drawTitle11();
   const L0=S.looks[S.char];const kp=princessSprite;princessSprite=(L,d,f,k)=>{const s=kp(L,d,f,k);if(L!==L0)return s;const key=s.w+'x'+s.h;const e=TBLANK[key]||(TBLANK[key]=mk(s.w,s.h));e.foot=s.foot;return e;};
@@ -2960,9 +3024,10 @@ updateCam=function(){
 /* placa do castelo: o nome cabe dentro da moldura */
 {const bc=BUILD.find(b=>b.id==='castelo');if(bc){bc.mw=32;bc.fs=7.4;}}
 
-/* boutique: enquanto só existem as cores nas folhas novas, vende só o que aparece na personagem */
-function boutiqueTabs(){return charV2()?BTABS.filter(t=>t[0]==='dressColor'||t[0]==='hairColor'):BTABS;}
-function lookPreview(L2,K,head){if(S.char==='lorena'&&lorenaV3()){const fr=l3frame(L2,0,0);const c=document.createElement('canvas');c.width=68;c.height=108;c.getContext('2d').drawImage(fr,30,50,68,108,0,0,68,108);c.className='spr';c.style.imageRendering='pixelated';return c;}
+function boutiqueTabs(){
+ if(S.char==='lorena'&&lorenaV3())return [['traje','ROUPAS'],['dressColor','LACINHOS'],['hairColor','CABELO']];
+ return charV2()?BTABS.filter(t=>t[0]==='dressColor'||t[0]==='hairColor'):BTABS;}
+function lookPreview(L2,K,head){if(S.char==='lorena'&&lorenaV3()){const fr=l3frame(L2,0,0);const c=document.createElement('canvas');c.width=88;c.height=108;c.getContext('2d').drawImage(fr,20,44,88,108,0,0,88,108);c.className='spr';c.style.imageRendering='pixelated';return c;}
   if(charV2())return l2canvas(L2,0,0,1.4,null,S.char);return spriteCanvas(L2,K,head);}
 /* cartões das lojas: todos os móveis no mesmo tamanho visual */
 function itemCanvasFit(id,box){const c=itemCanvas(id),s=itemSprite(id);const k=Math.min(box/s.w,box/s.h,3);c.style.width=Math.round(s.w*k)+'px';c.style.height=Math.round(s.h*k)+'px';return c;}
@@ -3073,7 +3138,10 @@ ITEMS.cama.h=3;
   }
   S.v17=1;save();
 })();
+const from18=!!S.palace18;
 Palacio.furnish(S,ITEMS,occ);
+Palacio.decorate(S,ITEMS,occ,from18);
+if(!folhas18.detalhes[3].naturalWidth)folhas18.detalhes[3].onload=()=>{for(const key in ROOMC)delete ROOMC[key]};
 // Móveis de jogos salvos antes de haver arcos não podem bloquear uma passagem nova.
 if(!S.passagens18){
  S.passagens18=true;
@@ -3306,7 +3374,7 @@ function restScene(c,t,wake) {
   drawA(c,bed,0,0,bx,by);
   const ready=folhas18.lorena[3].naturalWidth||V3.corpo&&V3.cabelo&&V3.roupa&&V3.sombra;
   const draw=(row,f,x,y,flip=false,shadow=true)=>{
-    if(ready)l3draw(c,S.looks.lorena,row,f,Math.round(x*4)/4,Math.round(y*4)/4,.25,flip,0,shadow);
+    if(ready)l3draw(c,{...S.looks.lorena,traje:'pijama'},row,f,Math.round(x*4)/4,Math.round(y*4)/4,.25,flip,0,shadow);
   };
   if(wake!==null||t>=4.9){
     const row=wake!==null?17:t<5.65?15:16;

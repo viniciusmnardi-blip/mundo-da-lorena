@@ -21,7 +21,7 @@ Depois acesse http://localhost:8000. No celular, toque no destino para andar. No
 - `assets/v3/` — artes da etapa 3 em 2× (64 px por tile)
 - `assets/ui/`, `assets/atividades/` — botões e ícones dos minijogos
 
-## Versão 16
+## Versão 1.9
 
 [Jogar no navegador](https://viniciusmnardi-blip.github.io/mundo-da-lorena/)
 
@@ -41,6 +41,12 @@ Em **Menu → Jogos → Aprender brincando**, há quatro novas atividades. As te
 - **Meu jardim** convida a regar, esperar a flor abrir e só depois colher.
 
 Toque nas instruções das oficinas para ouvi-las de novo. Em Ajustes, a música, os sons e a voz têm controles separados. A narração depende de uma voz disponível em português. O arranjo de Ciranda de nuvens fica mais leve durante as atividades e à noite.
+
+### Guarda-roupa e decoração
+
+Em **Menu → Roupas**, escolha a Lorena e toque em um dos sete modelos. Toque na prévia para girar. Os vestidos de princesa das Rosas, da Lua e do Mar, o vestido de conchas, a jardineira e o pijama são gratuitos. A aba **Lacinhos** mantém as cores do vestido original. Durante o sono, a Lorena veste o pijama e ao acordar volta à roupa escolhida.
+
+Cada traje em `assets/v6/` tem 25 poses, no mesmo formato da Lorena de `assets/v5/`. A penteadeira também abre o guarda-roupa. Experimente o telescópio na biblioteca, o teatrinho na brinquedoteca e o porta-joias no salão do trono. Se algum móvel novo não couber na decoração existente, ele fica em **Decorar**. As lojas ganharam enfeites de parede e tapetes temáticos.
 
 ### O novo castelo e a vila da versão 1.8
 
@@ -66,7 +72,7 @@ O contador FPS nos ajustes mostra os quadros exibidos por segundo na vila e nos 
 
 ### APK Android para teste
 
-A versão 1.8 de teste usa o identificador `br.lorena.mundo.v18` para funcionar ao lado da 1.7. Cada aplicativo mantém seus próprios dados, incluindo progresso e rotina de sono.
+A versão 1.9 de teste usa o identificador `br.lorena.mundo.v19` para funcionar ao lado da 1.8. Cada aplicativo mantém seus próprios dados, incluindo progresso e rotina de sono.
 
 Em [Android de teste](https://github.com/viniciusmnardi-blip/mundo-da-lorena/actions/workflows/android.yml), abra uma execução concluída e baixe o artefato. A execução manual também instala o pacote em um emulador Android 15 sem rede e verifica a entrada no jogo. O aplicativo requer Android 8 ou superior e um WebView atualizado. A voz brasileira deve estar instalada para uso offline.
 

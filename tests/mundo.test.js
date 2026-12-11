@@ -9,6 +9,9 @@ class Elem{
     this.height=100;this.width=200;this.isConnected=true;
     this.open=false;this.hidden=false;
   }
+  set innerHTML(s){this.children=[];this.html=s}
+  get innerHTML(){return this.html||""}
+  insertAdjacentHTML(){}
   cloneNode(){return new Elem()}
   appendChild(el){this.children.push(el);return el}
   append(...els){this.children.push(...els)}
@@ -30,7 +33,7 @@ context.window=context;
 const read=n=>fs.readFileSync(n,'utf8');
 vm.createContext(context);
 for(const f of ['js/brincar.js','js/arte.js','js/palacio.js','js/ceu.js','js/vila.js','js/paisagem.js','js/oficinas.js','js/rotina.js','index.html']){
-  const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={S,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,ANIMALS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,musStep15,clearControls};routine=Rotina.mount({'):read(f);
+  const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={S,ITEMS,openDress,drawDressPreview,openBoutique,modelos19,vestir19,provar19,trajeAtual,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,ANIMALS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,musStep15,clearControls};routine=Rotina.mount({'):read(f);
   vm.runInContext(code,context,{filename:f});
 }
 const {test,__lorena:game}=context;
@@ -102,4 +105,65 @@ suite('O clima volta ao sol antes de outro evento e não se repete em seguida',(
  assert.equal(sky.update(49).event,'sol');
  assert.equal(sky.update(299).event,'sol');
  assert.equal(sky.update(1).event,'petalas');
+});
+
+suite('O guarda-roupa veste sete modelos e mantém os acessórios, as estrelas e a cor antiga',()=>{
+ const L=S.looks.lorena,old={...L},stars=S.stars;
+ S.char='lorena';L.dressColor='rosa';
+ test.openDress();
+ const looks=test.modelos19();
+ assert.equal(looks.length,7);
+ const frames=new Set();
+ for(const [i,[key,id,price]] of looks.entries()){
+   assert.equal(price,0);
+   ids['#dopts'].children[0].children[i].onclick();
+   assert.equal(test.trajeAtual(L),id);
+   assert.equal(S.stars,stars);
+   assert.equal(L.dressColor,'rosa');
+   const sheet=test.folhas18[id];
+   const buf=fs.readFileSync(sheet[3].src);
+   assert.equal(buf.toString('ascii',8,12),'WEBP');
+   assert.equal(buf.toString('ascii',12,16),'VP8X');
+   assert.equal(buf.readUIntLE(24,3)+1,5*112);
+   assert.equal(buf.readUIntLE(27,3)+1,5*108);
+   for(let p=0;p<25;p++)frames.add(test.lorena18(L,p+100,0));
+   test.drawDressPreview();
+ }
+ assert.equal(frames.size,175);
+ assert.equal(test.provar19(L,'dressColor','branco').traje,'lorena');
+ assert.equal(L.traje,'pijama');
+ ids['#dtabs'].children[1].onclick();ids['#dopts'].children[0].children[1].onclick();
+ assert.equal(test.trajeAtual(L),'lorena');
+ assert.equal(test.trajeAtual({traje:'inexistente'}),'lorena');
+ test.closeScreen();test.openBoutique();ids['#sgrid'].children[2].onclick();
+ assert.equal(L.traje,'lua');assert.equal(S.stars,stars);
+ S.looks.lorena=old;
+});
+suite('Mobília e tapetes extras têm acesso, atividades válidas e espaço livre nas passagens',()=>{
+ move('castle',18,8);
+ const p=test.Palacio;
+ for(const [id,d] of Object.entries(p.details)){
+  const it=S.castleItems.find(o=>o.id===id);
+  assert.ok(it,id);
+  if(d.game)assert.ok(test.GAMES[d.game],d.game);
+  for(let x=it.gx;x<it.gx+d.w;x++)for(let y=it.gy;y>it.gy-test.ITEMS[id].h;y--){
+   assert.equal(p.reserved(x,y),false,id);
+   assert.equal(blocked(x,y),!d.rug,id);
+  }
+  if(!d.rug){
+    assert.ok(findPath(18,8,(x,y)=>Math.abs(x-it.gx)+Math.abs(y-it.gy)===1),id);
+    const action=targetAt(it.gx*16+8,it.gy*16+8,it.gx,it.gy,true);
+    assert.equal(action?.lbl,id==='penteadeira'?'ROUPAS':'JOGAR',id);
+  }
+ }
+});
+suite('A ampliação de uma casa salva mantém móveis e caixas e é aplicada uma única vez',()=>{
+ const s={castleItems:[{id:'cadeira',gx:9,gy:5}],boxes:[{scope:'casa',gx:1,gy:19}],inv:{},palace18:true};
+ test.Palacio.decorate(s,test.ITEMS,test.occ,true);
+ assert.equal(s.castleItems[0].id,'cadeira');
+ assert.equal(s.inv.penteadeira,1);
+ assert.equal(s.inv.telescopio,1);
+ const before=JSON.stringify(s);
+ test.Palacio.decorate(s,test.ITEMS,test.occ,true);
+ assert.equal(JSON.stringify(s),before);
 });

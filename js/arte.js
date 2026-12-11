@@ -1,12 +1,22 @@
+// O nome da folha é o identificador salvo. O vestido original mantém a tintura comprada.
+const Trajes19 = {
+  lorena:'Lacinhos', rosas:'Princesa das Rosas', lua:'Princesa da Lua',
+  mar:'Princesa do Mar', conchas:'Conchinhas', jardineira:'Jardineira', pijama:'Pijama'
+};
+function trajeAtual(look) {
+  return Object.hasOwn(Trajes19,look?.traje) ? look.traje : 'lorena';
+}
 function criarArte18({state,RP,shadowE,hexHsl,rgb2hsl,hsl2rgb,itemSprite,running,fw,fh,ih,iw}){
 /* Uma textura por família, recortes em pixels inteiros e apoio sempre nos pés. */
 const folhas18={
  lorena:[5,112,108],amigos:[6,112,116],bichos:[4,112,104],assentos:[4,160,160],
  casas:[3,296,320],moveis:[5,144,144],natureza:[4,208,224],icones:[5,96,96]
 };
+const extras = new Set([...Object.keys(Trajes19).slice(1),'detalhes']);
+for(const k of extras)folhas18[k]=k==='detalhes'?[5,160,160]:[5,112,108];
 const recortes18=new Map();
 for(const [nome,folha] of Object.entries(folhas18)){
- const img=new Image();folha.push(img);img.src='assets/v5/'+nome+'.webp';
+ const img=new Image();folha.push(img);img.src=(extras.has(nome)?'assets/v6/':'assets/v5/')+nome+'.webp';
 }
 function atlasFrame(name,i,w,h){
  const [cols,sw,sh,img]=folhas18[name];
@@ -55,14 +65,16 @@ function brilho18(c,x,y,k,t){
  if(b>.1){c.fillStyle='#fffccd';c.fillRect(x+12,y+1,1,4);c.fillRect(x+10.5,y+2.5,4,1)}
  return true;
 }
-// As roupas usam o mesmo matiz em todas as poses, preservando a luz e os bordados.
+// As poses têm os mesmos pontos de apoio. O traje temporário não altera a roupa salva.
 const roupas18=new Map();
 function lorena18(L,row,f){
  const {DEFLOOK,DRESSC,HAIRC}=state();
  const i=row>=100?row-100:row>=15&&row<=17?24:row===0&&f===5?19:
   row===4?[10,11,10,12][f%4]:row===5?[5,6,5,7][f%4]:row===3?[0,2,0,3][f%4]:row===1?10:row===2?5:0;
- const src=atlasFrame('lorena',i);if(!src)return null;
- const d=L?.dressColor,h=L?.hairColor,key=[d,h,i].join('|');
+ const selected=trajeAtual(L);
+ const sheet=folhas18[selected][3].naturalWidth?selected:'lorena';
+ const src=atlasFrame(sheet,i);if(!src)return null;
+ const d=sheet==='lorena'?L?.dressColor:null,h=L?.hairColor,key=[sheet,d,h,i].join('|');
  if(roupas18.has(key))return roupas18.get(key);
  const el=document.createElement('canvas');el.width=128;el.height=160;
  const c=el.getContext('2d');c.drawImage(src,8,44);
@@ -73,15 +85,15 @@ function lorena18(L,row,f){
   for(let z=0;z<p.length;z+=4){
    if(p[z+3]<10)continue;
    const [a,s,l]=rgb2hsl(p[z],p[z+1],p[z+2]),y=z>>9;
-   const cloth=(a>323||a<6)&&s>.28&&l<.84;
-   const target=cloth?dress:a>8&&a<46&&l<.56&&y<119?hair:null;
+   const cloth=sheet==='lorena'&&(a>323||a<6)&&s>.28&&l<.84;
+   const target=cloth?dress:a>8&&a<39&&s<.8&&l<.56&&y<((i>=20&&i<=22)?127:112)?hair:null;
    if(!target||l<.12)continue;
    const hue=cloth&&d==='arcoiris'?y*7:target[0];
    p.set(hsl2rgb(hue,Math.min(1,target[1]*(.48+s)),Math.max(.09,Math.min(.94,target[2]*.8+(l-(cloth?.32:.23))*.96))),z);
   }
   c.putImageData(pix,0,0);
  }
- if(roupas18.size>=180)roupas18.clear();
+ if(roupas18.size>=210)roupas18.delete(roupas18.keys().next().value);
  roupas18.set(key,el);return el;
 }
 function pose18(t,walk,carry,lift){
@@ -106,6 +118,8 @@ function mobilia18(id,rot=0){
   const size={cadeira:22,trono:38,sofa:35,poltrona:23}[id];
   return atlasFrame('assentos',assento18[id]*4+rot,size,size);
  }
+ const piece=Palacio.details[id];
+ if(piece)return atlasFrame('detalhes',piece.frame,piece.size,piece.size);
  const i=Palacio.furnishings.findIndex(a=>a[0]===id);
  if(i<0)return null;
  const size=[31,32,32,32,36,34,26,20,25,18,34,26,24,37,21,31,32,18,32,27,35,31,31,16,38][i];
@@ -124,7 +138,10 @@ function drawFurniture18(c,id,tx,ty,t,wig,placed){
  if(!f)return false;
  const n=placed?fw(placed):iw(id),x=(tx+n/2)*16+(wig?Math.sin(t*40)*wig:0),y=(ty+1)*16-1;
  c.save();
- if(id==='cama'||ITEMS[id]?.flat){
+ if(Palacio.details[id]?.rug){
+  c.translate(x,y+1-fh(placed)*8);c.rotate(-r*Math.PI/2);
+  c.drawImage(f,-f.w/2,-f.h/2,f.w,f.h);
+ }else if(id==='cama'||ITEMS[id]?.flat){
   bedTransform(c,placed);
   if(id==='cama')shadowE(c,x,y,16,2,.15);
   c.drawImage(f,x-f.w/2,y-f.h,f.w,f.h);

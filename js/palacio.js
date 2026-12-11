@@ -30,6 +30,141 @@ const Palacio=(()=>{
     ['poltrona','POLTRONA',1]
   ];
   const actions=Object.fromEntries(furnishings.filter(a=>a[3]).map(([k,,,game])=>[k,game]));
+  // ID, nome, largura no chão, tamanho da ilustração, atividade por toque.
+  const details=Object.fromEntries([
+    ['penteadeira','PENTEADEIRA',2,33],
+    ['joias','PORTA-JOIAS',1,21,'sequencia'],
+    ['fruteiraReal','FRUTEIRA',2,31,'frutas'],
+    ['lavadora','LAVADORA',1,23,'guardar'],
+    ['telescopio','TELESCÓPIO',1,26,'estrelas'],
+    ['cavalinho','CAVALINHO',2,28,'bichos'],
+    ['teatrinho','TEATRINHO',2,32,'silabas'],
+    ['ninho','CASINHA DE PÁSSAROS',1,29,'bichos'],
+    ['piquenique','PIQUENIQUE',1,19,'contas'],
+    ['cestaPiscina','CESTA DE PRAIA',1,19,'bolhas'],
+    ['coroaReal','TAPETE REAL',3,47],
+    ['lunar','TAPETE DA LUA',3,46],
+    ['paleta','TAPETE DE TINTAS',3,44],
+    ['madreperola','TAPETE DE CONCHA',2,32],
+    ['folhinha','TAPETE DE FOLHA',2,32]
+  ].map(([id,n,w,size,game],i)=>[id,{n,w,size,game,frame:i+10,rug:i>=10}]));
+  const dressing=id=>id==='guardaroupa'||id==='penteadeira';
+  function decorate(S,items,occ,from18){
+    for(const [id,o] of Object.entries(details)){
+      items[id]={n:o.n,w:o.w,h:o.rug?o.w:1,b:o.rug?0:1,flat:o.rug,s:'casa',p:o.rug?2:3};
+      if(o.game)actions[id]=o.game;
+    }
+    if(S.decor19)return;
+    // Não deslocar objetos nem cobrir passagens ou caixas de quem já jogava.
+    const grant=id=>S.inv[id]=(S.inv[id]||0)+1;
+    const places=[
+      ['penteadeira',9,5],['joias',15,3],['joias',22,3],
+      ['coroaReal',14,7],['coroaReal',21,7],
+      ['fruteiraReal',27,5],['folhinha',35,5],
+      ['lavadora',49,6],['madreperola',46,6],
+      ['telescopio',1,19],['lunar',4,18],
+      ['cavalinho',14,20],['teatrinho',22,17],['paleta',18,19],
+      ['ninho',36,16],['piquenique',29,19],['folhinha',30,20],
+      ['cestaPiscina',49,18],['madreperola',40,20]
+    ];
+    for(const [id,gx,gy] of places){
+      const {w,h,flat}=items[id];
+      let open=true;
+      for(let x=gx;x<gx+w;x++)for(let y=gy;y>gy-h;y--){
+        if(reserved(x,y)||S.castleItems.some(o=>occ(o,x,y))||
+           S.boxes.some(b=>b.scope==='casa'&&b.gx===x&&b.gy===y))open=false;
+        // Numa casa salva, não fechar um vão entre outros móveis.
+        if(!flat&&from18&&S.castleItems.some(o=>items[o.id]?.b&&
+          (occ(o,x-1,y)||occ(o,x+1,y)||occ(o,x,y-1)||occ(o,x,y+1))))open=false;
+      }
+      if(open)S.castleItems.push({id,gx,gy,rot:0});
+      else grant(id);
+    }
+    for(const id of ['madreperola','coroaReal','paleta','lunar','folhinha'])grant(id);
+    S.decor19=true;
+  }
+
+  // Os enfeites fixos são compostos junto com a textura do ambiente.
+  const walls={
+    quarto:[7,0,8,1,8,0,7],trono:[8,0,2,0,8],cozinha:[7,3,0,9,1],
+    banho:[8,0,4,0,7],biblioteca:[7,8,5,8,7],brinquedos:[8,0,6,0,8],
+    boutique:[7,8,2,8,0],moveis:[1,8,0,7,8],floricultura:[7,7,0,7,7],
+    doceria:[9,8,1,8,9],pomar:[7,0,3,0,7],bombons:[9,0,2,0,9],
+    estufa:[7,4,0,4,7],sucos:[3,7,0,7,3],gelato:[9,4,6,4,9],
+    venda:[3,8,1,8,3],cogumelo:[7,8,5,8,7],arvore:[0,7,6,7,0],
+    conservatorio:[8,5,2,5,8],casinha:[7,4,6,5,7],escola:[5,0,1,0,5],galinheiro:[7,3,1,3,7]
+  };
+  const runners={boutique:20,moveis:24,floricultura:24,doceria:23,estufa:24,
+    bombons:20,pomar:24,sucos:22,gelato:23,casinha:22,escola:21,conservatorio:21,
+    venda:20,cogumelo:21,arvore:24,galinheiro:24};
+  function finishRoom(c,id,width,stamp){
+    const wall=walls[id];
+    if(!wall)return;
+    c.save();c.scale(2,2);
+    // Boiserie com filetes de luz e sombra junto ao rodapé.
+    c.fillStyle='#73374738';c.fillRect(0,31,width,2);
+    c.fillStyle='#fffbcb9c';c.fillRect(0,30,width,.7);
+    const sizes=[27,15,23,19,17,19,19,16,13,20];
+    const xs=id==='trono'?[16,58,96,134,176]:null;
+    wall.forEach((frame,i)=>{
+      const x=xs?xs[i]:16+(width-32)*i/(wall.length-1),s=sizes[frame];
+      if(frame===8||frame===2){
+        const light=c.createRadialGradient(x,12,1,x,12,16);
+        light.addColorStop(0,'#fff1a2bb');light.addColorStop(1,'#ffdd8c00');
+        c.fillStyle=light;c.fillRect(x-16,0,32,30);
+      }
+      stamp(c,'detalhes',frame,Math.round(x),frame===0?29:frame===7||frame===2||frame===6?3+s:15+s/2,s,s,i>=wall.length/2);
+    });
+    if(runners[id])stamp(c,'detalhes',runners[id],width/2,103,53,41);
+    c.restore();
+  }
+  function garden(c,stamp,t){
+    // Margem de tábuas ao redor do deque, trilho de ladrilhos e escada de piscina.
+    c.save();
+    c.beginPath();c.ellipse(712,263.2,84,54,0,0,Math.PI*2);c.clip();
+    for(let i=0;i<22;i++){
+      const x=626+i*8;
+      c.fillStyle=i%2?'#dca371':'#edbb89';c.fillRect(x,208,8,110);
+      c.fillStyle='#ffe1ac';c.fillRect(x,208,1,110);
+      c.fillStyle='#b77a63';c.fillRect(x+7.25,208,.75,110);
+      for(let j=0;j<4;j++)c.fillRect(x,209+j*31+(i%2)*16,8,.65);
+    }
+    c.restore();
+    for(const [x,y] of [[434,322],[461,221],[590,219],[573,323],[796,324]]){
+      stamp(c,'moveis',22,x,y,19,19);
+    }
+    // Guirlanda de luz entre as árvores do quintal, sem cobrir os corredores.
+    for(const [x1,x2] of [[432,487],[487,546],[546,613],[613,686],[740,788]]){
+      const base=180;
+      for(let x=x1;x<x2;x++){
+        const y=base+Math.round(7*Math.sin((x-x1)/(x2-x1)*Math.PI));
+        c.fillStyle='#84674a';c.fillRect(x,y,1,1.25);
+        if((x-x1)%8===4){
+          c.fillStyle='#fff3b4';c.fillRect(x-1,y+1,2.5,3);
+          c.fillStyle='#fffce8';c.fillRect(x-.5,y+1,1.5,1.5);
+          c.fillStyle='rgba(255,241,142,'+(.2+.14*Math.sin(t*2.2+x))+')';
+          c.fillRect(x-2,y,4.5,5);
+        }
+      }
+    }
+  }
+  function water(c,t){
+    for(const x of [756,767]){
+      c.fillStyle='#688599';c.fillRect(x,219,3,22);
+      c.fillStyle='#f9ffff';c.fillRect(x+.5,219,1,20);
+      c.fillStyle='#bdedff';c.fillRect(x-1,218,4,2);
+    }
+    for(const y of [226,231,236]){
+      c.fillStyle='#699bac';c.fillRect(758,y,10,2.5);
+      c.fillStyle='#d8ffff';c.fillRect(758,y,10,1);
+    }
+    for(let i=0;i<8;i++){
+      const u=(t*.38+i*.127)%1;
+      c.strokeStyle='rgba(241,255,255,'+(1-u)*.9+')';
+      c.lineWidth=.6;c.beginPath();
+      c.ellipse(668+Math.sin(i*6.9)*9,275-u*24,1+u*1.5,1+u*1.5,0,0,7);c.stroke();
+    }
+  }
   const initial=[
     ['geladeira',26,2],['fogao',29,2],['pia',32,2],['louceiro',34,2],['bancada',35,8],
     ['banheira',40,3],['lavabo',43,2],['toalhas',46,2],['vaso',49,3],['cesto',48,7],['planta',40,8],['tapeteazul',43,5],
@@ -93,6 +228,7 @@ const Palacio=(()=>{
     }
     for(let j=0;j<11;j++)pill(X+86+j*15,Y+91+Math.sin(j*.6)*5,14,10,4,j%2?'#f1d5aa':'#ffe5bf');
     for(let j=0;j<7;j++)pill(X+86,Y+11+j*12,14,10,4,'#ffe0b8');
+    garden(c,stamp,t);
     const cx=44.5*16,cy=16.45*16;
     for(const [d,col]of [[9,'#78aa70'],[7,'#b67763'],[6,'#fff2cb'],[2,'#ddaa8a'],[1,'#59acad'],[0,'#9df4ed'],[-4,'#66dbe5'],[-9,'#47bcd6']]){
       line(cx,cy,70+d,41+d,col);
@@ -105,6 +241,7 @@ const Palacio=(()=>{
         rect(xx,cy+v,4+i%5,.6,i%2?'#baffff':'#77e6f3');rect(xx+1,cy+v-.5,2,.5,'#ebfffd');
       }
     }
+    water(c,t);
     stamp(c,'moveis',23,cx+22+Math.sin(t)*3,cy+7+Math.sin(t*2)*1.3,19,19);
     for(const k of [421,479,536,608,781])stamp(c,'natureza',3,k+9,194,34,44);
     for(const x of [12,25,38])for(const y of x===38?[0]:[0,11]){
@@ -123,6 +260,6 @@ const Palacio=(()=>{
       stamp(c,'natureza',14,u+16,205,43,42);
     }
   }
-  return {rooms,index,room,wall,reserved,inWater,furnish,furnishings,actions,draw};
+  return {details,dressing,decorate,finishRoom,rooms,index,room,wall,reserved,inWater,furnish,furnishings,actions,draw};
 })();
 if(typeof module!=='undefined')module.exports=Palacio;
