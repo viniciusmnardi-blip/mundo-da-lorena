@@ -34,3 +34,6 @@ jobs:
           path: build/Mundo-da-Lorena-teste.apk
           if-no-files-found: error
           retention-days: 14
+      - name: Abrir sem rede no Android 15
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[emulador]')
+        run: bash android/teste.sh

@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Teste em emulador descartável do GitHub, sem alterar aparelhos conectados.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+test "${GITHUB_ACTIONS:-}" = true
+export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+export ANDROID_SERIAL=emulator-5572
+image='system-images;android-35;google_apis;x86_64'
+if [ ! -w /dev/kvm ]; then
+  sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+fi
+sdkmanager "$image" "emulator" >/dev/null
+echo no | avdmanager create avd -n testeLorena -k "$image" --device pixel_5 --force
+adb start-server
+emulator -avd testeLorena -port 5572 -no-window -no-audio -no-boot-anim -no-snapshot -camera-back none -gpu swiftshader_indirect > "$RUNNER_TEMP/lorena-emulator.log" 2>&1 &
+pid=$!
+trap 'kill "$pid" 2>/dev/null || true' EXIT
+for i in {1..100}; do
+  if ! kill -0 "$pid"; then tail -25 "$RUNNER_TEMP/lorena-emulator.log"; exit 1; fi
+  if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; then break; fi
+  sleep 3
+done
+adb shell wm dismiss-keyguard
+adb shell svc wifi disable
+adb shell svc data disable
+adb install build/Mundo-da-Lorena-teste.apk
+adb shell am start -W -n br.lorena.mundo/.MainActivity
+python3 - <<'PY'
+import re,subprocess as sp,time,xml.etree.ElementTree as ET
+def adb(*args):
+    return sp.check_output(['adb','shell',*args],timeout=30,text=True).strip()
+def find(text,click=False):
+    for attempt in range(5):
+        time.sleep(3)
+        adb('uiautomator','dump','/sdcard/lorena.xml')
+        try:
+            root=ET.fromstring(adb('cat','/sdcard/lorena.xml'))
+        except (ET.ParseError, sp.CalledProcessError):
+            continue
+        labels=[]
+        for node in root.iter('node'):
+            label=node.get('text') or node.get('content-desc') or ''
+            if label: labels.append(label[:60])
+            if text.casefold() not in label.casefold() or node.get('package')!='br.lorena.mundo': continue
+            print('OK',text,node.get('bounds'))
+            if click:
+                x,y,r,b=map(int,re.findall(r'\d+',node.get('bounds')))
+                adb('input','tap',str((x+r)//2),str((y+b)//2))
+            return
+        print('Rótulos visíveis',labels[:18])
+    raise SystemExit('Controle ausente: '+text)
+find('JOGAR',True)
+# Pode haver boas-vindas na primeira partida. A atividade principal já está desenhada.
+find('Menu')
+print('Jogo iniciado sem rede.')
+PY
