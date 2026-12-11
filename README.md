@@ -44,7 +44,7 @@ Toque nas instruções das oficinas para ouvi-las de novo. Em Ajustes, a música
 
 ### O novo castelo e a vila da versão 1.8
 
-Caminhe em direção à porta ou toque na fachada. Para sair, desça pelo capacho. No castelo, a saída fica no salão do trono. Os corredores conectam os oito ambientes. A barra de cômodos no topo também funciona como atalho.
+Caminhe em direção à porta ou toque na fachada. Para sair, desça pelo capacho. No castelo, a saída fica no salão do trono. Os corredores conectam os oito ambientes. Toque no nome do cômodo no alto para ir direto a outro ambiente ou sair.
 
 Em telas de toque, arraste o controle até a borda para correr. Em **Menu → Ajustes → Controle na tela**, ative ou esconda o controle. No teclado, use as setas ou WASD, Shift para correr, E para interagir, espaço para pular e Q para pegar ou soltar.
 

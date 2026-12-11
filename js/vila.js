@@ -81,18 +81,20 @@ const Vila = (()=>{
     if(roofs.has(name))return roofs.get(name);
     const el=document.createElement('canvas'),c=el.getContext('2d');
     el.width=w;el.height=h;
-    const p=roofColors[name]||(['bombons','floricultura','doceria','pomar'].includes(name)?roofColors.boutique:
+    const p=roofColors[name]||(['bombons','floricultura','doceria'].includes(name)?roofColors.boutique:
       name==='venda'?roofColors.moveis:name==='conservatorio'?roofColors.gelato:name==='arvore'?roofColors.escola:
       ['#67334b','#a34644','#ce5740','#eb7754','#ffb56b']);
     const unit=w/320;
     c.scale(unit,unit);
     const rect=(x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(x,y,w,h)};
     // Águas com telhas intercaladas, cumeeira e a linha de sombra sob o beiral.
-    const rise=name==='casinha'?103:name==='estufa'?75:60;
+    const rise=name==='casinha'?108:name==='escola'?74:name==='estufa'?94:56;
+    const hip=['pomar','bombons','gelato','estufa','sucos','floricultura','doceria','boutique'].includes(name);
     for(let j=0;j<2;j++){
       c.save();c.translate(160,8);if(j)c.scale(-1,1);
       for(let x=0;x<141;x+=2){
-        const y=Math.round(x*rise/141),top=y+Math.floor(x*.08);
+        const u=x/141;
+        const top=Math.round((hip?(1-Math.sqrt(1-u*u))*rise:u*rise)+x*.08);
         rect(x,top-3,2,180,p[0]);rect(x,top,2,178,p[2-j]);rect(x,top,2,3,p[4-j]);
         for(let r=0;r<11;r++){
           const a=top+5+r*13,col=Math.floor((x+(r%2)*9)/18);
@@ -105,22 +107,15 @@ const Vila = (()=>{
       }
       c.restore();
     }
-    rect(154,3,13,144,p[0]);
-    for(let y=6;y<138;y+=12){
+    if(!hip)rect(154,3,13,144,p[0]);
+    for(let y=6;!hip&&y<138;y+=12){
       rect(155,y,11,10,p[3]);rect(157,y,4,10,p[4]);rect(163,y,3,9,p[1]);
-    }
-    if(!['estufa','arvore','cogumelo'].includes(name)){
-      rect(86,7,29,48,p[0]);rect(89,8,23,44,'#e38f68');rect(105,8,7,44,'#ac5749');
-      for(let i=0;i<4;i++){
-        rect(89,13+i*10,23,2,'#ffcb92');rect(94+(i%2)*8,15+i*10,2,8,'#b56454');
-      }
-      rect(82,1,37,14,p[0]);rect(85,3,31,8,'#d67c61');rect(85,3,30,3,'#ffdfab');
     }
     roofs.set(name,el);return el;
   }
   function volume(c,b,s,x,y){
-    if(b.id==='castelo'||!b._v9)return;
-    const d=s.w*(b.id==='estufa'?.12:b.id==='casinha'?.28:.21);
+    if(['castelo','cogumelo','arvore'].includes(b.id)||!b._v9)return;
+    const d=s.w*(b.id==='estufa'?.085:b.id==='casinha'?.24:.168);
     c.save();
     c.fillStyle='#5b344636';c.beginPath();c.moveTo(x+s.w*.76,y+s.h*.22-d);
     c.lineTo(x+s.w+4,b.base-12);c.lineTo(x+s.w+8,b.base+3);

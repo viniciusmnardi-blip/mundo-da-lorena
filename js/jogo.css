@@ -1,8 +1,6 @@
 /* Castelo e controles no celular */
 .icon18{display:inline-block;background:url(../assets/v5/icones.webp) no-repeat;background-size:500% 500%;width:39px;height:39px;flex:none;image-rendering:pixelated}
 .mclose .icon18{width:100%;height:100%}
-#roomTabs{max-width:min(70vw,825px);overflow-x:auto;overscroll-behavior:contain;touch-action:pan-x;scrollbar-width:thin;position:relative}
-#roomTabs button{flex-shrink:0;touch-action:pan-x}
 #joy{width:clamp(98px,26vmin,145px);height:clamp(98px,26vmin,145px);opacity:.85}
 #joy.fast{filter:drop-shadow(0 0 4px #fff08c);opacity:1}
 #knob{width:44%;height:44%;margin:-22% 0 0 -22%}
@@ -18,9 +16,6 @@
 .piece18 .cbtn{font-size:14px;padding:7px 10px;min-height:46px}
 #direction{font-size:13px;font-weight:bold;color:#7a3a52}
 @media(max-width:650px){
- #roomTabs{max-width:52vw;gap:3px;padding:3px}
- #roomTabs button{font-size:21px;padding:1px 4px}
- #roomTabs button b{font-size:9px}
  .mapbtn{font-size:9px;border-width:1px;padding:3px}
  .mapbtn span{font-size:18px}
  #controls #abtns{transform:scale(.78);transform-origin:bottom right}
@@ -61,4 +56,37 @@
  .intro18 .cena18{width:48vh}
  .intro18 .cfg,.brief18{margin:6px auto}
  .intro18 .mtitle{margin-bottom:6px}
+}
+
+#roomTabs{border:none;padding:0;box-shadow:0 3px 0 #824f46}
+#roomTabs #rooms18{min-height:42px;display:flex;flex-direction:row;gap:6px;border-color:#99594d;background:#fff4dc;color:#774048;font-size:clamp(12px,3vmin,17px);font-weight:900}
+#rooms18 span{font-size:21px}
+#modal .choose18{width:min(94vw,625px);overflow-x:hidden}
+#modal .rooms18{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.rooms18 button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;padding:6px 2px;border:3px solid #ebc696;border-radius:16px;background:white;color:#723449;font-weight:900;font-size:clamp(12px,2.4vmin,16px)}
+.rooms18 button span{font-size:clamp(23px,7vmin,39px)}
+.rooms18 button.on{background:#ffd1e6;border-color:#ed92af}
+.choose18 .cfg{margin-top:12px}
+.choose18 .cfg .cbtn,.intro18 .cfg .cbtn{height:46px;font-size:17px}
+#modal .intro18,#modal .piece18,#modal .mbox:has(#mapw){overflow-x:hidden}
+#modal .mbox:has(#mapw){padding:3px 7px;max-width:98vw}
+.mapwrap canvas{width:min(79vw,550px,102vh)}
+#modal .games15 .g15all{display:block}
+#modal .games15 .g15{grid-template-columns:repeat(auto-fit,minmax(min(125px,34vw),1fr))}
+#modal .games15 .gnm{font-size:clamp(13px,2.25vmin,17px)}
+#modal .games15 .gsecw{margin-bottom:16px}
+#modal .games15 .gcard{min-height:0;box-shadow:0 3px #e6c18f}
+.g15 .gcard .cena18{width:100%;max-width:172px}
+@media(max-width:565px){
+ #modal .rooms18{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #roomTabs #rooms18{font-size:11px;padding:3px 6px}
+ #modal .games15 .g15{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-height:530px){
+ .mapbtn{font-size:10px;padding:2px 4px;border-width:2px}
+ .mapbtn span{font-size:16px}
+ #modal .mbox:has(#mapw) .mtitle{font-size:19px;margin:0 0 6px}
+ #modal .games15 .g15{grid-template-columns:repeat(auto-fit,minmax(106px,1fr));gap:8px}
+ #modal .games15 .gcard{padding:5px 6px}
+ #modal .games15 .gnm{font-size:13px}
 }
