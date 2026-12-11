@@ -465,7 +465,7 @@ canvas#game,#tcan,.ditem canvas,.bcard canvas,.scard canvas,.opt canvas,.chars c
 
 /* ===== fim v15 css ===== */
 </style>
-<link rel="stylesheet" href="estilo.css?v=16">
+<link rel="stylesheet" href="estilo.css?v=16.1">
 </head>
 <body>
 <canvas id="game"></canvas>
@@ -512,7 +512,7 @@ canvas#game,#tcan,.ditem canvas,.bcard canvas,.scard canvas,.opt canvas,.chars c
   <div class="return"></div><button>🔒 Responsáveis</button>
 </dialog>
 <dialog id="parents" aria-label="Área dos responsáveis"></dialog>
-<script src="js/rotina.js?v=16"></script>
+<script src="js/rotina.js?v=16.1"></script>
 <script src="js/oficinas.js?v=16"></script>
 <script>
 (()=>{
@@ -1104,7 +1104,15 @@ function stopMusic(){clearInterval(musicT);musicT=null;}
 let ptVoice=null;
 function pickVoice(){try{const vs=speechSynthesis.getVoices();ptVoice=vs.find(v=>/pt[-_]BR/i.test(v.lang))||vs.find(v=>/^pt/i.test(v.lang))||null;}catch(e){}}
 if('speechSynthesis' in window){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice;}catch(e){}}
-function say(text){if(routine?.paused||document.hidden||!S.voice||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';if(ptVoice)u.voice=ptVoice;u.rate=.92;u.pitch=1.15;speechSynthesis.speak(u);}catch(e){}}
+function stopVoice(){
+  window.LorenaVoz?.cancel();
+  window.speechSynthesis?.cancel();
+}
+function say(text){
+  if(routine?.paused||document.hidden||!S.voice)return;
+  if(window.LorenaVoz){window.LorenaVoz.say(String(text));return;}
+  if(!('speechSynthesis' in window))return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';if(ptVoice)u.voice=ptVoice;u.rate=.92;u.pitch=1.15;speechSynthesis.speak(u);}catch(e){}}
 
 
 SFX.jump=()=>{tone(400,.08,'square',.05);tone(700,.12,'square',.05,.06);};
@@ -1466,7 +1474,8 @@ function loop(now){
     frameStart=now;frames=0;
     if(dressCan){TT+=dt;drawDressPreview();}
   }
-  if(fpsBox.hidden===!!(visible&&S.fps))fpsBox.hidden=!(visible&&S.fps);
+  const showMeter=visible&&!!S.fps;
+  if(fpsBox.hidden===showMeter)fpsBox.hidden=!showMeter;
   if(dirtyFx||confetti.length){renderFx(dt);dirtyFx=confetti.length>0;}
 }
 
@@ -1677,7 +1686,7 @@ function openConfig(){showModal(`<div class="mtitle">AJUSTES</div><div class="cf
   };
   $('#voice').onclick=()=>{
     S.voice=!S.voice;save();document.body.classList.toggle('voice',S.voice);
-    if(!S.voice)window.speechSynthesis?.cancel();else say('Oi, Lorena!');
+    if(!S.voice)stopVoice();else say('Oi, Lorena!');
     openConfig();
   };
   $('#cMusic').onclick=()=>{ac();S.music=!S.music;save();if(S.music)startMusic();else stopMusic();openConfig();};
@@ -1728,10 +1737,10 @@ let G2=null;
 function openGame(id){closeModal();if(decorOn)setDecor(false);stopFishing();const def=GAMES[id];const sc=$('#screen');sc.className='screen';
   sc.innerHTML=`<div class="shead"><button class="xbtn" id="gx" aria-label="Sair do jogo"><img src="${UIP('fechar')}" alt=""></button><div class="gtitle">${AI(def.icon,'ti')} ${def.name}</div><div class="prog" id="prog"></div></div><div class="gbody g-${id}" id="gbody"></div>`;
   $('#gx').onclick=()=>{closeScreen();SFX.pop();};G2={id,round:0,total:def.rounds,earned:0,lock:false,used:[]};renderProg();def.next();}
-function closeScreen(){const sc=$('#screen');sc.classList.add('hidden');sc.innerHTML='';G2=null;dressCan=null;try{speechSynthesis.cancel();}catch(e){}}
+function closeScreen(){const sc=$('#screen');sc.classList.add('hidden');sc.innerHTML='';G2=null;dressCan=null;stopVoice();}
 function renderProg(){const p=$('#prog');if(!p||!G2)return;let h='';for(let i=0;i<G2.total;i++)h+=`<span class="${i<G2.round?'on':''}">⭐</span>`;p.innerHTML=h;}
 const body=()=>$('#gbody');
-function goodRound(msg,el){if(!G2||G2.lock||routine?.paused)return;G2.lock=true;SFX.ok();G2.round++;G2.earned++;S.stars++;save();renderProg();if(el){const r=el.getBoundingClientRect();flyStar(r.left+r.width/2,r.top);setTimeout(updateHUD,800);}else updateHUD();if(msg)say(msg);
+function goodRound(msg,el){if(!G2||G2.lock)return;G2.lock=true;SFX.ok();G2.round++;G2.earned++;S.stars++;save();renderProg();if(el){const r=el.getBoundingClientRect();flyStar(r.left+r.width/2,r.top);setTimeout(updateHUD,800);}else updateHUD();if(msg)say(msg);
   const round=G2;setTimeout(()=>{if(G2!==round)return;G2.lock=false;if(G2.round>=G2.total)finishGame();else GAMES[G2.id].next();},2400);}
 function badTry(el,msg){SFX.no();if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');}say(msg||pick(['Tente de novo!','Quase! Tente outra vez.']));}
 function finishGame(){const bonus=2;S.stars+=bonus;S.done=S.done||{};S.done[G2.id]=todayKey();const def=GAMES[G2.id];const extra=def.reward?def.reward():'';save();const tot=G2.earned+bonus;burst(50);SFX.win();
@@ -2171,6 +2180,7 @@ function speakWords(words,onWord,onEnd,rate){const text=words.join(' ');const st
   let done=false,timers=[];const finish=()=>{if(done)return;done=true;timers.forEach(clearTimeout);PSPEAK.talking=false;onWord(-1);onEnd&&onEnd();};
   const timed=()=>{let acc=0;words.forEach((w,i)=>{timers.push(setTimeout(()=>{if(!done)onWord(i);},acc*1000));acc+=.28+.07*w.replace(/[^\wÀ-ú]/g,'').length+(/[.!?,]$/.test(w)?.25:0);});timers.push(setTimeout(finish,acc*1000+150));};
   PSPEAK.talking=true;
+  if(window.LorenaVoz){say(text.toLowerCase());timed();return finish;}
   if(routine?.paused||document.hidden||!S.voice||!('speechSynthesis' in window)){timed();return finish;}
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.toLowerCase());u.lang='pt-BR';if(ptVoice)u.voice=ptVoice;u.rate=rate||.85;u.pitch=1.15;let gotB=false;
     u.onboundary=e=>{if(e.name&&e.name!=='word')return;gotB=true;let i=0;for(let j=0;j<starts.length;j++)if(starts[j]<=e.charIndex)i=j;onWord(i);};
@@ -2966,7 +2976,7 @@ function clearControls(){
 }
 function quiet(){
   stopMusic();
-  if('speechSynthesis' in window)speechSynthesis.cancel();
+  stopVoice();
   if(AC?.state==='running')AC.suspend().catch(()=>{});
 }
 function continueAudio(){

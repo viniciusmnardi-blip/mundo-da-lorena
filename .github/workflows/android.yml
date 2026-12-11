@@ -1,0 +1,36 @@
+name: Android de teste
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'assets/**'
+      - 'js/**'
+      - 'estilo.css'
+      - 'index.html'
+      - '.github/workflows/android.yml'
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Testes do jogo
+        run: node --test
+      - name: Empacotar e verificar o APK
+        run: |
+          if [ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" ]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35"
+          fi
+          bash android/build.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Mundo-da-Lorena-teste
+          path: build/Mundo-da-Lorena-teste.apk
+          if-no-files-found: error
+          retention-days: 14

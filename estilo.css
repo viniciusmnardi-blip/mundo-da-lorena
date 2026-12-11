@@ -63,3 +63,15 @@
 }
 @media(max-height:560px) and (max-width:740px){.g15all{grid-template-columns:1fr}}
 @media(max-height:380px){.workshop .sample{border:0}.workshop .clue{font-size:13px}.workshop .say .sl-t{font-size:12px}}
+.mbox.games15{overflow-x:hidden}
+@media(max-width:520px){
+  .shead{gap:6px}
+  .shead .gtitle{gap:4px;font-size:clamp(15px,4.75vw,20px);min-width:0;overflow-wrap:anywhere}
+  .shead .gtitle img.ti{width:8vw;height:8vw}
+  .shead .prog{font-size:clamp(13px,4.5vw,18px);letter-spacing:0}
+  .shead .xbtn{width:46px;height:46px}
+}
+@media(max-width:359px){
+  .shead .gtitle img.ti{display:none}
+  .workshop .choices small{font-size:10.5px}
+}
