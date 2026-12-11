@@ -54,6 +54,7 @@ const Rotina = (() => {
       frame(start);
     }
     function sync() {
+      if (locked && !night.open) night.showModal();
       if (sleeping(settings)) {
         if (!locked || preview) showNight(false);
         night.querySelector('.return').textContent = 'Acorda às ' + settings.wake;
@@ -144,7 +145,14 @@ const Rotina = (() => {
         finally {submit.disabled = false;}
       };
     }
+    // Alguns navegadores fecham diálogos abertos ao iniciar sem um evento cancelável.
+    window.addEventListener('keydown', e => {
+      if (locked && !panel.open && e.key === 'Escape') e.preventDefault();
+    }, true);
     night.oncancel = e => e.preventDefault();
+    night.onclose = () => {
+      if (locked && !night.open) night.showModal();
+    };
     panel.oncancel = e => { e.preventDefault(); hidePanel(); };
     night.querySelector('button').onclick = () => {
       if (preview) wakeAt ??= performance.now();

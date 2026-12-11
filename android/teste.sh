@@ -5,14 +5,23 @@ cd "$(dirname "$0")/.."
 test "${GITHUB_ACTIONS:-}" = true
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
 export ANDROID_SERIAL=emulator-5572
+export ANDROID_USER_HOME="$HOME/.android"
+export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+mkdir -p "$ANDROID_AVD_HOME"
 image='system-images;android-35;google_apis;x86_64'
 if [ ! -w /dev/kvm ]; then
   sudo setfacl -m "u:$(id -un):rw" /dev/kvm
 fi
 sdkmanager "$image" "emulator" >/dev/null
 echo no | avdmanager create avd -n testeLorena -k "$image" --device pixel_5 --force
+if [ ! -f "$ANDROID_AVD_HOME/testeLorena.ini" ]; then
+  ini="$(find "$HOME" -name testeLorena.ini -type f -print -quit)"
+  test -n "$ini" || { avdmanager list avd; exit 1; }
+  ANDROID_AVD_HOME="$(dirname "$ini")"
+fi
+emulator -list-avds
 adb start-server
-emulator -avd testeLorena -port 5572 -no-window -no-audio -no-boot-anim -no-snapshot -camera-back none -gpu swiftshader_indirect > "$RUNNER_TEMP/lorena-emulator.log" 2>&1 &
+emulator -avd testeLorena -port 5572 -no-window -no-audio -no-boot-anim -no-snapshot -camera-back none -gpu swiftshader > "$RUNNER_TEMP/lorena-emulator.log" 2>&1 &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
 for i in {1..100}; do
