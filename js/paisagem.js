@@ -1,0 +1,258 @@
+/* Paisagem contínua. Uma coordenada no mundo sempre dá o mesmo pixel,
+   independentemente da câmera, do zoom ou do bloco usado pelo cache. */
+const Paisagem = (()=>{
+  const TILE=64, SIDE=6, SIZE=TILE*SIDE, UNIT=16;
+  const clamp=x=>Math.min(1,Math.max(0,x));
+  const ink=s=>{const n=parseInt(s,16);return (0xff000000|n>>16|(n&0xff00)|((n&255)<<16))>>>0};
+  const colors=s=>s.split(' ').map(ink);
+  function seed(x,y){
+    let h=Math.imul(x,0x1f1f1f1f)^Math.imul(y,0x4d5a2d39);
+    h=Math.imul(h^(h>>>15),0x45d9f3b);
+    return (h^(h>>>14))>>>0;
+  }
+  const rand=(x,y)=>(seed(x,y)&65535)/65535;
+  const mix=(a,b,t)=>a+(b-a)*t;
+  const smooth=x=>x*x*(3-2*x);
+  function noise(x,y){
+    const i=Math.floor(x),j=Math.floor(y),u=smooth(x-i),v=smooth(y-j);
+    return mix(mix(rand(i,j),rand(i+1,j),u),mix(rand(i,j+1),rand(i+1,j+1),u),v);
+  }
+  const edges=[
+    [3,16,57,18,.6],[28,14,30,31.3,.4],[17,17,19,29,.51],[8,13,9,17,.35],
+    [16,11,17,17,.35],[44,18,46,31,.54],[45,25,53,26,.38]
+  ];
+  const plaza=[22,11.8,35,16,.6],village=[40,10.85,58,19,.64];
+  function box(x,y,b){
+    const u=Math.max(b[0]-x,x-b[2])+b[4],v=Math.max(b[1]-y,y-b[3])+b[4];
+    return (u>0&&v>0?Math.sqrt(u*u+v*v):Math.max(u,v))-b[4];
+  }
+  function union(a,b,r){
+    const h=Math.max(0,r-Math.abs(a-b));
+    return Math.min(a,b)-h*h/(4*r);
+  }
+  function lake(x,y){
+    const u=(x-31)/10.5,v=(y-36)/5.2;
+    const r=Math.sqrt(u*u+v*v);
+    return (r-1)*r/Math.max(.0001,Math.sqrt(u*u/110.25+v*v/27.04))-(r===0?5.2:0);
+  }
+  function water(x,y){
+    return union(lake(x,y),Math.max(Math.abs(x-38)-1, y-34),.95);
+  }
+  function route(x,y){
+    let d=10;
+    for(let i=0;i<edges.length;i++)d=union(d,box(x,y,edges[i]),.56);
+    return d;
+  }
+  // Bordas de pedra, trilhas de terra e margem são campos distintos.
+  function fields(x,y){
+    const fall=(noise(x*2.9+81,y*3.3)-.5)*.09+(noise(x*9,y*10)-.5)*.044;
+    const ebb=Math.sin(x*3+y)*.042+Math.sin(y*3.4-x*1.4)*.035;
+    return [water(x,y)+ebb+fall*.38,lake(x,y)-1.12+.15*Math.sin(x*1.8-y)+fall,
+      route(x,y)+fall,box(x,y,plaza),box(x,y,village),
+      noise(x*.75,y*.75)*.44+noise(x*2.3,y*2.3)*.35+noise(x*6,y*6)*.21,
+      noise(x*2+y*1.3,y*4-x*.43)];
+  }
+  const grass=colors('78b577 86c077 94c872 9dcf76 a8d677 b1da7c bde388 c9e98c');
+  const trail=colors('c38b60 db9d6c e9ad77 edb77d f1bf83 f7c78a fad194 ffdca6');
+  const beach=colors('ca895c e2a16c efb67a f6c584 fbd093 ffda9f ffe1ae ffe9bf');
+  const lagoon=colors('2577ae 2889bb 309cc6 3db0ce 4cc0d4 66d3da 82deda a1e6d9 bcecd6 d6f4dc fffbe0');
+  const turf=colors('528755 69a459 7cb855 9dcf5f c2e67e dcef95');
+  const shore=colors('8e6361 b58161 d6a16d facb8f dbb37c 74bfba b4e5cb edfcde');
+  const masonry=[
+    colors('ac6374 b9707e c77b89 d58490 dd9099 e5989b eca3a6 eca9a7 f4b4ac ffcdbc ffded1'),
+    colors('928292 a3919a b29fa0 bda9a4 c7b2a7 d3bda9 ddc7b1 e4cdb7 e8d4c0 f3dfc7 f9ebd1')
+  ];
+  const floor=(n)=>Math.floor(n);
+  const limit=(n,m)=>n<0?0:n>m?m:n;
+  function paver(x,y,d,type,n){
+    const palette=masonry[type],border=d>-.27;
+    // A continuous stretcher bond, including bricks crossing chunk boundaries.
+    const h=type?17:15,w=type?26:34;
+    const j=floor(y/h);
+    const xx=x+(j%2)*floor(w/2)+(type?(seed(j,7)%6):0);
+    const i=floor(xx/w),id=seed(i,j);
+    const u=xx%w,v=y%h,s=Math.min(u,w-1-u),t=Math.min(v,h-1-v);
+    if(d>-.04)return palette[0];
+    if(d>-.082)return palette[10];
+    if(d>-.113)return palette[8];
+    if(d>-.229)return palette[5+(floor((x+y)/13)%2)];
+    if(border)return palette[1];
+    const rr=type?5:3,corner=Math.max(rr-s,0)**2+Math.max(rr-t,0)**2;
+    if(corner>rr*rr||s===0||t===0)return palette[type?1:2];
+    if(v===1||u===1&&v<h-3)return palette[9];
+    if(v===h-2||u===w-2)return palette[type?2:1];
+    const base=4+(id%3)+(n>.71?1:n<.28?-1:0);
+    return palette[base+((v===2&&u<8+id%14)?2:v===h-3?-1:0)];
+  }
+  function landscapePixel(x,y,sea,sand,path,pink,stone,cloud,glint){
+    const fine=seed(x>>1,y>>1), jitter=((fine%11)-5)*.0022;
+    const level=limit(floor(cloud*7)+(fine%9===0?1:0),7);
+    const coast=sea+jitter;
+    if(coast<0){
+      const depth=-coast;
+      if(depth<.035)return shore[4];
+      if(depth<.087)return shore[5];
+      if(depth<.134&&glint<.82)return shore[7];
+      if(depth<.23&&glint<.46)return shore[6];
+      const z=8-Math.min(7.7,Math.sqrt(depth)*4.1)+(glint-.5)*2+(cloud-.5)*1.3;
+      return lagoon[limit(floor(z),8)];
+    }
+    const sandHere=sand<0;
+    const bank=coast+Math.min(.04,jitter*2);
+    if(bank<.042)return shore[0];
+    if(bank<.083)return shore[1];
+    if(bank<.134)return shore[sandHere?2:1];
+    if(bank<.163)return shore[3];
+    if(!sandHere && bank<.245)return turf[bank<.19?0:1];
+    if(pink<0)return paver(x,y,pink,0,cloud);
+    if(stone<0)return paver(x,y,stone,1,cloud);
+    const way=path+jitter;
+    if(way<0){
+      if(!sandHere&&Math.min(pink,stone)>.06&&way>-.049)return trail[way>-.02?0:1];
+      return trail[limit(2+floor(level*.59)+(fine%83===0?1:0),7)];
+    }
+    if(sandHere){
+      if(sand>-.04)return beach[1];
+      if(coast<.28+glint*.12)return beach[2];
+      if(coast<.36+glint*.15)return beach[3];
+      return beach[3+floor(level*.55)];
+    }
+    const edge=Math.min(way,sand,pink,stone);
+    if(edge<.048+jitter)return turf[edge<.024?1:2];
+    if(edge<.078&&fine%4!==0)return turf[4];
+    return grass[level];
+  }
+  // Sample slow-changing fields at 1/8 of a tile, then interpolate within
+  // each group. Pixel coordinates and grain are always in world space.
+  function raster(x0,y0,width,height){
+    const out=new Uint32Array(width*height);
+    const stride=8, values=new Float64Array(7);
+    const row=y=>Array.from({length:Math.ceil(width/stride)+1},(_,i)=>fields((x0+i*stride)/TILE,y/TILE));
+    let first=row(y0);
+    for(let y=0;y<height;y+=stride){
+      const next=row(y0+y+stride);
+      for(let x=0;x<width;x+=stride){
+        const i=x/stride, a=first[i],b=first[i+1],c=next[i],d=next[i+1];
+        for(let j=0;j<stride&&j+y<height;j++){
+          const v=(j+.5)/stride;
+          for(let k=0;k<stride&&k+x<width;k++){
+            const u=(k+.5)/stride;
+            for(let q=0;q<7;q++)values[q]=mix(mix(a[q],b[q],u),mix(c[q],d[q],u),v);
+            out[(y+j)*width+x+k]=landscapePixel(x0+x+k,y0+y+j,values[0],values[1],values[2],values[3],values[4],values[5],values[6]);
+          }
+        }
+      }
+      first=next;
+    }
+    detail(out,x0,y0,width,height);
+    return out;
+  }
+  const petals=colors('fffbe3 f9a9bb fde183 ece0ff');
+  const pebbles=colors('ae7858 c08b64 cd915c dc9f6d e6b77e ffe0a3');
+  function detail(data,x0,y0,w,h){
+    const dot=(x,y,col)=>{
+      if(x>=x0&&x<x0+w&&y>=y0&&y<y0+h)data[(y-y0)*w+x-x0]=col;
+    };
+    // Probe beyond each border so strokes crossing the cache edge continue.
+    for(let j=floor(y0/11)-1;j<=floor((y0+h)/11)+1;j++)
+      for(let i=floor(x0/13)-1;i<=floor((x0+w)/13)+1;i++){
+        const id=seed(i+47,j-31),x=i*13+id%13,y=j*11+(id>>8&255)%11;
+        const X=x/TILE,Y=y/TILE;
+        const waterline=water(X,Y);
+        if(waterline<.19)continue;
+        const d=route(X,Y),sand=lake(X,Y)<1.12;
+        if(box(X,Y,plaza)<.04||box(X,Y,village)<.04)continue;
+        if(sand||d<0){
+          if(id%9>2)continue;
+          const k=id%3,r=id%6===0?3:1;
+          for(let a=-r;a<=r;a++){
+            dot(x+a,y+1,pebbles[k+1]);dot(x+a,y,pebbles[4]);
+          }
+          dot(x,y-1,pebbles[5]);dot(x+4,y-2,pebbles[3]);
+          continue;
+        }
+        if(id%7===0)continue;
+        const tall=(id%4===0?2:0);
+        for(let a=0;a<3;a++){
+          const m=x+(a-1)*3,n=y+((id>>a)&1),len=2+((id>>(a+2))&1)+tall;
+          for(let k=0;k<len;k++){
+            const offset=m+Math.floor((a-1)*k*.52);
+            dot(offset,n-k,turf[k?2:1]);dot(offset-1,n-k,turf[k===len-1?5:4]);
+          }
+        }
+        if(id%47===0){
+          for(const [a,b] of [[0,-2],[0,2],[2,0],[-2,0]]){
+            for(let u=0;u<2;u++)for(let v=0;v<2;v++)dot(x+a+u,y-5+b+v,petals[(id>>5)&3]);
+          }
+          dot(x,y-5,petals[2]);dot(x+1,y-5,petals[2]);
+        }
+      }
+  }
+  function create(){
+    const cache=new Map();
+    let limit=32;
+    function chunk(i,j){
+      const k=i+32*j;
+      if(cache.has(k)){
+        const cv=cache.get(k);cache.delete(k);cache.set(k,cv);return cv;
+      }
+      const cv=document.createElement('canvas');cv.width=cv.height=SIZE;
+      const c=cv.getContext('2d');
+      const pixels=raster(i*SIZE,j*SIZE,SIZE,SIZE);
+      c.putImageData(new ImageData(new Uint8ClampedArray(pixels.buffer),SIZE,SIZE),0,0);
+      if(cache.size>=limit)cache.delete(cache.keys().next().value);
+      cache.set(k,cv);
+      return cv;
+    }
+    function paint(c,cx,cy,width,height,time){
+      const endX=Math.min(60,(cx+width)/UNIT),endY=Math.min(44,(cy+height)/UNIT);
+      // Até no zoom distante o cache deve conter toda a área visível.
+      const cols=Math.ceil(endX/SIDE)-Math.max(0,floor(cx/UNIT/SIDE));
+      const rows=Math.ceil(endY/SIDE)-Math.max(0,floor(cy/UNIT/SIDE));
+      limit=Math.max(32,cols*rows+Math.max(cols,rows));
+      while(cache.size>limit)cache.delete(cache.keys().next().value);
+      for(let j=Math.max(0,floor(cy/UNIT/SIDE));j*SIDE<endY;j++)
+        for(let i=Math.max(0,floor(cx/UNIT/SIDE));i*SIDE<endX;i++)
+          c.drawImage(chunk(i,j),i*SIDE*UNIT,j*SIDE*UNIT,SIDE*UNIT,SIDE*UNIT);
+      if(endX>20&&cx<42*UNIT&&(endY>29||endX>36))waterArt(c,cx,cy,endX*UNIT,endY*UNIT,time);
+      return true;
+    }
+    return {paint,chunk};
+  }
+  function waterArt(c,x0,y0,x1,y1,t){
+    c.save();
+    for(let y=Math.max(0,floor(y0/8)-1);y<y1/8+1;y++){
+      for(let x=Math.max(20,floor(x0/16)-1);x<Math.min(42,x1/16+1);x++){
+        const id=seed(x,y),phase=t*1.65+id%71;
+        const X=x+.18+((id>>8)&127)/203,Y=y/2+.12+(id%100)/400;
+        const d=water(X,Y);
+        if(d>-.31)continue;
+        const a=Math.round(X*64+Math.sin(phase)*3)*.25,b=Math.round(Y*64+Math.cos(phase)*1.6)*.25;
+        const p=(1+Math.sin(phase))*.5;
+        c.globalAlpha=.19+p*.6;
+        c.fillStyle='#d3fff0';c.fillRect(a-1,b,1+p*1.5,.45);
+        c.fillRect(a+1+p,b-.5,.8,.4);
+        if(id%7===0&&p>.6){
+          c.fillStyle='#ffffff';c.fillRect(a,b-1,.5,2.4);
+        }
+      }
+    }
+    c.globalAlpha=1;
+    for(const [x,y] of [[23.6,35.4],[24.6,35.9],[30.4,39.9],[39.4,36.4],[38.5,36.8],[37.9,22.4],[37.8,6.7],[33.7,32.1]]){
+      const X=x*16,Y=Math.round(y*64+Math.sin(t+x)*2)*.25;
+      if(X<x0-10||X>x1+10||Y<y0-10||Y>y1+10)continue;
+      for(const [u,v] of [[4,1],[-4,3],[0,0]]){
+        c.fillStyle='#248e9d';c.fillRect(X+u-3,Y+v,6,1.5);
+        c.fillStyle=u===0?'#63b16b':'#439b75';c.fillRect(X+u-3,Y+v-1,6,2);
+        c.fillRect(X+u-2,Y+v-1.5,4,3);
+        c.fillStyle='#a7dc7d';c.fillRect(X+u-2,Y+v-1.5,3,.5);
+      }
+      c.fillStyle='#f589a3';c.fillRect(X-2,Y-2,4,1.5);
+      c.fillStyle='#ffe1e5';c.fillRect(X-1.25,Y-3,2.5,2);c.fillRect(X-2,Y-2.5,.8,1);c.fillRect(X+1.5,Y-2.6,.7,1);
+      c.fillStyle='#fff4b8';c.fillRect(X-.5,Y-2,1,1);
+    }
+    c.restore();
+  }
+  return {create,water,lake,route,raster,fields};
+})();
+if(typeof module!=='undefined')module.exports=Paisagem;

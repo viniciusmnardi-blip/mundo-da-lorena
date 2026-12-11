@@ -36,7 +36,7 @@ adb shell wm dismiss-keyguard
 adb shell svc wifi disable
 adb shell svc data disable
 adb install --no-incremental build/Mundo-da-Lorena-teste.apk
-adb shell am start -W -n br.lorena.mundo/.MainActivity
+adb shell am start -W -n br.lorena.mundo.v17/br.lorena.mundo.MainActivity
 python3 - <<'PY'
 import re,subprocess as sp,time,xml.etree.ElementTree as ET
 def adb(*args):
@@ -53,7 +53,7 @@ def find(text,click=False):
         for node in root.iter('node'):
             label=node.get('text') or node.get('content-desc') or ''
             if label: labels.append(label[:60])
-            if text.casefold() not in label.casefold() or node.get('package')!='br.lorena.mundo': continue
+            if text.casefold() not in label.casefold() or node.get('package')!='br.lorena.mundo.v17': continue
             print('OK',text,node.get('bounds'))
             if click:
                 x,y,r,b=map(int,re.findall(r'\d+',node.get('bounds')))
@@ -63,7 +63,7 @@ def find(text,click=False):
     sp.run(['adb','logcat','-d','-t','800','AndroidRuntime:E','chromium:W','ActivityManager:W','*:S'])
     raise SystemExit('Controle ausente: '+text)
 time.sleep(8)
-print(adb('dumpsys','meminfo','br.lorena.mundo')[:850])
+print(adb('dumpsys','meminfo','br.lorena.mundo.v17')[:850])
 find('JOGAR',True)
 # Pode haver boas-vindas na primeira partida. A atividade principal já está desenhada.
 find('TOQUE ONDE QUER IR')

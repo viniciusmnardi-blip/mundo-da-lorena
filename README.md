@@ -42,6 +42,12 @@ Em **Menu → Jogos → Aprender brincando**, há quatro novas atividades. As te
 
 Toque nas instruções das oficinas para ouvi-las de novo. Em Ajustes, a música, os sons e a voz têm controles separados. A narração depende de uma voz disponível em português. O arranjo de Ciranda de nuvens fica mais leve durante as atividades e à noite.
 
+### Vila em pixel art 1.7
+
+Os balões indicam ações e também aceitam toques. A barraca de frutas abre a colheita, a de doces abre a cozinha, a de flores ensina a cuidar da planta, a limonada ensina contas e o sorvete abre o jogo da memória. A venda da mochila pede confirmação.
+
+A paisagem usa coordenadas globais e blocos de 6 × 6 casas com 64 pixels por casa. Os testes comparam os pixels nas junções, as margens e as medidas de cada folha em `assets/v4`. As seis poses de cada morador estão na ordem frente, passo, perfil direito, passo, costas e passo. O perfil esquerdo é espelhado.
+
 ### Testes e desempenho
 
 Use Node.js 22 ou superior e execute `node --test` na raiz. Os testes cobrem limites dos horários, virada de dia, reabertura, suspensão, fechamento nativo do diálogo e PIN incorreto. O teste de PIN válido usa a variável local opcional `LORENA_TEST_PIN`. Não publique esse valor.
@@ -49,6 +55,8 @@ Use Node.js 22 ou superior e execute `node --test` na raiz. Os testes cobrem lim
 O contador FPS nos ajustes mostra os quadros exibidos por segundo na vila e nos interiores. Para comparar versões, mantenha o mesmo aparelho, posição, zoom e iluminação. A vila deixa de ser desenhada atrás de telas cheias. A abertura não gera mais as três texturas completas do mapa antigo.
 
 ### APK Android para teste
+
+A versão 1.7 de teste usa o identificador `br.lorena.mundo.v17` para funcionar ao lado da 1.6. Cada aplicativo mantém seus próprios dados, incluindo progresso e rotina de sono.
 
 Em [Android de teste](https://github.com/viniciusmnardi-blip/mundo-da-lorena/actions/workflows/android.yml), abra uma execução concluída e baixe o artefato. A execução manual também instala o pacote em um emulador Android 15 sem rede e verifica a entrada no jogo. O aplicativo requer Android 8 ou superior e um WebView atualizado. A voz brasileira deve estar instalada para uso offline.
 
