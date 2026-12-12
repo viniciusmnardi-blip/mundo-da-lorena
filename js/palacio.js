@@ -243,7 +243,7 @@ const Palacio=(()=>{
     }
     water(c,t);
     stamp(c,'moveis',23,cx+22+Math.sin(t)*3,cy+7+Math.sin(t*2)*1.3,19,19);
-    for(const k of [421,479,536,608,781])stamp(c,'natureza',3,k+9,194,34,44);
+    for(const k of [431,465,551,584,754,792])stamp(c,'natureza',3,k,202,30,40);
     for(const x of [12,25,38])for(const y of x===38?[0]:[0,11]){
       const u=x*16,v=y*16;
       pill(u-1,v-3,18,163,5,'#693e4c');pill(u+1,v-2,14,160,4,'#ffce9b');

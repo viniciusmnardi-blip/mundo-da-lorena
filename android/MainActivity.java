@@ -97,6 +97,13 @@ public final class MainActivity extends Activity {
         game.loadUrl("https://"+HOST+"/index.html");
     }
 
+    // Voltar fecha primeiro a atividade, o menu ou a ação em andamento.
+    @Override public void onBackPressed() {
+        game.evaluateJavascript("!!(window.lorenaBack && window.lorenaBack())", result -> {
+            if ("false".equals(result) && !isFinishing()) moveTaskToBack(true);
+        });
+    }
+
     @Override protected void onPause() {
         active=false;
         TextToSpeech tts=voice;if (ready && tts!=null) tts.stop();

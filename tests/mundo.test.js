@@ -33,7 +33,7 @@ context.window=context;
 const read=n=>fs.readFileSync(n,'utf8');
 vm.createContext(context);
 for(const f of ['js/brincar.js','js/arte.js','js/palacio.js','js/ceu.js','js/vila.js','js/paisagem.js','js/oficinas.js','js/rotina.js','index.html']){
-  const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={S,ITEMS,openDress,drawDressPreview,openBoutique,modelos19,vestir19,provar19,trajeAtual,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,ANIMALS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,musStep15,clearControls};routine=Rotina.mount({'):read(f);
+  const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={S,ITEMS,openDress,drawDressPreview,openBoutique,modelos19,vestir19,provar19,trajeAtual,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,ANIMALS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,musStep15,clearControls,tilePixels,goTo,goNear,cancelRoute,fishFromShore,pullFish,stopFishing,updateFish,fieldAct,findFront,treeCovers,recoverHeld,liftItem,dropCarry,numOpts,gameBack,setSide,changing:()=>changingRoom,fish:()=>FISH};routine=Rotina.mount({'):read(f);
   vm.runInContext(code,context,{filename:f});
 }
 const {test,__lorena:game}=context;
@@ -166,4 +166,81 @@ suite('A ampliação de uma casa salva mantém móveis e caixas e é aplicada um
  const before=JSON.stringify(s);
  test.Palacio.decorate(s,test.ITEMS,test.occ,true);
  assert.equal(JSON.stringify(s),before);
+});
+
+suite('Cinco níveis de zoom distintos e previsíveis com tela em pé, deitada e em alta densidade',()=>{
+ for(const [w,h] of [[320,640],[640,320],[390,844],[844,390],[1920,1080]]){
+  for(const d of [1,1.5,2,2.75]){
+   const steps=[0,1,2,3,4].map(i=>test.tilePixels(w,h,d,i,true));
+   assert.ok(steps.every((p,i)=>Number.isInteger(p)&&(!i||p>steps[i-1])));
+   assert.ok(steps[2]/d<=Math.min(w,h)/8);
+   assert.ok(steps.at(-1)/d<=Math.min(w,h)/6);
+  }
+ }
+});
+suite('Andar na brinquedoteca na coluna da porta do trono não dispara a saída',()=>{
+ move('castle',18,15);test.keys.ArrowDown=true;
+ for(let i=0;i<10;i++)test.updatePlayer(.03);
+ assert.equal(test.changing(),false);test.clearControls();
+});
+suite('Um caminho inválido não teleporta, não interage de longe e cancela a conversa antiga',()=>{
+ move('world',28,13);let fired=0;
+ test.goTo(28,15,()=>fired++);
+ assert.ok(P.path.length);NPCS[0].talk=999;
+ test.goNear(-5,-5,()=>fired++);
+ assert.equal(fired,0);assert.equal(P.path.length,0);assert.equal(P.cb,null);
+ assert.ok(NPCS[0].talk<1);
+ assert.match(ids['#toast'].textContent,/caminho/);
+ test.goTo(28,15,()=>fired++);test.setSide(true);test.setSide(false);
+ for(let i=0;i<40;i++)test.updatePlayer(.03);
+ assert.equal(fired,0);assert.equal(P.fy,13.5);
+});
+suite('Analógico filtra o repouso e o desvio lateral e solta a corrida ao perder o toque',()=>{
+ move('world',28,13);const joy=ids['#joy'];joy.setPointerCapture=noop;
+ const touch=(x,y,pointerId=1)=>({clientX:x,clientY:y,pointerId,preventDefault:noop});
+ joy.onpointerdown(touch(181,392));test.updatePlayer(.04);assert.equal(P.fy,13.5);
+ joy.onpointermove(touch(203,523));for(let i=0;i<7;i++)test.update(.04);assert.equal(P.fx,28.5);assert.ok(P.fy>14.65);
+ const prev=P.fy;joy.onpointerup(touch(200,523,2));test.update(.04);assert.ok(P.fy>prev+.24);
+ joy.onlostpointercapture(touch(200,523));const y=P.fy;test.updatePlayer(.04);assert.equal(P.fy,y);
+});
+suite('Uma árvore que encobre Lorena deixa a personagem visível',()=>{
+ move('world',30,15);
+ assert.equal(test.treeCovers({x:30,y:17},{w:48,h:64}),true);
+ assert.equal(test.treeCovers({x:30,y:13},{w:48,h:64}),false);
+});
+suite('Tocar em água funda leva até a margem antes de pescar e permite aguardar outra mordida',()=>{
+ const y=game.G.findIndex(line=>line.join('').includes('wwwww'));
+ assert.ok(y>=0);const x=game.G[y].join('').indexOf('wwwww')+2;
+ move('world',28,13);test.fishFromShore(x,y);assert.ok(P.path.length);assert.equal(test.fish(),null);
+ for(let i=0;i<1200&&P.path.length;i++)test.updatePlayer(.04);
+ const f=test.fish();assert.ok(f);
+ assert.notEqual(game.G[Math.floor(P.fy)][Math.floor(P.fx)],'w');
+ assert.equal(Math.hypot(f.x/16-P.fx,f.y/16-P.fy),1);
+ test.pullFish();assert.equal(test.fish(),f);
+ test.updateFish(.6);test.updateFish(5.1);assert.match(ids['#fishPull'].textContent,/PUXAR/);
+ test.updateFish(3);assert.equal(f.phase,'bite');
+ test.updateFish(.6);assert.match(ids['#fishPull'].textContent,/ESPERE/);
+ test.updateFish(6);const count=S.fish;test.pullFish();assert.equal(S.fish,count+1);assert.equal(test.fish(),null);
+});
+suite('A horta mostra a ação da planta aos pés e confirma a colheita na mochila',()=>{
+ const y=game.G.findIndex(row=>row.includes('f')),x=game.G[y].indexOf('f'),k=x+','+y;
+ move('world',x,y);S.seed='morango';S.bag['s:morango']=1;test.fieldAct(x,y);
+ assert.equal(test.findFront().lbl,'REGAR');
+ for(let i=0;i<3;i++){
+  game.interact();assert.equal(test.findFront().lbl,'ESPERAR');
+  S.field[k].t-=11000;test.update(.02);assert.equal(S.field[k].st,i+1);
+ }
+ assert.equal(test.findFront().lbl,'COLHER');
+ const count=S.bag['c:morango']||0;game.interact();assert.equal(S.bag['c:morango'],count+1);
+ assert.match(ids['#toast'].textContent,/MOCHILA/);
+});
+suite('Cancelar o arraste preserva a posição e o inventário recupera o item uma vez',()=>{
+ move('castle',18,8);const it=S.castleItems.find(i=>i.id==='penteadeira');
+ const before={...it};test.liftItem({arr:S.castleItems,it});it.gx=42;test.clearControls();
+ assert.deepEqual({...it},before);
+ const snapshot={inv:{penteadeira:1},held20:'penteadeira'};
+ test.recoverHeld(snapshot);test.recoverHeld(snapshot);assert.equal(snapshot.inv.penteadeira,2);
+});
+suite('Alternativas numéricas não repetem nem travam em intervalos pequenos',()=>{
+ for(let n=1;n<=3;n++)assert.equal(new Set(test.numOpts(n,2)).size,3);
 });

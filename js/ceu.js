@@ -37,20 +37,24 @@ const Ceu=(()=>{
     c.save();c.translate(Math.round(x*2)/2,Math.round(y*2)/2);
     const d=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x*.5,y*.5,w*.5,h*.5)};
     const ink='#52364e',belly='#fff0cf',blue='#5983b1';
-    const f=Math.round(Math.sin(t*13)*3);
-    d(-8,-1,12,6,ink);d(0,-4,7,7,ink);d(-12,-2,6,3,ink);d(-12,2,6,2,ink);
-    d(-7,0,10,4,belly);d(1,-3,5,5,blue);d(4,-2,1,2,ink);d(6,0,3,2,'#ffb950');
-    for(let i=0;i<6;i++){
-      const y=Math.round(i*f*.54)-2;
-      d(-3-i,y,6-i,5,ink);d(-3-i,y+1,5-i,3,i>3?'#7bcdd9':blue);
+    const wing=Math.round(Math.sin(t*12)*4);
+    d(-10,0,12,6,ink);d(-7,5,7,2,ink);d(0,-4,7,8,ink);
+    d(-13,-2,4,3,ink);d(-13,2,4,2,ink);d(-11,0,5,3,ink);
+    d(-9,1,11,3,blue);d(-7,4,8,2,belly);d(1,-3,5,6,blue);
+    d(3,-2,2,2,ink);d(6,0,3,2,'#ffb950');d(2,2,4,2,belly);
+    // Três penas sobrepostas acompanham o ombro sem separar o contorno.
+    for(let i=0;i<3;i++){
+      const y=Math.round(wing*(i+1)*.66);
+      d(-6-i*2,y-2,7-i,5,ink);
+      d(-5-i*2,y-1,5-i,3,i===2?'#a0ddea':'#6da4d2');
     }
     c.restore();
   }
-  function draw(c,x,y,w,h,t,state){
+  function draw(c,x,y,w,h,t,state,birds=true){
     c.save();c.beginPath();c.rect(x,y,w,h);c.clip();clouds(c,x,y,w,h,t);
     const {event,mix}=state;
-    const pass=(t+5)%32;
-    if(pass<14)for(let j=0;j<3;j++)bird(c,x+w*pass/11-14-j*14,y+h*.28+Math.sin(pass*.75+j)*9+j*6,t+j);
+    const pass=(t+46)%96;
+    if(birds&&pass<9&&mix<.2)for(let j=0;j<3;j++)bird(c,x+(w+62)*pass/9-14-j*16,y+h*.28+Math.sin(pass*.75+j)*6+j*8,t+j);
     if(mix>0){
       const rain=event==='chuva',snow=event==='neve';
       c.globalAlpha=mix*(rain?.16:.08);c.fillStyle=rain?'#3d5384':snow?'#cbecff':'#ffdebb';c.fillRect(x,y,w,h);

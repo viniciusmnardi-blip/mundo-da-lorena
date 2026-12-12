@@ -21,6 +21,14 @@ Depois acesse http://localhost:8000. No celular, toque no destino para andar. No
 - `assets/v3/` — artes da etapa 3 em 2× (64 px por tile)
 - `assets/ui/`, `assets/atividades/` — botões e ícones dos minijogos
 
+## Versão 2.0
+
+- Toque no chão para seguir as marcas até a estrela. Mude de direção para cancelar o trajeto.
+- O controle de direção corre quando você leva o dedo até a borda. Os botões de zoom ficam perto das estrelas.
+- Use E para interagir, Q para pegar e soltar, Espaço para pular e Shift para correr. Esc e Voltar fecham a janela atual ou interrompem a caminhada.
+- Na pesca, espere o botão verde PUXAR. Na horta, aguarde a planta crescer e regue de novo até aparecer COLHER.
+- Se a partida fechar enquanto Lorena carrega um móvel, procure a peça em Decorar ao reabrir.
+
 ## Versão 1.9
 
 [Jogar no navegador](https://viniciusmnardi-blip.github.io/mundo-da-lorena/)
@@ -72,7 +80,7 @@ O contador FPS nos ajustes mostra os quadros exibidos por segundo na vila e nos 
 
 ### APK Android para teste
 
-A versão 1.9 de teste usa o identificador `br.lorena.mundo.v19` para funcionar ao lado da 1.8. Cada aplicativo mantém seus próprios dados, incluindo progresso e rotina de sono.
+A versão 2.0 de teste usa o identificador `br.lorena.mundo.v20` para funcionar ao lado da 1.9. Cada aplicativo mantém seus próprios dados, incluindo progresso e rotina de sono.
 
 Em [Android de teste](https://github.com/viniciusmnardi-blip/mundo-da-lorena/actions/workflows/android.yml), abra uma execução concluída e baixe o artefato. A execução manual também instala o pacote em um emulador Android 15 sem rede e verifica a entrada no jogo. O aplicativo requer Android 8 ou superior e um WebView atualizado. A voz brasileira deve estar instalada para uso offline.
 
