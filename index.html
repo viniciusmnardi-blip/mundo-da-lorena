@@ -520,14 +520,14 @@ canvas#game,#tcan,.ditem canvas,.bcard canvas,.scard canvas,.opt canvas,.chars c
 </dialog>
 <dialog id="parents" aria-label="Área dos responsáveis"></dialog>
 <script src="js/rotina.js?v=16.2"></script>
-<script src="js/oficinas.js?v=20.0"></script>
-<script src="js/paisagem.js?v=20.0"></script>
-<script src="js/palacio.js?v=20.0"></script>
-<script src="js/ceu.js?v=20.0"></script>
-<script src="js/arte.js?v=20.0"></script>
-<script src="js/vila.js?v=20.0"></script>
-<script src="js/brincar.js?v=20.0"></script>
-<link rel="stylesheet" href="js/jogo.css?v=20.0">
+<script src="js/oficinas.js?v=20.1"></script>
+<script src="js/paisagem.js?v=20.1"></script>
+<script src="js/palacio.js?v=20.1"></script>
+<script src="js/ceu.js?v=20.1"></script>
+<script src="js/arte.js?v=20.1"></script>
+<script src="js/vila.js?v=20.1"></script>
+<script src="js/brincar.js?v=20.1"></script>
+<link rel="stylesheet" href="js/jogo.css?v=20.1">
 <script>
 (()=>{
 'use strict';
@@ -1449,7 +1449,12 @@ function updateHUD(){$('#starCount').textContent=S.stars;
   $('#btnScene').innerHTML=scene==='world'?'<span class="icon18" style="background-position:25% 0%"></span><b>MAPA</b>':'<span class="door">🚪</span><b>SAIR</b>';
   $('#roomTabs').classList.toggle('hidden',scene!=='castle');if(scene==='castle')renderRoomTabs();
   const pn=$('#placeName');pn.classList.toggle('hidden',scene!=='shop');if(scene==='shop')pn.textContent=SHOPS[shopId].e+' '+SHOPS[shopId].n;}
-let toastT=null;function toast(txt){const t=$('#toast');t.textContent=txt;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200);}
+let toastT=null;
+function hideToast(){const t=$('#toast');clearTimeout(toastT);t.classList.remove('on');t.textContent='';}
+function toast(txt){
+  const t=$('#toast');t.textContent=txt;t.classList.add('on');
+  clearTimeout(toastT);toastT=setTimeout(hideToast,2400);
+}
 function renderFxPills(){const el=$('#fxpills');let h='';for(const k in SWEETS){const st=SWEETS[k][3];if(fxOn(st))h+=`<div class="pill fxp">${SWEETS[k][0]} ${Math.ceil(FX[st]-TT)}</div>`;}if(el.innerHTML!==h)el.innerHTML=h;}
 
 /* ===== regions ===== */
@@ -1602,6 +1607,9 @@ function hints17(t){
     const d=Math.hypot(x-P.fx,y-P.fy);
     if(d>range)return;
     const at=w2s(x*TS,y*TS-raise);
+    if(scene==='shop'&&y===2.6&&at.y<119&&w2s(x*TS,y*TS).y>=20){
+      at.x+=Math.min(100,W*.26);at.y=Math.max(at.y,110);
+    }
     if(at.x<23||at.x>W-23||at.y<29||at.y>H+25)return;
     if(icon===0&&title==='SAIR')at.y=Math.min(H-2,at.y);
     options.push({x:at.x,y:at.y,wx:x*TS,wy:y*TS,d,icon,title,act,score:d+rank});
@@ -1643,7 +1651,7 @@ function hints17(t){
     const [mx,my]=MATS()[0];
     mark(mx+1,my+.5,-16,0,'SAIR',7,()=>({tx:mx,ty:my,walk:1,run:exitInterior}));
     if(scene==='shop'){
-      mark(5,2.6,27,1,'FALAR',8);
+      mark(5,2.6,22,1,shopId==='venda'?'VENDER':'FALAR',8,()=>({tx:4,ty:3,run:()=>shopTalk(shopId)}));
       if(shopId==='doceria')mark(1.5,5.5,20,13,'COZINHAR',6);
     }else if(!S.tidy)mark(8.5,7.5,13,11,'ARRUMAR',7);
   }
@@ -1670,8 +1678,8 @@ function hints17(t){
     const half=Math.max(w,23),top=label?46:23;
     if(x-half<0||x+half>W||y-top<2||y>H-23)continue;
     if((x-half<205&&y-top<55)||(x+half>W-72&&y-top<120))continue;
-    if(scene!=='world'&&y-top<58&&Math.abs(x-W/2)<100+half)continue;
-    if(showCtrl&&y+24>H-155&&(x-half<125||x+half>W-155))continue;
+    if(scene!=='world'&&y-top<58&&Math.abs(x-W/2)<80+half)continue;
+    if(showCtrl&&y+24>H-155&&(x-half<125||x+half>W-155)&&!(opt.icon===0&&opt.title==='SAIR'))continue;
     if(Math.abs(face.x-x)<half+9*Z&&Math.abs(face.y-y)<23+12*Z&&opt.title!=='SAIR')continue;
     if(sinais.some(q=>Math.abs(x-q.x)<half+q.half+3&&y-top<q.y+28&&y+28>q.y-q.top))continue;
     const bg=active?'#fff3b8':'#fffaf0',edge=active?'#9a4d50':'#754257';
@@ -1771,7 +1779,7 @@ function forageTaken(f){const t=S.forage[f.id];return t&&Date.now()-t<180000;}
 function targetAt(wx,wy,gx,gy,btn){
   if(scene!=='world'){
     if(isMat(gx,gy))return{tx:gx,ty:gy,walk:1,lbl:'SAIR',run:()=>exitInterior()};
-    if(scene==='shop'){if(gy<=3&&gx>=3&&gx<=6||hitEnt(5,2.6,wx,wy,30,12))return{tx:clamp(gx,3,6),ty:3,lbl:SHOPS[shopId].game||shopId==='doceria'?'FALAR':'COMPRAR',run:()=>shopTalk(shopId)};
+    if(scene==='shop'){if(gy<=3&&gx>=3&&gx<=6||hitEnt(5,2.6,wx,wy,30,12))return{tx:clamp(gx,3,6),ty:3,lbl:shopId==='venda'?'VENDER':SHOPS[shopId].game||shopId==='doceria'?'FALAR':'COMPRAR',run:()=>shopTalk(shopId)};
       if(shopId==='doceria'&&gx===1&&gy===5)return{tx:1,ty:5,lbl:'COZINHAR',run:()=>explain('cozinhar')};
       const pr=SHOPS[shopId].props.find(p=>p[2]===gy&&gx>=p[1]&&gx<p[1]+(p[3]||1));if(pr)return{tx:gx,ty:gy,lbl:'OLHAR',run:()=>{jiggle('p'+pr[1]+','+pr[2]);SFX.pop();if(SHOPS[shopId].game)shopTalk(shopId);else say(PROPN[pr[0]]||'que lindo');}};return null;}
     if(!S.tidy&&gx===8&&gy===7)return{tx:8,ty:7,lbl:'ARRUMAR',run:()=>explain('arrumar')};
@@ -1803,11 +1811,24 @@ function targetAt(wx,wy,gx,gy,btn){
   if(tt==='w')return{tx:gx,ty:gy,lbl:'PESCAR',run:()=>startFishing(gx,gy)};
   for(const tr of TREES){if(!btn&&treeCovers(tr)&&gy<tr.y)continue;if(btn?(tr.x===gx&&tr.y===gy):(wx>=tr.x*TS-10&&wx<tr.x*TS+26&&wy>=tr.y*TS-44&&wy<tr.y*TS+16&&(gx===tr.x&&gy===tr.y||wy<tr.y*TS)))return{tx:tr.x,ty:tr.y,lbl:'BALANÇAR',self:!btn,run:()=>shakeTree(tr)};}
   return null;}
+// O botão usa o mesmo destino que o balão tocável. A Lorena ainda precisa
+// chegar até portas, plantas e objetos antes de executar a ação.
+function useTarget(t,gx,gy){
+  cancelRoute();
+  if(t.lbl==='PESCAR'&&Math.hypot(gx+.5-P.fx,gy+.5-P.fy)>1.6){
+    standUp();fishFromShore(gx,gy);return;
+  }
+  if(t.pre)t.pre();
+  if(t.door)goTo(t.door[0],t.door[1],t.run);
+  else if(t.self)t.run();
+  else if(t.walk)goTo(t.tx,t.ty,t.run);
+  else{SFX.pop();goNear(t.tx,t.ty,t.run);}
+}
 function handleTap(sx,sy){if(changingRoom)return;if(FISH){pullFish();return;}cancelRoute();const signal=!decorOn&&sinais.find(q=>Math.abs(q.x-sx)<=q.half&&sy>=q.y-q.top&&sy<=q.y+23);
   const w=signal?{x:signal.wx,y:signal.wy}:s2w(sx,sy);const gx=Math.floor(w.x/TS),gy=Math.floor(w.y/TS);
   if(decorOn){decorTap(w.x,w.y,gx,gy);return;}
   const t=signal&&signal.act?signal.act():targetAt(w.x,w.y,gx,gy,false);
-  if(t){if(t.lbl==='PESCAR'&&Math.hypot(gx+.5-P.fx,gy+.5-P.fy)>1.6){standUp();fishFromShore(gx,gy);return;}if(t.pre)t.pre();if(t.door)goTo(t.door[0],t.door[1],t.run);else if(t.self)t.run();else if(t.walk)goTo(t.tx,t.ty,t.run);else{SFX.pop();goNear(t.tx,t.ty,t.run);}return;}
+  if(t){useTarget(t,gx,gy);return;}
   if(!blocked(gx,gy)){if(goTo(gx,gy)&&S.tut===1){S.tut=2;save();setTimeout(()=>say('Isso! Agora fale com os amigos para jogar e ganhar estrelas!'),700);}}else noRoute();}
 function frontTile(){const dx=P.dir==='side'?(P.flip?-1:1):0,dy=P.dir==='down'?1:P.dir==='up'?-1:0;return[Math.floor(P.fx)+dx,Math.floor(P.fy)+dy];}
 function findFront(){
@@ -1820,7 +1841,13 @@ function findFront(){
   const[gx,gy]=frontTile();let t=targetAt((gx+.5)*TS,(gy+.5)*TS+4,gx,gy,true);if(t){t.gx=gx;t.gy=gy;return t;}
   if(scene==='world'){let best=null,bd=1.7;for(const n of NPCS){const d=Math.hypot(n.fx-P.fx,n.fy-P.fy);if(d<bd){bd=d;best=n;}}if(best)return{tx:Math.floor(best.fx),ty:Math.floor(best.fy),lbl:'FALAR',pre:()=>{best.wig=1;best.talk=999;},run:()=>openNpc(best)};
     const fx=Math.floor(P.fx),fy=Math.floor(P.fy);if(G[fy]&&G[fy][fx]==='f'){const pl=S.field[fx+','+fy];return{gx:fx,gy:fy,tx:fx,ty:fy,lbl:!pl?'PLANTAR':pl.st>=3?'COLHER':!pl.w?'REGAR':'ESPERAR',run:()=>fieldAct(fx,fy)};}}
-  if(scene==='shop'&&P.fy<5.2&&P.fx>2&&P.fx<8)return{lbl:SHOPS[shopId].game||shopId==='doceria'?'FALAR':'COMPRAR',run:()=>shopTalk(shopId)};
+  if(scene==='shop'&&P.fy<5.2&&P.fx>2&&P.fx<8)return{lbl:shopId==='venda'?'VENDER':SHOPS[shopId].game||shopId==='doceria'?'FALAR':'COMPRAR',run:()=>shopTalk(shopId)};
+  const sign=sinais.find(q=>q.d<3.8&&q.title!=='SAIR');
+  if(sign){
+    const x=Math.floor(sign.wx/TS),y=Math.floor(sign.wy/TS);
+    const choice=sign.act?sign.act():targetAt(sign.wx,sign.wy,x,y,false);
+    if(choice)return {lbl:choice.lbl||(choice.door?'ENTRAR':sign.title),run:()=>useTarget(choice,x,y)};
+  }
   return null;}
 function interact(){if(changingRoom)return;ac();if(FISH){pullFish();return;}if(decorOn)return;const t=findFront();if(!t){SFX.pop();toast('Chegue perto ou toque no objeto');return;}cancelRoute();if(t.pre)t.pre();
   if(t.door){goTo(t.door[0],t.door[1],t.run);return;}if(t.tx!=null)faceTo(t.tx,t.ty);t.run();}
@@ -1829,7 +1856,9 @@ function updateActionLabel(){if(!showCtrl||decorOn)return;const b=$('#bA');const
   const h=l==='AÇÃO'?'AÇÃO':ic+' '+l;if(bl.textContent!==h)bl.textContent=h;
   const grabBtn=$('#bGrab');
   grabBtn.classList.toggle('on',!!P.carry);
-  grabBtn.classList.toggle('hidden',scene==='shop'||(scene==='world'&&!S.garden.length));
+  const inReach=scene!=='world'||P.carry||S.garden.some(it=>
+    Math.abs(it.gx+fw(it)/2-P.fx)<fw(it)/2+2&&Math.abs(it.gy+.5-P.fy)<2.6);
+  grabBtn.classList.toggle('hidden',scene==='shop'||!inReach);
   grabBtn.setAttribute('aria-label',P.carry?'Soltar móvel':'Pegar móvel');
   b.classList.toggle('ready20',!!frontTarget);}
 function grab(){if(changingRoom)return;ac();cancelRoute();if(P.pose){standUp();return;}if(decorOn||scene==='shop'){SFX.no();return;}const[gx,gy]=frontTile();
@@ -1876,7 +1905,7 @@ function updateFish(dt){const f=FISH;f.t+=dt;
   else if(f.phase==='wait'&&f.t>f.next){f.phase='bite';f.next=f.t+3.5;fishingCue(true);SFX.bite();addParts(f.x,f.y,'💦',1,{size:12,up:20});if(navigator.vibrate)try{navigator.vibrate(80);}catch(e){}}
   else if(f.phase==='bite'&&f.t>f.next){f.phase='wait';f.next=f.t+2+Math.random()*3;fishingCue(false);say('O peixe fugiu! Espere outro.');}}
 function pullFish(){if(!FISH)return;ac();if(FISH.phase==='bite'){const fsh=pick(FISHES);const g=GOODS['f:'+fsh[0]];stopFishing();S.fish++;bagAdd('f:'+fsh[0]);SFX.ok();setAct(4,1.2);
-    showModal(`<div class="npcbox"><div class="npcpic">${icon('f:'+fsh[0],g[0])}</div><div class="npctxt">${g[1]}!</div><div class="row"><button class="cbtn green" id="fAgain" aria-label="Pescar de novo">🎣</button><button class="cbtn pink" id="fOk" aria-label="Guardar e voltar">👍</button></div></div>`);
+    showModal(`<div class="npcbox catch20"><div class="npcpic">${icon('f:'+fsh[0],g[0])}</div><div class="npctxt">${g[1]}!<small>NA MOCHILA</small></div><div class="row"><button class="cbtn green" id="fAgain" aria-label="Pescar de novo">🎣 <b>DE NOVO</b></button><button class="cbtn pink" id="fOk" aria-label="Guardar e voltar">👍 <b>VOLTAR</b></button></div></div>`);
     say(`Você pescou ${fsh[1]}! Foi para a mochila.`);$('#fOk').onclick=closeModal;$('#fAgain').onclick=()=>{closeModal();if(lastFishTile)startFishing(lastFishTile[0],lastFishTile[1]);};}
   else{toast('Espere aparecer PUXAR');say('Espere aparecer puxar.');}}
 $('#fishPull').onclick=pullFish;$('#fishStop').onclick=()=>{stopFishing();SFX.pop();};
@@ -1898,10 +1927,10 @@ function finishBox(b){const i=S.boxes.indexOf(b);if(i<0)return;S.boxes.splice(i,
 let changingRoom=false;
 function fadeTo(fn,hold){
  if(changingRoom)return;
- changingRoom=true;clearControls();P.path=[];P.cb=null;P.walk=false;
+ changingRoom=true;sinais.length=0;clearControls();
  if(!hold){standUp();P.act=null;}
- const f=$('#fade');f.classList.add('on');$('#toast').classList.remove('on');
- setTimeout(()=>{fn();updateCam();setTimeout(()=>{f.classList.remove('on');changingRoom=false;},hold||80);},205);
+ const f=$('#fade');f.classList.add('on');hideToast();
+ setTimeout(()=>{fn();sinais.length=0;updateCam();updateActionLabel();setTimeout(()=>{f.classList.remove('on');changingRoom=false;},hold||80);},205);
 }
 function enterCastle(){stopFishing();dropCarry();fadeTo(()=>{worldPos={fx:28.5,fy:12.5};scene='castle';S.room='trono';P.fx=18.5;P.fy=8.5;P.path=[];P.dir='up';setPix();assignBoxes();updateHUD();if(decorOn)renderDecorList();});SFX.magic();
   const hasBox=S.boxes.some(b=>b.scope==='casa');
@@ -1935,7 +1964,7 @@ function renderRoomTabs(){
 /* ===== decor ===== */
 let decorOn=false,selItem=null;
 const scope=()=>scene==='world'?'jardim':'casa';
-function setDecor(on){if(on&&scene==='shop'){say('Aqui é a loja. Decore o castelo ou o jardim!');return;}dropCarry();resetPad();standUp();decorOn=on;selItem=null;hover=null;stopFishing();$('#decor').classList.toggle('hidden',!on);$('#controls').classList.toggle('hidden',on||!showCtrl);$('#roomStyle').classList.toggle('hidden',scene!=='castle');if(on){renderDecorList();SFX.magic();say(scene==='world'?'Vamos decorar! Arraste um enfeite para a grama.':'Vamos decorar! Arraste um móvel para o chão.');}}
+function setDecor(on){if(on&&scene==='shop'){toast('Decore o castelo ou o jardim');say('Aqui é a loja. Decore o castelo ou o jardim!');return;}dropCarry();resetPad();standUp();decorOn=on;selItem=null;hover=null;stopFishing();$('#decor').classList.toggle('hidden',!on);$('#controls').classList.toggle('hidden',on||!showCtrl);$('#roomStyle').classList.toggle('hidden',scene!=='castle');if(on){renderDecorList();SFX.magic();say(scene==='world'?'Vamos decorar! Arraste um enfeite para a grama.':'Vamos decorar! Arraste um móvel para o chão.');}}
 function renderDecorList(){const L=$('#decorList');L.innerHTML='';$('#roomStyle').classList.toggle('hidden',scene!=='castle'||Palacio.index[S.room]?.y===11&&Palacio.index[S.room]?.x>=26);$('#dhint').textContent=scene==='world'?'ARRASTE PARA A GRAMA 🌳':'TOQUE PARA GIRAR · ARRASTE PARA MOVER';
   const ids=Object.keys(S.inv).filter(k=>S.inv[k]>0&&ITEMS[k]&&ITEMS[k].s===scope());if(!ids.length){L.innerHTML='<div class="empty">🛍️ COMPRE NAS LOJAS DA VILA!</div>';return;}
   for(const id of ids){const b=document.createElement('button');b.className='ditem'+(selItem===id?' sel':'');b.appendChild(itemCanvas(id));const n=document.createElement('span');n.className='cnt';n.textContent=S.inv[id];b.appendChild(n);L.appendChild(b);b.addEventListener('pointerdown',e=>startPanelDrag(e,id,b));}}
@@ -1985,7 +2014,7 @@ $('#btnWall').onclick=()=>{const R0=curRoom();R0.wall=(R0.wall+1)%WALLS.length;s
 $('#btnFloor').onclick=()=>{const R0=curRoom();R0.floor=(R0.floor+1)%FLOORS.length;save();SFX.magic();};
 
 /* ===== modal & screens ===== */
-function showModal(html,cls){clearControls();stopFishing();const m=$('#modal');m.innerHTML=`<div class="mbox ${cls||''}"><button class="mclose" id="mx" aria-label="Fechar"><span class="icon18" style="background-position:50% 25%"></span></button><div class="inside20">${html}</div></div>`;m.classList.remove('hidden');const t0=Date.now();$('#mx').onclick=()=>{closeModal();SFX.pop();};m.onclick=e=>{if(e.target===m&&Date.now()-t0>450)closeModal();};}
+function showModal(html,cls){clearControls();stopFishing();hideToast();const m=$('#modal');m.innerHTML=`<div class="mbox ${cls||''}"><button class="mclose" id="mx" aria-label="Fechar"><span class="icon18" style="background-position:50% 25%"></span></button><div class="inside20">${html}</div></div>`;m.classList.remove('hidden');const t0=Date.now();$('#mx').onclick=()=>{closeModal();SFX.pop();};m.onclick=e=>{if(e.target===m&&Date.now()-t0>450)closeModal();};}
 function closeModal(){stopVoice();$('#modal').classList.add('hidden');$('#modal').innerHTML='';NPCS.forEach(n=>{if(n.talk>100)n.talk=1;});}
 function bigSprite(src,scale){const c=document.createElement('canvas');c.width=src.width;c.height=src.height;c.getContext('2d').drawImage(src,0,0);const w=src.w||src.width,h=src.h||src.height;c.style.width=w*scale+'px';c.style.height=h*scale+'px';c.style.imageRendering='pixelated';return c;}
 function npcPortrait(n){if(n.look)return bigSprite(princessSprite(n.look,'down',0,n.kid),5);if(ANI_HD[n.ani]&&hd(ANI_HD[n.ani])){const i=document.createElement('img');i.className='npcimg';i.src=ACT(ANI_HD[n.ani]);return i;}return bigSprite(animalSprite(n.ani,0),n.ani==='unicornio'?5:7);}
@@ -2100,7 +2129,7 @@ function goodRound(msg,el){if(!G2||G2.lock)return;G2.lock=true;gameFeedback(true
   const round=G2;setTimeout(()=>{if(G2!==round)return;G2.lock=false;if(G2.round>=G2.total)finishGame();else GAMES[G2.id].next();},S.voice?2400:1550);}
 function badTry(el,msg){if(!G2||G2.lock)return;gameFeedback(false);SFX.no();if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');}say(msg||pick(['Tente de novo!','Quase! Tente outra vez.']));}
 function finishGame(){const bonus=2;S.stars+=bonus;S.done=S.done||{};S.done[G2.id]=todayKey();const def=GAMES[G2.id];const extra=def.reward?def.reward():'';save();const tot=G2.earned+bonus;burst(50);SFX.win();
-  body().innerHTML=`<div class="win"><div class="wbig">${AI(def.winIcon||def.icon)}</div><h1>OBRIGADA!</h1><div class="wstars">⭐ +${tot}</div>${extra?`<div class="wextra">${extra}</div>`:''}<div class="row winrow"><button class="roundbtn again" id="again" aria-label="Jogar de novo">🔁</button><button class="roundbtn ok" id="home" aria-label="Voltar para a vila">✔</button></div></div>`;
+  body().innerHTML=`<div class="win"><div class="wbig">${AI(def.winIcon||def.icon)}</div><h1>OBRIGADA!</h1><div class="wstars">⭐ +${tot}</div>${extra?`<div class="wextra">${extra}</div>`:''}<div class="row winrow"><button class="roundbtn again" id="again" aria-label="Jogar de novo">🔁</button><button class="roundbtn ok" id="home" aria-label="Voltar ao mundo">✔</button></div></div>`;
   updateHUD();say(`${def.thanks||'Muito obrigada, Lorena!'} Você ganhou ${tot} estrelas!`);const id=G2.id;$('#again').onclick=()=>openGame(id);$('#home').onclick=closeScreen;}
 function inside(el,x,y,pad){const r=el.getBoundingClientRect();pad=pad||0;return x>r.left-pad&&x<r.right+pad&&y>r.top-pad&&y<r.bottom+pad;}
 function makeDrag(el,o){el.addEventListener('pointerdown',e=>{if(G2&&G2.lock)return;if(el.classList.contains('done')||el.classList.contains('dragging'))return;e.preventDefault();e.stopPropagation();ac();const x0=e.clientX,y0=e.clientY;let moved=false;try{el.setPointerCapture(e.pointerId);}catch(_){}
@@ -2451,7 +2480,7 @@ cv.addEventListener('pointercancel',cancelPointer);
 cv.addEventListener('lostpointercapture',cancelPointer);
 /* ===== side menu ===== */
 function setSide(on){
-  if(on){clearControls();stopFishing();$('#toast').classList.remove('on');}
+  if(on){clearControls();stopFishing();hideToast();}
   $('#sidePanel').classList.toggle('hidden',!on);
   $('#menuBtn').classList.toggle('on',on);
   $('#menuBtn').setAttribute('aria-expanded',String(on));
@@ -3441,7 +3470,7 @@ setLine=function(txt,voice){
 
 const _finishGame15=finishGame;
 finishGame=function(){const id=G2&&G2.id;_finishGame15();const row=document.querySelector('.winrow');if(!row||!id)return;
-  row.innerHTML='<div class="wb"><button class="roundbtn again" id="again" aria-label="Jogar de novo">🔁</button><b>DE NOVO</b></div><div class="wb"><button class="roundbtn more" id="more">🎮</button><b>OUTRO JOGO</b></div><div class="wb"><button class="roundbtn ok" id="home" aria-label="Voltar para a vila">✔</button><b>VOLTAR</b></div>';
+  row.innerHTML='<div class="wb"><button class="roundbtn again" id="again" aria-label="Jogar de novo">🔁</button><b>DE NOVO</b></div><div class="wb"><button class="roundbtn more" id="more" aria-label="Outro jogo">🎮</button><b>OUTRO JOGO</b></div><div class="wb"><button class="roundbtn ok" id="home" aria-label="Voltar ao mundo">✔</button><b>VOLTAR</b></div>';
   $('#again').onclick=()=>openGame(id);$('#home').onclick=()=>{closeScreen();SFX.pop();};$('#more').onclick=()=>{closeScreen();openGamesMenu();};};
 
 /* --- capa: mostra a arte inteira, logo grande no céu, emendas esfumadas e pétalas caindo --- */

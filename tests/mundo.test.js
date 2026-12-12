@@ -244,3 +244,19 @@ suite('Cancelar o arraste preserva a posição e o inventário recupera o item u
 suite('Alternativas numéricas não repetem nem travam em intervalos pequenos',()=>{
  for(let n=1;n<=3;n++)assert.equal(new Set(test.numOpts(n,2)).size,3);
 });
+suite('O botão de ação segue o balão próximo sem executar a atividade à distância',()=>{
+ test.clearControls();move('world',28,13);P.dir='down';let visits=0;
+ sinais.length=0;
+ sinais.push({wx:28.5*16,wy:16.5*16,d:3,title:'JOGAR',act:()=>({tx:28,ty:16,run:()=>visits++})});
+ assert.equal(test.findFront()?.lbl,'JOGAR');
+ game.interact();assert.equal(visits,0);assert.ok(P.path.length);
+ for(let i=0;i<60;i++)test.updatePlayer(.04);
+ assert.equal(visits,1);assert.ok(P.fy>=15);
+ sinais.length=0;
+});
+suite('O Empório anuncia a venda e pede confirmação sem consumir os itens',()=>{
+ move('shop',4,4,'venda');P.dir='up';const stars=S.stars;
+ S.bag.ovo=1;assert.equal(test.findFront()?.lbl,'VENDER');game.interact();
+ assert.match(ids['#modal'].innerHTML,/VENDER TUDO/);
+ ids['#sellCancel'].onclick();assert.equal(S.bag.ovo,1);assert.equal(S.stars,stars);
+});
