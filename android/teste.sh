@@ -33,6 +33,7 @@ adb shell wm size 720x1440
 adb shell wm density 320
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
+adb shell svc power stayon true
 adb shell svc wifi disable
 adb shell svc data disable
 adb install --no-incremental build/Mundo-da-Lorena-teste.apk
@@ -41,14 +42,15 @@ python3 -u - <<'PY'
 import re,subprocess as sp,time,xml.etree.ElementTree as ET
 def adb(*args):
     return sp.check_output(['adb','shell',*args],timeout=30,text=True).strip()
-def press(node):
+def press(node,repeat=False):
     x,y,r,b=map(int,re.findall(r'\d+',node.get('bounds')))
     if x>=r or y>=b: return
     point=(str((x+r)//2),str((y+b)//2))
-    adb('input','swipe',*point,*point,'110')
+    if repeat: adb('input','swipe',*point,*point,'95')
+    else: adb('input','tap',*point)
 def find(text,click=False,retry=None):
     for attempt in range(5):
-        time.sleep(3)
+        time.sleep(1.7)
         try:
             adb('rm','-f','/sdcard/lorena.xml')
             adb('uiautomator','dump','/sdcard/lorena.xml')
@@ -70,7 +72,7 @@ def find(text,click=False,retry=None):
                 if (node.get('package')=='br.lorena.mundo.v23' and
                     retry in (node.get('text') or node.get('content-desc') or '')):
                     print('Repetindo toque em',retry,node.get('bounds'))
-                    press(node)
+                    press(node,attempt==0)
                     break
         print('Rótulos visíveis',labels[:18])
     sp.run(['adb','logcat','-d','-t','800','AndroidRuntime:E','chromium:W','ActivityManager:W','*:S'])
@@ -97,7 +99,7 @@ adb('input','tap','240','535')
 find('MUDAR O CLIMA',True)
 # Esperar a nova tela evita tocar na resposta da pergunta anterior
 # quando a árvore de acessibilidade ainda reflete o quadro antigo.
-find('CLIMA POR 1 MINUTO')
+find('CLIMA POR 1 MINUTO',retry='MUDAR O CLIMA')
 find('Clima: Chuva',True)
 find('Ouvir a pergunta',retry='Clima: Chuva')
 find('Resposta: Chuva',True)
@@ -107,7 +109,7 @@ find('Cômodos do castelo')
 adb('wm','size','1440x720')
 time.sleep(3)
 find('Menu',True)
-find('OLHAR O CÉU',True)
+find('OLHAR O CÉU',True,retry='Menu')
 find('Ouvir a pergunta',retry='OLHAR O CÉU')
 adb('input','keyevent','4')
 find('Menu')

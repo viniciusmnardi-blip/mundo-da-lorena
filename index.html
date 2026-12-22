@@ -536,7 +536,7 @@ canvas#game,#tcan,.ditem canvas,.bcard canvas,.scard canvas,.opt canvas,.chars c
 <script src="js/vila.js?v=23.0"></script>
 <script src="js/brincar.js?v=23.0"></script>
 <script src="js/janelas.js?v=23.0"></script>
-<link rel="stylesheet" href="js/jogo.css?v=23.0">
+<link rel="stylesheet" href="js/jogo.css?v=23.1">
 <script>
 (()=>{
 'use strict';
@@ -1700,11 +1700,27 @@ function weatherButtons22(){
   return Object.entries({auto:['🕒','Automático'],...climate22}).map(([key,[emoji,name]])=>
     '<button class="cbtn '+(sky.current()===key?'green':'')+'" data-climate="'+key+'" aria-label="Clima: '+name+'" aria-pressed="'+(sky.current()===key)+'">'+emoji+' '+name.toUpperCase()+'</button>').join('');
 }
+function skyTap23(button,run){
+  // Ativa o toque curto no próprio botão. Quem usa teclado ou leitor
+  // de tela continua podendo escolher a resposta pelo evento click.
+  let start=null;
+  button.onpointerdown=e=>{
+    if(e.pointerType==='touch'&&e.isPrimary)start={id:e.pointerId,x:e.clientX,y:e.clientY};
+  };
+  button.onpointercancel=()=>{start=null};
+  button.onpointerup=e=>{
+    const down=start;start=null;
+    if(!down||down.id!==e.pointerId||Math.hypot(down.x-e.clientX,down.y-e.clientY)>10)return;
+    if(document.elementFromPoint(e.clientX,e.clientY)?.closest('button')!==button)return;
+    button.click();
+  };
+  button.onclick=()=>{if(!button.disabled&&button.isConnected!==false)run()};
+}
 function climateControls22(again){
-  $('#modal').querySelectorAll('[data-climate]').forEach(el=>el.onclick=()=>{
+  $('#modal').querySelectorAll('[data-climate]').forEach(el=>skyTap23(el,()=>{
     weather=sky.preview(el.dataset.climate);
     again();SFX.pop();
-  });
+  }));
 }
 function openSky22(pane){
   const inside=scene==='shop'||(scene==='castle'&&Palacio.rooms.slice(0,6).some(r=>r.id===S.room));
@@ -1714,17 +1730,22 @@ function openSky22(pane){
     '<div class="journal22"><button id="listen22" aria-label="Ouvir a pergunta">Como está o tempo? 🔊</button>'+
     '<div id="answers22"></div><div id="fact22" role="status"></div><div id="stamps22"></div>'+
     '<button id="change22">MUDAR O CLIMA</button></div></div>','sky22');
+  // No celular a janela ocupa cerca de 300 px. Limitar a resolução
+  // do vidro mantém a animação fluida sem atrasar as respostas ao toque.
+  if(Math.min(W,H)<520){
+    const glass=$('#sky22');glass.width=512;glass.height=269;
+  }
   observation22={view,inside,at:-100,key:null};
   $('#listen22').onclick=()=>say('Olhe lá fora. Como está o tempo?');
-  $('#change22').onclick=()=>{
+  skyTap23($('#change22'),()=>{
     showModal('<div class="mtitle">CLIMA POR 1 MINUTO</div><div class="cfg">'+weatherButtons22()+'</div>','settings20');
     climateControls22(()=>openSky22(view));
-  };
+  });
   paintSky22(0);
 }
 function paintSky22(now){
   const ob=observation22;
-  if(!ob||now-ob.at<40)return;
+  if(!ob||now-ob.at<66)return;
   ob.at=now;
   const el=$('#sky22');
   if(!el){observation22=null;return}
@@ -1744,10 +1765,7 @@ function paintSky22(now){
   const fact=$('#fact22');
   fact.textContent='Escolha o desenho que combina com o céu.';
   stamps();say('Olhe lá fora. Como está o tempo?');
-  $('#answers22').querySelectorAll('button').forEach(btn=>{
-   // WebView também pode entregar o toque como pointerup sem gerar um click.
-   btn.onpointerup=e=>{if(e.pointerType==='touch'&&document.elementFromPoint(e.clientX,e.clientY)?.closest('button')===btn)btn.click()};
-   btn.onclick=()=>{
+  $('#answers22').querySelectorAll('button').forEach(btn=>skyTap23(btn,()=>{
     if(ob!==observation22||ob.key!==key||ob.answered)return;
     if(btn.dataset.weather!==key){
       btn.disabled=true;
@@ -1760,8 +1778,7 @@ function paintSky22(now){
     btn.setAttribute('aria-pressed','true');
     if(!S.skyStamps.includes(key)){S.skyStamps.push(key);save();stamps();SFX.magic()}
     say('Isso! '+msg);
-   };
-  });
+  }));
 }
 
 function drawInterior(t){const c=ctx;const[w,h]=dims();const castle=scene==='castle';
@@ -1989,7 +2006,7 @@ function loop(now){
     for(let k=0;k<ticks;k++)update(dt/ticks);
     // Durante a observação, prioriza o panorama e os toques. O mundo
     // continua sendo simulado normalmente atrás dos painéis.
-    if($('#modal').classList.contains('hidden')||now-lastBackdrop22>=200){
+    if($('#modal').classList.contains('hidden')||now-lastBackdrop22>=(observation22?750:250)){
       render();lastBackdrop22=now;
     }
     if(observation22)paintSky22(now);

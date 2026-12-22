@@ -443,7 +443,9 @@ body #modal .mbox.sky22{width:min(94vw,690px)}
 .lake23 #pescar23{background:#ffe7a8;border-color:#ecab66;box-shadow:0 4px #af6f55}
 .lake23 span{font-size:clamp(31px,12vmin,55px);line-height:1.1}
 #shore23.cbtn{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 14px);left:50%;transform:translateX(-50%);padding:7px 10px;min-width:0;height:auto;min-height:42px;font-size:14px;background:#fff2c9;color:#5f3455;z-index:14;touch-action:manipulation}
-#answers22 button,[data-climate]{touch-action:manipulation}
+/* Evita que a escala de abertura mude o alvo sob o dedo. */
+body #modal .mbox:is(.sky22,.settings20){animation:none}
+#answers22 button,[data-climate],#change22{touch-action:manipulation}
 @media(max-width:520px){
  #shore23.cbtn{bottom:auto;top:calc(env(safe-area-inset-top) + 98px);font-size:12px}
 }
