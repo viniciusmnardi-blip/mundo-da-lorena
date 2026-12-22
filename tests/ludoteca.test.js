@@ -1,0 +1,48 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm');
+
+// Teste dos botões reais com sorteio determinístico. Não inspeciona respostas
+// internas e não depende do tempo de narração nem de imagens externas.
+function make(){
+ const events=[],buttons=[],noop=()=>{};
+ const canvas=new Proxy({createLinearGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]??noop});
+ const document={createElement:()=>({getContext:()=>canvas,setAttribute(k,v){this[k]=v}})};
+ const picks={set innerHTML(v){buttons.length=0},appendChild:b=>buttons.push(b),classList:{add:noop}};
+ const area={isConnected:true,querySelector:s=>s==='.picks21'?picks:{appendChild:noop}};
+ const games={};let paused=false,g;
+ const ctx=vm.createContext({document,setTimeout:noop,clearTimeout:noop,Objetos:{url:k=>k,model:k=>k,fit:noop},VilaPoly:{frame:noop}});
+ vm.runInContext(fs.readFileSync(require.resolve('../js/ludoteca'),'utf8'),ctx);
+ const lib=ctx.Ludoteca({GAMES:games,G15:{},body:()=>area,session:()=>g,shuffle:a=>a.slice(),setLine:noop,
+  goodRound:()=>{g.lock=true;events.push('ok')},badTry:()=>events.push('erro'),SFX:{pop:noop},paused:()=>paused});
+ function play(id){buttons.length=events.length=0;g={};games[id].next()}
+ const press=i=>buttons[i].onclick();
+ return {play,buttons,events,press,surprise:lib.surprise,pause:b=>paused=b,leave:()=>{g=null}};
+}
+for(const [id,wrong,steps] of [
+ ['torre',0,[2,1,0]],['balanca',0,[2]],['ponte',null,[2,2,1]],
+ ['sombras',1,[0]],['visita',null,[0,0,2]],['metade',null,[0,0,1]],['ritmo',5,[0,0,1]]
+]){
+ test(id+' permite errar e corrigir, sem duplicar a estrela',()=>{
+  const g=make();g.play(id);
+  g.pause(true);g.buttons.forEach(el=>el.onclick());assert.deepEqual(g.events,[]);g.pause(false);
+  if(wrong!==null)g.press(wrong);
+  steps.forEach(g.press);
+  assert.deepEqual(g.events,['erro','ok']);
+  g.press(0);assert.deepEqual(g.events,['erro','ok']);
+  const old=g.buttons[0];g.leave();old.onclick();assert.equal(g.events.length,2);
+ });
+}
+test('Todos os seis caminhos do robô chegam ao presente e permitem corrigir uma colisão',()=>{
+ const g=make();
+ for(const seq of [[1,0,1,1,3],[3,1,3,3,2],[1,2,0,0,2],[0,3,3,2,2],[3,0,0,1,1],[0,1,1,3,3]]){
+  g.play('trilha');seq.forEach(g.press);assert.deepEqual(g.events,['erro','ok']);
+ }
+});
+test('O sorteio passa por cada jogo antes de repetir',()=>{
+ const g=make();
+ for(let j=0;j<3;j++){
+  const ids=new Set(Array.from({length:8},()=>g.surprise()));
+  assert.equal(ids.size,8);
+ }
+});

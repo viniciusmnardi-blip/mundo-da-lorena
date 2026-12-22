@@ -277,6 +277,6 @@ const Paisagem = (()=>{
     }
     c.restore();
   }
-  return {create,water,lake,route,raster,fields};
+  return {create,water,lake,route,raster,fields,edges,plaza,village,waterArt};
 })();
 if(typeof module!=='undefined')module.exports=Paisagem;

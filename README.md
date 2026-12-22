@@ -1,6 +1,6 @@
 # O Maravilhoso Mundo da Lorena
 
-Jogo infantil em pixel art feito para a Lorena (4 anos), com exploração, decoração, falas e atividades ilustradas para ajudar na leitura.
+Jogo infantil em low poly feito para a Lorena (4 anos), com exploração, decoração, falas e atividades ilustradas para ajudar na leitura.
 
 ## Como jogar
 
@@ -20,6 +20,19 @@ Depois acesse http://localhost:8000. No celular, toque no destino para andar. No
 - `assets/v2/` — artes da etapa 2 (32 px por tile)
 - `assets/v3/` — artes da etapa 3 em 2× (64 px por tile)
 - `assets/ui/`, `assets/atividades/` — botões e ícones dos minijogos
+
+## Versão 2.1 • Vila em 3D e 29 minijogos
+
+A câmera continua em 3/4. As casas têm espessura, dobradiças e venezianas. Ao anoitecer as janelas ganham luz. O mapa permite tocar nas construções para chegar perto da porta ou escolher uma das nove regiões.
+
+Abra **Menu → Jogos → Pequenos inventores** para jogar Torre, Balança, Robô, Ponte, Sombras, Escondeu, Piquenique e Jardim. Em **Jogo surpresa**, a lista embaralhada se esgota antes de repetir uma atividade. Cada uma das novas brincadeiras também tem uma peça para o castelo. O robô, a balança e os blocos ficam disponíveis de graça em **Decorar**. Há outras cinco peças na loja de móveis.
+
+Os modelos são feitos com malhas em JavaScript. O arquivo `js/volume.js` projeta triângulos com teste de profundidade e iluminação por face. As poses renderizadas são reutilizadas em um cache limitado. A projeção fixa dispensa WebGL e downloads de bibliotecas. A interface, a capa, alguns efeitos e elementos decorativos ainda usam arte 2D. A lógica de caminhos e colisões continua na grade do jogo.
+
+- `js/vilapoly.js`, `js/bonecos.js` e `js/objetos.js` contêm as malhas e as poses.
+- `js/parque.js` desenha o terreno e o mapa.
+- `js/ludoteca.js` define as cenas ilustradas, o sorteio e as oito novas atividades.
+- Rode `node --test` para validar os caminhos, interações, controle familiar e minijogos.
 
 ## Versão 2.0
 
@@ -80,7 +93,7 @@ O contador FPS nos ajustes mostra os quadros exibidos por segundo na vila e nos 
 
 ### APK Android para teste
 
-A versão 2.0 de teste usa o identificador `br.lorena.mundo.v20` para funcionar ao lado da 1.9. Cada aplicativo mantém seus próprios dados, incluindo progresso e rotina de sono.
+A versão 2.1 de teste usa o identificador `br.lorena.mundo.v21` para funcionar ao lado da 2.0. Cada aplicativo mantém seus próprios dados, incluindo progresso e rotina de sono.
 
 Em [Android de teste](https://github.com/viniciusmnardi-blip/mundo-da-lorena/actions/workflows/android.yml), abra uma execução concluída e baixe o artefato. A execução manual também instala o pacote em um emulador Android 15 sem rede e verifica a entrada no jogo. O aplicativo requer Android 8 ou superior e um WebView atualizado. A voz brasileira deve estar instalada para uso offline.
 

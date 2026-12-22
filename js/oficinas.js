@@ -1,6 +1,6 @@
 /* Quatro oficinas curtas. Cada rodada tem pista visual, voz repetível e tentativa livre. */
 function instalarOficinas({GAMES, G15, current, body, shuffle, setLine, success, retry, SFX, paused}) {
-  const picture = (name, alt='') => '<img draggable="false" class="toy" alt="'+alt+'" src="assets/atividades/'+name+'.webp">';
+  const picture = (name, alt='') => '<img draggable="false" class="toy" alt="'+alt+'" src="'+(typeof Objetos==='undefined'?'assets/atividades/'+name+'.webp':Objetos.url(name))+'">';
   const wordBank = [
     ['BO','LA','brinquedo_bola'], ['CA','MA','cama'], ['BO','LO','bolo'],
     ['PA','TO','brinquedo_pato'], ['LU','A','lua'], ['GA','TO','convidado_gato'],

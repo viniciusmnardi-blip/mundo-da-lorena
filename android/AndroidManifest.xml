@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="br.lorena.mundo.v20" android:versionCode="20" android:versionName="2.0">
+    package="br.lorena.mundo.v21" android:versionCode="21" android:versionName="2.1">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
     <queries>
         <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>

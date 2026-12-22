@@ -276,3 +276,63 @@ body #modal .mbox.settings20{width:min(660px,96vw)}
  #modal .mapbtn span{font-size:15px}
  #screen .win h1{font-size:34px}
 }
+
+/* Maquetes, vitrines e oficinas. */
+#game,#mapw canvas,#screen img,#modal .capa21,.spr,.ditem canvas,.scard canvas,#dressCan,#dialog canvas{image-rendering:auto!important}
+#modal .capa21{background:none;object-fit:contain;aspect-ratio:400/238;display:block;border-radius:15px}
+#modal .games15 .gcard{background:#fffcf2;border:2px solid #efd3bb;border-radius:20px;box-shadow:0 4px #dab59d}
+.surpresa21{margin:0 auto 12px;display:block;color:white;background:#854690;padding:10px 32px;border-radius:20px;font-weight:900;font-size:17px;box-shadow:0 4px #572962}
+.mini21{display:grid;width:min(92vw,85vh,830px);grid-template-rows:auto auto;gap:min(3vh,18px)}
+.stage21{overflow:hidden;border-radius:26px;box-shadow:0 5px #dbab8d;border:5px solid #fff9e8;background:#c4e4ff}
+.stage21 canvas{display:block;width:100%;height:auto;image-rendering:auto}
+.picks21{display:flex;justify-content:center;gap:clamp(6px,1.7vmin,16px)}
+.picks21 button,#viagens21 button{background:#fffaf0;border:3px solid #fff;color:#703256;border-radius:21px;display:flex;align-items:center;justify-content:center;box-shadow:0 5px #c88e75;min-width:0;touch-action:manipulation}
+.picks21 button{flex:1;max-width:38%;height:clamp(65px,17vmin,125px);padding:4px;flex-direction:column;font-size:clamp(17px,4.3vmin,31px);font-weight:900}
+.picks21 button:only-child{max-width:76%}
+.picks21 button:active,#viagens21 button:active{transform:translateY(4px);box-shadow:0 1px #c88e75}
+.picks21 button:disabled{opacity:.29}
+.picks21 img,.brincar18 img{object-fit:contain;max-height:100%;max-width:100%;pointer-events:none;filter:drop-shadow(0 4px 2px #69354d28)}
+.picks21 .seta21{font-size:clamp(34px,10vmin,64px);line-height:1}
+.peca21{border-radius:12px;height:58%;box-shadow:inset 0 7px #fff5,inset 0 -7px #30264b40}
+.ponte21,.lote21{display:flex;width:100%;justify-content:center;height:82%;gap:4%}
+.lote21{height:57%}
+.lote21 img{width:29%}
+.ponte21 i{display:block;width:25%;height:100%;border-radius:8px;background:#ffbc72;box-shadow:inset 0 -6px #b66742}
+.flores21{display:grid;grid-template-columns:repeat(3,1fr)}
+.flores21 button{max-width:none;height:min(14vh,106px)}
+#screen .gbody:has(.mini21){background:linear-gradient(180deg,#fff3df,#fcdad1);padding:8px 0 13px;gap:min(3vh,22px)}
+#screen .gbody:has(.mini21) .say{font-weight:900;color:#713458}
+#modal .atlas21{display:flex;flex-direction:column;align-items:center;gap:13px}
+#mapw{width:min(100%,68vh,650px)}
+#mapw canvas{display:block;width:100%;border-radius:20px;cursor:pointer}
+#viagens21{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:9px}
+#viagens21 button{padding:5px;min-height:53px;font-weight:900;gap:3px;flex-wrap:wrap;font-size:clamp(11px,2vmin,17px)}
+#viagens21 img{width:38px;height:37px;object-fit:contain;image-rendering:auto}
+@media(max-height:560px) and (orientation:landscape){
+ .mini21{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);grid-template-rows:auto;width:min(92vw,166vh);align-items:center}
+ .picks21{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+ .picks21 button{max-width:100%;height:clamp(49px,18vh,97px)}
+ .picks21 button:only-child,.picks21 button:nth-child(3):last-child{grid-column:1/-1;max-width:100%}
+ .flores21{grid-template-columns:repeat(3,1fr)}
+ #modal .atlas21{flex-direction:row}
+ #mapw{width:min(51%,91vh)}
+ #viagens21{width:49%;gap:7px}
+ #viagens21 button{padding:1px 2px;min-height:47px}
+ #viagens21 img{height:23px;width:24px}
+}
+@media(max-width:430px){
+ #viagens21 button{flex-direction:column;padding:4px 1px;font-size:11px;border-radius:14px}
+ #viagens21 img{height:31px}
+}
+
+
+body #modal .mbox.mapa21:has(#mapw) #mapw canvas{width:100%;height:auto}
+
+.amostra18 .fig21{width:min(29vmin,145px);height:min(27vmin,138px)}
+.g-sequencia .amostra18 .fig21{width:min(15vmin,89px);height:min(17vmin,89px)}
+.opcoes18 button .fig21{height:86%;width:86%}
+.g-musica .opcoes18 .fig21{height:47%;width:88%;display:block;margin:auto}
+.gbody .arena{border-radius:clamp(14px,3.6vmin,32px);overflow:hidden}
+.gbody .arena.sky{background-image:radial-gradient(ellipse at bottom,#774ea6,#262c64)!important}
+.gbody .mem .card .in{filter:drop-shadow(0 5px 0 #7a315141)}
+.gbody .arena.tree .bigtree{filter:drop-shadow(0 9px 0 #24664420)}
