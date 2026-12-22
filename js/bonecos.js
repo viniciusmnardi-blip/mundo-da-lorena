@@ -9,7 +9,7 @@ const Bonecos=(()=>{
     const m=mesh(yaw),{group,ball,rod,box,cone,post}=m;
     const pele=[0xffc092,0xf5ad7c,0xd4855f,0xa8644a,0x834436][l.skin]||0xffbc90;
     const s=cores[l.shoes]||0x9b3255,cor=shade(d,.39),preto=0x393351;
-    const menino=['jardineiro','carteiro','maestro','pintor','marceneiro'].includes(id),rainha=id==='rainha',tranca=l.hair==='trancas',pijama=t==='pijama',sentada=a==='sit',dorme=a==='lie',anda=[0,1,.35,-1,-.35][f]||0;
+    const menino=['nilo','teo','lino','jardineiro','carteiro','maestro','pintor','marceneiro'].includes(id),rainha=id==='rainha',tranca=l.hair==='trancas',pijama=t==='pijama',sentada=a==='sit',dorme=a==='lie',anda=[0,1,.35,-1,-.35][f]||0;
     const luxo=['rosas','lua','mar'].includes(t)||rainha,vestido=!(menino||l.dress==='macacao'||pijama||t==='jardineira'||a==='swim');
     const abaixa=a==='act'?1.2+Math.abs(anda)*2:0;
     function laco(x,y,z,r,c){
@@ -114,10 +114,11 @@ const Bonecos=(()=>{
 
  function pet(id,yaw=0,f=0){
   return get('pet'+id+yaw+':'+f,()=>{
-   const m=mesh(yaw),{ball,cone,rod,group}=m,fox=id==='raposa',deer=id==='cervo',cat=id==='gato',cow=id==='vaca',uni=id==='unicornio',bunny=id==='coelho',owl=id==='coruja',bird=owl||id==='pato'||id==='galinha',gold=0xff9c32;
-   const c=cat||fox?0xee803d:deer||owl?0xaf714e:iv,b=uni?0xef7cbb:fox||cow?olho:shade(c,-.36);
+   const m=mesh(yaw),{ball,cone,rod,group}=m,dog=id==='cachorro',fox=id==='raposa',deer=id==='cervo',cat=id==='gato',cow=id==='vaca',uni=id==='unicornio',bunny=id==='coelho',owl=id==='coruja',bird=owl||id==='pato'||id==='galinha',gold=0xff9c32;
+   const c=dog?0xf5b05d:cat||fox?0xee803d:deer||owl?0xaf714e:iv,b=dog?0x99532f:uni?0xef7cbb:fox||cow?olho:shade(c,-.36);
    group(0,0,0,0,()=>{
     ball(0,-1.5,5,4.55,6.8,4,c);
+    if(dog)ball(0,2,6,4.47,1.7,3.95,0xdf3b48);
     if(cow)ball(2,-3,7.1,2.68,3.24,2.1,b);
     if(!bird)rod([0,-6,6],[f?2:-2,-9,9],1.34,c,6,fox||uni?2.5:.9);
     for(const k of [-1,1]){
@@ -130,6 +131,7 @@ const Bonecos=(()=>{
      for(const k of [-1,1]){
       if(!bird||owl){
        if(bunny||deer)ball(k*3.14,-.8,5,1.57,1.43,bunny?5.18:2.64,c);
+       else if(dog)ball(k*5.17,.9,.4,1.94,2.9,4.52,b);
        else cone(k*3.54,0,2,2.33,.16,4.63,b,6);
        if(bunny)ball(k*3.14,.34,6,.83,.5,3.13,0xffa2ab);
        if(deer)rod([k*2,-1,3],[k*2.5,-1,8.58],.52,b);
@@ -140,7 +142,8 @@ const Bonecos=(()=>{
      }
      if(uni){cone(0,1,4,1.36,.03,5,ouro);ball(0,-1,4.16,3.44,2.45,1.5,b)}
      if(id==='galinha')for(let j=-1;j<=1;j++)ball(j*1.15,0,4.85,1,1,1.22,0xe34848);
-     ball(0,4.67,-1.3,cow||uni?3:bird?1.93:.91,bird?2:1.13,cow||uni?1.65:.82,bird?gold:cow||uni?0xf597a0:olho);
+     if(dog){ball(0,4.74,-1.47,2.72,1.99,1.85,iv);ball(0,6.5,-.83,1.22,.88,.89,olho)}
+     else ball(0,4.67,-1.3,cow||uni?3:bird?1.93:.91,bird?2:1.13,cow||uni?1.65:.82,bird?gold:cow||uni?0xf597a0:olho);
      if(cow||uni)for(const k of [-1,1])ball(k*1.4,5.6,-1.42,.36,.22,.42,b);
     },1,.44);
    },cow||uni||deer?1.32:bird?.79:.88);

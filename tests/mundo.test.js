@@ -32,8 +32,8 @@ const context={document,ImageData:Elem,devicePixelRatio:2.75,innerWidth:390,inne
 context.window=context;
 const read=n=>fs.readFileSync(n,'utf8');
 vm.createContext(context);
-for(const f of ['js/volume.js','js/vilapoly.js','js/bonecos.js','js/objetos.js','js/parque.js','js/ludoteca.js','js/brincar.js','js/arte.js','js/palacio.js','js/ceu.js','js/janelas.js','js/vila.js','js/paisagem.js','js/oficinas.js','js/rotina.js','index.html']){
-  const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={FENCE,gates23,Parque,swimming,swimmable,petTarget,talkTarget,shore23,useTarget,speed,resize,closeModal,setZoom,openSky22,paintSky22,panes22,w2s,s2w,weather:()=>weather,cam:()=>[camX,camY,VW,VH,scene],brinquedos21,S,ITEMS,openDress,drawDressPreview,openBoutique,modelos19,vestir19,provar19,trajeAtual,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,ANIMALS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,musStep15,clearControls,tilePixels,goTo,goNear,cancelRoute,fishFromShore,pullFish,stopFishing,updateFish,fieldAct,findFront,treeCovers,recoverHeld,liftItem,dropCarry,numOpts,gameBack,setSide,changing:()=>changingRoom,fish:()=>FISH};routine=Rotina.mount({'):read(f);
+for(const f of ['js/volume.js','js/vilapoly.js','js/bonecos.js','js/objetos.js','js/vale.js','js/fazenda.js','js/passeios.js','js/parque.js','js/ludoteca.js','js/brincar.js','js/arte.js','js/palacio.js','js/ceu.js','js/janelas.js','js/vila.js','js/paisagem.js','js/oficinas.js','js/rotina.js','index.html']){
+  const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={street,streetTarget,Passeios,Vale,farmTarget,FENCE,gates23,Parque,swimming,swimmable,petTarget,talkTarget,shore23,useTarget,speed,resize,closeModal,setZoom,openSky22,paintSky22,panes22,w2s,s2w,weather:()=>weather,cam:()=>[camX,camY,VW,VH,scene],brinquedos21,S,ITEMS,openDress,drawDressPreview,openBoutique,modelos19,vestir19,provar19,trajeAtual,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,ANIMALS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,musStep15,clearControls,tilePixels,goTo,goNear,cancelRoute,fishFromShore,pullFish,stopFishing,updateFish,fieldAct,findFront,treeCovers,recoverHeld,liftItem,dropCarry,numOpts,gameBack,setSide,changing:()=>changingRoom,fish:()=>FISH};routine=Rotina.mount({'):read(f);
   vm.runInContext(code,context,{filename:f});
 }
 const {test,__lorena:game}=context;
@@ -292,7 +292,7 @@ suite('O mapa e as capas são reconstruídos sem mudar o estado das portas',()=>
  const swings=BUILD.map(b=>b.swing);
  move('world',28,13);
  game.openMap();assert.deepEqual(BUILD.map(b=>b.swing),swings);
- assert.equal(ids['#viagens21'].children.length,9);
+ assert.equal(ids['#viagens21'].children.length,12);
  test.openGamesMenu();assert.equal((ids['#modal'].innerHTML.match(/capa21/g)||[]).length,29);
 });
 
@@ -463,4 +463,107 @@ suite('Conversar com o carteiro interrompe o passeio e a conversa pode ser fecha
  test.useTarget(t,t.tx,t.ty);assert.ok(P.path.length);
  arrive23();assert.ok(n.talk>100);assert.ok(Math.hypot(n.fx-P.fx,n.fy-P.fy)<2.2);
  test.closeModal();assert.ok(n.talk<100);
+});
+
+function farm24(id,index=0){
+ const spot=test.Vale.spots.filter(p=>p.id===id)[index];
+ const target=test.farmTarget(spot);
+ test.useTarget(target,target.tx,target.ty);
+ arrive23();
+ assert.equal(Math.floor(P.fx),spot.x,id);
+ assert.equal(Math.floor(P.fy),spot.face,id);
+ return spot;
+}
+const choose24=i=>ids['#choice24_'+i].onclick();
+suite('Vale • os três destinos e todas as estações têm acesso a pé pelo castelo',()=>{
+ test.closeModal();test.clearControls();move('world',28,13);
+ for(const {go:[a,b]} of test.Vale.regions){
+   assert.ok(findPath(28,13,(x,y)=>a===x&&b===y));
+ }
+ for(const p of test.Vale.spots){
+   assert.equal(blocked(p.x,p.face),false,p.key);
+   assert.equal(blocked(p.x,p.y),true,p.key);
+   const way=findPath(28,13,(x,y)=>x===p.x&&y===p.face);
+   assert.ok(way?.length,p.key);
+   const target=targetAt(p.x*16+8,p.y*16+7,p.x,p.y,false);
+   assert.equal(target?.farm,true,p.key);
+   assert.equal(target.ty,p.face,p.key);
+ }
+});
+suite('Horta • a placa leva até as sementes, o poço rega sem reiniciar o crescimento',()=>{
+ S.field={};S.bag={};delete S.vale;
+ move('world',12,17);farm24('guia');choose24(1);arrive23();
+ assert.match(ids['#modal'].innerHTML,/Sementeira/);choose24(1);
+ assert.equal(S.bag['s:cenoura'],3);
+ test.fieldAct(6,20);test.fieldAct(6,21);
+ assert.equal(S.bag['s:cenoura'],1);
+ assert.equal(S.field['6,21'].w,false);
+ farm24('poco');
+ assert.equal(S.field['6,20'].w,true);assert.equal(S.field['6,21'].w,true);
+ S.field['6,20'].t=1;farm24('poco');assert.equal(S.field['6,20'].t,1);
+});
+suite('Curral • tentar de novo, cuidar dos dois bichos e impedir recompensa duplicada',()=>{
+ S.bag={};delete S.vale;move('world',8,12);
+ farm24('cocho');choose24(0);choose24(0);
+ assert.equal(S.bag['g:leite'],undefined);
+ choose24(1);choose24(1);assert.equal(S.bag['g:leite'],1);
+ farm24('cocho');choose24(1);choose24(0);assert.equal(S.bag.ovo,1);
+ farm24('cocho');choose24(0);assert.equal(ids['#modal'].innerHTML,'');assert.equal(S.bag['g:leite'],1);
+});
+suite('Padaria • da colheita ao pedido, com forno salvo e sem perda de ingrediente',()=>{
+ S.bag={};delete S.vale;move('world',39,59);
+ const plant=farm24('trigo');farm24('trigo');
+ assert.equal(S.bag['g:trigo'],2);
+ assert.ok(test.Vale.wait(S,plant.key)>0);
+ farm24('moinho');choose24(0);assert.equal(S.bag['g:farinha'],1);
+ farm24('forno');choose24(1);
+ assert.equal(S.bag['g:farinha'],1);assert.equal(S.vale.baked,null);
+ choose24(0);assert.equal(S.vale.baked.kind,'pao');
+ S.vale=JSON.parse(JSON.stringify(S.vale));farm24('forno');assert.equal(S.bag['g:pao'],undefined);
+ S.vale.baked.at=0;farm24('forno');assert.equal(S.bag['g:pao'],1);
+ const n=S.stars;farm24('cesta');choose24(1);choose24(0);choose24(0);
+ assert.equal(S.stars,n+6);assert.equal(S.vale.order,1);assert.equal(S.bag['g:pao'],undefined);
+ S.bag['g:maca']=1;farm24('moinho');choose24(0);farm24('forno');choose24(1);
+ assert.equal(S.vale.baked.kind,'torta');S.vale.baked.at=0;farm24('forno');
+ assert.equal(S.bag['g:torta'],1);assert.equal(Object.keys(S.bag).length,1);
+});
+suite('Pomar e apiário • contagem, suco, flores e partilha de um lanche',()=>{
+ S.bag={};delete S.vale;move('world',13,59);
+ farm24('fruta',1);
+ const n=ids['#modal'].innerHTML.split('<img').length-1;
+ choose24(n%3);assert.equal(S.bag['g:pera'],undefined);choose24(n-1);
+ assert.equal(S.bag['g:pera'],n);
+ farm24('suco');choose24(0);choose24(1);
+ assert.equal(S.bag['g:suco'],1);
+ move('world',66,59);farm24('colmeia');
+ choose24(ids['#modal'].innerHTML.includes('GIRASSOL')?2:0);
+ assert.equal(S.bag['g:mel'],1);
+ const score=S.stars;farm24('toalha');choose24(0);
+ const people=ids['#modal'].innerHTML.split('<img').length-1;
+ choose24(0);assert.equal(S.stars,score);
+ choose24(people-1);assert.equal(S.stars,score+4);assert.equal(S.bag['g:suco'],undefined);
+});
+suite('Pedestres • vários passeios, conversas em dupla, vitrines, limpeza e jornais nas três caixas',()=>{
+ const st=test.Passeios.create(),jobs=new Set(),delivered=new Set();
+ move('world',28,13);
+ const starts=st.actors.map(n=>[n.fx,n.fy]),walked=new Set();
+ for(let i=0;i<3200;i++){
+   st.update(.04,P);
+   for(const [j,n] of st.actors.entries()){
+     if(Math.hypot(starts[j][0]-n.fx,starts[j][1]-n.fy)>1.2)walked.add(j);
+     jobs.add(n.job);assert.equal(test.BUILD.some(b=>Math.floor(n.fx)===b.door[0]&&Math.floor(n.fy)===b.door[1]&&!n.walk),false);
+     if(n.dog)assert.ok(Math.hypot(n.fx-n.dog.fx,n.fy-n.dog.fy)<1.45);
+   }
+   for(const m of st.mail)if(m.paper>0)delivered.add(m.x);
+ }
+ for(const label of ['lavar','olhar','conversa','cheirar','jornal'])assert.ok(jobs.has(label));
+ assert.equal(walked.size,6);assert.equal(delivered.size,3);
+});
+suite('Interromper um encontro libera o passeio, e o entregador abre o jornal',()=>{
+ const n=test.street.actors[0];move('world',28,13);
+ const t=test.streetTarget(n,true);test.useTarget(t,t.tx,t.ty);
+ assert.ok(P.path.length);test.cancelRoute();assert.ok(n.talk<1);
+ const teo=test.street.actors.find(n=>n.id==='teo');move('world',66,16);
+ const j=test.streetTarget(teo);test.useTarget(j,j.tx,j.ty);arrive23();
+ assert.match(ids['#modal'].innerHTML,/Jornal da Vila/);test.closeModal();
 });

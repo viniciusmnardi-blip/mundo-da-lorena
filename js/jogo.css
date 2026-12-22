@@ -449,3 +449,39 @@ body #modal .mbox:is(.sky22,.settings20){animation:none}
 @media(max-width:520px){
  #shore23.cbtn{bottom:auto;top:calc(env(safe-area-inset-top) + 98px);font-size:12px}
 }
+
+/* Uma pergunta de cada vez e alvos grandes para mãos pequenas. */
+body #modal .mbox.vale24{width:min(94vw,494px);text-align:center;color:#633951}
+#modal .vale24 .mtitle{margin:1px 23px 6px;font-size:clamp(19px,4vmin,27px);line-height:1.1}
+.vale24 .sample24{display:flex;align-items:center;justify-content:center;gap:7px}
+.vale24 img{height:clamp(47px,11vmin,84px);max-width:29%;object-fit:contain;image-rendering:auto;filter:drop-shadow(0 4px 0 #c8846324)}
+.vale24 #help24{font-size:clamp(15px,3.1vmin,20px);line-height:1.18;margin:11px 0 15px;font-weight:800}
+.choices24{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:12px 8px;padding:0 0 8px}
+.choices24 button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;min-height:56px;border:2px solid white;background:#fffdf8;border-radius:17px;box-shadow:0 4px #dfb28d,0 0 0 2px #efcfb3;color:#62324a;font-size:clamp(10px,2.9vmin,16px);line-height:1.16;padding:8px 2px;overflow-wrap:anywhere}
+.choices24 img{max-width:90%;height:clamp(45px,10vmin,78px)}
+.choices24 button:not(:has(img)){background:#247673;color:white;box-shadow:0 4px #185955;font-size:clamp(15px,3vmin,22px)}
+.choices24 button:active{transform:translateY(3px);box-shadow:none}
+@media(max-height:440px){
+ #modal .vale24 .inside20{padding:1px 6px}
+ .vale24 img,.choices24 img{height:42px}
+ .choices24 button{min-height:43px;padding:3px}
+ .vale24 #help24{margin:4px 0 8px}
+}
+
+@media (min-width:760px) and (orientation:landscape){
+ body #modal .mbox.mapa21{width:min(96vw,950px)}
+ #modal .mapa21 .atlas21{flex-direction:row;justify-content:center}
+ #modal .mapa21 #mapw{width:min(52%,calc(113vh - 132px))}
+ #modal .mapa21 #viagens21{width:46%}
+ #viagens21 button{flex-direction:column;font-size:clamp(11px,1.55vmin,16px)}
+}
+@media (max-height:440px) and (orientation:landscape){
+ #modal .mapa21 #mapw{width:min(45%,calc(114vh - 117px))}
+ #modal .mapa21 #viagens21{width:54%;gap:6px}
+ #modal .mapa21 #viagens21 button{flex-direction:column;min-height:43px;gap:1px;line-height:1.1;font-size:10px;border-radius:13px}
+ #viagens21 img{height:22px}
+}
+@media (max-height:720px) and (orientation:portrait){
+ #modal .mapa21 #mapw{width:min(100%,calc(108vh - 360px))}
+ #modal .mapa21 #viagens21 button{padding:2px 1px;line-height:1.1;min-height:48px}
+}

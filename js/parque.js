@@ -6,7 +6,7 @@ const Parque=(()=>{
  const yards=[[14,20,3,11,16],[46,54,27,32,51],[59,78,28,36,65]];
  function terrain(){
   if(fundo)return fundo;
-  const el=document.createElement('canvas');el.width=2688;el.height=1728;
+  const el=document.createElement('canvas');el.width=Vale.W*32;el.height=Vale.H*32;
   const c=el.getContext('2d');c.scale(32,32);
   let seed=316;
   const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
@@ -25,13 +25,13 @@ const Parque=(()=>{
     for(let i=0;i<5;i++)oval(x+s*Math.cos(i*1.257),y+s*.76*Math.sin(i*1.257),s*.8,s*.7,color);
     oval(x,y,s*.63,s*.56,'#ffbe37');
   }
-  const grass=c.createLinearGradient(0,0,27,54);
+  const grass=c.createLinearGradient(0,0,27,Vale.H);
   grass.addColorStop(0,'#93d18a');grass.addColorStop(.34,'#b6df88');grass.addColorStop(.68,'#a2d580');grass.addColorStop(1,'#74bc86');
-  rect(0,0,84,54,0,grass);
-  for(let i=0;i<96;i++)oval(84*rnd(),54*rnd(),1+6*rnd(),1+3*rnd(),i%2?'#ccea8a52':'#7ec87e3b');
-  facets(0,0,84,54,1.55,.069);
-  for(let i=0;i<2700;i++){
-   const x=rnd()*84,y=rnd()*54;
+  rect(0,0,Vale.W,Vale.H,0,grass);
+  for(let i=0;i<96;i++)oval(Vale.W*rnd(),Vale.H*rnd(),1+6*rnd(),1+3*rnd(),i%2?'#ccea8a52':'#7ec87e3b');
+  facets(0,0,Vale.W,Vale.H,1.55,.069);
+  for(let i=0;i<3560;i++){
+   const x=rnd()*Vale.W,y=rnd()*Vale.H;
    for(let j=0;j<3;j++){
     const a=x+j*.13;
     c.beginPath();c.moveTo(a,y);c.lineTo(a-.09+j*.08,y-rnd()*.18-.07);c.lineTo(a+.11,y);fill(i%3?'#73ad625c':'#eafb977b');
@@ -82,11 +82,37 @@ const Parque=(()=>{
     if(x>36&&x<39.6&&y<33||x>27.8&&x<30.2&&y<32)continue;
     oval(x,y,.1+rnd()*.075,.053,i%3?'#fff1bf':'#da9f6f');
   }
+  // Faixas de lavanda no apiário, hortas de trigo e pátio de terracota.
+  for(const [x,y,w,h] of [[59,53,2.4,4],[65,53,1.4,4],[70,53,1.4,4],[75.6,53,2.4,4],[63,61,2,5],[71,61,2,5]]){
+    rect(x,y,w,h,.49,'#81b267');
+    for(let u=.3;u<w;u+=.48)for(let v=.21;v<h;v+=.39){
+      const a=x+u+rnd()*.14,b=y+v+rnd()*.18;
+      oval(a,b,.245,.17,'#559662');
+      for(let i=-1;i<=1;i++){
+        const dx=a+i*.108,dy=b-.09-rnd()*.19;
+        oval(dx,dy,.068,.21,i?'#8560ae':'#a97ccc');
+        oval(dx-.014,dy-.088,.059,.1,rnd()<.35?'#f2dffe':'#d0aafa');
+      }
+    }
+  }
+  for(const y of [55,63]){
+    rect(27.55,y-.63,3.9,2.22,.49,'#bc7950');
+    for(let x=28;x<=31;x++)for(let i=0;i<9;i++)oval(x+rnd()*.54,y+rnd(),.08,.046,'#e39a5d');
+  }
+  for(const x of [6,14,19])for(const y of [55,63]){
+    oval(x+.5+(x===6&&y===63?1:0),y+.48,1.79,1.42,'#8dbd5e');
+  }
+  oval(68.5,64.33,3.77,2.5,'#c8e697');
+  for(let i=0;i<25;i++){
+    const a=rnd()*Math.PI*2;
+    if(Math.sin(a)<-.84)continue;
+    flower(68.5+3.51*Math.cos(a),64.3+2.18*Math.sin(a),.079,i%2?'#ffe477':'#fff9d7');
+  }
   for(const [d,k] of [[.1,'#93ba65'],[.04,'#dcaa69'],[0,'#f6cd8a']]){
     for(const [x,y,X,Y,r] of Paisagem.edges)rect(x-d,y-d,X-x+2*d,Y-y+2*d,r,k);
   }
-  for(let i=0;i<2400;i++){const x=rnd()*81,y=rnd()*48;if(Paisagem.route(x,y)<-.14)oval(x,y,.06+rnd()*.18,.065,i%2?'#ffe5ab':'#eaba79')}
-  for(const [x,y,X,Y,r]of [Paisagem.village,Paisagem.plaza,[59.6,24.81,79.44,27.82,.48],[59.9,36.83,78.88,39.75,.53],[40.2,23.93,54.25,26.92,.5]]){
+  for(let i=0;i<3200;i++){const x=rnd()*81,y=rnd()*69;if(Paisagem.route(x,y)<-.14)oval(x,y,.06+rnd()*.18,.065,i%2?'#ffe5ab':'#eaba79')}
+  for(const [x,y,X,Y,r]of [Paisagem.village,Paisagem.plaza,[59.6,24.81,79.44,27.82,.48],[59.9,36.83,78.88,39.75,.53],[40.2,23.93,54.25,26.92,.5],[37.1,56.91,48.4,60.77,.95]]){
     rect(x-.09,y-.06,X-x+.18,Y-y+.25,r,'#cd8879');
     rect(x-.06,y-.1,X-x+.12,Y-y+.14,r,'#fff1c4');
     const royal=x===22,market=x===40;
@@ -168,12 +194,13 @@ const Parque=(()=>{
    c.restore();
  }
  function map(P,build,trees){
-   const el=document.createElement('canvas');el.width=1092;el.height=702;
-   const c=el.getContext('2d');c.scale(13/16,13/16);c.drawImage(terrain(),0,0,1344,864);walkways(c,build);
+   const el=document.createElement('canvas');el.width=Vale.W*13;el.height=Vale.H*13;
+   const c=el.getContext('2d');c.scale(13/16,13/16);c.drawImage(terrain(),0,0,Vale.W*16,Vale.H*16);walkways(c,build);
    for(const tr of trees){
      const im=Objetos.model(tr.kind==='cherry'?'tree1':tr.kind==='pine'?'tree2':'tree0');
      Volume.put(c,im,tr.x*16+8,tr.y*16+14,.63);
    }
+   for(const p of Vale.spots)Vale.draw(c,p,0,null,true);
    for(const b of build)VilaPoly.draw(c,{...b,swing:0},b.polyTime||0,{fx:-20,fy:-20},false);
    const x=P.fx*16,y=P.fy*16;
    c.beginPath();c.arc(x,y,26,0,7);c.fillStyle='#9c3156';c.fill();c.strokeStyle='white';c.lineWidth=6;c.stroke();

@@ -21,6 +21,18 @@ Depois acesse http://localhost:8000. No celular, toque no destino para andar. No
 - `assets/v3/` — artes da etapa 3 em 2× (64 px por tile)
 - `assets/ui/`, `assets/atividades/` — botões e ícones dos minijogos
 
+## Versão 2.4 • O vale e a cidade viva
+
+O mapa passou de 84 × 54 para 84 × 72. Siga uma das três trilhas ao sul ou abra **Menu → Mapa**. As placas coloridas da fazenda e do vale mostram as atividades em imagens. Toque em uma delas e Lorena caminha até a atividade.
+
+- **Fazenda** — escolha a comida dos animais no cocho. A sementeira completa até três sementes da variedade escolhida. Plante e toque no poço para regar os canteiros secos juntos.
+- **Pomar** — conte as frutas para colher. Leve maçã, pera ou laranja para o carrinho de sucos.
+- **Moinho** — colha trigo à esquerda, faça farinha e asse pão ou torta de maçã. Toque no forno depois de dez segundos para guardar o lanche. O carrinho verde recebe encomendas e oferece dicas.
+- **Apiário** — encontre as flores para as abelhas e colha mel. Na toalha de piquenique, conte um prato por amigo para compartilhar o lanche.
+- **Cidade** — Clara passeia com a cachorrinha Pipoca, Nilo limpa vidraças, Bia e Lino conversam, Vera passeia pelas vitrines e Téo entrega jornais. Toque nos pedestres ou nas caixas vermelhas da rua das lojas para descobrir os passeios.
+
+As colheitas, o forno e a próxima encomenda ficam salvos no aparelho. O tempo de espera da fazenda continua com o jogo fechado. Os passeios são locais, sem conexão ou mensagens externas.
+
 ## Versão 2.3 • Passeio pela vila
 
 - As ruas chegam às soleiras das 17 entradas. Há jardins cercados na floricultura, na escola e nas casas do bosque.
@@ -108,7 +120,7 @@ O contador FPS nos ajustes mostra os quadros exibidos por segundo na vila e nos 
 
 ### APK Android para teste
 
-A versão 2.3 de teste usa o identificador `br.lorena.mundo.v23` para funcionar ao lado da 2.2. Cada aplicativo mantém seus próprios dados, incluindo progresso e rotina de sono.
+A versão 2.4 de teste usa o identificador `br.lorena.mundo.v24` para funcionar ao lado da 2.3. Cada aplicativo mantém seus próprios dados, incluindo progresso e rotina de sono.
 
 Em [Android de teste](https://github.com/viniciusmnardi-blip/mundo-da-lorena/actions/workflows/android.yml), abra uma execução concluída e baixe o artefato. A execução manual também instala o pacote em um emulador Android 15 sem rede e verifica a entrada no jogo. O aplicativo requer Android 8 ou superior e um WebView atualizado. A voz brasileira deve estar instalada para uso offline.
 
