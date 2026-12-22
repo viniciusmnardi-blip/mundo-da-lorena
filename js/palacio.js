@@ -257,7 +257,17 @@ const Palacio=(()=>{
       rect(u-1,156,34,54,'#895056');rect(u,156,32,54,'#e3b788');
       rect(u+3,156,26,54,'#a44269');rect(u+5,156,22,54,'#e9ae63');rect(u+6,156,20,54,'#ce5774');
       for(const v of [u-5,u+32]){pill(v,157,5,52,2,'#8f5155');rect(v+1,158,2,50,'#ffda99')}
-      stamp(c,'natureza',14,u+16,205,43,42);
+      // A passadeira fica livre em toda a largura. Luzes só nas laterais.
+      for(const k of [u-2.5,u+34.5]){
+        pill(k-2.8,158,5.6,6.4,1.5,'#b36c52');
+        pill(k-2,158.5,4,4.8,1.2,'#fff9b8');
+        pill(k-3,155,6,3,1.4,'#914653');
+        line(k,154.8,1.4,1.4,'#ffcd6a');
+      }
+      for(const v of [161,197]){
+        rect(u+8,v,16,1,'#ffd279');
+        rect(u+14,v-1,4,3,'#ffd279');
+      }
     }
   }
   return {details,dressing,decorate,finishRoom,rooms,index,room,wall,reserved,inWater,furnish,furnishings,actions,draw};

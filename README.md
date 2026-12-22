@@ -21,6 +21,14 @@ Depois acesse http://localhost:8000. No celular, toque no destino para andar. No
 - `assets/v3/` — artes da etapa 3 em 2× (64 px por tile)
 - `assets/ui/`, `assets/atividades/` — botões e ícones dos minijogos
 
+## Versão 2.2 • O céu pela janela
+
+Toque em uma das janelas dos seis cômodos cobertos ou dos 16 estabelecimentos da vila. Também dá para usar **Menu → Olhar o céu**. O panorama mostra um modelo da vizinhança com o mesmo clima da partida. A vista ao redor do cômodo usa o mapa da rua, com os moradores e animais em movimento. Toque fora da construção para caminhar até a saída.
+
+- **Meu álbum** guarda cinco descobertas no aparelho. A criança observa o tempo, ouve a pergunta e escolhe uma de três figuras. Cada tipo de tempo tem uma dica e uma explicação.
+- Em **Ajustes → Clima** ou **Mudar o clima**, escolha uma demonstração de um minuto. Automático retoma o ciclo anterior. Durante a exploração, a chuva rega mudas secas uma vez e preserva o tempo de crescimento das já regadas.
+- **Visão → Médio** enquadra o ambiente. Nas aproximações, a câmera acompanha a personagem. A janela de observação, o álbum e os minijogos se adaptam à orientação da tela.
+
 ## Versão 2.1 • Vila em 3D e 29 minijogos
 
 A câmera continua em 3/4. As casas têm espessura, dobradiças e venezianas. Ao anoitecer as janelas ganham luz. O mapa permite tocar nas construções para chegar perto da porta ou escolher uma das nove regiões.
@@ -93,7 +101,7 @@ O contador FPS nos ajustes mostra os quadros exibidos por segundo na vila e nos 
 
 ### APK Android para teste
 
-A versão 2.1 de teste usa o identificador `br.lorena.mundo.v21` para funcionar ao lado da 2.0. Cada aplicativo mantém seus próprios dados, incluindo progresso e rotina de sono.
+A versão 2.2 de teste usa o identificador `br.lorena.mundo.v22` para funcionar ao lado da 2.1. Cada aplicativo mantém seus próprios dados, incluindo progresso e rotina de sono.
 
 Em [Android de teste](https://github.com/viniciusmnardi-blip/mundo-da-lorena/actions/workflows/android.yml), abra uma execução concluída e baixe o artefato. A execução manual também instala o pacote em um emulador Android 15 sem rede e verifica a entrada no jogo. O aplicativo requer Android 8 ou superior e um WebView atualizado. A voz brasileira deve estar instalada para uso offline.
 

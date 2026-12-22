@@ -36,7 +36,7 @@ adb shell wm dismiss-keyguard
 adb shell svc wifi disable
 adb shell svc data disable
 adb install --no-incremental build/Mundo-da-Lorena-teste.apk
-adb shell am start -W -n br.lorena.mundo.v21/br.lorena.mundo.MainActivity
+adb shell am start -W -n br.lorena.mundo.v22/br.lorena.mundo.MainActivity
 python3 - <<'PY'
 import re,subprocess as sp,time,xml.etree.ElementTree as ET
 def adb(*args):
@@ -53,7 +53,7 @@ def find(text,click=False):
         for node in root.iter('node'):
             label=node.get('text') or node.get('content-desc') or ''
             if label: labels.append(label[:60])
-            if text.casefold() not in label.casefold() or node.get('package')!='br.lorena.mundo.v21': continue
+            if text.casefold() not in label.casefold() or node.get('package')!='br.lorena.mundo.v22': continue
             print('OK',text,node.get('bounds'))
             if click:
                 x,y,r,b=map(int,re.findall(r'\d+',node.get('bounds')))
@@ -63,7 +63,7 @@ def find(text,click=False):
     sp.run(['adb','logcat','-d','-t','800','AndroidRuntime:E','chromium:W','ActivityManager:W','*:S'])
     raise SystemExit('Controle ausente: '+text)
 time.sleep(8)
-print(adb('dumpsys','meminfo','br.lorena.mundo.v21')[:850])
+print(adb('dumpsys','meminfo','br.lorena.mundo.v22')[:850])
 find('JOGAR',True)
 # Pode haver boas-vindas na primeira partida. A atividade principal já está desenhada.
 find('TOQUE ONDE QUER IR')
@@ -75,6 +75,22 @@ adb('input','keyevent','4')
 find('Menu',True)
 find('JOGOS',True)
 find('CONTINHAS')
+adb('input','keyevent','4')
+# A entrada principal fica diretamente à frente de Lorena na primeira partida.
+adb('input','tap','360','581')
+find('Cômodos do castelo')
+# Janela à esquerda do trono, na tela 720 × 1440 do emulador.
+adb('input','tap','240','535')
+find('MUDAR O CLIMA',True)
+find('CHUVA',True)
+find('Chuva',True)
+find('gotinhas')
+adb('input','keyevent','4')
+find('Cômodos do castelo')
+adb('wm','size','1440x720')
+find('Menu',True)
+find('OLHAR O CÉU',True)
+find('MEU ÁLBUM')
 adb('input','keyevent','4')
 find('Menu')
 print('Jogo iniciado sem rede. Menu, ajustes, jogos e botão Voltar testados.')

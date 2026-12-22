@@ -3,7 +3,17 @@ const Ceu=(()=>{
   const kinds=['chuva','petalas','neve','brisa'];
   function create(rand=Math.random){
     let due=240+rand()*180,last=-1,clock=0,duration=0;
+    let trial=null;
+    function preview(event){
+      trial=kinds.includes(event)||event==='sol'?{event,left:60}:null;
+      return update(0);
+    }
     function update(dt){
+      if(trial){
+        trial.left-=dt;
+        if(trial.left>0)return {event:trial.event,mix:trial.event==='sol'?0:Math.min(1,trial.left/3)};
+        trial=null;
+      }
       clock+=dt;
       if(clock>=due){
         last=(last+1+Math.floor(rand()*(kinds.length-1)))%kinds.length;
@@ -11,7 +21,7 @@ const Ceu=(()=>{
       }
       return {event:clock<duration?kinds[last]:'sol',mix:Math.max(0,Math.min(1,clock/6,(duration-clock)/9))};
     }
-    return {update};
+    return {update,preview,current:()=>trial?.event||'auto'};
   }
   const frac=n=>n-Math.floor(n);
   let cloud;

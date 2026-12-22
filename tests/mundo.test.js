@@ -32,8 +32,8 @@ const context={document,ImageData:Elem,devicePixelRatio:2.75,innerWidth:390,inne
 context.window=context;
 const read=n=>fs.readFileSync(n,'utf8');
 vm.createContext(context);
-for(const f of ['js/volume.js','js/vilapoly.js','js/bonecos.js','js/objetos.js','js/parque.js','js/ludoteca.js','js/brincar.js','js/arte.js','js/palacio.js','js/ceu.js','js/vila.js','js/paisagem.js','js/oficinas.js','js/rotina.js','index.html']){
-  const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={brinquedos21,S,ITEMS,openDress,drawDressPreview,openBoutique,modelos19,vestir19,provar19,trajeAtual,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,ANIMALS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,musStep15,clearControls,tilePixels,goTo,goNear,cancelRoute,fishFromShore,pullFish,stopFishing,updateFish,fieldAct,findFront,treeCovers,recoverHeld,liftItem,dropCarry,numOpts,gameBack,setSide,changing:()=>changingRoom,fish:()=>FISH};routine=Rotina.mount({'):read(f);
+for(const f of ['js/volume.js','js/vilapoly.js','js/bonecos.js','js/objetos.js','js/parque.js','js/ludoteca.js','js/brincar.js','js/arte.js','js/palacio.js','js/ceu.js','js/janelas.js','js/vila.js','js/paisagem.js','js/oficinas.js','js/rotina.js','index.html']){
+  const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={resize,closeModal,setZoom,openSky22,paintSky22,panes22,w2s,s2w,weather:()=>weather,cam:()=>[camX,camY,VW,VH,scene],brinquedos21,S,ITEMS,openDress,drawDressPreview,openBoutique,modelos19,vestir19,provar19,trajeAtual,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,ANIMALS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,musStep15,clearControls,tilePixels,goTo,goNear,cancelRoute,fishFromShore,pullFish,stopFishing,updateFish,fieldAct,findFront,treeCovers,recoverHeld,liftItem,dropCarry,numOpts,gameBack,setSide,changing:()=>changingRoom,fish:()=>FISH};routine=Rotina.mount({'):read(f);
   vm.runInContext(code,context,{filename:f});
 }
 const {test,__lorena:game}=context;
@@ -294,4 +294,106 @@ suite('O mapa e as capas são reconstruídos sem mudar o estado das portas',()=>
  game.openMap();assert.deepEqual(BUILD.map(b=>b.swing),swings);
  assert.equal(ids['#viagens21'].children.length,9);
  test.openGamesMenu();assert.equal((ids['#modal'].innerHTML.match(/capa21/g)||[]).length,29);
+});
+
+suite('O rosto e os pés permanecem no quadro nos cinco níveis, na vila e nas duas alas',()=>{
+ const restore=[context.innerWidth,context.innerHeight,S.zoom,S.pad18];
+ try{
+  for(const [w,h] of [[320,568],[568,320],[360,720],[844,390],[390,844],[768,1024],[1280,720],[1920,1080],[2560,1080]]){
+   context.innerWidth=w;context.innerHeight=h;test.resize();
+   for(const zoom of [0,1,2,3,4]){
+    S.zoom=zoom;
+    for(const [sc,x,y] of [
+      ['world',0,0],['world',83,53],['world',0,53],['world',83,0],['world',28,13],
+      ['shop',4,6],['shop',0,2],['shop',9,7],
+      ...test.Palacio.rooms.flatMap(r=>[[r.x,r.y+2],[r.x+11,r.y+9],[r.x+5,r.y+6]].map(v=>['castle',...v]))
+    ]){
+     move(sc,x,y,'boutique');
+     const at=test.w2s(P.fx*16,P.fy*16),face=test.w2s(P.fx*16,P.fy*16-30);
+     const why=[sc,x,y,zoom,w,h,face.y,at.y].join(' ');
+     assert.ok(at.x>=17&&at.x<=w-17&&face.y>=59&&at.y<h-12,why);
+     const hit=test.s2w(at.x,at.y);
+     assert.ok(Math.abs(hit.x-P.fx*16)<.001&&Math.abs(hit.y-P.fy*16)<.001);
+     if(zoom===1&&sc==='shop'&&x===4){
+       const a=test.w2s(0,0),b=test.w2s(160,128);
+       assert.ok(a.x>0&&a.y>=59&&b.x<w&&b.y<h-18,why);
+     }
+    }
+   }
+  }
+ }finally{[context.innerWidth,context.innerHeight,S.zoom,S.pad18]=restore;test.resize()}
+});
+suite('As 44 janelas dos 16 prédios e seis cômodos apontam para vizinhos e respondem ao toque',()=>{
+ S.zoom=1;
+ for(const b of BUILD){
+   const castle=b.id==='castelo';
+   move(castle?'castle':'shop',4,6,b.id);
+   const panes=test.panes22();
+   assert.equal(panes.length,castle?12:2);
+   for(const pane of panes){
+     const r=test.Palacio.index[pane.id];
+     if(castle)move('castle',r.x+5,r.y+6);
+     assert.ok(pane.house!==b.id&&BUILD.some(q=>q.id===pane.house));
+     const at=test.w2s(pane.x,pane.y);
+     assert.ok(at.x>0&&at.y>60&&at.x<context.innerWidth&&at.y<context.innerHeight);
+     sinais.length=0;handleTap(at.x,at.y);
+     assert.match(ids['#modal'].innerHTML,/id="sky22"/);
+     test.closeModal();
+   }
+ }
+});
+suite('Chuva dentro da loja acompanha a saída, rega uma vez e respeita o relógio da horta',()=>{
+ const previous=S.field,now=Date.now();
+ try{
+   S.field={'4,5':{st:1,w:false,t:0},'5,5':{st:1,w:true,t:now-1000},'6,5':{st:3,w:false,t:0}};
+   move('shop',4,6,'boutique');
+   test.sky.preview('chuva');test.update(.02);
+   assert.equal(test.weather().event,'chuva');
+   assert.ok(S.field['4,5'].w);assert.equal(S.field['5,5'].t,now-1000);
+   assert.ok(!S.field['6,5'].w);
+   S.field['4,5'].t-=11000;
+   move('castle',18,7);test.update(.03);test.update(.03);
+   assert.equal(S.field['4,5'].st,2);assert.equal(S.field['4,5'].w,false);
+   move('world',28,13);test.update(.01);
+   assert.equal(test.weather().event,'chuva');
+   move('shop',4,6,'escola');
+   test.sky.update(59.4);test.update(.04);
+   assert.ok(test.weather().mix<.25);
+   test.sky.update(.6);test.update(.01);
+   assert.equal(test.sky.current(),'auto');
+ }finally{S.field=previous;test.sky.preview('auto')}
+});
+suite('O álbum oferece três figuras, dá uma dica e só registra a resposta certa uma vez',()=>{
+ move('castle',18,7);S.room='trono';S.skyStamps=[];
+ const panel=ids['#answers22'];
+ const old=panel.querySelectorAll;
+ let buttons=[];
+ panel.querySelectorAll=()=>buttons=Array.from(panel.innerHTML.matchAll(/data-weather="([a-z]+)"/g),m=>{
+    const b=new Elem();b.dataset.weather=m[1];return b;
+ });
+ try{
+  for(const key of ['sol','chuva','neve','petalas','brisa','neve']){
+   test.sky.preview(key);test.update(.02);test.openSky22();
+   assert.equal(new Set(buttons.map(b=>b.dataset.weather)).size,3);
+   const wrong=buttons.find(b=>b.dataset.weather!==key);
+   wrong.onclick();assert.ok(wrong.disabled);
+   const right=buttons.find(b=>b.dataset.weather===key);
+   right.onclick();right.onclick();
+   assert.equal(S.skyStamps.filter(v=>v===key).length,1);
+   test.closeModal();
+  }
+  assert.equal(S.skyStamps.length,5);
+ }finally{panel.querySelectorAll=old;test.sky.preview('auto')}
+});
+suite('Tocar fora da loja usa o caminho da saída e volta à porta correspondente',()=>{
+ test.clearControls();test.cancelRoute();test.closeModal();
+ move('world',42,12);test.keys.ArrowUp=true;
+ for(let i=0;i<45;i++)test.updatePlayer(.02);
+ runTimer(205);runTimer(80);test.clearControls();
+ assert.equal(test.cam()[4],'shop');
+ const a=test.w2s(80,142);
+ handleTap(a.x,a.y);
+ for(let i=0;i<45;i++)test.updatePlayer(.02);
+ runTimer(205);runTimer(80);
+ assert.equal(test.cam()[4],'world');assert.equal(Math.floor(P.fx),42);
 });
