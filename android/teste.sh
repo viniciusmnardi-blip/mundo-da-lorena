@@ -37,7 +37,7 @@ adb shell svc wifi disable
 adb shell svc data disable
 adb install --no-incremental build/Mundo-da-Lorena-teste.apk
 adb shell am start -W -n br.lorena.mundo.v22/br.lorena.mundo.MainActivity
-python3 - <<'PY'
+python3 -u - <<'PY'
 import re,subprocess as sp,time,xml.etree.ElementTree as ET
 def adb(*args):
     return sp.check_output(['adb','shell',*args],timeout=30,text=True).strip()
@@ -55,6 +55,8 @@ def find(text,click=False):
             if label: labels.append(label[:60])
             if text.casefold() not in label.casefold() or node.get('package')!='br.lorena.mundo.v22': continue
             print('OK',text,node.get('bounds'))
+            if text=='Menu' and any('Cômodos' in t for t in labels):
+                print('Tela no castelo',root[0].get('bounds'))
             if click:
                 x,y,r,b=map(int,re.findall(r'\d+',node.get('bounds')))
                 adb('input','tap',str((x+r)//2),str((y+b)//2))
@@ -82,12 +84,17 @@ find('Cômodos do castelo')
 # Janela à esquerda do trono, na tela 720 × 1440 do emulador.
 adb('input','tap','240','535')
 find('MUDAR O CLIMA',True)
-find('CHUVA',True)
-find('Chuva',True)
+# Esperar a nova tela evita tocar na resposta da pergunta anterior
+# quando a árvore de acessibilidade ainda reflete o quadro antigo.
+find('CLIMA POR 1 MINUTO')
+find('Clima: Chuva',True)
+find('Ouvir a pergunta')
+find('Resposta: Chuva',True)
 find('gotinhas')
 adb('input','keyevent','4')
 find('Cômodos do castelo')
 adb('wm','size','1440x720')
+time.sleep(3)
 find('Menu',True)
 find('OLHAR O CÉU',True)
 find('MEU ÁLBUM')

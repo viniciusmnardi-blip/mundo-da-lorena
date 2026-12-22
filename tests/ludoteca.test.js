@@ -46,3 +46,11 @@ test('O sorteio passa por cada jogo antes de repetir',()=>{
   assert.equal(ids.size,8);
  }
 });
+
+test('Os rótulos lidos em voz alta distinguem uma peça de várias',()=>{
+ const g=make();
+ for(const [id,one,many] of [['ponte','tábua','tábuas'],['balanca','fruta','frutas']]){
+  g.play(id);
+  assert.deepEqual(g.buttons.map(b=>b['aria-label']),['1 '+one,'2 '+many,'3 '+many]);
+ }
+});

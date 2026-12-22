@@ -117,7 +117,7 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
     c.restore();toy('estrela',380,204,56);
    }
    let repor;draw(a);hint('Quantas frutas faltam à direita?');
-   for(let j of shuffle([1,2,3]))button(j+' frutas','',b=>{
+   for(let j of shuffle([1,2,3]))button(j===1?'1 fruta':j+' frutas','',b=>{
     draw(a+j);
     clearTimeout(repor);
     if(a+j===n)win('Equilíbrio! Os dois lados têm '+n+'.',b);
@@ -166,7 +166,7 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
     toy('convidado_coelho',falta?80:626,182,139);toy('cenoura',704,200,66);
    }
    draw();hint('Escolha peças que caibam na ponte.');
-   for(let i of [1,2,3])button(i+' tábuas','',el=>{
+   for(let i of [1,2,3])button(i===1?'1 tábua':i+' tábuas','',el=>{
      if(i>falta)return miss(el,'É comprida demais. Conte os espaços azuis.');
      falta-=i;draw();SFX.pop();
      if(!falta)win('O coelho atravessou!',el);else hint('Falta completar '+falta+(falta===1?' espaço.':' espaços.'));

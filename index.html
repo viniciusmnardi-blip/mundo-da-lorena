@@ -526,7 +526,7 @@ canvas#game,#tcan,.ditem canvas,.bcard canvas,.scard canvas,.opt canvas,.chars c
 <script src="js/bonecos.js?v=22.0"></script>
 <script src="js/objetos.js?v=22.0"></script>
 <script src="js/parque.js?v=22.0"></script>
-<script src="js/ludoteca.js?v=22.0"></script>
+<script src="js/ludoteca.js?v=22.1"></script>
 <script src="js/oficinas.js?v=22.0"></script>
 <script src="js/paisagem.js?v=22.0"></script>
 <script src="js/palacio.js?v=22.0"></script>
@@ -1646,12 +1646,12 @@ const climate22={
 let observation22=null;
 function weatherButtons22(){
   return Object.entries({auto:['🕒','Automático'],...climate22}).map(([key,[emoji,name]])=>
-    '<button class="cbtn '+(sky.current()===key?'green':'')+'" data-climate="'+key+'" aria-pressed="'+(sky.current()===key)+'">'+emoji+' '+name.toUpperCase()+'</button>').join('');
+    '<button class="cbtn '+(sky.current()===key?'green':'')+'" data-climate="'+key+'" aria-label="Clima: '+name+'" aria-pressed="'+(sky.current()===key)+'">'+emoji+' '+name.toUpperCase()+'</button>').join('');
 }
 function climateControls22(again){
   $('#modal').querySelectorAll('[data-climate]').forEach(el=>el.onclick=()=>{
     weather=sky.preview(el.dataset.climate);
-    SFX.pop();again();
+    again();SFX.pop();
   });
 }
 function openSky22(pane){
@@ -1688,7 +1688,7 @@ function paintSky22(now){
   const stamps=()=>$('#stamps22').innerHTML='<b>MEU ÁLBUM</b> '+keys.map(k=>'<span class="'+(S.skyStamps.includes(k)?'seen22':'')+'">'+icon(k)+'</span>').join('');
   const others=shuffle(keys.filter(k=>k!==key)).slice(0,2);
   const options=shuffle([key,...others]);
-  $('#answers22').innerHTML=options.map(k=>'<button data-weather="'+k+'"><span>'+icon(k)+'</span>'+climate22[k][1]+'</button>').join('');
+  $('#answers22').innerHTML=options.map(k=>'<button data-weather="'+k+'" aria-label="Resposta: '+climate22[k][1]+'"><span aria-hidden="true">'+icon(k)+'</span>'+climate22[k][1]+'</button>').join('');
   const fact=$('#fact22');
   fact.textContent='Escolha o desenho que combina com o céu.';
   stamps();say('Olhe lá fora. Como está o tempo?');
@@ -1878,7 +1878,7 @@ function renderUI(t){uctx.setTransform(DPR,0,0,DPR,0,0);uctx.clearRect(0,0,W,H);
     else{uctx.font=`${fs}px sans-serif`;uctx.textAlign='center';uctx.fillText(p.txt,s.x,s.y);}}uctx.globalAlpha=1;}
 function render(){if(titleOff){if(scene==='world')drawWorld(TT);else drawInterior(TT);}renderUI(TT);}
 let last=performance.now(), lastTitle=-Infinity, dirtyFx=false;
-let frameStart=0,frames=0;
+let frameStart=0,frames=0,lastBackdrop22=-Infinity;
 const fpsBox=$('#fps'), screenLayer=$('#screen');
 function loop(now){
   const dt=Math.max(0,Math.min(.16,(now-last)/1000));last=now;
@@ -1893,7 +1893,12 @@ function loop(now){
   if(visible){
     const ticks=Math.max(1,Math.ceil(dt/.04));
     for(let k=0;k<ticks;k++)update(dt/ticks);
-    render();paintSky22(now);
+    // Durante a observação, prioriza o panorama e os toques. O mundo
+    // continua sendo simulado normalmente atrás dos painéis.
+    if($('#modal').classList.contains('hidden')||now-lastBackdrop22>=200){
+      render();lastBackdrop22=now;
+    }
+    if(observation22)paintSky22(now);
     if(S.fps){
       frames++;
       if(now-frameStart>=1000){
@@ -3827,8 +3832,10 @@ updateCam=function(){
  const margin=Math.min(VW*.33,Math.max(15,32/Z));
  camX=RP(clamp(camX,px+margin-VW,px-margin));
  const top=safeTop22/Z+head;
- const atSides=(px-camX)*Z<142||(px-camX)*Z>W-164;
- const pad=showCtrl&&atSides&&!decorOn?Math.min(H*.36,W<650||H<530?158:201):0;
+ const sx=(px-camX)*Z;
+ // Uma transição suave evita que a câmera salte ao passar ao lado do controle.
+ const u=clamp(Math.max(150-sx,sx-W+175)/55,0,1);
+ const pad=showCtrl&&!decorOn?u*u*(3-2*u)*Math.min(H*.36,W<650||H<530?158:201):0;
  const bottom=Math.max(pad,safeBottom22)/Z+7;
  camY=RP(clamp(camY,py+Math.min(VH-top-2,bottom)-VH,py-top));
 };

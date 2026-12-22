@@ -375,6 +375,7 @@ suite('O álbum oferece três figuras, dá uma dica e só registra a resposta ce
   for(const key of ['sol','chuva','neve','petalas','brisa','neve']){
    test.sky.preview(key);test.update(.02);test.openSky22();
    assert.equal(new Set(buttons.map(b=>b.dataset.weather)).size,3);
+   assert.match(panel.innerHTML,/aria-label="Resposta: /);
    const wrong=buttons.find(b=>b.dataset.weather!==key);
    wrong.onclick();assert.ok(wrong.disabled);
    const right=buttons.find(b=>b.dataset.weather===key);
