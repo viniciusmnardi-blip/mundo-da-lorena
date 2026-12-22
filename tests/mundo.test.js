@@ -33,7 +33,7 @@ context.window=context;
 const read=n=>fs.readFileSync(n,'utf8');
 vm.createContext(context);
 for(const f of ['js/volume.js','js/vilapoly.js','js/bonecos.js','js/objetos.js','js/parque.js','js/ludoteca.js','js/brincar.js','js/arte.js','js/palacio.js','js/ceu.js','js/janelas.js','js/vila.js','js/paisagem.js','js/oficinas.js','js/rotina.js','index.html']){
-  const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={resize,closeModal,setZoom,openSky22,paintSky22,panes22,w2s,s2w,weather:()=>weather,cam:()=>[camX,camY,VW,VH,scene],brinquedos21,S,ITEMS,openDress,drawDressPreview,openBoutique,modelos19,vestir19,provar19,trajeAtual,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,ANIMALS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,musStep15,clearControls,tilePixels,goTo,goNear,cancelRoute,fishFromShore,pullFish,stopFishing,updateFish,fieldAct,findFront,treeCovers,recoverHeld,liftItem,dropCarry,numOpts,gameBack,setSide,changing:()=>changingRoom,fish:()=>FISH};routine=Rotina.mount({'):read(f);
+  const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={FENCE,gates23,Parque,swimming,swimmable,petTarget,talkTarget,shore23,useTarget,speed,resize,closeModal,setZoom,openSky22,paintSky22,panes22,w2s,s2w,weather:()=>weather,cam:()=>[camX,camY,VW,VH,scene],brinquedos21,S,ITEMS,openDress,drawDressPreview,openBoutique,modelos19,vestir19,provar19,trajeAtual,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,ANIMALS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,musStep15,clearControls,tilePixels,goTo,goNear,cancelRoute,fishFromShore,pullFish,stopFishing,updateFish,fieldAct,findFront,treeCovers,recoverHeld,liftItem,dropCarry,numOpts,gameBack,setSide,changing:()=>changingRoom,fish:()=>FISH};routine=Rotina.mount({'):read(f);
   vm.runInContext(code,context,{filename:f});
 }
 const {test,__lorena:game}=context;
@@ -195,12 +195,12 @@ suite('Um caminho inválido não teleporta, não interage de longe e cancela a c
  for(let i=0;i<40;i++)test.updatePlayer(.03);
  assert.equal(fired,0);assert.equal(P.fy,13.5);
 });
-suite('Analógico filtra o repouso e o desvio lateral e solta a corrida ao perder o toque',()=>{
+suite('Analógico filtra o repouso e o desvio lateral e mantém a caminhada até perder o toque',()=>{
  move('world',28,13);const joy=ids['#joy'];joy.setPointerCapture=noop;
  const touch=(x,y,pointerId=1)=>({clientX:x,clientY:y,pointerId,preventDefault:noop});
  joy.onpointerdown(touch(181,392));test.updatePlayer(.04);assert.equal(P.fy,13.5);
- joy.onpointermove(touch(203,523));for(let i=0;i<7;i++)test.update(.04);assert.equal(P.fx,28.5);assert.ok(P.fy>14.65);
- const prev=P.fy;joy.onpointerup(touch(200,523,2));test.update(.04);assert.ok(P.fy>prev+.24);
+ joy.onpointermove(touch(203,523));for(let i=0;i<7;i++)test.update(.04);assert.equal(P.fx,28.5);assert.ok(P.fy>14.05&&P.fy<=14.45);
+ const prev=P.fy;joy.onpointerup(touch(200,523,2));test.update(.04);assert.ok(P.fy>prev+.12&&P.fy<=prev+.135);
  joy.onlostpointercapture(touch(200,523));const y=P.fy;test.updatePlayer(.04);assert.equal(P.fy,y);
 });
 suite('Uma árvore que encobre Lorena deixa a personagem visível',()=>{
@@ -397,4 +397,70 @@ suite('Tocar fora da loja usa o caminho da saída e volta à porta correspondent
  for(let i=0;i<45;i++)test.updatePlayer(.02);
  runTimer(205);runTimer(80);
  assert.equal(test.cam()[4],'world');assert.equal(Math.floor(P.fx),42);
+});
+
+function arrive23(){
+ for(let i=0;i<2000&&P.path.length;i++)test.updatePlayer(.04);
+ assert.equal(P.path.length,0);
+}
+suite('Os portões dos três quintais e as calçadas levam à rua sem entrar na água',()=>{
+ test.clearControls();move('world',28,13);
+ assert.equal(test.Parque.yards.length,3);
+ for(const [l,r,t,b,gate] of test.Parque.yards){
+   for(const gx of [gate,gate+1]){
+     assert.ok(test.gates23.has(gx+','+t),'portão em '+[gx,t]);
+     const path=findPath(28,13,(x,y)=>x===gx&&y===t+1);
+     assert.ok(path&&path.every(([x,y])=>game.G[y][x]!=='w'));
+   }
+ }
+ for(const b of BUILD){
+   const [x,y]=b.door;
+   for(let v=y;v<=y+({galinheiro:7,floricultura:4,castelo:4}[b.id]||1);v++){
+     assert.ok('ps'.includes(game.G[v][x]),b.id+' '+[x,v]);
+     assert.ok(!game.BLOCK.has(x+','+v)&&!test.FENCE.has(x+','+v),b.id);
+   }
+ }
+ for(let y=17;y<39;y++)assert.ok(!game.BLOCK.has('79,'+y),'rua leste '+y);
+});
+suite('Nadar no lago, mudar o destino, voltar à margem e pescar sem molhar os pés',()=>{
+ test.clearControls();move('world',28,30);
+ const tap=(x,y)=>targetAt((x+.5)*16,(y+.5)*16,x,y,false);
+ const entry=tap(32,35);assert.equal(entry.lbl,'LAGO');
+ entry.run();ids['#nadar23'].onclick();arrive23();
+ assert.equal(test.swimming(),true);render();
+ const farther=tap(33,36);assert.equal(farther.lbl,'NADAR');
+ farther.run();arrive23();assert.equal(P.fx,33.5);
+ test.shore23();arrive23();assert.equal(test.swimming(),false);
+ tap(32,35).run();ids['#pescar23'].onclick();arrive23();
+ assert.ok(test.fish());assert.equal(test.swimming(),false);
+ test.stopFishing();assert.equal(test.swimmable(38,10),false);
+ assert.equal(blocked(38,10,true),true);
+});
+suite('O toque e as setas permitem entrar e sair da água sem abrir outro jogo',()=>{
+ test.clearControls();move('castle',44,13);
+ const t=targetAt(44.5*16,16.5*16,44,16,false);
+ assert.equal(t.lbl,'NADAR');t.run();arrive23();
+ assert.equal(test.swimming(),true);test.shore23();arrive23();assert.equal(test.swimming(),false);
+ move('world',29,33);test.keys.ArrowRight=true;
+ for(let i=0;i<25;i++)test.updatePlayer(.04);
+ test.clearControls();assert.equal(test.swimming(),true);
+ test.goTo(28,31);arrive23();assert.equal(test.swimming(),false);
+});
+suite('Todos os bichos esperam a aproximação e são liberados se o passeio mudar',()=>{
+ test.clearControls();move('world',28,13);
+ for(const a of ANIMALS){
+   const t=test.petTarget(a);
+   test.useTarget(t,t.tx,t.ty);
+   assert.ok(a.talk>100||a.talk===2.8,a.t);
+   test.cancelRoute();assert.ok(a.talk<100);
+   test.useTarget(t,t.tx,t.ty);arrive23();
+   assert.equal(a.talk,2.8,a.t);assert.ok(Math.hypot(a.fx-P.fx,a.fy-P.fy)<=2.2);
+ }
+});
+suite('Conversar com o carteiro interrompe o passeio e a conversa pode ser fechada',()=>{
+ test.clearControls();move('world',42,12);
+ const n=NPCS.find(n=>n.id==='carteiro'),t=test.talkTarget(n);
+ test.useTarget(t,t.tx,t.ty);assert.ok(P.path.length);
+ arrive23();assert.ok(n.talk>100);assert.ok(Math.hypot(n.fx-P.fx,n.fy-P.fy)<2.2);
+ test.closeModal();assert.ok(n.talk<100);
 });

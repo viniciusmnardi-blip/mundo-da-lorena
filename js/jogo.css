@@ -2,7 +2,6 @@
 .icon18{display:inline-block;background:url(../assets/v5/icones.webp) no-repeat;background-size:500% 500%;width:39px;height:39px;flex:none;image-rendering:pixelated}
 .mclose .icon18{width:100%;height:100%}
 #joy{width:clamp(98px,26vmin,145px);height:clamp(98px,26vmin,145px);opacity:.85}
-#joy.fast{filter:drop-shadow(0 0 4px #fff08c);opacity:1}
 #knob{width:44%;height:44%;margin:-22% 0 0 -22%}
 #controls #abtns{height:168px;pointer-events:none;right:calc(env(safe-area-inset-right) + 24px);bottom:calc(env(safe-area-inset-bottom) + 26px)}
 #controls button{pointer-events:auto}
@@ -182,12 +181,11 @@ body #zoomBtns #zDots{display:none}
 }
 #controls .ab.a.ready20 b{background:#22694d}
 #controls .ab.a.ready20 img{filter:drop-shadow(0 0 5px #fff4aa)}
-#joy.fast:after,#bGrab.on:after{
- content:'CORRER';position:absolute;bottom:100%;left:50%;transform:translateX(-50%);
+#bGrab.on:after{
+ content:'SOLTAR';position:absolute;top:70%;left:50%;transform:translateX(-50%);
  background:#843451;color:white;padding:2px 8px;border:2px solid white;border-radius:12px;
  font-size:12px;font-weight:900;pointer-events:none;
 }
-#bGrab.on:after{content:'SOLTAR';bottom:auto;top:70%}
 body #toast{
  pointer-events:none;top:calc(env(safe-area-inset-top) + 61px);
  font-size:clamp(14px,3.8vmin,20px);white-space:normal;line-height:1.2;
@@ -436,4 +434,16 @@ body #modal .mbox.sky22{width:min(94vw,690px)}
  #screen .shead{gap:6px}
  #screen .gtitle{font-size:18px;line-height:1}
  #screen .prog{font-size:18px}
+}
+
+/* A escolha do lago cabe em uma tela deitada ou em pé. */
+.lakeBox23{width:min(390px,94vw);text-align:center}
+.lake23{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px auto 6px}
+.lake23 button.cbtn{display:grid;place-content:center;gap:9px;min-width:0;height:clamp(86px,31vh,148px);font-size:clamp(15px,4.7vw,22px);padding:4px;border-radius:20px;color:#503653;background:#adede1;border-color:#58afaa;box-shadow:0 4px #467e95}
+.lake23 #pescar23{background:#ffe7a8;border-color:#ecab66;box-shadow:0 4px #af6f55}
+.lake23 span{font-size:clamp(31px,12vmin,55px);line-height:1.1}
+#shore23.cbtn{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 14px);left:50%;transform:translateX(-50%);padding:7px 10px;min-width:0;height:auto;min-height:42px;font-size:14px;background:#fff2c9;color:#5f3455;z-index:14;touch-action:manipulation}
+#answers22 button,[data-climate]{touch-action:manipulation}
+@media(max-width:520px){
+ #shore23.cbtn{bottom:auto;top:calc(env(safe-area-inset-top) + 98px);font-size:12px}
 }

@@ -21,6 +21,13 @@ Depois acesse http://localhost:8000. No celular, toque no destino para andar. No
 - `assets/v3/` — artes da etapa 3 em 2× (64 px por tile)
 - `assets/ui/`, `assets/atividades/` — botões e ícones dos minijogos
 
+## Versão 2.3 • Passeio pela vila
+
+- As ruas chegam às soleiras das 17 entradas. Há jardins cercados na floricultura, na escola e nas casas do bosque.
+- Use o mapa para visitar o lago. Toque na água para escolher **Nadar** ou **Pescar**. Para nadar, toque em outro ponto da água. Toque em terra ou em **Sair da água** para voltar. Na piscina do castelo, toque na água para entrar.
+- Ao pescar, espere o aviso **Puxar**. O peixe vai para a mochila. Lorena busca uma margem antes de lançar a linha.
+- Toque em um morador para chegar perto e conversar. Toque nos bichinhos para fazer carinho e ouvir uma curiosidade. No lago, Lorena nada até os patinhos.
+
 ## Versão 2.2 • O céu pela janela
 
 Toque em uma das janelas dos seis cômodos cobertos ou dos 16 estabelecimentos da vila. Também dá para usar **Menu → Olhar o céu**. O panorama mostra um modelo da vizinhança com o mesmo clima da partida. A vista ao redor do cômodo usa o mapa da rua, com os moradores e animais em movimento. Toque fora da construção para caminhar até a saída.
@@ -46,7 +53,7 @@ Os modelos são feitos com malhas em JavaScript. O arquivo `js/volume.js` projet
 
 - Toque no chão para seguir as marcas até a estrela. Mude de direção para cancelar o trajeto.
 - O controle de direção corre quando você leva o dedo até a borda. Os botões de zoom ficam perto das estrelas.
-- Use E para interagir, Q para pegar e soltar, Espaço para pular e Shift para correr. Esc e Voltar fecham a janela atual ou interrompem a caminhada.
+- Use E para interagir, Q para pegar e soltar, e Espaço para pular. Esc e Voltar fecham a janela atual ou interrompem a caminhada.
 - Na pesca, espere o botão verde PUXAR. Na horta, aguarde a planta crescer e regue de novo até aparecer COLHER.
 - Se a partida fechar enquanto Lorena carrega um móvel, procure a peça em Decorar ao reabrir.
 
@@ -81,7 +88,7 @@ Cada traje em `assets/v6/` tem 25 poses, no mesmo formato da Lorena de `assets/v
 
 Caminhe em direção à porta ou toque na fachada. Para sair, desça pelo capacho. No castelo, a saída fica no salão do trono. Os corredores conectam os oito ambientes. Toque no nome do cômodo no alto para ir direto a outro ambiente ou sair.
 
-Em telas de toque, arraste o controle até a borda para correr. Em **Menu → Ajustes → Controle na tela**, ative ou esconda o controle. No teclado, use as setas ou WASD, Shift para correr, E para interagir, espaço para pular e Q para pegar ou soltar.
+Arraste o controle virtual para andar. Lorena caminha mesmo que o controle chegue à borda. Em **Menu → Ajustes → Controle na tela**, ative ou esconda o controle. No teclado, use as setas ou WASD, E para interagir, espaço para pular e Q para pegar ou soltar.
 
 Em **Menu → Decorar**, toque em um móvel para girar ou guardar. Arraste para reposicionar. A área ocupada acompanha a orientação e não pode cobrir passagens. Os assentos têm frente, costas e dois perfis. Quando não há espaço para um giro, afaste o móvel dos vizinhos.
 
@@ -101,7 +108,7 @@ O contador FPS nos ajustes mostra os quadros exibidos por segundo na vila e nos 
 
 ### APK Android para teste
 
-A versão 2.2 de teste usa o identificador `br.lorena.mundo.v22` para funcionar ao lado da 2.1. Cada aplicativo mantém seus próprios dados, incluindo progresso e rotina de sono.
+A versão 2.3 de teste usa o identificador `br.lorena.mundo.v23` para funcionar ao lado da 2.2. Cada aplicativo mantém seus próprios dados, incluindo progresso e rotina de sono.
 
 Em [Android de teste](https://github.com/viniciusmnardi-blip/mundo-da-lorena/actions/workflows/android.yml), abra uma execução concluída e baixe o artefato. A execução manual também instala o pacote em um emulador Android 15 sem rede e verifica a entrada no jogo. O aplicativo requer Android 8 ou superior e um WebView atualizado. A voz brasileira deve estar instalada para uso offline.
 

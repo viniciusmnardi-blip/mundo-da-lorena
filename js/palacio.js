@@ -12,12 +12,11 @@ const Palacio=(()=>{
   function passage(x){return [5,6,31,32,44,45].includes(x)}
   function wall(x,y){
     if(y>=10&&y<=12)return !passage(x);
-    if(y>12&&inWater(x+.5,y+.5))return true;
     if(x===12||x===25||x===38&&y<10)return ![6,7,17,18].includes(y);
     return false;
   }
   function reserved(x,y){
-    return wall(x,y)||y<2||y>=10&&y<=12||passage(x)&&(y===9||y===13)||
+    return wall(x,y)||inWater(x+.5,y+.5)||y<2||y>=10&&y<=12||passage(x)&&(y===9||y===13)||
       ((x%13===0||x%13>=11)&&[6,7,17,18].includes(y))||
       x===8&&y===7||((x===18||x===19)&&y===8);
   }

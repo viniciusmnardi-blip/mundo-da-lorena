@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="br.lorena.mundo.v22" android:versionCode="22" android:versionName="2.2">
+    package="br.lorena.mundo.v23" android:versionCode="23" android:versionName="2.3">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
     <queries>
         <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>
     </queries>
-    <application android:label="Mundo da Lorena 2.2" android:icon="@drawable/sol"
+    <application android:label="Mundo da Lorena 2.3" android:icon="@drawable/sol"
         android:enableOnBackInvokedCallback="false" android:allowBackup="false" android:hardwareAccelerated="true"
         android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity android:name="br.lorena.mundo.MainActivity" android:exported="true"

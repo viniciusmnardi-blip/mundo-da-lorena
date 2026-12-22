@@ -32,6 +32,19 @@ const VilaPoly=(()=>{
      const f=i/5,end=(i+1)/5;
      m.loft([ring(f-.015,z+h*f),ring(f-.015,z+h*f+1.45),ring(end,z+h*end+.7)],shade(col,.03*i));
    }
+   // Telhas em fiadas desencontradas. As cumeeiras seguem o eixo da rua.
+   if(w>=38)for(let i=0;i<5;i++){
+     const f=i/5-.015,end=(i+1)/5;
+     const [a,b]=ring(f,0)[0],[u,v]=ring(end,0)[0];
+     const pitch=w>85?7.6:6.1;
+     const yy=step=>2*y-b+(b-v)*step+.13,zz=step=>z+h*i/5+1.44+(h/5-.75)*step+.13;
+     for(let j=-Math.ceil(a/pitch);j<=Math.ceil(a/pitch);j++){
+       const x=(j+(i%2)*.5)*pitch;
+       if(Math.abs(x)>u-.3)continue;
+       m.face([[x-.15,yy(.04),zz(.04)],[x+.13,yy(.04),zz(.04)],[x+.13,yy(.97),zz(.97)],[x-.15,yy(.97),zz(.97)]],shade(col,-.16));
+       if(x+pitch<a-.8)m.face([[x+.25,yy(.02),zz(.02)],[x+pitch-.2,yy(.02),zz(.02)],[x+pitch-.75,yy(.15),zz(.15)],[x+.54,yy(.15),zz(.15)]],shade(col,.27+i*.04));
+     }
+   }
    const r=ring(1,z+h+1);m.rod(r[0],r[3],1.6,shade(col,-.13),8);
    for(const i of [1,2])m.rod(ring(0,z+1.45)[i],r[i],.94,shade(col,.25));
  }
@@ -67,7 +80,10 @@ const VilaPoly=(()=>{
    m.arch(0,1.7,1,w+5,h+4,3,ivory);
    m.arch(0,2,1,w+2,h+2,2,gold);
    m.arch(0,2.15,1,w,h+1,1,0x512d46);
-   for(let i=0;i<3;i++)m.box(0,2+i*1.85,i*.1,w+10-i*2,10-i*2,1.6-i*.34,shade(ivory,-.11*i),.42);
+   for(let i=0;i<3;i++){
+     const d=castle?6:3;
+     m.box(0,d+3-i*1.4,i*.62,w+10-2*i,8-1.2*i,.85,i%2?0xe0a57d:ivory,.22);
+   }
    for(const a of [-1,1]){
      const x=a*(w*.5+3);
      m.post(x,2,1,1.5,h*.68,ivory);
@@ -119,7 +135,11 @@ const VilaPoly=(()=>{
      for(let i=0;i<2;i++)pane(m,a*(27+i*15),-.2,11,9,23,night,true);
      for(const h of [3,37,43])m.box(a*34,-.1,h,42,4.2,2.4,ivory,.66);
      for(let i=0;i<5;i++)m.box(a*(18+i*7),-.1,44,4,5,4,ivory,.45);
-     m.box(a*21,-1,19,5,4,15,berry,.5);
+     m.box(a*18,.85,18,5,2,16,berry,.4);
+     m.box(a*18,2,32,5.1,.6,1,gold);
+     m.ball(a*18,2,26,1.26,.7,1.7,gold);
+     m.post(a*43,-19,55,2.8,4.8,ivory);
+     m.cone(a*43,-19,59,4,.3,5,0x924181,8);
    }
    tower(m,0,-39,0,17,78,roofCol,night,true);
    m.box(0,-8,0,42,23,49,0xffd8b5,1.5);
@@ -163,10 +183,19 @@ const VilaPoly=(()=>{
      box(x,6.8,24.5,3.84,1.6,2.8,j%2?ivory:trim,.65);
    }
    if(barn)for(const a of [-1,1])m.rod([a*13,1,3],[a*22,1,27],1,wood);
-   entry(m,false,trim);crest(m,id,1.1,h+4,trim);
+   entry(m,false,trim);
+   // Placa em relevo à frente do beiral, com dois lampiões de cobre.
+   crest(m,id,5,h+5,trim);
+   for(const a of [-1,1]){
+     const u=a*(small?10.6:12.3);
+     m.box(u,2.9,16,1,3,3.6,wood,.2);
+     m.post(u,4,12,1.55,4.6,night?0xffcb59:0xffedac,6);
+     m.cone(u,4,16.5,2,.31,1.8,shade(trim,-.28),6);
+     m.post(u,4,11.65,1.8,.68,shade(trim,-.22),6);
+   }
  }
  function parts(id,step){
-   const palace=id==='castelo',m=mesh(palace?.095:.19),col=styles[id][2];
+   const palace=id==='castelo',m=mesh(),col=styles[id][2];
    const w=palace?24:15,h=palace?32:23,y=palace?5.35:2.35;
    const k=step/10,angle=(k*k*(3-2*k))*1.4;
    for(const a of [-1,1]){
@@ -181,7 +210,7 @@ const VilaPoly=(()=>{
      if(palace){
        for(const off of [27,42]){
          const x=a*off;
-         m.group(x+a*4.9,.63,0,-a*(.17+angle*.68),()=>{
+         m.group(x+a*4.9,.63,0,-a*(angle*.68),()=>{
            m.box(a*1.6,0,14,3.3,.81,15,berry,.39);
            for(const z of [16,20,24])m.box(a*1.6,.56,z,3.2,.39,.7,gold);
          });
@@ -191,7 +220,7 @@ const VilaPoly=(()=>{
      const small=id==='galinheiro'||id==='casinha',rx=(small?49:62)*.311;
      for(const side of [-1,1]){
        const X=a*rx+side*(small?4.3:5.5);
-       m.group(X,2.5,0,-side*(.18+angle*.72),()=>{
+       m.group(X,2.5,0,-side*(angle*.72),()=>{
          m.box(side*1.9,0,13,3.8,1,11,col,.32);
          for(const z of [14,17,20,23])m.box(side*1.9,.55,z,3.55,.65,.58,shade(col,.27));
        });
@@ -201,7 +230,7 @@ const VilaPoly=(()=>{
  }
  function frame(id,night=false,tint){
    return get('casa'+id+night+tint,()=>{
-     const m=mesh(id==='castelo'?.095:.19);
+     const m=mesh();
      if(id==='castelo')palace(m,night);else cottage(m,id,night,tint);
      return m;
    },id==='castelo'?4:4.5);

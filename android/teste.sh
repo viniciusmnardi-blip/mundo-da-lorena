@@ -36,15 +36,21 @@ adb shell wm dismiss-keyguard
 adb shell svc wifi disable
 adb shell svc data disable
 adb install --no-incremental build/Mundo-da-Lorena-teste.apk
-adb shell am start -W -n br.lorena.mundo.v22/br.lorena.mundo.MainActivity
+adb shell am start -W -n br.lorena.mundo.v23/br.lorena.mundo.MainActivity
 python3 -u - <<'PY'
 import re,subprocess as sp,time,xml.etree.ElementTree as ET
 def adb(*args):
     return sp.check_output(['adb','shell',*args],timeout=30,text=True).strip()
-def find(text,click=False):
+def press(node):
+    x,y,r,b=map(int,re.findall(r'\d+',node.get('bounds')))
+    if x>=r or y>=b: return
+    point=(str((x+r)//2),str((y+b)//2))
+    adb('input','swipe',*point,*point,'110')
+def find(text,click=False,retry=None):
     for attempt in range(5):
         time.sleep(3)
         try:
+            adb('rm','-f','/sdcard/lorena.xml')
             adb('uiautomator','dump','/sdcard/lorena.xml')
             root=ET.fromstring(adb('cat','/sdcard/lorena.xml'))
         except (ET.ParseError, sp.CalledProcessError, sp.TimeoutExpired):
@@ -53,19 +59,24 @@ def find(text,click=False):
         for node in root.iter('node'):
             label=node.get('text') or node.get('content-desc') or ''
             if label: labels.append(label[:60])
-            if text.casefold() not in label.casefold() or node.get('package')!='br.lorena.mundo.v22': continue
+            if text.casefold() not in label.casefold() or node.get('package')!='br.lorena.mundo.v23': continue
             print('OK',text,node.get('bounds'))
             if text=='Menu' and any('Cômodos' in t for t in labels):
                 print('Tela no castelo',root[0].get('bounds'))
-            if click:
-                x,y,r,b=map(int,re.findall(r'\d+',node.get('bounds')))
-                adb('input','tap',str((x+r)//2),str((y+b)//2))
+            if click: press(node)
             return
+        if retry and attempt in (0,2):
+            for node in root.iter('node'):
+                if (node.get('package')=='br.lorena.mundo.v23' and
+                    retry in (node.get('text') or node.get('content-desc') or '')):
+                    print('Repetindo toque em',retry,node.get('bounds'))
+                    press(node)
+                    break
         print('Rótulos visíveis',labels[:18])
     sp.run(['adb','logcat','-d','-t','800','AndroidRuntime:E','chromium:W','ActivityManager:W','*:S'])
     raise SystemExit('Controle ausente: '+text)
 time.sleep(8)
-print(adb('dumpsys','meminfo','br.lorena.mundo.v22')[:850])
+print(adb('dumpsys','meminfo','br.lorena.mundo.v23')[:850])
 find('JOGAR',True)
 # Pode haver boas-vindas na primeira partida. A atividade principal já está desenhada.
 find('TOQUE ONDE QUER IR')
@@ -88,16 +99,16 @@ find('MUDAR O CLIMA',True)
 # quando a árvore de acessibilidade ainda reflete o quadro antigo.
 find('CLIMA POR 1 MINUTO')
 find('Clima: Chuva',True)
-find('Ouvir a pergunta')
+find('Ouvir a pergunta',retry='Clima: Chuva')
 find('Resposta: Chuva',True)
-find('gotinhas')
+find('gotinhas',retry='Resposta: Chuva')
 adb('input','keyevent','4')
 find('Cômodos do castelo')
 adb('wm','size','1440x720')
 time.sleep(3)
 find('Menu',True)
 find('OLHAR O CÉU',True)
-find('MEU ÁLBUM')
+find('Ouvir a pergunta',retry='OLHAR O CÉU')
 adb('input','keyevent','4')
 find('Menu')
 print('Jogo iniciado sem rede. Menu, ajustes, jogos e botão Voltar testados.')

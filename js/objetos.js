@@ -6,7 +6,7 @@ const Objetos=(()=>{
  const houses=new Map();
  const cat={casinhaBrinca:'casinha',cestaLan:'cesta',girassolVaso:'girassol',cesto_roupas:'cesto',bagunca:'trem',brinquedo_pato:'convidado_pato',arvore:'tree7',arvorerosa:'tree1',bandeja:'prato',cestaPiscina:'cesta',mesa_cha:'mesa',caixa_brinquedos:'bau',L_mesa:'mesa',L_sofa:'sofa',L_espelho:'espelho',L_luminaria:'lanterna',L_regador:'regador',L_vasos:'flores',L_caixas:'presente',L_sementes:'estante',L_forno:'fogao',L_potes:'joias',L_vitrine:'louceiro',L_provador:'guardaroupa',L_manequim:'manequim',L_arara:'arara',forno:'fogao',lunar:'lua',caixaT:'bau',cozinha:'fogao',coroaReal:'coroa',piquenique:'cesta',casa:'casinha',potes_doces:'joias',cesta_frutas:'cesta',estrela_forma:'estrela',enfeite:'morango'};
  const frutas={maca:0xe13c45,laranja:0xff8826,pera:0xa6cb40,pessego:0xff965f,cereja:0xd02442,tomate:0xe44534,morango:0xed3658,amora:0x744195,abobora:0xee7826,uva:0x8251b6,milho:ouro};
- function model(key,yaw=.15){
+ function model(key,yaw=0){
    let id=cat[key]||key;
    if(id.startsWith('convidado_'))return Bonecos.pet(id.slice(10),yaw);
    if(id==='brinquedo_boneca')return Bonecos.person('rosa',{hairColor:'loiro',dressColor:'rosa',crown:'laco'},yaw);
@@ -169,7 +169,10 @@ const Objetos=(()=>{
       box(0,-l/2,6,w,3,h,mel,1);
       box(0,-l/2+1,8,w-2.2,3,h-2,c,1.4);
       for(let k of k2){box(k*(w/2-1),0,6,2.7,l,5,mel,.95);ball(k*(w/2-1),-l/2,h+6,1.5,1.49,1.58,ouro)}
-      if(id==='trono')flor(0,-5,23,ouro,6,2.4);
+      if(id==='trono'){
+        flor(0,-5,23,ouro,6,2.4);
+        for(const a of k2)for(const z of [11,16,20])ball(3*a,-3.3,z,.55,.55,.52,ouro,6,3);
+      }
     }
   }else if(id==='cama'){
     pes(9,18,6);box(0,0,3,22,39,5,cedro,1);box(0,0,7,22,39,4,creme,1.7);
@@ -178,6 +181,10 @@ const Objetos=(()=>{
     box(0,6,8,22.7,25,4.5,ros,2);box(0,-5,9,23,5,4.2,0xffaab5,1.76);
     for(let j=0;j<3;j++)for(let i=-1;i<=1;i++)ball(i*7,j*6,12.5,.8,1,.24,creme);
     flor(0,-17,21,ouro,6,1.8);
+    for(const a of k2)box(a*10.1,6,11.9,1,19,.8,0xffc9b5,.2);
+    box(0,16,11.9,20,1,.81,0xffcf8a,.23);
+    for(const a of k2)ball(a*1.8,-16,18,2.3,1,1.48,0xba3254,6,4);
+    ball(0,-15,18,1.1,1,1.1,ouro);
   }else if(id==='cerca'){
     for(let k of [4,9])box(0,0,k,16.2,1.2,2,creme);
     for(let k of k2){box(k*4,1,0,3,2,12,creme,.46);cone(k*4,1,12,2,.1,2,creme,4)}
