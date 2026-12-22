@@ -29,8 +29,10 @@ for i in {1..100}; do
   if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; then break; fi
   sleep 3
 done
-adb shell wm size 720x1440
-adb shell wm density 320
+# O renderizador do emulador é por software. Manter 360 × 720 dp sem
+# ampliar o canvas deixa CPU para os eventos e a árvore de acessibilidade.
+adb shell wm size 360x720
+adb shell wm density 160
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
 adb shell svc power stayon true
@@ -49,12 +51,16 @@ def press(node,repeat=False):
     if repeat: adb('input','swipe',*point,*point,'95')
     else: adb('input','tap',*point)
 def find(text,click=False,retry=None):
-    for attempt in range(5):
-        time.sleep(1.7)
+    for attempt in range(10):
+        time.sleep(2)
         try:
-            adb('rm','-f','/sdcard/lorena.xml')
-            adb('uiautomator','dump','/sdcard/lorena.xml')
-            root=ET.fromstring(adb('cat','/sdcard/lorena.xml'))
+            path='/sdcard/lorena-%d.xml'%attempt
+            adb('rm','-f',path)
+            info=adb('uiautomator','dump',path)
+            if 'dumped' not in info.lower():
+                print('Aguardando a árvore de acessibilidade',attempt+1)
+                continue
+            root=ET.fromstring(adb('cat',path))
         except (ET.ParseError, sp.CalledProcessError, sp.TimeoutExpired):
             continue
         labels=[]
@@ -67,14 +73,15 @@ def find(text,click=False,retry=None):
                 print('Tela no castelo',root[0].get('bounds'))
             if click: press(node)
             return
-        if retry and attempt in (0,2):
+        if retry and attempt in (0,2,5):
             for node in root.iter('node'):
                 if (node.get('package')=='br.lorena.mundo.v23' and
                     retry in (node.get('text') or node.get('content-desc') or '')):
                     print('Repetindo toque em',retry,node.get('bounds'))
                     press(node,attempt==0)
                     break
-        print('Rótulos visíveis',labels[:18])
+        print('Rótulos visíveis',labels[:23])
+    print('Janela', [s for s in adb('dumpsys','window').splitlines() if 'mCurrentFocus' in s or 'mFocusedApp' in s][:4])
     sp.run(['adb','logcat','-d','-t','800','AndroidRuntime:E','chromium:W','ActivityManager:W','*:S'])
     raise SystemExit('Controle ausente: '+text)
 time.sleep(8)
@@ -92,10 +99,11 @@ find('JOGOS',True)
 find('CONTINHAS')
 adb('input','keyevent','4')
 # A entrada principal fica diretamente à frente de Lorena na primeira partida.
-adb('input','tap','360','581')
+find('Menu')
+adb('input','tap','180','290')
 find('Cômodos do castelo')
-# Janela à esquerda do trono, na tela 720 × 1440 do emulador.
-adb('input','tap','240','535')
+# Janela à esquerda do trono, na tela 360 × 720 do emulador.
+adb('input','tap','120','268')
 find('MUDAR O CLIMA',True)
 # Esperar a nova tela evita tocar na resposta da pergunta anterior
 # quando a árvore de acessibilidade ainda reflete o quadro antigo.
@@ -106,7 +114,7 @@ find('Resposta: Chuva',True)
 find('gotinhas',retry='Resposta: Chuva')
 adb('input','keyevent','4')
 find('Cômodos do castelo')
-adb('wm','size','1440x720')
+adb('wm','size','720x360')
 time.sleep(3)
 find('Menu',True)
 find('OLHAR O CÉU',True,retry='Menu')
