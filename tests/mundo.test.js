@@ -567,3 +567,27 @@ suite('Interromper um encontro libera o passeio, e o entregador abre o jornal',(
  const j=test.streetTarget(teo);test.useTarget(j,j.tx,j.ty);arrive23();
  assert.match(ids['#modal'].innerHTML,/Jornal da Vila/);test.closeModal();
 });
+suite('As placas e os balões usam modelos e acompanham o estado do forno e da safra',()=>{
+ const {Vale}=test,local={};
+ for(const p of Vale.spots){
+   const a=Vale.action(p,local);
+   assert.ok(Vale.image(a.icon),p.key);
+ }
+ const oven=Vale.spots.find(p=>p.id==='forno'),fruit=Vale.spots.find(p=>p.id==='fruta');
+ Vale.state(local).baked={at:Date.now()+10000,kind:'torta'};
+ assert.equal(Vale.action(oven,local).label,'ASSANDO');
+ local.vale.baked.at=0;
+ assert.equal(Vale.action(oven,local).label,'RETIRAR');
+ assert.equal(Vale.action(oven,local).icon,'torta');
+ Vale.harvest(local,fruit.key,30);
+ assert.equal(Vale.action(fruit,local).label,'ESPERAR');
+});
+suite('Ao perder quadros no trajeto, a caminhada mantém as colisões e a chegada dispara uma só vez',()=>{
+ test.clearControls();move('world',39,59);
+ const layer=ids["#screen"],vis=layer.classList.contains;layer.classList.contains=()=>true;
+ let n=0;test.goTo(46,57,()=>n++);
+ const before=P.path.length;
+ test.loop(1000000);test.loop(1000520);layer.classList.contains=vis;
+ assert.ok(P.path.length<=before-2);
+ arrive23();test.updatePlayer(.04);assert.equal(n,1);
+});

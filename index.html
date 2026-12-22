@@ -522,24 +522,24 @@ canvas#game,#tcan,.ditem canvas,.bcard canvas,.scard canvas,.opt canvas,.chars c
 </dialog>
 <dialog id="parents" aria-label="Área dos responsáveis"></dialog>
 <script src="js/rotina.js?v=16.2"></script>
-<script src="js/volume.js?v=24.0"></script>
-<script src="js/vilapoly.js?v=24.0"></script>
-<script src="js/bonecos.js?v=24.0"></script>
-<script src="js/objetos.js?v=24.0"></script>
-<script src="js/vale.js?v=24.0"></script>
-<script src="js/fazenda.js?v=24.0"></script>
-<script src="js/passeios.js?v=24.0"></script>
-<script src="js/parque.js?v=24.0"></script>
-<script src="js/ludoteca.js?v=24.0"></script>
-<script src="js/oficinas.js?v=24.0"></script>
-<script src="js/paisagem.js?v=24.0"></script>
-<script src="js/palacio.js?v=24.0"></script>
-<script src="js/ceu.js?v=24.0"></script>
-<script src="js/arte.js?v=24.0"></script>
-<script src="js/vila.js?v=24.0"></script>
-<script src="js/brincar.js?v=24.0"></script>
-<script src="js/janelas.js?v=24.0"></script>
-<link rel="stylesheet" href="js/jogo.css?v=24.0">
+<script src="js/volume.js?v=24.1"></script>
+<script src="js/vilapoly.js?v=24.1"></script>
+<script src="js/bonecos.js?v=24.1"></script>
+<script src="js/objetos.js?v=24.1"></script>
+<script src="js/vale.js?v=24.1"></script>
+<script src="js/fazenda.js?v=24.1"></script>
+<script src="js/passeios.js?v=24.1"></script>
+<script src="js/parque.js?v=24.1"></script>
+<script src="js/ludoteca.js?v=24.1"></script>
+<script src="js/oficinas.js?v=24.1"></script>
+<script src="js/paisagem.js?v=24.1"></script>
+<script src="js/palacio.js?v=24.1"></script>
+<script src="js/ceu.js?v=24.1"></script>
+<script src="js/arte.js?v=24.1"></script>
+<script src="js/vila.js?v=24.1"></script>
+<script src="js/brincar.js?v=24.1"></script>
+<script src="js/janelas.js?v=24.1"></script>
+<link rel="stylesheet" href="js/jogo.css?v=24.1">
 <script>
 (()=>{
 'use strict';
@@ -1409,7 +1409,7 @@ const MATS=()=>scene==='castle'?[[18,9],[19,9]]:[[4,7],[5,7]];
 const isMat=(x,y)=>MATS().some(m=>m[0]===x&&m[1]===y);
 
 /* ===== canvas / camera ===== */
-const cv=$('#game'),ctx=cv.getContext('2d'),ui=$('#ui'),uctx=ui.getContext('2d'),fxc=$('#fx'),fctx=fxc.getContext('2d');
+const cv=$('#game'),ctx=cv.getContext('2d',{alpha:false}),ui=$('#ui'),uctx=ui.getContext('2d'),fxc=$('#fx'),fctx=fxc.getContext('2d');
 let safeTop22=60,safeBottom22=18;
 let W=0,H=0,DPR=1,PIX=2,Z=2,VW=0,VH=0,KX=1,KY=1,scene='world';
 function resize(){if(titleOff){clearControls();sinais.length=0;}W=innerWidth;H=innerHeight;
@@ -1859,7 +1859,7 @@ function hints17(t){
   sinais.length=0;
   if(!titleOff||decorOn||FISH||P.pose||P.carry)return;
   const options=[];
-  function mark(x,y,raise,icon,title,range,act,rank=0){
+  function mark(x,y,raise,icon,title,range,act,rank=0,badge){
     const d=Math.hypot(x-P.fx,y-P.fy);
     if(d>range)return;
     const at=w2s(x*TS,y*TS-raise);
@@ -1868,10 +1868,13 @@ function hints17(t){
     }
     if(at.x<23||at.x>W-23||at.y<29||at.y>H+25)return;
     if(icon===0&&title==='SAIR')at.y=Math.min(H-10,at.y);
-    options.push({x:at.x,y:at.y,wx:x*TS,wy:y*TS,d,icon,title,act,score:d+rank});
+    options.push({x:at.x,y:at.y,wx:x*TS,wy:y*TS,d,icon,title,act,badge,score:d+rank});
   }
   if(scene==='world'){
-    for(const p of Vale.spots)mark(p.x+.5,p.y+.75,p.rise,({guia:3,poco:7,sementes:9,fruta:8,trigo:8})[p.id]??2,p.label,p.radius?6:4,()=>farmTarget(p),p.guide?1:-.3);
+    for(const p of Vale.spots){
+      const a=Vale.action(p,S);
+      mark(p.x+.5,p.y+.75,p.rise,8,a.label,p.radius?6:4,()=>farmTarget(p),p.guide?1:-.3,a.icon);
+    }
     for(const n of NPCS)mark(n.fx,n.fy,npcTop(n),1,'FALAR',4.6,()=>talkTarget(n),-.6);
     for(const b of BUILD)if(b.door){
       const x=b.door[0]+.5;
@@ -1949,7 +1952,8 @@ function hints17(t){
     c.arc(x,y,r,Math.PI/2+.28,Math.PI*2.5-.28);c.closePath();c.fill();c.stroke();
     c.strokeStyle=active?'#efb44d':'#ffd18b';c.lineWidth=1.5;
     c.beginPath();c.arc(x,y,r-2.5,0,7);c.stroke();
-    if(icons17.naturalWidth)c.drawImage(icons17,64*opt.icon,0,64,64,x-r+5,y-r+5,2*r-10,2*r-10);
+    if(opt.badge)Objetos.fit(c,Vale.image(opt.badge),x,y,2*r-8,2*r-8);
+    else if(icons17.naturalWidth)c.drawImage(icons17,64*opt.icon,0,64,64,x-r+5,y-r+5,2*r-10,2*r-10);
     else{c.fillStyle=edge;c.fillText('✦',x,y);}
     if(label){
       c.fillStyle=edge;c.beginPath();if(c.roundRect)c.roundRect(x-w,y-44,w*2,21,10);else c.rect(x-w,y-44,w*2,21);c.fill();
@@ -2054,7 +2058,9 @@ let last=performance.now(), lastTitle=-Infinity, dirtyFx=false;
 let frameStart=0,frames=0,lastBackdrop22=-Infinity;
 const fpsBox=$('#fps'), screenLayer=$('#screen');
 function loop(now){
-  const dt=Math.max(0,Math.min(.16,(now-last)/1000));last=now;
+  // Recupera quadros atrasados do percurso automático em passos de até 40 ms.
+  // O controle manual continua limitado para que um toque curto não vire um salto.
+  const dt=Math.max(0,Math.min(P.path.length ? .64 : .16,(now-last)/1000));last=now;
   requestAnimationFrame(loop);
   if(document.hidden)return;
   if(routine?.paused){routine.frame(now);return;}
@@ -2228,7 +2234,7 @@ function dropCarry(){if(P.carry){S.inv[P.carry]=(S.inv[P.carry]||0)+1;P.carry=nu
 /* ===== farm, bag, selling ===== */
 
 function farmTarget(p){
-  return {tx:p.x,ty:p.face,walk:1,farm:true,lbl:p.label,run:()=>{
+  return {tx:p.x,ty:p.face,walk:1,farm:true,lbl:Vale.action(p,S).label,run:()=>{
     faceTo(p.x,p.y);
     Fazenda.open(p,{S,GOODS,CROPS,save,bagAdd,addStars,showModal,closeModal,select:$,say,toast,SFX,
       visit:q=>useTarget(farmTarget(q),q.x,q.face),
@@ -3991,7 +3997,10 @@ function decor21(c,id,x,y,w,h=w,rot=0){
 buildingShadows=()=>{};
 drawGround=(c,camX,camY,VW,VH)=>{
  const terrain=Parque.terrain(),w=MW*16,h=MH*16;
- c.drawImage(terrain,0,0,w,h);
+ // Recortar na origem evita reescalar todo o vale a cada passo.
+ const left=Math.max(0,Math.floor(camX)-1),top=Math.max(0,Math.floor(camY)-1);
+ const width=Math.min(w,Math.ceil(camX+VW)+1)-left,height=Math.min(h,Math.ceil(camY+VH)+1)-top;
+ if(width>0&&height>0)c.drawImage(terrain,left*2,top*2,width*2,height*2,left,top,width,height);
  // Continua a relva fora do limite, sem acrescentar objetos clicáveis.
  if(camX<0||camY<0||camX+VW>w||camY+VH>h){
    for(const i of [-1,0,1])for(const j of [-1,0,1]){

@@ -44,7 +44,8 @@ const Fazenda=(()=>{
   if(waiting())return;
   if(p.guide){
     const cards=p.guide.map(k=>{
-      const target=Vale.spots.find(s=>s.id===k);
+      const dist=s=>Math.hypot(s.x-p.x,s.face-p.face)+(Vale.wait(S,s.key)?100:0);
+      const target=Vale.spots.filter(s=>s.id===k).sort((a,b)=>dist(a)-dist(b))[0];
       const icon=({cocho:'convidado_vaca',fruta:'maca',cesta:'cesta',suco:'copo'})[k]||k;
       return [icon,target.label,()=>{closeModal();visit(target)}];
     });

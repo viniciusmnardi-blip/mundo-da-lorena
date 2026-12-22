@@ -211,11 +211,31 @@ const Vale=(()=>{
      return m;
    },4);
  }
+ // Na miniatura estática também aparecem as quatro pás do moinho.
+ let millIcon;
  function image(id){
+   if(id==='moinho'){
+     if(!millIcon){
+       const cv=document.createElement('canvas');cv.width=256;cv.height=288;
+       const c=cv.getContext('2d');c.scale(4,4);
+       put(c,shape(id),32,64);blades(c,32,32,0);
+       cv.w=64;cv.h=72;millIcon=cv;
+     }
+     return millIcon;
+   }
    if(['trigo','moinho','colmeia','forno','suco','poco','cocho','sementes','toalha','espiga','feno'].includes(id))
      return shape(id==='trigo'?'espiga':id);
    if(['torta','copo','guia'].includes(id))return shape(id);
    return Objetos.model(id);
+ }
+ const badges={guia:'guia',trigo:'trigo',poco:'regador',cocho:'convidado_vaca',sementes:'sementes',suco:'copo',cesta:'cesta',colmeia:'mel',moinho:'farinha',toalha:'prato',forno:'pao'};
+ function action(p,s){
+   if(p.id==='forno'&&state(s).baked){
+     const {at,kind}=state(s).baked;
+     return {label:Date.now()>=at?'RETIRAR':'ASSANDO',icon:kind};
+   }
+   if(wait(s,p.key))return {label:'ESPERAR',icon:'folhinha'};
+   return {label:p.label,icon:p.fruit||badges[p.id]};
  }
  const icons=new Map();
  function url(id){
@@ -269,5 +289,5 @@ const Vale=(()=>{
    }
    c.restore();
  }
- return {W,H,regions,spots,decor,goods,state,wait,take,harvest,water,at,draw,image,url};
+ return {W,H,regions,spots,decor,goods,state,wait,take,harvest,water,at,draw,image,url,action};
 })();
