@@ -72,7 +72,7 @@ def find(text,click=False,retry=None):
             if text=='Menu' and any('Cômodos' in t for t in labels):
                 print('Tela no castelo',root[0].get('bounds'))
             if click: press(node)
-            return
+            return root
         if retry and attempt in (0,2,5):
             for node in root.iter('node'):
                 if (node.get('package')=='br.lorena.mundo.v28' and
@@ -91,7 +91,7 @@ find('JOGAR',True)
 find('TOQUE ONDE QUER IR')
 find('Vamos brincar',True)
 find('Menu',True)
-find('AJUSTES',True)
+find('AJUSTES',True,retry='Menu')
 find('CONTROLE NA TELA')
 adb('input','keyevent','4')
 find('Menu',True)
@@ -99,11 +99,15 @@ find('JOGOS',True)
 find('CONTINHAS')
 adb('input','keyevent','4')
 # A entrada principal fica diretamente à frente de Lorena na primeira partida.
-find('Menu')
-adb('input','tap','199','362')
-find('Cômodos do castelo')
-# Janela à esquerda do trono, na tela 360 × 720 do emulador.
-adb('input','tap','180','305')
+def tap_scene(root,dx,dy):
+    # A câmera centraliza a cena na área livre entre as barras do Android.
+    view=next(n for n in root.iter('node') if n.get('class')=='android.webkit.WebView')
+    x,y,r,b=map(int,re.findall(r'\d+',view.get('bounds')))
+    print('Área do jogo',x,y,r,b)
+    adb('input','tap',str((x+r)//2+dx),str((y+b)//2+dy))
+tap_scene(find('Menu'),19,2)
+# Janela à esquerda do trono, com o zoom inicial.
+tap_scene(find('Cômodos do castelo'),0,-55)
 find('MUDAR O CLIMA',True)
 # Esperar a nova tela evita tocar na resposta da pergunta anterior
 # quando a árvore de acessibilidade ainda reflete o quadro antigo.
@@ -124,9 +128,12 @@ find('Menu')
 # Foram registrados chuva e tutorial. Elimina o processo do emulador sem
 # limpar os dados e confirma que uma partida nova lê o álbum anterior.
 adb('wm','size','360x720')
+time.sleep(3)
 adb('am','force-stop','br.lorena.mundo.v28')
 adb('am','start','-W','-n','br.lorena.mundo.v28/br.lorena.mundo.MainActivity')
+time.sleep(6)
 find('JOGAR',True)
+find('Direção')
 find('Menu',True)
 find('AJUSTES',True,retry='Menu')
 find('PROGRESSO',True,retry='AJUSTES')
@@ -152,6 +159,7 @@ def document_button(action):
                 if label.casefold() not in ('save','salvar') and not node.get('resource-id','').endswith(':id/button1'): continue
             elif not label.startswith('Lorena-') or node.get('class','').endswith('EditText'): continue
             if node.get('enabled')!='true': continue
+            print('Documento',action,node.get('bounds'))
             press(node)
             return
         print('Seletor de arquivos',action,labels[:16])

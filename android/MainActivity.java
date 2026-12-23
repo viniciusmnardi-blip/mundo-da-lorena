@@ -11,6 +11,7 @@ import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.Voice;
 import android.webkit.*;
+import android.widget.FrameLayout;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -134,13 +135,26 @@ public final class MainActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         game=new WebView(this);
-        setContentView(game);
+        // No Android 15, o WebView ocupa inclusive a área da barra de status.
+        // O contêiner reserva espaço real para as barras e o recorte da câmera.
+        FrameLayout frame=new FrameLayout(this);
+        frame.setBackgroundColor(0xff352a50);
         game.setBackgroundColor(0xff352a50);
-        game.setOnApplyWindowInsetsListener((v,insets)->{
+        frame.addView(game,new FrameLayout.LayoutParams(-1,-1));
+        frame.setOnApplyWindowInsetsListener((v,insets)->{
+            if (android.os.Build.VERSION.SDK_INT>=30) {
+                android.graphics.Insets safe=insets.getInsets(
+                    android.view.WindowInsets.Type.systemBars() |
+                    android.view.WindowInsets.Type.displayCutout() |
+                    android.view.WindowInsets.Type.ime());
+                v.setPadding(safe.left,safe.top,safe.right,safe.bottom);
+                return android.view.WindowInsets.CONSUMED;
+            }
             v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),
                 insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());
-            return insets;
+            return insets.consumeSystemWindowInsets();
         });
+        setContentView(frame);
         WebSettings settings=game.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
