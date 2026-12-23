@@ -21,6 +21,13 @@ Depois acesse http://localhost:8000. No celular, toque no destino para andar. No
 - `assets/v3/` — artes da etapa 3 em 2× (64 px por tile)
 - `assets/ui/`, `assets/atividades/` — botões e ícones dos minijogos
 
+## Versão 2.8 • Entradas e partidas salvas
+
+- O piso do interior encontra o caminho de entrada no nível do gramado. Toque no capacho ou na calçada que o liga à rua. Os jardins ao redor são cenográficos e usam a mesma câmera do interior.
+- O jogo salva automaticamente neste aparelho. **Menu → Ajustes → Progresso** mostra o estado do salvamento, as estrelas e as descobertas do álbum do céu. Voltar ao jogo começa na vila, preservando as conquistas.
+- Em **Guardar cópia**, guarde o arquivo JSON antes de trocar de aparelho ou de aplicativo. Em **Abrir cópia**, escolha esse arquivo, confira a data e as estrelas e confirme com o PIN dos responsáveis. Restaurar substitui a partida e volta à capa. A rotina de sono e as preferências de controle, som e luz permanecem no aparelho de destino.
+- A mesma cópia funciona no navegador e no Android a partir da 2.8. Não há sincronização na nuvem. O APK 2.7 não tem exportação e continua com seus dados separados.
+
 ## Versão 2.7 • Por dentro da vila
 
 - Os oito ambientes do castelo e os 16 estabelecimentos usam a câmera em três quartos da rua. O teto aberto permite ver fachadas vizinhas e o clima. As paredes baixam durante a travessia para os fundos.
@@ -66,10 +73,10 @@ As colheitas, o forno e a próxima encomenda ficam salvos no aparelho. O tempo d
 
 ## Versão 2.2 • O céu pela janela
 
-Toque em uma das janelas dos seis cômodos cobertos ou dos 16 estabelecimentos da vila. Também dá para usar **Menu → Olhar o céu**. O panorama mostra um modelo da vizinhança com o mesmo clima da partida. A vista ao redor do cômodo usa o mapa da rua, com os moradores e animais em movimento. Toque fora da construção para caminhar até a saída.
+Toque em uma das janelas dos seis cômodos cobertos ou dos 16 estabelecimentos da vila. Também dá para usar **Menu → Olhar o céu**. O panorama mostra um modelo da vizinhança com o mesmo clima da partida. Ao redor do cômodo, um jardim e uma calçada com pedestres acompanham a vista da porta. Para sair, toque na soleira ou caminhe até o capacho.
 
 - **Meu álbum** guarda cinco descobertas no aparelho. A criança observa o tempo, ouve a pergunta e escolhe uma de três figuras. Cada tipo de tempo tem uma dica e uma explicação.
-- Em **Ajustes → Clima** ou **Mudar o clima**, escolha uma demonstração de um minuto. Automático retoma o ciclo anterior. Durante a exploração, a chuva rega mudas secas uma vez e preserva o tempo de crescimento das já regadas.
+- Em **Ajustes → Clima** ou **Mudar o clima**, escolha uma demonstração de um minuto. Automático retoma o ciclo anterior. Durante a exploração, a primeira mudança ocorre depois de 4 a 7 minutos, dura de 55 a 100 segundos e dá lugar a 5 a 10 minutos de sol antes do próximo evento. Durante a exploração, a chuva rega mudas secas uma vez e preserva o tempo de crescimento das já regadas.
 - **Visão → Médio** enquadra o ambiente. Nas aproximações, a câmera acompanha a personagem. A janela de observação, o álbum e os minijogos se adaptam à orientação da tela.
 
 ## Versão 2.1 • Vila em 3D e 29 minijogos
@@ -144,7 +151,7 @@ O contador FPS nos ajustes mostra os quadros exibidos por segundo na vila e nos 
 
 ### APK Android para teste
 
-A versão 2.7 de teste usa o identificador `br.lorena.mundo.v27` para funcionar ao lado da 2.6. Cada aplicativo mantém seus próprios dados, incluindo progresso e rotina de sono.
+A versão 2.8 de teste usa o identificador `br.lorena.mundo.v28` para funcionar ao lado da 2.7. Cada aplicativo mantém seus próprios dados, incluindo progresso e rotina de sono.
 
 Em [Android de teste](https://github.com/viniciusmnardi-blip/mundo-da-lorena/actions/workflows/android.yml), abra uma execução concluída e baixe o artefato. A execução manual também instala o pacote em um emulador Android 15 sem rede e verifica a entrada no jogo. O aplicativo requer Android 8 ou superior e um WebView atualizado. A voz brasileira deve estar instalada para uso offline.
 

@@ -32,8 +32,8 @@ const context={document,ImageData:Elem,devicePixelRatio:2.75,innerWidth:390,inne
 context.window=context;
 const read=n=>fs.readFileSync(n,'utf8');
 vm.createContext(context);
-for(const f of ['js/volume.js','js/vilapoly.js','js/bonecos.js','js/objetos.js','js/vale.js','js/fazenda.js','js/passeios.js','js/arquitetura.js','js/parque.js','js/quintais.js','js/ludoteca.js','js/brincar.js','js/arte.js','js/palacio.js','js/ceu.js','js/janelas.js','js/interiores.js','js/vila.js','js/paisagem.js','js/oficinas.js','js/rotina.js','index.html']){
-  const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={roomParts,roomPick,SHOPS,Vista,Quintais,fw,fh,snapInto,album25,earn25,trilha25,presentes25,openAlbum25,finishGame,REGIONS,street,streetTarget,Passeios,Vale,farmTarget,FENCE,gates23,Parque,swimming,swimmable,petTarget,talkTarget,shore23,useTarget,speed,resize,closeModal,setZoom,openSky22,paintSky22,panes22,w2s,s2w,weather:()=>weather,cam:()=>[camX,camY,VW,VH,scene],brinquedos21,S,ITEMS,openDress,drawDressPreview,openBoutique,modelos19,vestir19,provar19,trajeAtual,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,ANIMALS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,musStep15,clearControls,tilePixels,goTo,goNear,cancelRoute,fishFromShore,pullFish,stopFishing,updateFish,fieldAct,findFront,treeCovers,recoverHeld,liftItem,dropCarry,numOpts,gameBack,setSide,changing:()=>changingRoom,fish:()=>FISH};routine=Rotina.mount({'):read(f);
+for(const f of ['js/progresso.js','js/volume.js','js/vilapoly.js','js/bonecos.js','js/objetos.js','js/vale.js','js/fazenda.js','js/passeios.js','js/arquitetura.js','js/parque.js','js/quintais.js','js/ludoteca.js','js/brincar.js','js/arte.js','js/palacio.js','js/ceu.js','js/janelas.js','js/interiores.js','js/vila.js','js/paisagem.js','js/oficinas.js','js/rotina.js','index.html']){
+  const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={Progresso,progress,save,defaultState,GOODS,CROPS,SWEETS,ROOMS,DEFLOOK,PAINTS,MW,MH,Interiores,roomParts,roomPick,SHOPS,Vista,Quintais,fw,fh,snapInto,album25,earn25,trilha25,presentes25,openAlbum25,finishGame,REGIONS,street,streetTarget,Passeios,Vale,farmTarget,FENCE,gates23,Parque,swimming,swimmable,petTarget,talkTarget,shore23,useTarget,speed,resize,closeModal,setZoom,openSky22,paintSky22,panes22,w2s,s2w,weather:()=>weather,cam:()=>[camX,camY,VW,VH,scene],brinquedos21,S,ITEMS,openDress,drawDressPreview,openBoutique,modelos19,vestir19,provar19,trajeAtual,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,ANIMALS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,musStep15,clearControls,tilePixels,goTo,goNear,cancelRoute,fishFromShore,pullFish,stopFishing,updateFish,fieldAct,findFront,treeCovers,recoverHeld,liftItem,dropCarry,numOpts,gameBack,setSide,changing:()=>changingRoom,fish:()=>FISH};routine=Rotina.mount({'):read(f);
   vm.runInContext(code,context,{filename:f});
 }
 const {test,__lorena:game}=context;
@@ -816,4 +816,80 @@ suite('Móveis • pegar na parte elevada da peça nas quatro orientações',()=
    assert.ok(Math.abs(tile.x-part.X)+Math.abs(tile.y-part.Y)<.001);
   }
  }finally{Object.assign(it,copy)}
+});
+
+const fresh28=JSON.stringify(S);
+const catalog28={items:test.ITEMS,goods:test.GOODS,crops:test.CROPS,sweets:test.SWEETS,rooms:test.ROOMS,looks:test.DEFLOOK,colors:test.PAINTS,w:test.MW,h:test.MH};
+function storage28(){
+ const entries=new Map();
+ const db={getItem:k=>entries.get(k)??null,setItem:(k,v)=>entries.set(k,v)};
+ return {entries,db,start:()=>test.Progresso.create(()=>db)};
+}
+suite('A partida lê o perfil web anterior e persiste o álbum, a horta e a mobília mesmo depois de fechar',()=>{
+ const {start,entries}=storage28();
+ entries.set('mundoLorena_v3',fresh28);
+ const first=start(),s=first.load(test.defaultState);
+ assert.equal(s.planta26,true);
+ s.stars=39;s.skyStamps=['chuva'];s.field['6,19'].st=1;
+ s.boxes[0].opening=200;s.castleItems[0].rot=1;
+ assert.ok(first.save(s));
+ const next=start().load(test.defaultState);
+ assert.equal(next.stars,39);assert.equal(next.skyStamps[0],'chuva');
+ assert.equal(next.field['6,19'].st,1);assert.equal(next.castleItems[0].rot,1);
+ assert.ok(!next.boxes[0].opening);
+});
+suite('Cópia no Android e na web • conserva itens, roupas, estrelas e conquistas sem alterar a rotina local',()=>{
+ const {start,entries}=storage28(),s=JSON.parse(fresh28),other=JSON.parse(fresh28);
+ const p=start();p.save(other);
+ entries.set('lorena.rotina.v1','horário do aparelho');
+ s.stars=42;s.looks.lorena.traje='mar';s.owned['traje:mar']=true;s.music=!other.music;
+ s.done.palavras='2026-11-23';s.bag['g:pao']=2;s.bag['c:morango']=1;s.bag['f:siri']=1;
+ s.vale={ready:{moinho:1798025000000},order:3,baked:{kind:'pao',at:1798025000000}};
+ s.skyStamps=['sol','petalas'];s.held20='cadeira';s.boxes[0].opening=42;
+ const file=test.Progresso.pack(s),next=test.Progresso.unpack(file,other,catalog28);
+ assert.ok(p.restore(next.state));assert.equal(p.save(other),false);
+ const restored=start().load(test.defaultState);
+ assert.equal(restored.stars,42);assert.equal(restored.looks.lorena.traje,'mar');
+ assert.equal(restored.music,other.music);assert.equal(restored.vale.order,3);
+ assert.equal(restored.skyStamps.length,2);assert.equal(restored.done.palavras,s.done.palavras);
+ assert.equal(restored.held20,'cadeira');assert.equal(restored.bag['g:pao'],2);
+ assert.equal(restored.bag['s:morango'],5);assert.equal(restored.bag['d:cupcake'],1);
+ assert.equal(entries.get('lorena.rotina.v1'),'horário do aparelho');
+ assert.deepEqual(JSON.parse(JSON.stringify(restored.castleItems)),s.castleItems);
+});
+suite('Uma cópia incompleta ou incompatível não substitui a partida',()=>{
+ const app=test.Progresso,s=JSON.parse(fresh28);
+ for(const bad of ['{}','', 'x'.repeat(app.limit+1),app.pack({...s,stars:-1}),app.pack({...s,boxes:[{id:'x'}]}),
+   app.pack({...s,bag:{'s:desconhecida':2}}),app.pack({...s,looks:null}),app.pack({...s,castleItems:[{id:'cadeira',gx:100,gy:4}]})]){
+   assert.throws(()=>app.unpack(bad,s,catalog28));
+ }
+ assert.equal(JSON.stringify(s),fresh28);
+});
+suite('Cópia de segurança automática • rejeita gravação indisponível e recupera a reserva em caso de leitura inválida',()=>{
+ const {start,entries,db}=storage28(),s=JSON.parse(fresh28),p=start();
+ s.stars=60;assert.ok(p.save(s));s.stars++;assert.ok(p.save(s));
+ entries.set('mundoLorena_v3','{');
+ const second=start();assert.equal(second.load(test.defaultState).stars,60);
+ db.setItem=()=>{throw Error('cheio')};
+ assert.equal(second.save(s),false);
+ assert.equal(second.failed,true);
+});
+suite('Calçada e porta • o passeio toca o centro dos 17 capachos e só a entrada dispara a saída',()=>{
+ const restore=[context.innerWidth,context.innerHeight,S.zoom];
+ try{
+   context.innerWidth=390;context.innerHeight=844;test.resize();S.zoom=1;
+   test.clearControls();test.standUp();test.closeModal();
+   for(const b of BUILD){
+     const castle=b.id==='castelo';
+     const {x,h}=test.Interiores.lot(castle);
+     move(castle?'castle':'shop',x/16-1,h/16-2,b.id);sinais.length=0;
+     const tap=(u,v)=>{const p=test.w2s(u,v);handleTap(p.x,p.y)};
+     tap(x+39,h+16);assert.equal(test.changing(),false);assert.equal(P.path.length,0);
+     tap(x,h+77);assert.equal(test.changing(),false);assert.equal(P.path.length,0);
+     tap(x,h+21);
+     for(let i=0;P.path.length&&i<120;i++)test.update(.03);
+     assert.ok(test.changing(),b.id);runTimer(205);runTimer(80);
+     assert.equal(test.cam()[4],'world');
+   }
+ }finally{[context.innerWidth,context.innerHeight,S.zoom]=restore;test.resize()}
 });

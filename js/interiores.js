@@ -27,13 +27,134 @@ const Interiores=(()=>{
      rect(x+1,y+1,w-2,d-2,.29,light);
    });c.restore();
  }
+ // O lote e o piso compartilham a cota zero, o eixo da porta e a câmera.
+ function lot(castle){
+   return castle?{w:816,h:336,x:304}:{w:160,h:128,x:80};
+ }
+ // Só o jardim imóvel vai para o cache. A margem permite andar sem redesenhar a cada passo.
+ const terrain=document.createElement('canvas');
+ let crop;
+ function garden(c,id,left,top,width,height,scale,neighbours,night){
+   const k=Math.min(scale,3,1450/(Math.max(width,height)+112)),pad=56;
+   if(crop&&crop.id===id&&crop.night===night&&crop.k===k&&crop.w===width&&crop.h===height&&
+      Math.abs(left-crop.x)<pad-2&&Math.abs(top-crop.y)<pad-2){
+     c.drawImage(terrain,crop.x-pad,crop.y-pad,terrain.width/k,terrain.height/k);return;
+   }
+   const x0=left-pad,y0=top-pad,sw=width+2*pad,sh=height+2*pad;
+   terrain.width=Math.ceil(sw*k);terrain.height=Math.ceil(sh*k);
+   const g=terrain.getContext('2d');
+   g.setTransform(k,0,0,k,-x0*k,-y0*k);
+   const [l,t,dw,dh]=Vista.bounds(x0,y0,sw,sh,0,0);
+   const castle=id==='castelo',{x:X,w:W,h:H}=lot(castle);
+   const farm=['galinheiro','venda','pomar','estufa'].includes(id);
+   const forest=['arvore','cogumelo'].includes(id);
+   const seed=id.charCodeAt(0)+id.length*7;
+   const {rect,border,oval,flower,compass}=Arquitetura.kit(g);
+   const mix=(i,j)=>Math.abs(Math.sin(i*44.4+j*1.73+seed)*3632)%1;
+   const gardenGreen=forest?'#83bc61':farm?'#b3d970':'#9dd776';
+   const pavement=farm?['#f3d395','#efc78a','#f3ce92']:castle?['#ffd9c1','#ffe1c9','#f9d2b9']:['#f7ceae','#ffd9b5','#f6d3b2'];
+   const roadY=H+44;
+   // Vizinhos da mesma rua no limite do lote. Os fundos da casa ficam livres.
+   const lots=neighbours.map(b=>({b,x:b.side>0?W+93:-93,y:H-5}));
+   g.fillStyle=gardenGreen;g.fillRect(x0,y0,sw+1,sh+1);
+   plane(g,()=>{
+     // O gramado continua nos quatro lados do lote.
+     for(let i=Math.floor(l/22);i<(l+dw)/22;i++)for(let j=Math.floor(t/23);j<(t+dh)/23;j++){
+       const u=(i+mix(i,j))*22,v=(j+mix(j,i))*23,m=mix(i+1,j);
+       if(u>0&&v>28&&u<W&&v<H)continue;
+       oval(u,v,4+m*5,2+m*3,m>.54?'#eaff932d':'#4c9e5224');
+       if(m<.28)flower(u,v,1.22,m<.09?'#ffac9a':'#fff6db');
+       else if(m<.66)for(let n=-1;n<=1;n++)oval(u+1.7*n,v-Math.abs(n),.68,1.5,'#55994565');
+     }
+     function path(x,y,w,h,b){
+       g.save();rect(x,y,w,h,b,farm?'#ce9d67':'#cb977b');g.clip();
+       for(let j=Math.max(0,Math.floor((t-y)/10));j<h/10&&y+j*10<t+dh;j++){
+         for(let i=Math.max(-1,Math.floor((l-x)/15)-1);i<w/15&&x+i*15<l+dw;i++){
+           const u=x+i*15+j%2*7.5,v=y+j*10;
+           rect(u+.15,v+.16,14.7,9.68,.9,pavement[Math.floor(mix(Math.round(u/15),j)*3)]);
+           rect(u+1,v+.25,12.5,.48,.2,'#fff9dc90');
+         }
+       }
+       g.restore();
+     }
+     // Calçada única até a rua. O término das juntas fica sob a soleira.
+     path(Math.floor(l/60)*60-60,roadY,Math.ceil(dw+180),42,0);
+     for(const v of [roadY-1,roadY+40]){
+       rect(l,v,dw,3,0,'#ae846a');rect(l,v+.4,dw,1.86,0,'#fff1d4');
+     }
+     path(X-20,H-1,40,roadY-H+5,0);
+     for(const sign of [-1,1]){
+       const edge=X+19*sign;
+       rect(edge-1,H,2,46,0,'#fff0ce');
+       rect(edge-.3,H,.6,46,0,castle?'#dc8677':'#ba865c');
+     }
+     if(castle&&t+dh>roadY-2)compass(X,roadY+21,18,1);
+     for(const a of lots)path(a.x-13,a.y-4,26,roadY-a.y+6,0);
+     // Jardins externos e sombra de contato. Nunca há uma outra cidade sob o piso.
+     const y=castle?8:24;
+     for(const i of [7,4,1])rect(-3-i,y-i,W+6+i*2,H-y+i+1,4+i,'#224e4133');
+     for(const sign of [-1,1]){
+       const a=sign<0?0:X+30,b=sign<0?X-30:W;
+       rect(a,H+5,b-a,25,8,'#639e4c');rect(a+1,H+6,b-a-2,22,7,'#83bc52');
+       border(a+1,H+6,b-a-2,22,7,'#e2eea2',1.3);
+     }
+     const shade=g.createLinearGradient(0,H,0,H+8);
+     shade.addColorStop(0,'#70393654');shade.addColorStop(1,'#48284100');
+     rect(0,H,X-17,8,0,shade);rect(X+17,H,W-X-17,8,0,shade);
+   });
+   const props=[];
+   function plant(x,y,kind,s=1){
+     const p=point(x,y);
+     if(p.x<x0-72||p.x>x0+sw+36||p.y<y0-18||p.y>y0+sh+68)return;
+     const im=Objetos.model(kind,kind.startsWith('tree')?0:Vista.angle);
+     props.push({...p,im,s});
+   }
+   for(const sign of [-1,1]){
+     const len=(sign<0?X:W-X)-30,n=Math.max(1,Math.round(len/21));
+     for(let i=0;i<n;i++){
+       const x=X+sign*(30+(i+.5)*len/n);
+       plant(x,H+17,i%3===1?'jardineira':'arbusto',i%3===1?.85:1);
+     }
+     plant(X+sign*26,H+34,castle?'lanterna':farm?'girassol':'flores',1.1);
+     for(let v=36;v<H-12;v+=26)plant(sign<0?-15:W+15,v,'arbusto',1.14);
+   }
+   // Árvores deixam a entrada livre e não se sobrepõem à casa.
+   const trees=forest?[2,3,6,7]:farm?[0,4,7,0]:[1,7,3,1,4];
+   for(let j=Math.floor((t-80)/52);j<(t+dh+90)/52;j++)for(let i=Math.floor((l-52)/58);i<(l+dw+58)/58;i++){
+     const x=i*58+mix(i,j)*25,y=j*52+mix(j,i)*23;
+     if(y>H-5&&y<H+149||x>-39&&x<W+41&&y>-13&&y<H+103)continue;
+     if(lots.some(a=>Math.abs(a.x-x)<67&&y>a.y-89&&y<roadY))continue;
+     const r=mix(i,j+31);
+     plant(x,y,r<.21?'arbusto':'tree'+trees[Math.floor(r*trees.length)],.78+.39*mix(i+7,j));
+   }
+   for(const a of lots){
+     const p=point(a.x,a.y);
+     if(p.x+100<x0||p.x-100>x0+sw||p.y+32<y0||p.y-124>y0+sh)continue;
+     const im=VilaPoly.frame(a.b.id,night);
+     const door=Volume.get('eixo'+a.b.id+0,()=>VilaPoly.parts(a.b.id,0),4);
+     props.push({...p,im,s:1,door});
+   }
+   for(let i=Math.floor(l/88)-1;i<(l+dw)/88+1;i++){
+     plant(88*i+31,roadY+69,i%3?'banco':'arbusto',.93);
+     plant(88*i+61,roadY+74,i%2?'poste':'arbusto',1);
+   }
+   props.sort((a,b)=>a.y-b.y);
+   for(const {im,x,y,s} of props){
+     Volume.shadow(g,x,y,im.w*s*.44,im.w*s*.14,.24);
+     if(im.sun){g.globalAlpha=.23;Volume.put(g,im.sun,x,y,s);g.globalAlpha=1}
+   }
+   for(const {im,x,y,s,door} of props){
+     Volume.put(g,im,x,y,s);
+     if(door)Volume.put(g,door,x,y,s);
+   }
+   crop={id,night,k,x:left,y:top,w:width,h:height};
+   c.drawImage(terrain,x0,y0,terrain.width/k,terrain.height/k);
+ }
  function floor(c,rooms,castle,getRoom,flat,t,visible,panes,night){
-   const W=castle?816:160,H=castle?336:128,X=castle?304:80;
-   const {rect,gem,poly}=Arquitetura.kit(c);
-
-   c.save();c.translate(0,8);block(c,-3,28,W+6,H-25,8);c.restore();
+   const {w:W,h:H,x:X}=lot(castle);
+   const {rect,poly}=Arquitetura.kit(c);
    plane(c,()=>{
-     rect(-2,29,W+4,H-27,1,'#d59d76');
+     rect(-2,29,W+4,H-29,1,'#d59d76');
      for(const r of rooms){
        const x=r.x*16,y=r.y*16,w=castle?192:160,h=castle?160:128;
        if(!visible(x,y,w,h))continue;
@@ -79,17 +200,15 @@ const Interiores=(()=>{
    c.restore();
  }
  function doors(c,castle){
-   const X=castle?304:80,H=castle?336:128;
+   const {w:W,h:H,x:X}=lot(castle);
    const jamb=(x,y,k)=>{
      block(c,x-3.6,y-3.6,7.2,7.2,10,k);
      const p=point(x,y);
      const {oval}=Arquitetura.kit(c);
      oval(p.x,p.y-11,2.42,2.42,gold);oval(p.x-.6,p.y-11.8,1.54,1.54,ivory);
    };
-   for(let i=2;i>=0;i--){
-     c.save();c.translate(0,3+i*2);block(c,X-21-2*i,H+i*6,42+i*4,6.5,3.1);c.restore();
-   }
-   block(c,0,H-1,X-18,4,3);block(c,X+18,H-1,X-18,4,3);
+   // O capacho se abre diretamente no passeio, sem degraus ou laje suspensa.
+   block(c,-1,H-1.8,X-17,2.6,1.65);block(c,X+18,H-1.8,W-X-17,2.6,1.65);
    for(const i of [-1,1])jamb(X+i*19,H,gold);
    if(castle){
      for(const [x,y]of sides){
@@ -633,5 +752,5 @@ const Interiores=(()=>{
    }else return false;
    return true;
  }
- return {floor,walls,doors,face,plane,color,model,desk,goods,rug};
+ return {lot,garden,floor,walls,doors,face,plane,color,model,desk,goods,rug};
 })();

@@ -39,7 +39,7 @@ adb shell svc power stayon true
 adb shell svc wifi disable
 adb shell svc data disable
 adb install --no-incremental build/Mundo-da-Lorena-teste.apk
-adb shell am start -W -n br.lorena.mundo.v27/br.lorena.mundo.MainActivity
+adb shell am start -W -n br.lorena.mundo.v28/br.lorena.mundo.MainActivity
 python3 -u - <<'PY'
 import re,subprocess as sp,time,xml.etree.ElementTree as ET
 def adb(*args):
@@ -67,7 +67,7 @@ def find(text,click=False,retry=None):
         for node in root.iter('node'):
             label=node.get('text') or node.get('content-desc') or ''
             if label: labels.append(label[:60])
-            if text.casefold() not in label.casefold() or node.get('package')!='br.lorena.mundo.v27': continue
+            if text.casefold() not in label.casefold() or node.get('package')!='br.lorena.mundo.v28': continue
             print('OK',text,node.get('bounds'))
             if text=='Menu' and any('Cômodos' in t for t in labels):
                 print('Tela no castelo',root[0].get('bounds'))
@@ -75,7 +75,7 @@ def find(text,click=False,retry=None):
             return
         if retry and attempt in (0,2,5):
             for node in root.iter('node'):
-                if (node.get('package')=='br.lorena.mundo.v27' and
+                if (node.get('package')=='br.lorena.mundo.v28' and
                     retry in (node.get('text') or node.get('content-desc') or '')):
                     print('Repetindo toque em',retry,node.get('bounds'))
                     press(node,attempt==0)
@@ -85,7 +85,7 @@ def find(text,click=False,retry=None):
     sp.run(['adb','logcat','-d','-t','800','AndroidRuntime:E','chromium:W','ActivityManager:W','*:S'])
     raise SystemExit('Controle ausente: '+text)
 time.sleep(8)
-print(adb('dumpsys','meminfo','br.lorena.mundo.v27')[:850])
+print(adb('dumpsys','meminfo','br.lorena.mundo.v28')[:850])
 find('JOGAR',True)
 # Pode haver boas-vindas na primeira partida. A atividade principal já está desenhada.
 find('TOQUE ONDE QUER IR')
@@ -121,5 +121,49 @@ find('OLHAR O CÉU',True,retry='Menu')
 find('Ouvir a pergunta',retry='OLHAR O CÉU')
 adb('input','keyevent','4')
 find('Menu')
+# Foram registrados chuva e tutorial. Elimina o processo do emulador sem
+# limpar os dados e confirma que uma partida nova lê o álbum anterior.
+adb('wm','size','360x720')
+adb('am','force-stop','br.lorena.mundo.v28')
+adb('am','start','-W','-n','br.lorena.mundo.v28/br.lorena.mundo.MainActivity')
+find('JOGAR',True)
+find('Menu',True)
+find('AJUSTES',True,retry='Menu')
+find('PROGRESSO',True,retry='AJUSTES')
+find('1 de 5 climas',retry='PROGRESSO')
+print('A partida conservou o álbum depois de fechar o processo e reabrir sem rede.')
+# Na imagem de teste o seletor abre em Downloads. Usar o arquivo escolhido
+# como um responsável faria. Nunca autorizar a substituição aqui.
+def document_button(action):
+    for attempt in range(6):
+        time.sleep(2)
+        path='/sdcard/doc-lorena.xml'
+        try:
+            adb('uiautomator','dump',path)
+            root=ET.fromstring(adb('cat',path))
+        except (ET.ParseError, sp.CalledProcessError, sp.TimeoutExpired):
+            continue
+        labels=[]
+        for node in root.iter('node'):
+            if not node.get('package','').endswith('documentsui'): continue
+            label=node.get('text','')
+            if label: labels.append(label[:42])
+            if action=='save':
+                if label.casefold() not in ('save','salvar') and not node.get('resource-id','').endswith(':id/button1'): continue
+            elif not label.startswith('Lorena-') or node.get('class','').endswith('EditText'): continue
+            if node.get('enabled')!='true': continue
+            press(node)
+            return
+        print('Seletor de arquivos',action,labels[:16])
+    raise SystemExit('Seletor de documentos não completou a ação '+action)
+find('GUARDAR CÓPIA',True)
+document_button('save')
+find('Cópia guardada')
+find('ABRIR CÓPIA',True)
+document_button('open')
+find('RESTAURAR?')
+find('CANCELAR',True)
+find('1 de 5 climas')
+print('Cópia exportada, aberta e conferida sem trocar a partida.')
 print('Jogo iniciado sem rede. Menu, ajustes, jogos e botão Voltar testados.')
 PY

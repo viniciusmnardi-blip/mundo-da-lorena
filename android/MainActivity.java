@@ -1,6 +1,11 @@
 package br.lorena.mundo;
 
 import android.app.Activity;
+import android.content.Intent;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
 import android.net.Uri;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
@@ -56,6 +61,76 @@ public final class MainActivity extends Activity {
         }
     }
 
+    // O seletor do sistema só concede acesso ao documento escolhido neste momento.
+    private static final int WRITE_COPY=81, READ_COPY=82, LIMIT=512*1024;
+    private String pending;
+    private boolean choosing;
+
+    public final class Copies {
+        @JavascriptInterface public void exportar(String text) {
+            if (text!=null && text.length()<=LIMIT) runOnUiThread(()->selectFile(text));
+        }
+        @JavascriptInterface public void abrir() {
+            runOnUiThread(()->selectFile(null));
+        }
+    }
+
+    private void selectFile(String data) {
+        if (choosing || !active || isFinishing()) return;
+        boolean write=data!=null;
+        Intent pick=new Intent(write?Intent.ACTION_CREATE_DOCUMENT:Intent.ACTION_OPEN_DOCUMENT);
+        pick.addCategory(Intent.CATEGORY_OPENABLE);
+        pick.setType("application/json");
+        if (write) pick.putExtra(Intent.EXTRA_TITLE,"Lorena-"+java.time.LocalDate.now()+".json");
+        pending=data;
+        choosing=true;
+        try {startActivityForResult(pick,write?WRITE_COPY:READ_COPY);}
+        catch (RuntimeException ex) {pending=null;choosing=false;finished("erro","");}
+    }
+
+    private void finished(String status,String data) {
+        runOnUiThread(()->{
+            choosing=false;
+            if (!isDestroyed() && !isFinishing()) {
+                String safe=org.json.JSONObject.quote(data);
+                game.evaluateJavascript("window.lorenaArquivo && window.lorenaArquivo('"+status+"',"+safe+")",null);
+            }
+        });
+    }
+
+    @Override protected void onActivityResult(int code,int result,Intent data) {
+        super.onActivityResult(code,result,data);
+        if (code!=READ_COPY && code!=WRITE_COPY) return;
+        String copy=pending;
+        pending=null;
+        if (result!=RESULT_OK) {choosing=false;return;}
+        Uri uri=data==null?null:data.getData();
+        if (uri==null || !"content".equals(uri.getScheme()) || !choosing) {finished("erro","");return;}
+        new Thread(()->{
+            try {
+                if (code==WRITE_COPY) {
+                    if (copy==null) throw new IOException();
+                    try (OutputStream out=getContentResolver().openOutputStream(uri,"wt")) {
+                        if (out==null) throw new IOException();
+                        out.write(copy.getBytes(StandardCharsets.UTF_8));
+                    }
+                    finished("salvo","");
+                } else {
+                    ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+                    try (InputStream in=getContentResolver().openInputStream(uri)) {
+                        if (in==null) throw new IOException();
+                        byte[] buffer=new byte[8192];
+                        for (int n;(n=in.read(buffer))!=-1;) {
+                            if (bytes.size()+n>LIMIT) throw new IOException();
+                            bytes.write(buffer,0,n);
+                        }
+                    }
+                    finished("ler",new String(bytes.toByteArray(),StandardCharsets.UTF_8));
+                }
+            } catch (IOException | RuntimeException ex) {finished("erro","");}
+        },"lorena-copia").start();
+    }
+
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         game=new WebView(this);
@@ -75,7 +150,7 @@ public final class MainActivity extends Activity {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         game.setWebViewClient(new WebViewClient(){
             @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest req) {
-                return true;
+                return !req.isForMainFrame() || !("https://"+HOST+"/index.html").equals(req.getUrl().toString());
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest req) {
                 return read(req);
@@ -93,6 +168,7 @@ public final class MainActivity extends Activity {
                 }
             }
         });
+        game.addJavascriptInterface(new Copies(),"LorenaArquivos");
         game.addJavascriptInterface(new Speaker(),"LorenaVoz");
         game.loadUrl("https://"+HOST+"/index.html");
     }
