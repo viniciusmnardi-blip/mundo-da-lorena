@@ -503,3 +503,12 @@ body #modal .mbox.vale24{width:min(94vw,494px);text-align:center;color:#633951}
 .prize25.won{background:#e0f8ec;color:#236349;border-color:#74c6a9}
 .album25 .cfg{flex-wrap:wrap}
 @media(max-height:480px){.choices25{margin:3px auto 9px}.choices25 button,.choices25 #album25{min-height:34px;font-size:13px}.prize25{width:80px}}
+/* Encaixe por arraste ou por dois toques. */
+#screen .g-formas .arena{background:#fff4d9;border:5px solid #dba271;box-shadow:inset 0 5px #f6d4ac,0 5px #ae6a55}
+#screen .g-formas .grass{background:#bfeada;border-top:5px solid #fef3d6;box-shadow:0 -3px #d9ae85}
+#screen .g-formas .hole{border-radius:20%;background:#fae3c8;box-shadow:0 0 0 4px #fff9ea,0 3px 0 4px #e8b98e}
+#screen .g-formas .hole .sil{opacity:.34;filter:brightness(.18) saturate(.36)}
+#screen .g-formas .matched25 .sil{opacity:0}
+#screen .arena .itm.chosen25{outline:4px solid #ac4676;outline-offset:3px;border-radius:18%;background:#fffaf0}
+#screen .arena .dz.pop{animation:fit25 .36s ease-out}
+@keyframes fit25{50%{transform:translate(-50%,-50%) scale(1.07)}}
