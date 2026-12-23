@@ -15,11 +15,20 @@ Depois acesse http://localhost:8000. No celular, toque no destino para andar. No
 ## Estrutura
 
 - `index.html` — cenários, controles, personagens, áudio e minijogos originais
-- `js/rotina.js`, `js/oficinas.js`, `estilo.css` — controle familiar, atividades e interface
+- `js/rotina.js`, `js/historias.js`, `estilo.css` — controle familiar, atividades e interface
 - `android/` — aplicativo Android offline e scripts de compilação e teste
 - `assets/v2/` — artes da etapa 2 (32 px por tile)
 - `assets/v3/` — artes da etapa 3 em 2× (64 px por tile)
 - `assets/ui/`, `assets/atividades/` — botões e ícones dos minijogos
+
+## Versão 3.0 • Na pista com a família
+
+- Os 48 jogos usam ilustrações da partida. A galeria lê uma folha de miniaturas. Para gerá-la na raiz do projeto, rode `node scripts/catalogo.cjs` com `@napi-rs/canvas` instalado. Execute `node --test` para verificar os percursos, as receitas, o inventário e as interações.
+- Perto do lago, visite Alexandre e Max. Arraste o controle esquerdo para dirigir, segure o botão vermelho para acelerar e solte para frear. Tocar no caminho também funciona. Siga a ordem de 1 a 4.
+- No jogo do Vovô Vitório, arraste cada caixa para a carroceria ou toque na caixa e no destino. Para corrigir, toque na carga ou na seta de voltar. Confirme no botão verde.
+- Em `js/historias.js` ficam as 21 cenas de aprendizado. `js/ludoteca.js` contém as oito experiências de inventores. `js/oficinas29.js`, `js/bancada.js` e `js/pilotos.js` cuidam da família e dos gestos.
+- O APK de teste 3.0 tem o identificador `br.lorena.mundo.v30`. Antes de remover o anterior, use **Menu → Ajustes → Progresso → Guardar cópia** nele. Depois escolha **Abrir cópia** no novo, confirme com o PIN e confira a mochila, as estrelas e os presentes. Configure os horários de sono no novo aplicativo. O navegador conserva o progresso local no mesmo perfil.
+- A versão Android mantém as ilustrações antigas no repositório e exclui do pacote os conjuntos substituídos pelos personagens e cenários low poly.
 
 ## Versão 2.9 • A família e a mochila da Lolo
 

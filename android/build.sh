@@ -11,7 +11,13 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work"/{classes,dex,res/drawable-nodpi,web} build
 cp docs/sprites/final/10-icones/sol.png "$work/res/drawable-nodpi/"
-cp -r assets js estilo.css "$work/web/"
+# Os modelos low poly substituíram esses conjuntos 2D. Conservar os originais
+# no projeto e empacotar apenas o que é usado pela versão offline.
+mkdir -p "$work/web/assets"
+cp -r js estilo.css "$work/web/"
+cp -r assets/{v2,v3,v4,v5,v6,ui} "$work/web/assets/"
+rm -rf "$work/web"/assets/{v2,v3}/{personagens,retratos,dialogo,predios}
+rm -f "$work/web"/js/{oficinas,brincar}.js
 sed '/fonts.googleapis.com/d' index.html > "$work/web/index.html"
 "$tools/aapt2" compile --dir "$work/res" -o "$work/res.zip"
 "$tools/aapt2" link -I "$platform" --manifest android/AndroidManifest.xml \

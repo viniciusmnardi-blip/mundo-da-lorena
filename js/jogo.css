@@ -580,3 +580,14 @@ body #modal .mbox.vale24{width:min(94vw,494px);text-align:center;color:#633951}
  #modal .bag29:has(#stock29[data-compact=true]){height:min(544px,88dvh)}
  #stock29[data-compact=true]{align-content:start}
 }
+
+/* Peças e retratos renderizados na escala do painel. */
+#modal img.cena18.capa21,#modal canvas.spr,#screen #gbody img,#screen #gbody canvas,#modal .bcard img{image-rendering:auto}
+#screen #gbody .touch29{touch-action:none;overscroll-behavior:contain;-webkit-user-select:none}
+#modal .people29 canvas.spr,#modal #portrait29 canvas.spr{aspect-ratio:124 / 144;object-fit:contain}
+#screen .stage21 canvas,#screen .picks21 button{touch-action:none;user-select:none;-webkit-user-select:none}
+#screen .picks21 button{position:relative}
+#screen .picks21 button img{pointer-events:none}
+
+#modal .tab30.capa21{aspect-ratio:3/2;background-image:url(../assets/ui/catalogo.webp);background-size:600% 800%;background-repeat:no-repeat}
+#modal .intro18 .capa21{height:auto;aspect-ratio:auto}

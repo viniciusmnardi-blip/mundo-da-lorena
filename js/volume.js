@@ -91,10 +91,11 @@ const Volume=(()=>{
  }
  // A profundidade é interpolada dentro de cada triângulo. O buffer é reutilizado.
  let depth=new Float32Array(0);
- function render(m,s=4){
+ function render(m,s=4,side=0){
    const cv=document.createElement('canvas');
    let x0=0,x1=0,y0=0,y1=0;
    for(const tri of m.tris)for(let i=0;i<3;i++){const [x,y]=tri[i];x0=Math.min(x,x0);y0=Math.min(y,y0);x1=Math.max(x,x1);y1=Math.max(y,y1)}
+   if(side)s=Math.max(s,Math.min(68,side/Math.max(1,x1-x0,y1-y0)));
    x0=Math.floor(x0*s)-1;y0=Math.floor(y0*s)-1;
    const w=cv.width=Math.ceil(x1*s)-x0+2,h=cv.height=Math.ceil(y1*s)-y0+2;
    cv.ox=-x0/s;cv.oy=-y0/s;cv.w=w/s;cv.h=h/s;
@@ -118,13 +119,13 @@ const Volume=(()=>{
      }
    }
    ctx.putImageData(im,0,0);
-   if(m.pick){
+   if(m.pick&&!side){
      // Máscara compacta, sem precisar ler o canvas na hora de tocar.
      const mask=new Uint8Array(Math.ceil(out.length/8));
      for(let i=0;i<out.length;i++)if(out[i])mask[i>>3]|=1<<(i&7);
      cv.hit=(x,y)=>{const i=Math.floor(x*s)+w*Math.floor(y*s);return mask[i>>3]&(1<<(i&7))};
    }
-   if(m.sun){
+   if(m.sun&&!side){
      // Reprojetar os vértices sobre o plano horizontal na direção do sol.
      const ground=([x,y,d])=>{
        const h=.6*d-.8*y;
@@ -134,11 +135,30 @@ const Volume=(()=>{
    }
    return cv;
  }
+ // As oficinas ampliam a geometria original, nunca uma miniatura do mapa.
+ // Limite separado para evitar expulsar prédios da memória ao abrir a galeria.
+ const prints=new Map();let printPixels=0;
+ function large(key,make,s,goal){
+   const size=goal<=196?196:goal<=320?320:goal<=480?480:680;
+   const prev=prints.get(key);
+   if(prev){
+     prints.delete(key);
+     if(prev.side>=size){prints.set(key,prev);return prev}
+     printPixels-=prev.width*prev.height;
+   }
+   const im=render(make(),s,size);
+   im.side=size;prints.set(key,im);printPixels+=im.width*im.height;
+   while(printPixels>2450000&&prints.size>1){
+     const k=prints.keys().next().value,v=prints.get(k);printPixels-=v.width*v.height;prints.delete(k);
+   }
+   return im;
+ }
  const cache=new Map();let pixels=0;
  function get(key,fn,s=4){
    let cv=cache.get(key);
    if(cv){cache.delete(key);cache.set(key,cv);return cv}
    const geometry=fn();if(!geometry)return null;cv=render(geometry,s);
+   cv.large=goal=>large(key,fn,s,goal);
    cache.set(key,cv);pixels+=cv.width*cv.height+(cv.sun?cv.sun.width*cv.sun.height:0);
    while(pixels>6500000&&cache.size>1){
      const oldest=cache.keys().next().value,v=cache.get(oldest);

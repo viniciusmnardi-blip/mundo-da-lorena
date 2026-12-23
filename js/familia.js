@@ -12,8 +12,8 @@ const Familia=(()=>{
  person('jo','Vovó Jô',0xffefdd,'cinza','longo',{acc:'colar',neck:'pedra',ear:'perola'},['pao','batedeira','camadas','acucar','cozinhar'],'Hoje tem pão quentinho e bolo!');
  person('airton','Vovô Airton',0x302e38,'prata','curto',{acc:'oculos',boy:true},['luz','sequencia'],'Eu cuido do poste. Vamos acender a lanterna de brinquedo?',40,13);
  person('japa','Tio Japa',0xc2c2bc,'preto','curto',{boy:true,fone:true},['discos','musica','ritmo'],'Vamos tocar juntos na festa?',74,41);
- person('alexandre','Tio Alexandre',0x2e3042,'castanho','curto',{boy:true,pad:true,eye:0x578597},['voo','trilha'],'Olhe o voo do meu drone!',62,20,1.18);
- person('max','Priminho Max',0x262235,'cafe','curto',{boy:true,pad:true,max:true},['pista','formas'],'Vrum, vrum! Vamos brincar?',64,21,.66);
+ person('alexandre','Tio Alexandre',0x2e3042,'castanho','curto',{boy:true,pad:true,eye:0x578597},['voo','trilha'],'Olhe o voo do meu drone!',49,43,1.18);
+ person('max','Priminho Max',0x262235,'cafe','curto',{boy:true,pad:true,max:true},['pista','formas'],'Vrum, vrum! Vamos brincar?',52,43,.76);
  person('mariana','Tia Mariana',0xfff5e6,'preto','longo',{xadrez:true,crown:'laco',ear:'perola'},['costura','vestir','pintar'],'Vamos costurar um vestido?');
  person('eduarda','Tia Eduarda',0x3e3244,'mel','longo',{acc:'oculos',glass:'clear'},['perfumaria','lavar'],'Temos frascos de muitos tamanhos!');
  person('le','Tia Lê',0x342c3d,'castanho','coque',{ear:'perola'},['rosquinhas','metade'],'Vamos enfeitar rosquinhas?');
@@ -21,7 +21,7 @@ const Familia=(()=>{
  person('vitorio','Vovô Vitorio',0xeb487a,'cafe','curto',{boy:true,beard:1.62,acc:'colar'},['carga','ritmo'],'Minha caminhonete está tocando música!',32,22,1.17);
  const dogs=['una','joe','kurt'];
  const stores={doceria:['jo','Padaria da Vovó'],casinha:['mariana','Ateliê da Mariana'],bombons:['le','Rosquinhas da Lê'],gelato:['eduarda','Perfumaria da Eduarda'],boutique:['ro','Boutique da Mamãe']};
- const places={vini:[31,15],ro:[25,15],juh:[10,17],vi:[20,23],airton:[40,14],japa:[74,43],alexandre:[62,22],max:[64,22],vitorio:[32,23],una:[26,15],joe:[30,15]};
+ const places={vini:[31,15],ro:[25,15],juh:[10,17],vi:[20,23],airton:[40,14],japa:[74,43],alexandre:[49,44],max:[52,44],vitorio:[32,23],una:[26,15],joe:[30,15]};
  const residents=Object.values(profiles).filter(n=>n.hx!=null).map(n=>({...n}));
  for(const [id,hx] of [['una',23],['joe',33]])residents.push({id,ani:id,name:id==='una'?'Una':'Joe',hx,hy:15,family:true,games:['banhoPet','bichos'],line:'Vamos cuidar de mim?'});
  const patches=[
@@ -154,9 +154,9 @@ const Familia=(()=>{
        else{c.fillStyle='#aa4a36';c.fillRect(x+2,y-12+Math.sin(t*4)*2,6,3)}
      },1);
    }
-   const x=(60.7+Math.sin(t*.74)*1.51)*16,y=(20.7+Math.cos(t*.74)*1.06)*16;
+   const x=(48.32+Math.sin(t*.74)*1.24)*16,y=(42.46+Math.cos(t*.74)*.88)*16;
    add(x,y,()=>{
-     const lift=36+3*Math.sin(t*2);Volume.shadow(c,x,y,7,1.9);
+     const lift=27+2*Math.sin(t*2);Volume.shadow(c,x,y,7,1.9);
      Volume.put(c,prop('drone'),x,y-lift);
      c.save();c.strokeStyle='#36456b99';c.lineWidth=.7;
      for(const i of [-1,1])for(const j of [-1,1]){
@@ -164,8 +164,23 @@ const Familia=(()=>{
        c.beginPath();c.ellipse(x+v.x,y-lift+v.y-3.8,3.7,1.85,t*.02,t*20,t*20+5.5);c.stroke()
      }c.restore();
    },46);
-   const a=t*.97,b=(66.7+Math.sin(a)*1.36)*16,d=(21.12+Math.cos(a)*.89)*16;
-   add(b,d,()=>{Volume.shadow(c,b,d,6,2.2);Volume.put(c,prop('carro',Vista.angle+Math.round((Math.PI-a%(2*Math.PI))*4)/4),b,d)},1);
+   const a=t*.84,b=54*16+Math.sin(a)*27,d=42.36*16+Math.cos(a)*15;
+   add(b,d,()=>{Volume.shadow(c,b,d,6,2.2);Volume.put(c,prop('carro',Vista.angle+Math.round(Math.atan2(15*Math.sin(a),-27*Math.cos(a))*4)/4),b,d)},1);
  }
- return {residents,profiles,places,stores,patches,dogs,prop,teach,lesson,update,scenery};
+ function pista(c){
+   c.save();c.translate(54*16,42.36*16);
+   c.lineWidth=13;c.strokeStyle='#fff5cc';c.beginPath();c.ellipse(0,0,27,15,0,0,Math.PI*2);c.stroke();
+   c.lineWidth=10;c.strokeStyle='#68617b';c.stroke();
+   c.lineWidth=.8;c.strokeStyle='#ffdf99';c.setLineDash([3,3]);c.stroke();c.setLineDash([]);
+   for(let x=0;x<3;x++)for(let y=0;y<6;y++){
+     c.fillStyle=(x+y)%2?'#fff8e4':'#282941';c.fillRect(-2.5+1.7*x,10+1.67*y,1.77,1.76);
+   }
+   c.translate((48.32-54)*16,.1*16);
+   for(const [r,tone] of [[15,'#fff8dc'],[13.5,'#369294'],[11.6,'#fff0db'],[10.6,'#40ada2']]){
+     c.fillStyle=tone;c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.fill();
+   }
+   c.fillStyle='#fff9dc';for(const j of [-1,1])c.fillRect(j*4-1,-6,2.3,12);
+   c.fillRect(-4,-1,8,2);c.restore();
+ }
+ return {pista,residents,profiles,places,stores,patches,dogs,prop,teach,lesson,update,scenery};
 })();

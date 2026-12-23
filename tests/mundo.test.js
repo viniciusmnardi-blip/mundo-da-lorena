@@ -32,7 +32,7 @@ const context={document,ImageData:Elem,devicePixelRatio:2.75,innerWidth:390,inne
 context.window=context;
 const read=n=>fs.readFileSync(n,'utf8');
 vm.createContext(context);
-for(const f of ['js/progresso.js','js/volume.js','js/vilapoly.js','js/bonecos.js','js/objetos.js','js/vale.js','js/fazenda.js','js/oficinas29.js','js/familia.js','js/passeios.js','js/arquitetura.js','js/parque.js','js/quintais.js','js/ludoteca.js','js/brincar.js','js/arte.js','js/palacio.js','js/ceu.js','js/janelas.js','js/interiores.js','js/vila.js','js/paisagem.js','js/oficinas.js','js/rotina.js','index.html']){
+for(const f of ['js/progresso.js','js/volume.js','js/vilapoly.js','js/bonecos.js','js/objetos.js','js/vale.js','js/fazenda.js','js/pilotos.js','js/bancada.js','js/historias.js','js/oficinas29.js','js/familia.js','js/passeios.js','js/arquitetura.js','js/parque.js','js/quintais.js','js/ludoteca.js','js/arte.js','js/palacio.js','js/ceu.js','js/janelas.js','js/interiores.js','js/vila.js','js/paisagem.js','js/rotina.js','index.html']){
   const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={pocket29,pocketTravel29,meet29,shopTalk,zone29,Ceu,fieldAct,Familia,Oficinas29,badTry,session:()=>G2,Progresso,progress,save,defaultState,GOODS,CROPS,SWEETS,ROOMS,DEFLOOK,PAINTS,MW,MH,Interiores,roomParts,roomPick,SHOPS,Vista,Quintais,fw,fh,snapInto,album25,earn25,trilha25,presentes25,openAlbum25,finishGame,REGIONS,street,streetTarget,Passeios,Vale,farmTarget,FENCE,gates23,Parque,swimming,swimmable,petTarget,talkTarget,shore23,useTarget,speed,resize,closeModal,setZoom,openSky22,paintSky22,panes22,w2s,s2w,weather:()=>weather,cam:()=>[camX,camY,VW,VH,scene],brinquedos21,S,ITEMS,openDress,drawDressPreview,openBoutique,modelos19,vestir19,provar19,trajeAtual,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,ANIMALS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,musStep15,clearControls,tilePixels,goTo,goNear,cancelRoute,fishFromShore,pullFish,stopFishing,updateFish,fieldAct,findFront,treeCovers,recoverHeld,liftItem,dropCarry,numOpts,gameBack,setSide,changing:()=>changingRoom,fish:()=>FISH};routine=Rotina.mount({'):read(f);
   vm.runInContext(code,context,{filename:f});
 }
@@ -1025,4 +1025,57 @@ suite('Mochila • balão e ação acompanham o mesmo canteiro até a colheita',
   }
  }
  context.innerWidth=w;context.innerHeight=h;test.resize();
+});
+suite('Pista • acesso pelo parque e pés imóveis durante gestos e controles',()=>{
+ const V=vm.runInContext('Volume',context),mesh=V.mesh;
+ const feet=[];
+ V.mesh=(...args)=>{
+   const m=mesh(...args),ball=m.ball;
+   m.ball=(...p)=>{if(p[3]===1.65&&p[4]===2.12)feet.push(p.slice(0,3));return ball(...p)};
+   return m;
+ };
+ try{
+   const B=vm.runInNewContext(read('js/bonecos.js')+';Bonecos',{Volume:V});
+   move('world',28,13);
+   for(const [id,pose] of [['alexandre','pilot'],['max','pilot'],['japa','dj'],['vitorio','dance'],['vi','wave'],['juh','act'],['debs','']]){
+    const n=test.Familia.profiles[id];
+    if(pose==='pilot'){
+      assert.ok(n.hx>=48&&n.hx<=55&&n.hy===43);
+      assert.ok(findPath(28,13,(x,y)=>x===n.hx&&y===44)?.length);
+    }
+    feet.length=0;
+    for(let i=1;i<=4;i++)B.person(id,n.look,.0662,i,pose);
+    assert.equal(feet.length,8);
+    if(!pose)assert.notDeepEqual(feet.slice(0,2),feet.slice(4,6));
+    else for(let i=1;i<=3;i++)assert.deepEqual(feet.slice(0,2),feet.slice(2*i,2*i+2),id);
+   }
+ }finally{V.mesh=mesh}
+});
+suite('Pista • eventos reais do canvas e pausa ao sair antes de pontuar',()=>{
+ const P=vm.runInContext('Pilotos',context),create=P.create;
+ let g;
+ P.create=(...args)=>(g=create(...args));
+ try{
+   for(const id of ['pista','voo']){
+     test.openGame(id);
+     const cv=ids['.touch29'],turn=test.session(),points=S.stars;
+     let now=1000;
+     function tick(){const frame=callbacks.pop();assert.equal(frame.name,'tick');frame(now+=40)}
+     const press=(x,y,id)=>({pointerId:id,preventDefault:noop,clientX:30+x*300/720,clientY:240+y*300/480});
+     const x=g.x;cv.onpointerdown(press(103,393,11));cv.onpointermove(press(150,374,11));cv.onpointerdown(press(625,393,12));
+     for(let j=0;j<22;j++)tick();
+     assert.notEqual(g.x,x);assert.equal(g.power,12);cv.onpointerup(press(625,393,12));cv.onpointercancel(press(103,393,11));
+     assert.equal(g.power,null);assert.equal(g.steer,null);
+     test.closeScreen();tick();assert.equal(g.base,null);assert.equal(S.stars,points);assert.equal(turn.earned,0);
+   }
+ }finally{P.create=create}
+});
+suite('As capas e os 48 jogos têm mapeamento um a um',()=>{
+ const ids30=vm.runInContext('Object.keys(window.test.GAMES)',context);
+ test.openGamesMenu();
+ const html=ids['#modal'].innerHTML;
+ assert.equal(ids30.length,48);
+ for(const id of ids30)assert.ok(html.includes('data-g="'+id+'"'));
+ assert.equal(new Set([...html.matchAll(/tab30" style="background-position:([^"]+)/g)].map(m=>m[1])).size,48);
+ test.closeModal();
 });

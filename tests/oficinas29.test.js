@@ -2,8 +2,8 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
-const O=vm.runInNewContext(fs.readFileSync('js/oficinas29.js','utf8')+';Oficinas29',{Familia:{dogs:['una','joe','kurt']}});
-for(const id of O.keys)test('Família • '+O.catalog[id][0]+' aceita toques e gestos e só termina uma vez',()=>{
+const O=vm.runInNewContext(['pilotos','bancada','oficinas29'].map(f=>fs.readFileSync('js/'+f+'.js','utf8')).join('\n')+';Oficinas29',{Familia:{dogs:['una','joe','kurt']}});
+for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família • '+O.catalog[id][0]+' aceita toques e gestos e só termina uma vez',()=>{
  for(let variation=0;variation<12;variation++){
    let seed=(variation+1)*54377;
    const g=O.create(id,()=>((seed=seed*16807%2147483647)/2147483647));
@@ -57,11 +57,51 @@ for(const id of O.keys)test('Família • '+O.catalog[id][0]+' aceita toques e g
      case 'banhoPet':sweep([[280,181],[425,182],[351,301]]);tap([587,175]);break;
      case 'luz':tap(from(1));tap(drag?[222,315]:[495,316],[495,316]);tap(supply(g.value));break;
      case 'carga':
-       for(let i=0;i<g.value+2;i++)tap([133,386],drag?[446,167]:undefined);
-       tap([586,386]);break;
+       for(let i=0;i<g.value+2;i++){tap([100,391],drag?[446,167]:undefined);if(!drag)tap([446,167])}
+       tap([641,395]);break;
      default:assert.fail(id);
    }
    assert.equal(g.won,true,id);assert.equal(wins,1,id);
    tap([360,238]);assert.equal(wins,1);
  }
+});
+const P=vm.runInNewContext(fs.readFileSync('js/pilotos.js','utf8')+';Pilotos');
+for(const id of ['voo','pista'])for(const assisted of [true,false]){
+ test(id+' • oito percursos com '+(assisted?'toque assistido':'controle e acelerador simultâneos'),()=>{
+  for(let m=0;m<8;m++){
+   const draws=[(m%4+.1)/4,m>=4?.1:.8],g=O.create(id,()=>draws.shift());
+   let frames=0,wins=0;
+   if(!assisted)O.act(g,103,393,'start',5);
+   for(let k=1;k<=4;k++){
+    const [x,y]=g.pts[k],start=[g.x,g.y];
+    if(assisted){O.act(g,x,y,'start',5);O.act(g,x,y,'end',5)}
+    else O.act(g,625,393,'start',6);
+    assert.deepEqual([g.x,g.y],start);
+    for(;g.n<k&&frames<1600;frames++){
+     const r=Math.hypot(x-g.x,y-g.y);
+     if(!assisted){
+      if(r<80)O.act(g,625,393,'end',6);
+      O.act(g,103+55*(x-g.x)/r,393+55*(y-g.y)/r,'move',5);
+     }
+     if(P.step(g,1/60)==='win')wins++;
+    }
+    assert.equal(g.n,k,id+' '+m);
+   }
+   assert.equal(wins,1);assert.ok(g.won);assert.equal(P.step(g,.04),undefined);
+  }
+ });
+}
+test('Frear e cancelar o toque para o veículo',()=>{
+ const g=O.create('voo',()=>.6);
+ P.input(g,152,393,'start',77);P.step(g,.05);assert.ok(g.speed>1);
+ P.input(g,152,393,'cancel',77);for(let i=0;i<18;i++)P.step(g,.04);
+ assert.ok(g.speed<.001);assert.equal(g.steer,null);P.stop(g);assert.equal(g.speed,0);
+});
+test('Caçamba • cabine não conta, permite remover e recusa uma entrega incompleta',()=>{
+ const g=O.create('carga',()=>.5);
+ function drag(x,y,X=x,Y=y){O.act(g,x,y,'start');return O.act(g,X,Y,'end')}
+ assert.equal(drag(100,391,122,164),'miss');assert.equal(g.n,0);
+ drag(247,391,437,132);assert.equal(g.n,1);drag(524,395);assert.equal(g.n,0);
+ drag(394,391);drag(360,138);assert.equal(g.boxes[0],2);
+ assert.equal(drag(641,395),'miss');drag(344,148);assert.equal(g.n,0);
 });
