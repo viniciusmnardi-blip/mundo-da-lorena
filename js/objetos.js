@@ -160,17 +160,25 @@ const Objetos=(()=>{
   const {box,rod,cone,post,ball,group}=m;
   const k2=[-1,1],c={trono:0xb62d52,banco:mel,pufe:menta,sofa:roxo,poltrona:azul}[id]||ros;
   if(['sofa','cadeira','banco','trono','pufe','poltrona','espreguicadeira'].includes(id)){
-    const w=id==='sofa'||id==='banco'?26:15,l=id==='espreguicadeira'?20:12;
+    const w=id==='sofa'||id==='banco'?26:id==='trono'?20:15,l=id==='espreguicadeira'?20:12;
     pes(w/2-2,l/2-2,5);
     box(0,0,4,w,l,3,cedro,1);
     box(0,0,6,w,l,3,c,1.4);
     if(id!=='pufe'){
-      const h=id==='trono'?17:10;
+      const h=id==='trono'?20:10;
       box(0,-l/2,6,w,3,h,mel,1);
       box(0,-l/2+1,8,w-2.2,3,h-2,c,1.4);
       for(let k of k2){box(k*(w/2-1),0,6,2.7,l,5,mel,.95);ball(k*(w/2-1),-l/2,h+6,1.5,1.49,1.58,ouro)}
       if(id==='trono'){
-        flor(0,-5,23,ouro,6,2.4);
+        ball(0,-6,25,10,1.98,5,ouro);
+        ball(0,-5.35,24,8.3,1.98,4.9,c);
+        for(const s of [-1,1]){
+          post(s*9,-6,8,1,18,ouro);ball(s*9,-6,26,1.58,1.58,1.92,ouro);
+          box(s*8.6,0,11,3.5,13,1.77,ouro,.8);
+          ball(s*8.6,5,13,1.83,1.8,1.86,ouro);
+          ball(s*8.6,6.4,13,.83,.73,1,ros);
+        }
+        flor(0,-4,29,ouro,6,2.4);
         for(const a of k2)for(const z of [11,16,20])ball(3*a,-3.3,z,.55,.55,.52,ouro,6,3);
       }
     }
@@ -231,7 +239,14 @@ const Objetos=(()=>{
   else if(id==='coroa'||id==='manequim'){post(0,0,0,6,3,ouro);roda(6,5,(x,y,j)=>cone(x,y,3,1.8,.12,4,ouro));if(id==='manequim'){cone(0,0,3,7,2,14,ros);post(0,0,16,2,4,creme)}}
   else if(id==='arcoiris'||id==='baloes'){for(let i=0;i<5;i++){const x=i*4.6-9.2,z=13-Math.abs(i-2)*3;rod([0,0,0],[x,0,z],.26,mel);ball(x,0,z,3.1,3.2,4,cores[i])}}
   else if(id==='envelope'){box(0,0,0,18,3,12,creme,.8);for(let k of k2)rod([0,2,5],[k*8,2,11],.49,mel);ball(0,2,5,1.8,1,1.85,ros)}
-  else if(id==='presente'||id==='joias'||id==='bau'){
+  else if(id==='joias'){
+    post(0,0,0,7,2,cedro);post(0,0,1,6.4,2,ouro);
+    post(0,0,2,4.8,9,creme,10,.78);post(0,0,10,6,1,ouro);
+    box(0,0,11,13,10,3,uva,1);box(0,0,13,13,10,1,ouro,.4);
+    box(0,-4,14,12,2,6,0xb62d52,.68);
+    for(const i of [-1,0,1]){ball(3.55*i,1,15,2.2,2.1,i?2.4:3.6,[menta,ros,azul][i+1],6,4);ball(3.55*i-.7,2.5,i?16:17,.53,.5,.54,creme)}
+  }
+  else if(id==='presente'||id==='bau'){
     const cor=id==='bau'?cedro:ros;box(0,0,0,16,12,10,cor,.89);box(0,0,8,17,13,3,shade(cor,.23),.94);
     box(0,0,0,3,13.5,11.3,ouro);if(id==='presente')for(let k of k2)ball(k*2,0,12,2.5,1.8,1.6,ouro);
   }else return null;

@@ -27,7 +27,9 @@ const Janelas=(()=>{
  function windows(id,x,y,w){
    const seed=Array.from(id).reduce((n,v)=>n+v.charCodeAt(0),0);
    const inset=id==='trono'?61:w===160?38:46;
-   return [inset,w-inset].map((u,i)=>({id,x:x+u,y:y+16,side:i?1:-1,seed:seed+19*i,color:colors[seed%colors.length]}));
+   // A passagem da brinquedoteca ocupa x=128..160 na parede do fundo.
+   const centers=id==='brinquedos'?[35,100]:[inset,w-inset];
+   return centers.map((u,i)=>({id,x:x+u,y:y+16,side:i?1:-1,seed:seed+19*i,color:colors[seed%colors.length]}));
  }
  function box(c,x,y,w,h,r,col){
    c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();

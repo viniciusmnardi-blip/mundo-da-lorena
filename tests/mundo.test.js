@@ -32,8 +32,8 @@ const context={document,ImageData:Elem,devicePixelRatio:2.75,innerWidth:390,inne
 context.window=context;
 const read=n=>fs.readFileSync(n,'utf8');
 vm.createContext(context);
-for(const f of ['js/volume.js','js/vilapoly.js','js/bonecos.js','js/objetos.js','js/vale.js','js/fazenda.js','js/passeios.js','js/parque.js','js/ludoteca.js','js/brincar.js','js/arte.js','js/palacio.js','js/ceu.js','js/janelas.js','js/vila.js','js/paisagem.js','js/oficinas.js','js/rotina.js','index.html']){
-  const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={street,streetTarget,Passeios,Vale,farmTarget,FENCE,gates23,Parque,swimming,swimmable,petTarget,talkTarget,shore23,useTarget,speed,resize,closeModal,setZoom,openSky22,paintSky22,panes22,w2s,s2w,weather:()=>weather,cam:()=>[camX,camY,VW,VH,scene],brinquedos21,S,ITEMS,openDress,drawDressPreview,openBoutique,modelos19,vestir19,provar19,trajeAtual,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,ANIMALS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,musStep15,clearControls,tilePixels,goTo,goNear,cancelRoute,fishFromShore,pullFish,stopFishing,updateFish,fieldAct,findFront,treeCovers,recoverHeld,liftItem,dropCarry,numOpts,gameBack,setSide,changing:()=>changingRoom,fish:()=>FISH};routine=Rotina.mount({'):read(f);
+for(const f of ['js/volume.js','js/vilapoly.js','js/bonecos.js','js/objetos.js','js/vale.js','js/fazenda.js','js/passeios.js','js/arquitetura.js','js/parque.js','js/ludoteca.js','js/brincar.js','js/arte.js','js/palacio.js','js/ceu.js','js/janelas.js','js/vila.js','js/paisagem.js','js/oficinas.js','js/rotina.js','index.html']){
+  const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={album25,earn25,trilha25,presentes25,openAlbum25,finishGame,REGIONS,street,streetTarget,Passeios,Vale,farmTarget,FENCE,gates23,Parque,swimming,swimmable,petTarget,talkTarget,shore23,useTarget,speed,resize,closeModal,setZoom,openSky22,paintSky22,panes22,w2s,s2w,weather:()=>weather,cam:()=>[camX,camY,VW,VH,scene],brinquedos21,S,ITEMS,openDress,drawDressPreview,openBoutique,modelos19,vestir19,provar19,trajeAtual,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,ANIMALS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,musStep15,clearControls,tilePixels,goTo,goNear,cancelRoute,fishFromShore,pullFish,stopFishing,updateFish,fieldAct,findFront,treeCovers,recoverHeld,liftItem,dropCarry,numOpts,gameBack,setSide,changing:()=>changingRoom,fish:()=>FISH};routine=Rotina.mount({'):read(f);
   vm.runInContext(code,context,{filename:f});
 }
 const {test,__lorena:game}=context;
@@ -332,6 +332,7 @@ suite('As 44 janelas dos 16 prédios e seis cômodos apontam para vizinhos e res
    assert.equal(panes.length,castle?12:2);
    for(const pane of panes){
      const r=test.Palacio.index[pane.id];
+     if(pane.id==='brinquedos')assert.ok(pane.x+21<21*16);
      if(castle)move('castle',r.x+5,r.y+6);
      assert.ok(pane.house!==b.id&&BUILD.some(q=>q.id===pane.house));
      const at=test.w2s(pane.x,pane.y);
@@ -590,4 +591,73 @@ suite('Ao perder quadros no trajeto, a caminhada mantém as colisões e a chegad
  test.loop(1000000);test.loop(1000520);layer.classList.contains=vis;
  assert.ok(P.path.length<=before-2);
  arrive23();test.updatePlayer(.04);assert.equal(n,1);
+});
+
+suite('Atalho do trono, saída e laterais dos móveis usam destinos diferentes',()=>{
+ test.clearControls();move('castle',21,8);
+ const short=findPath(21,8,(x,y)=>x===21&&y===13);
+ assert.equal(short.length,5);
+ for(const x of [21,22])for(let y=9;y<=13;y++){
+   assert.ok(test.Palacio.reserved(x,y));assert.equal(blocked(x,y),false);
+ }
+ assert.equal(test.canPlace('cadeira',21,10),false);
+ const bed=S.castleItems.find(it=>it.id==='cama');
+ const x=bed.gx+2,y=bed.gy;
+ move('castle',x,y);
+ const t=targetAt((x-.5)*16,(y+.5)*16,x-1,y,false);
+ assert.equal(t.lbl,'DORMIR');
+ let reached=0;
+ test.useTarget({...t,run:()=>reached++},x-1,y);
+ assert.equal(P.path.length,0);assert.equal(reached,1);
+ assert.equal(targetAt(19*16,9.5*16,19,9,false).lbl,'SAIR');
+});
+suite('Os 29 jogos contam uma vez e preservam os presentes entre dias e partidas',()=>{
+ const old={done:{outraCoisa:'ontem'},inv:{ursinho:1}};
+ assert.deepEqual([...test.trilha25].sort(),Object.keys(test.GAMES).sort());
+ assert.equal(test.album25(old).count,0);
+ for(const id of test.trilha25){
+   assert.equal(test.album25(old).next,id);
+   old.done[id]='ontem';test.earn25(old);
+   const reloaded=JSON.parse(JSON.stringify(old));
+   reloaded.done[id]='hoje';assert.equal(test.earn25(reloaded).length,0);
+ }
+ assert.equal(test.album25(old).next,undefined);
+ assert.equal(old.inv.ursinho,2);
+ assert.equal(Object.keys(old.inv).length,7);
+ for(const [n,id] of test.presentes25){
+   assert.equal(test.ITEMS[id].s,'casa');assert.ok(old.inv[id]);
+   delete old.inv[id];test.earn25(old);assert.equal(old.inv[id],undefined);
+ }
+ test.openAlbum25();assert.match(ids['#modal'].innerHTML,/MEUS PRESENTES/);test.closeModal();
+ test.openGame('formas');test.finishGame();
+ const stars=S.stars;test.finishGame();assert.equal(S.stars,stars);
+ test.closeScreen();
+});
+suite('Percurso contínuo pelas portas, áreas do mapa e Vale com os moradores andando',()=>{
+ test.clearControls();move('world',28,13);
+ function walk(){
+   let count=0;
+   while(P.path.length&&count++<2200){
+     test.update(.04);
+     assert.equal(blocked(Math.floor(P.fx),Math.floor(P.fy),true),false,'bloqueio em '+P.fx+','+P.fy);
+   }
+   assert.equal(P.path.length,0);
+ }
+ const transition=(x,y,label)=>{
+   const t=targetAt((x+.5)*16,(y+.5)*16,x,y,false);assert.equal(t.lbl,label);
+   test.useTarget(t,x,y);walk();runTimer(205);runTimer(80);
+ };
+ for(const b of BUILD){
+   transition(...b.door,'ENTRAR');
+   if(b.id==='castelo'){
+     for(const [x,y]of [[21,12],[19,17],[6,17],[6,8],[31,7],[44,8],[44,16],[32,16],[18,8]]){
+       assert.ok(test.goTo(x,y));walk();
+     }
+     transition(18,9,'SAIR');
+   }else{
+     assert.ok(test.goTo(4,4));walk();transition(4,7,'SAIR');
+   }
+ }
+ for(const {go}of test.REGIONS){assert.ok(test.goTo(...go));walk()}
+ for(const spot of test.Vale.spots){assert.ok(test.goTo(spot.x,spot.face));walk()}
 });

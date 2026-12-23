@@ -21,6 +21,14 @@ Depois acesse http://localhost:8000. No celular, toque no destino para andar. No
 - `assets/v3/` — artes da etapa 3 em 2× (64 px por tile)
 - `assets/ui/`, `assets/atividades/` — botões e ícones dos minijogos
 
+## Versão 2.5 • O novo castelo
+
+- A entrada tem mosaico, canteiros e três degraus. As portas das casas se alinham às soleiras e os telhados ganham profundidade. Os personagens têm cabeças menores.
+- O castelo tem seis salas, jardim e piscina. A passagem lateral desce do trono até a brinquedoteca. O tapete com a seta leva à rua. A decoração continua editável.
+- Em **Menu → Jogos**, toque no presente para ver a coleção e uma sugestão do que jogar. Os 29 jogos ficam livres. Ao concluir 1, 3, 6, 10, 15, 21 e 29 jogos diferentes, Lorena ganha peças para **Decorar**. O histórico salvo conta, inclusive em dias diferentes.
+- Moradores dão passagem. Lorena para no lado livre mais próximo de um móvel. Ao nadar, toque na água para escolher o destino ou no balão do pato para fazer carinho.
+- Rode `node --test` para verificar as 17 entradas e saídas, os trajetos, a rotina e os presentes.
+
 ## Versão 2.4 • O vale e a cidade viva
 
 O mapa passou de 84 × 54 para 84 × 72. Siga uma das três trilhas ao sul ou abra **Menu → Mapa**. As placas coloridas da fazenda e do vale mostram as atividades em imagens. Toque em uma delas e Lorena caminha até a atividade.
@@ -120,7 +128,7 @@ O contador FPS nos ajustes mostra os quadros exibidos por segundo na vila e nos 
 
 ### APK Android para teste
 
-A versão 2.4 de teste usa o identificador `br.lorena.mundo.v24` para funcionar ao lado da 2.3. Cada aplicativo mantém seus próprios dados, incluindo progresso e rotina de sono.
+A versão 2.5 de teste usa o identificador `br.lorena.mundo.v25` para funcionar ao lado da 2.4. Cada aplicativo mantém seus próprios dados, incluindo progresso e rotina de sono.
 
 Em [Android de teste](https://github.com/viniciusmnardi-blip/mundo-da-lorena/actions/workflows/android.yml), abra uma execução concluída e baixe o artefato. A execução manual também instala o pacote em um emulador Android 15 sem rede e verifica a entrada no jogo. O aplicativo requer Android 8 ou superior e um WebView atualizado. A voz brasileira deve estar instalada para uso offline.
 

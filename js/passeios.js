@@ -20,10 +20,10 @@ const Passeios=(()=>{
     delivery(66.56),stop(70,12.3),delivery(72.56),stop(76,12.3,3.8,'','left'),
     stop(61.44,12.3),delivery(60.56),stop(64,12.32)]],
   ['bia','Eu gosto de dividir o lanche com o Lino.',1.05,[
-    stop(53.14,13.98,0,'conversa','right'),stop(53.14,12.64),windowAt(53.28,5),
-    stop(51.14,12.75,3,'','down'),stop(51.14,13.98)]],
+    stop(53.14,13.52,0,'conversa','right'),stop(53.14,12.64),windowAt(53.28,5),
+    stop(51.14,12.75,3,'','down'),stop(51.14,13.52)]],
   ['lino','A Bia me ensinou a fazer suco!',1.2,[
-    stop(54.86,13.98,0,'conversa','left'),stop(55.24,12.98),windowAt(55.68,4),
+    stop(54.86,13.52,0,'conversa','left'),stop(55.24,12.98),windowAt(55.68,4),
     stop(55.27,13.22),stop(55.27,15.7,4,'','left')]],
   ['vera','Olha quanta fruta! Que cor bonita!',.98,[
     windowAt(63.7,6,'olhar',25.79),windowAt(67.28,5,'olhar',25.79),

@@ -112,38 +112,7 @@ const Parque=(()=>{
     for(const [x,y,X,Y,r] of Paisagem.edges)rect(x-d,y-d,X-x+2*d,Y-y+2*d,r,k);
   }
   for(let i=0;i<3200;i++){const x=rnd()*81,y=rnd()*69;if(Paisagem.route(x,y)<-.14)oval(x,y,.06+rnd()*.18,.065,i%2?'#ffe5ab':'#eaba79')}
-  for(const [x,y,X,Y,r]of [Paisagem.village,Paisagem.plaza,[59.6,24.81,79.44,27.82,.48],[59.9,36.83,78.88,39.75,.53],[40.2,23.93,54.25,26.92,.5],[37.1,56.91,48.4,60.77,.95]]){
-    rect(x-.09,y-.06,X-x+.18,Y-y+.25,r,'#cd8879');
-    rect(x-.06,y-.1,X-x+.12,Y-y+.14,r,'#fff1c4');
-    const royal=x===22,market=x===40;
-    rect(x,y,X-x,Y-y,r,royal?'#c47e81':market?'#dd9c87':'#b8958c');
-    c.save();c.clip();
-    const stone=royal?['#ed9ca0','#f9b1ad','#ffaeb3','#f7adb1']:market?['#ffc6a8','#ffdbaf','#ffcdac','#ffcead']:['#e9bca3','#f6d5ba','#f8cab0','#ffd6b7'];
-    for(let j=0;j<(Y-y)*2;j++)for(let i=-1;i<X-x;i++){
-      const l=x+i+j%2*.5,t=y+.5*j;
-      rect(l,t,.974,.466,.081,stone[Math.floor(rnd()*4)]);
-      rect(l+.063,t+.004,.83,.041,.02,'#fff9d975');
-      rect(l+.086,t+.418,.82,.047,.02,'#a7515d35');
-    }
-    for(let k=0;k<4;k++){
-      const pad=.045+k*.083;
-      c.strokeStyle=['#ad6665','#fff1be','#f4bb8a','#fff3ce'][k];c.lineWidth=.09;
-      c.beginPath();c.roundRect(x+pad,y+pad,X-x-2*pad,Y-y-2*pad,Math.max(.12,r-pad));c.stroke();
-    }
-    for(let j=x+1;j<X-.5;j+=1.25)for(const v of [y+.172,Y-.172]){
-      c.save();c.translate(j,v);c.rotate(Math.PI/4);rect(-.087,-.087,.174,.174,.018,'#c37063');c.restore();
-    }
-    c.restore();
-  }
-  // Roseta da fonte e acesso contínuo entre as duas praças.
-  for(const [r,col] of [[2.16,'#d88b80'],[2.05,'#fff1c7'],[1.9,'#f1aa93'],[1.72,'#ffe2b4'],[1.4,'#d4867d']])oval(49,15,r,r*.77,col);
-  for(let i=0;i<16;i++){
-    const a=Math.PI*i/8;
-    oval(49+Math.cos(a)*1.82,15+Math.sin(a)*1.4,.076,.076,'#fff2bc');
-  }
-  for(const [x,y,n] of [[40,16,2],[57,18,2],[78,17,3],[27.5,15.59,2],[44,18,2],[57,25.37,3],[79,25.32,2],[79,37.26,2],[67,39,2]]){
-   for(let j=0;j<2;j++)for(let k=0;k<n;k++)rect(x+k,y+j*.5,.98,.47,.065,j?'#ffcd9a':'#ffddae');
-  }
+  Arquitetura.streetscape(c);
   rect(4.94,18.95,11.12,6.19,.35,'#a5694e');
   for(let j=0;j<6;j++)for(let i=0;i<11;i++){
    const x=5+i,y=19+j;
@@ -171,28 +140,7 @@ const Parque=(()=>{
   fundo=el;return el;
  }
  // A entrada da casa e a soleira da rua compartilham a mesma coordenada.
- function walkways(c,build){
-   c.save();c.scale(16,16);
-   for(const {id,door:[dx,dy]} of build){
-     const x=dx+.5,royal=id==='castelo',r=royal?1.26:.78;
-     const tile=(u,v,w,h,k,col)=>{c.beginPath();c.roundRect(u,v,w,h,k);c.fillStyle=col;c.fill()};
-     const walk=id==='floricultura'?4:id==='galinheiro'?7:id==='escola'?2:royal?4:1.32;
-     const width=royal?2:1;
-     for(let j=0;j<walk*2;j++){
-       const l=x-width*.5,y=dy+j*.5;
-       tile(l-.035,y,width+.07,.5,.08,royal?'#bb686e':'#cc8d6e');
-       tile(l,y,width,.43,.075,royal?'#ffcfac':'#ffe1b1');
-       tile(l+.07,y+.015,width-.14,.053,.02,'#fff3d0');
-     }
-     tile(x-r,dy-.04,r*2,1,.15,'#95595c');
-     tile(x-r+.04,dy-.09,r*2-.08,.97,.12,'#ffeac1');
-     tile(x-r+.13,dy+.025,r*2-.26,.74,.08,royal?'#b8325a':'#b45a58');
-     tile(x-r+.18,dy+.12,r*2-.36,.55,.065,royal?'#d4476a':'#de9076');
-     c.save();c.translate(x,dy+.39);c.rotate(Math.PI/4);
-     tile(-.15,-.15,.3,.3,.02,'#fff1b0');tile(-.087,-.087,.174,.174,.02,'#ea9f54');c.restore();
-   }
-   c.restore();
- }
+ const walkways=Arquitetura.stoops;
  function map(P,build,trees){
    const el=document.createElement('canvas');el.width=Vale.W*13;el.height=Vale.H*13;
    const c=el.getContext('2d');c.scale(13/16,13/16);c.drawImage(terrain(),0,0,Vale.W*16,Vale.H*16);walkways(c,build);

@@ -9,7 +9,8 @@ const Palacio=(()=>{
   const index=Object.fromEntries(rooms.map(r=>[r.id,r]));
   function room(x,y){return rooms[(y>=10.5?4:0)+Math.min(3,Math.max(0,Math.floor((x+.5)/13)))];}
   function inWater(x,y){return ((x-44.5)/4.4)**2+((y-16.45)/2.55)**2<1;}
-  function passage(x){return [5,6,31,32,44,45].includes(x)}
+  const passages=[5,21,31,44];
+  function passage(x){return passages.some(n=>x===n||x===n+1)}
   function wall(x,y){
     if(y>=10&&y<=12)return !passage(x);
     if(x===12||x===25||x===38&&y<10)return ![6,7,17,18].includes(y);
@@ -117,36 +118,6 @@ const Palacio=(()=>{
     if(runners[id])stamp(c,'detalhes',runners[id],width/2,103,53,41);
     c.restore();
   }
-  function garden(c,stamp,t){
-    // Margem de tábuas ao redor do deque, trilho de ladrilhos e escada de piscina.
-    c.save();
-    c.beginPath();c.ellipse(712,263.2,84,54,0,0,Math.PI*2);c.clip();
-    for(let i=0;i<22;i++){
-      const x=626+i*8;
-      c.fillStyle=i%2?'#dca371':'#edbb89';c.fillRect(x,208,8,110);
-      c.fillStyle='#ffe1ac';c.fillRect(x,208,1,110);
-      c.fillStyle='#b77a63';c.fillRect(x+7.25,208,.75,110);
-      for(let j=0;j<4;j++)c.fillRect(x,209+j*31+(i%2)*16,8,.65);
-    }
-    c.restore();
-    for(const [x,y] of [[434,322],[461,221],[590,219],[573,323],[796,324]]){
-      stamp(c,'moveis',22,x,y,19,19);
-    }
-    // Guirlanda de luz entre as árvores do quintal, sem cobrir os corredores.
-    for(const [x1,x2] of [[432,487],[487,546],[546,613],[613,686],[740,788]]){
-      const base=180;
-      for(let x=x1;x<x2;x++){
-        const y=base+Math.round(7*Math.sin((x-x1)/(x2-x1)*Math.PI));
-        c.fillStyle='#84674a';c.fillRect(x,y,1,1.25);
-        if((x-x1)%8===4){
-          c.fillStyle='#fff3b4';c.fillRect(x-1,y+1,2.5,3);
-          c.fillStyle='#fffce8';c.fillRect(x-.5,y+1,1.5,1.5);
-          c.fillStyle='rgba(255,241,142,'+(.2+.14*Math.sin(t*2.2+x))+')';
-          c.fillRect(x-2,y,4.5,5);
-        }
-      }
-    }
-  }
   function water(c,t){
     for(const x of [756,767]){
       c.fillStyle='#688599';c.fillRect(x,219,3,22);
@@ -185,89 +156,8 @@ const Palacio=(()=>{
     }
     for(const id of ['poltrona','pufe','cadeira','jardineira','globo','cavalete','harpa'])S.inv[id]=(S.inv[id]||0)+1;
   }
-  function draw(c,getRoom,stamp,t){
-    const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
-    const pill=(x,y,w,h,r,col)=>{
-      c.fillStyle=col;c.beginPath();
-      if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);
-      c.fill();
-    };
-    const line=(x,y,rx,ry,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill()};
-    const outline=(x,y,w,h,r)=>{
-      pill(x-4,y-2,w+8,h+9,r+3,'#482d47');pill(x-3,y-3,w+6,h+7,r+2,'#a76a65');
-      pill(x-2,y-2,w+4,h+4,r+1,'#ffda99');pill(x-1,y-1,w+2,h+2,r,'#8c5158');
-    };
-    // Moldura de carvalho, colunas e vãos em arco para as alas do palácio.
-    for(const r of rooms.slice(0,6)){
-      const x=r.x*16,y=r.y*16;
-      c.save();c.translate(x,y);outline(0,0,192,160,13);
-      c.beginPath();if(c.roundRect)c.roundRect(0,0,192,160,12);else c.rect(0,0,192,160);c.clip();
-      c.drawImage(getRoom(r.id),0,0,192,160);
-      rect(0,0,192,3,'#a96b64');rect(0,1,192,1,'#ffdc96');
-      for(const u of [4,180]){
-        rect(u,2,8,32,'#925367');rect(u+1,3,6,29,'#ffe5c3');rect(u+2,4,2,27,'#fff7dc');
-        for(const v of [3,29]){rect(u-1,v,10,3,'#bf7853');rect(u-1,v+.5,10,1,'#ffe7a3')}
-      }
-      if(r.id==='trono'){
-        for(const k of [30,159]){
-          rect(k-9,3,18,24,'#974260');rect(k-8,3,16,23,'#ca526a');
-          for(let u=-8;u<9;u++)rect(k+u,26,1,7-Math.abs(u)*.7,'#ebb867');
-          c.fillStyle='#ffe8a8';c.font='bold 13px serif';c.textAlign='center';c.fillText('♛',k,20);
-        }
-      }
-      c.restore();
-    }
-    const X=26*16,Y=11*16;
-    outline(X,Y,400,160,26);
-    pill(X,Y,400,160,25,'#86bb79');pill(X+3,Y+3,394,154,23,'#b8dc89');
-    for(let i=0;i<260;i++){
-      const x=X+11+(i*137%375),y=Y+10+(i*61%138);
-      rect(x,y,2,.75,i%3?'#93c678':'#e4ef98');
-      if(i%8===0){rect(x,y-1,1,2,'#fff3bb');rect(x-1,y,3,1,'#fff4f8')}
-    }
-    for(let j=0;j<11;j++)pill(X+86+j*15,Y+91+Math.sin(j*.6)*5,14,10,4,j%2?'#f1d5aa':'#ffe5bf');
-    for(let j=0;j<7;j++)pill(X+86,Y+11+j*12,14,10,4,'#ffe0b8');
-    garden(c,stamp,t);
-    const cx=44.5*16,cy=16.45*16;
-    for(const [d,col]of [[9,'#78aa70'],[7,'#b67763'],[6,'#fff2cb'],[2,'#ddaa8a'],[1,'#59acad'],[0,'#9df4ed'],[-4,'#66dbe5'],[-9,'#47bcd6']]){
-      line(cx,cy,70+d,41+d,col);
-    }
-    for(let i=0;i<33;i++){
-      const a=i*6.283/33;rect(cx+74*Math.cos(a),cy+45*Math.sin(a),1.5,1.5,'#da997f');
-      const u=Math.sin(i*51)*51,v=Math.cos(i*31)*31;
-      if((u/60)**2+(v/37)**2<1){
-        const xx=cx+u+Math.sin(t+i)*2;
-        rect(xx,cy+v,4+i%5,.6,i%2?'#baffff':'#77e6f3');rect(xx+1,cy+v-.5,2,.5,'#ebfffd');
-      }
-    }
-    water(c,t);
-    stamp(c,'moveis',23,cx+22+Math.sin(t)*3,cy+7+Math.sin(t*2)*1.3,19,19);
-    for(const k of [431,465,551,584,754,792])stamp(c,'natureza',3,k,202,30,40);
-    for(const x of [12,25,38])for(const y of x===38?[0]:[0,11]){
-      const u=x*16,v=y*16;
-      pill(u-1,v-3,18,163,5,'#693e4c');pill(u+1,v-2,14,160,4,'#ffce9b');
-      rect(u+4,v,7,156,'#f4b585');rect(u+5,v,2,153,'#fff2cf');
-      rect(u-2,v+96,20,32,'#c38a66');
-      for(let j=0;j<6;j++)rect(u-2,v+96+j*5,20,1,'#ffdb9e');
-      for(const dy of [0,90,128,153]){pill(u-2,v+dy,20,7,2,'#8f5145');pill(u-1,v+dy,18,5,2,'#ffd38f')}
-    }
-    for(const x of [5,31,44]){
-      const u=x*16;
-      rect(u-1,156,34,54,'#895056');rect(u,156,32,54,'#e3b788');
-      rect(u+3,156,26,54,'#a44269');rect(u+5,156,22,54,'#e9ae63');rect(u+6,156,20,54,'#ce5774');
-      for(const v of [u-5,u+32]){pill(v,157,5,52,2,'#8f5155');rect(v+1,158,2,50,'#ffda99')}
-      // A passadeira fica livre em toda a largura. Luzes só nas laterais.
-      for(const k of [u-2.5,u+34.5]){
-        pill(k-2.8,158,5.6,6.4,1.5,'#b36c52');
-        pill(k-2,158.5,4,4.8,1.2,'#fff9b8');
-        pill(k-3,155,6,3,1.4,'#914653');
-        line(k,154.8,1.4,1.4,'#ffcd6a');
-      }
-      for(const v of [161,197]){
-        rect(u+8,v,16,1,'#ffd279');
-        rect(u+14,v-1,4,3,'#ffd279');
-      }
-    }
+  function draw(c,getRoom,stamp,t,view){
+    Arquitetura.palace(c,rooms,getRoom,stamp,t,view,water,passages);
   }
   return {details,dressing,decorate,finishRoom,rooms,index,room,wall,reserved,inWater,furnish,furnishings,actions,draw};
 })();

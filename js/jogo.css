@@ -485,3 +485,21 @@ body #modal .mbox.vale24{width:min(94vw,494px);text-align:center;color:#633951}
  #modal .mapa21 #mapw{width:min(100%,calc(108vh - 360px))}
  #modal .mapa21 #viagens21 button{padding:2px 1px;line-height:1.1;min-height:48px}
 }
+
+/* Progresso acumulado, sem cronômetro e sem bloquear a escolha livre. */
+.choices25{display:flex;justify-content:center;align-items:center;gap:10px;margin:5px auto 14px}
+.choices25 .surpresa21,.choices25 #album25{margin:0;padding:0 14px;min-height:40px;font-size:clamp(12px,3.4vw,16px);font-weight:900;border-radius:25px}
+#album25{background:#ffdf93;color:#74344b;box-shadow:0 4px #d99259}
+#modal .g15 .gd{display:grid;place-items:center;width:24px;height:24px;border:2px solid #fff9e6;border-radius:50%;color:#fffcf7;font-size:14px}
+.passed25{background:#278166}
+.suggested25{background:#c34773}
+.album25{max-width:650px;margin:auto;text-align:center;color:#713d61;font-size:clamp(16px,3.6vw,20px);font-weight:800}
+.album25 p{font-size:15px;font-weight:600;margin:10px auto 6px}
+.prizes25{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px auto}
+.prize25{display:grid;place-items:center;grid-template-rows:50px 28px 18px;width:clamp(80px,24vw,124px);border-radius:15px;border:2px solid #ead7c6;background:#fff8ef;color:#765870}
+.prize25 span{display:grid;place-items:center}
+.prize25 b,.prize25 small{font-size:clamp(10px,2.8vw,13px);line-height:1.1}
+.prize25.near{background:#fff1bc;border-color:#e9ac40}
+.prize25.won{background:#e0f8ec;color:#236349;border-color:#74c6a9}
+.album25 .cfg{flex-wrap:wrap}
+@media(max-height:480px){.choices25{margin:3px auto 9px}.choices25 button,.choices25 #album25{min-height:34px;font-size:13px}.prize25{width:80px}}
