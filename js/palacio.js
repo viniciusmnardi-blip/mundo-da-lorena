@@ -12,6 +12,16 @@ const Palacio=(()=>{
   function room(x,y){return rooms[(y<10.5?4:0)+Math.min(3,Math.max(0,Math.floor((x+.5)/13)))];}
   function inWater(x,y){return ((x-44.5)/4.4)**2+((y-5.45)/2.55)**2<1;}
   const passages=[5,13,23,31,44];
+  const openings=[...passages.map(x=>[x+1,11.5]),[12.5,7],[25.5,7],[12.5,18],[25.5,18],[38.5,18]];
+  function guide(x,y,dx,dy,sp){
+    const nudge=v=>Math.max(-sp*.85,Math.min(sp*.85,v));
+    for(const [cx,cy]of openings){
+      const u=cx-x,v=cy-y;
+      if(cy===11.5&&Math.abs(u)<1.35&&Math.abs(v)<2.32&&Math.abs(dy)>.7&&(dy*v>0||Math.abs(v)<1.5))return {x:nudge(u),y:0};
+      if(cy!==11.5&&Math.abs(v)<1.35&&Math.abs(u)<1.39&&Math.abs(dx)>.7&&(dx*u>0||Math.abs(u)<.5))return {x:0,y:nudge(v)};
+    }
+    return {x:0,y:0};
+  }
   function passage(x){return passages.some(n=>x===n||x===n+1)}
   function wall(x,y){
     if(y>=10&&y<=12)return !passage(x);
@@ -198,6 +208,6 @@ const Palacio=(()=>{
   function draw(c,getRoom,stamp,t,view){
     Arquitetura.palace(c,rooms,getRoom,stamp,t,view,water,passages);
   }
-  return {doorway,relocate,details,dressing,decorate,finishRoom,rooms,index,room,wall,reserved,inWater,furnish,furnishings,actions,draw};
+  return {water,guide,openings,passage,passages,doorway,relocate,details,dressing,decorate,finishRoom,rooms,index,room,wall,reserved,inWater,furnish,furnishings,actions,draw};
 })();
 if(typeof module!=='undefined')module.exports=Palacio;

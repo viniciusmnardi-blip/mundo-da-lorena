@@ -1,27 +1,25 @@
 /* O mesmo enquadramento é usado pelo desenho, pelas pistas e pelo toque. */
 const Janelas=(()=>{
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ // Medidas da planta já projetada, incluindo o alto da parede e o degrau.
  function scale(w,h,shop,zoom,top,bottom){
-   const k=Math.min((w-12)/(shop?176:204),Math.max(100,h-top-bottom)/(shop?148:176),5.6);
-   return k*[.83,1,1.19,1.42,1.68][zoom];
+   const k=Math.min((w-12)/(shop?202:246),Math.max(96,h-top-bottom)/(shop?158:181),5.6);
+   return k*[.84,1,1.19,1.42,1.68][zoom];
  }
- // Transição entre dois cômodos somente perto do vão. Em aproximações,
- // os limites de segurança do rosto e dos pés têm prioridade.
- function axis(p,span,side,rooms,head,feet){
-   const step=side+16,half=span/2;
-   let center=side/2;
-   for(let k=1;k<rooms;k++){
-     const f=clamp((p-(k*step-8)+36)/72,0,1);
-     center+=step*f*f*(3-2*f);
+ function camera(x,y,w,h,shop,top,bottom,zoom){
+   // Deslizar até a sala vizinha sem trocar o referencial no meio da porta.
+   function center(u,n,size){
+     let p=size/2;
+     for(let i=1;i<n;i++){
+       const f=clamp(.5+(u-i*(size+16)+8)/(size*.82),0,1);
+       p+=(size+16)*f*f*(3-2*f);
+     }
+     return p;
    }
-   const follow=clamp((side+10-span)/60,0,1);
-   const desired=center+(p+(feet-head)/2-center)*follow;
-   return clamp(desired-half,p+feet-span,p-head);
- }
- function camera(x,y,w,h,shop,top,bottom){
-   const area=h-top-bottom;
-   return [axis(x,w,shop?160:192,shop?1:4,18,18),
-     axis(y,area,shop?128:160,shop?1:2,Math.min(40,area*.57),Math.min(22,area*.29))-top];
+   const tx=shop?80:center(x,4,192),ty=shop?80:center(y,2,160)+16;
+   const follow=[.04,0,.36,.64,.86][zoom]||0;
+   const v=Vista.point(tx-x,ty-y);
+   return [x+v.x*(1-follow)-w/2,y+v.y*(1-follow)-18-(h+top-bottom)/2];
  }
  const colors=['#c65b7c','#7362be','#409290','#c85892','#5081b0','#b5604d'];
  function windows(id,x,y,w){
@@ -29,7 +27,7 @@ const Janelas=(()=>{
    const inset=id==='trono'?61:w===160?38:46;
    // Os dois vãos do salão deixam o centro livre para o trono e as janelas.
    const centers=id==='trono'?[62,130]:[inset,w-inset];
-   return centers.map((u,i)=>({id,x:x+u,y:y+16,side:i?1:-1,seed:seed+19*i,color:colors[seed%colors.length]}));
+   return centers.map((u,i)=>({id,x:x+u,y:y+32,lift:26,side:i?1:-1,seed:seed+19*i,color:colors[seed%colors.length]}));
  }
  function box(c,x,y,w,h,r,col){
    c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();
@@ -125,13 +123,26 @@ const Janelas=(()=>{
      c.restore();
    }
  }
- function draw(c,p,t,state,dark){
+ const glassViews=new Map();
+ function thumbnail(c,p,t,state,dark){
+   const key=p.id+p.side;
+   let prev=glassViews.get(key);
+   if(!prev||t-prev.t>.09||prev.event!==state.event||prev.dark!==dark||prev.tint!==p.tint){
+     const image=prev?.image||document.createElement('canvas');
+     if(!prev){image.width=160;image.height=84}
+     const g=image.getContext('2d');
+     g.save();g.scale(.5,.5);view(g,p,t,state,dark);g.restore();
+     glassViews.set(key,prev={image,t,event:state.event,dark,tint:p.tint});
+   }
+   c.drawImage(prev.image,0,0,320,168);
+ }
+ function draw(c,p,t,state,dark,beam=true){
    c.save();c.translate(p.x,p.y);
    const rim=[9,9,1,1];
    box(c,-20,-13,40,26,rim,'#8b5154');box(c,-19,-12.5,38,25,rim,'#ffe6a0');
    box(c,-18,-11.5,36,23,rim,'#995d5b');
    c.save();c.beginPath();c.roundRect(-17,-11,34,22,[7,7,0,0]);c.clip();
-   c.scale(34/320,22/168);c.translate(-160,-84);view(c,p,t,state,dark);
+   c.scale(34/320,22/168);c.translate(-160,-84);thumbnail(c,p,t,state,dark);
    poly(c,'#ffffff27',82,0,110,0,58,168,30,168);
    c.restore();
    box(c,-.52,-11.5,1.04,23,.25,'#fff3cb');box(c,-17,-3,34,.82,.25,'#ffedca');
@@ -146,7 +157,7 @@ const Janelas=(()=>{
    const g=c.createLinearGradient(0,14,0,76);
    const a=(1-dark*.86)*(state.event==='chuva'?1-.8*state.mix:1);
    g.addColorStop(0,'rgba(255,252,194,'+a*.31+')');g.addColorStop(1,'#fff4c600');
-   poly(c,g,-14,14,15,14,31,76,-4,76);
+   if(beam)poly(c,g,-14,14,15,14,31,76,-4,76);
    c.restore();
  }
  return {scale,camera,windows,view,draw};

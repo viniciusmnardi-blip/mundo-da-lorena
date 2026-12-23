@@ -22,6 +22,7 @@ const Objetos=(()=>{
    id=id.replace('brinquedo_','');
    return get('coisa:'+id+':'+yaw,()=>{
     const m=mesh(yaw),{ball,box,rod,post,cone,group,face}=m;
+    m.pick=true;
     const lados=[-1,1],roda=(n,r,fn)=>{for(let j=0;j<n;j++)fn(r*Math.cos(tau*j/n),r*Math.sin(tau*j/n),j)};
     const flor=(x,y,z,c,n=5,r=1)=>{roda(n,r,(a,b)=>ball(x+a,y+b*.6,z+b*.78,.77*r,.8*r,.87*r,c,6,4));ball(x,y+.52*r,z+.57*r,.8*r,.81*r,.8*r,ouro)};
     const broto=(x,y,z)=>{for(let k of lados)rod([x,y,z],[x+3*k,y,z+2],1.56,folha,6,.25)};

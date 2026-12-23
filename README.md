@@ -21,6 +21,13 @@ Depois acesse http://localhost:8000. No celular, toque no destino para andar. No
 - `assets/v3/` — artes da etapa 3 em 2× (64 px por tile)
 - `assets/ui/`, `assets/atividades/` — botões e ícones dos minijogos
 
+## Versão 2.7 • Por dentro da vila
+
+- Os oito ambientes do castelo e os 16 estabelecimentos usam a câmera em três quartos da rua. O teto aberto permite ver fachadas vizinhas e o clima. As paredes baixam durante a travessia para os fundos.
+- Toque no centro de uma soleira para caminhar até o outro lado. O controle virtual acompanha a direção da tela. As setas seguem os eixos do piso.
+- Móveis, vitrines e balcões têm volumes, acabamentos e sombras próprios. Para mudar uma peça de lugar, segure e arraste. O toque considera também a parte elevada do móvel.
+- O botão de cômodos continua disponível. Para sair andando, use o tapete na entrada. Um toque fora da parede lateral já não leva Lorena para a rua.
+
 ## Versão 2.6 • A vila em três quartos
 
 - A câmera externa mostra a frente e o lado das construções. Árvores, prédios e plantações projetam sombras. Toque nas portas ou caminhe até a soleira. O analógico segue a tela e as setas seguem os eixos das ruas.
@@ -137,7 +144,7 @@ O contador FPS nos ajustes mostra os quadros exibidos por segundo na vila e nos 
 
 ### APK Android para teste
 
-A versão 2.6 de teste usa o identificador `br.lorena.mundo.v26` para funcionar ao lado da 2.5. Cada aplicativo mantém seus próprios dados, incluindo progresso e rotina de sono.
+A versão 2.7 de teste usa o identificador `br.lorena.mundo.v27` para funcionar ao lado da 2.6. Cada aplicativo mantém seus próprios dados, incluindo progresso e rotina de sono.
 
 Em [Android de teste](https://github.com/viniciusmnardi-blip/mundo-da-lorena/actions/workflows/android.yml), abra uma execução concluída e baixe o artefato. A execução manual também instala o pacote em um emulador Android 15 sem rede e verifica a entrada no jogo. O aplicativo requer Android 8 ou superior e um WebView atualizado. A voz brasileira deve estar instalada para uso offline.
 

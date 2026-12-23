@@ -118,6 +118,12 @@ const Volume=(()=>{
      }
    }
    ctx.putImageData(im,0,0);
+   if(m.pick){
+     // Máscara compacta, sem precisar ler o canvas na hora de tocar.
+     const mask=new Uint8Array(Math.ceil(out.length/8));
+     for(let i=0;i<out.length;i++)if(out[i])mask[i>>3]|=1<<(i&7);
+     cv.hit=(x,y)=>{const i=Math.floor(x*s)+w*Math.floor(y*s);return mask[i>>3]&(1<<(i&7))};
+   }
    if(m.sun){
      // Reprojetar os vértices sobre o plano horizontal na direção do sol.
      const ground=([x,y,d])=>{

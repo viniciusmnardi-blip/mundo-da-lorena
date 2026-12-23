@@ -463,5 +463,17 @@ const Arquitetura=(()=>{
    }
  }
 
- return {streetscape,stoops,room,palace,mat,rug,shop,desk};
+ function patio(c,t,water){
+   const {oval}=kit(c);
+   c.drawImage(cached('patio','stone',400,160,terrace),416,0,400,160);
+   for(let i=0;i<32;i++){
+     const u=Math.sin(i*51)*52,v=Math.cos(i*31)*31;
+     if((u/63)**2+(v/36)**2<1){
+       const x=712+u+Math.sin(t+i)*2,y=87+v;
+       oval(x,y,2+i%4,.53,i%2?'#baffff':'#77e6f3');oval(x-1,y-.56,1.82,.35,light);
+     }
+   }
+   c.save();c.translate(0,-176);water(c,t);c.restore();
+ }
+ return {streetscape,stoops,room,palace,mat,rug,shop,desk,patio,displays,kit,crown};
 })();
