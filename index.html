@@ -531,9 +531,9 @@ canvas#game,#tcan,.ditem canvas,.bcard canvas,.scard canvas,.opt canvas,.chars c
 <script src="js/vale.js?v=30"></script>
 <script src="js/fazenda.js?v=30"></script>
 <script src="js/pilotos.js?v=30"></script>
-<script src="js/bancada.js?v=30"></script>
-<script src="js/historias.js?v=30"></script>
-<script src="js/oficinas29.js?v=30"></script>
+<script src="js/bancada.js?v=30.1"></script>
+<script src="js/historias.js?v=30.1"></script>
+<script src="js/oficinas29.js?v=30.1"></script>
 <script src="js/familia.js?v=30"></script>
 <script src="js/passeios.js?v=30"></script>
 <script src="js/arquitetura.js?v=30"></script>
@@ -3194,7 +3194,7 @@ for(const type of ['pointerdown','click'])$('#screen').addEventListener(type,e=>
 function openGame(id){clearControls();closeModal();if(decorOn)setDecor(false);stopFishing();const def=GAMES[id];const sc=$('#screen');sc.className='screen';
   sc.innerHTML=`<div class="shead"><button class="xbtn" id="gx" aria-label="Sair do jogo"><img src="${UIP('fechar')}" alt=""></button><div class="gtitle">${def.name}</div><div class="prog" id="prog"></div></div><div class="gbody g-${id}" id="gbody"></div>`;
   $('#gx').onclick=()=>{closeScreen();SFX.pop();};G2={id,round:0,total:def.rounds,earned:0,lock:false,used:[]};renderProg();def.next();}
-function closeScreen(){const sc=$('#screen');sc.classList.add('hidden');sc.innerHTML='';G2=null;dressCan=null;stopVoice();}
+function closeScreen(){G2?.stopWait?.();const sc=$('#screen');sc.classList.add('hidden');sc.innerHTML='';G2=null;dressCan=null;stopVoice();}
 function renderProg(){const p=$('#prog');if(!p||!G2)return;let h='';for(let i=0;i<G2.total;i++)h+=`<span class="${i<G2.round?'on':''}">⭐</span>`;p.innerHTML=h;}
 const body=()=>$('#gbody');
 function gameFeedback(ok){
@@ -3288,7 +3288,12 @@ const SI=n=>`<img class="si" src="${ACT(n)}" alt="">`;
 
 /* --- Coelho: guardar as coisas --- */
 // A conclusão ainda entrega itens ao inventário e arruma o quarto.
-GAMES.frutas={icon:'cesta',reward(){bagAdd('g:maca',3);return '3 MAÇÃS FORAM PARA A MOCHILA'}};
+GAMES.frutas={icon:'cesta',reward(){
+  const batch=G2.harvest;if(!batch)return '';
+  const {kind,qty}=batch;
+  bagAdd(['g:maca','g:laranja','g:pera'][kind],qty);
+  return qty+' '+['MAÇÃS','LARANJAS','PERAS'][kind]+' FORAM PARA A MOCHILA';
+}};
 GAMES.arrumar={icon:'bau',reward(){S.tidy=true;return ''}};
 GAMES.cozinhar={icon:'forno',reward(){const r=G2.rec;if(!r)return '';bagAdd(r.out);return r.n+' FOI PARA A MOCHILA'}};
 /* ===== wardrobe ===== */

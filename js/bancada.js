@@ -122,7 +122,9 @@ const Bancada=(()=>{
    dot(360,268,50,'#593033',13);
    if(progress){
      const lift=g.won?66:g.n===3&&d?Math.min(90,Math.max(0,d.oy-d.y)):0;
-     carrot(360,263-76*progress,.16+.82*progress,lift);
+     c.save();
+     if(lift<40){c.beginPath();c.rect(0,0,720,285);c.clip()}
+     carrot(360,263-76*progress,.16+.82*progress,lift);c.restore();
      if(lift<40)dot(360,283,53,'#834530',12);
    }else if(g.n)seed(360,261,1.08);
    function can(x,y,scale,tilt){

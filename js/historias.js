@@ -32,7 +32,7 @@ const RECIPES=[
    const mix=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=pick(i+1);[b[i],b[j]]=[b[j],b[i]]}return b};
    const v=pick(3),a=mix(range(3)),b=mix(range(3));
    const g={id,v,a,b,n:0,won:false,drag:null,marked:new Set(),selected:-1,wait:false,lit:-1,angle:0};
-   if(id==='frutas')g.total=v+2;
+   if(id==='frutas')g.total=pick(3)+2;
    if(id==='estrelas'||id==='bolhas')g.seq=mix(range(id==='bolhas'?4:5));
    if(id==='palavras'||id==='silabas'){
      const w=words[pick(id==='silabas'?9:words.length)];
@@ -66,7 +66,7 @@ const RECIPES=[
     case 'frutas':return n===g.total?'Toque na cesta para levar.':'Colha '+g.total+' frutas. Você já pegou '+n+'.';
     case 'estrelas':return 'Ligue as estrelas. Procure o '+(n+1)+'.';
     case 'bolhas':return 'Estoure a bolha '+(n+1)+'.';
-    case 'palavras':case 'silabas':return 'Monte '+g.word+'. Procure '+g.parts[n]+'.';
+    case 'palavras':case 'silabas':return 'Monte '+g.word+'. Procure '+g.parts.find((_,j)=>!g.done?.has(j))+'.';
     case 'correio':return 'Entregue a carta na caixa da letra '+g.word+'.';
     case 'formas':return 'Encaixe as peças no submarino.';
     case 'pintar':return g.selected<0?'Pegue a tinta '+({amarelo:'amarela',roxo:'roxa'}[names[g.list[v]]]||names[g.list[v]])+'.':'Passe o pincel nas pétalas claras.';
@@ -232,7 +232,7 @@ const RECIPES=[
          return 'ok';
        }
        if(g.phase==='forno'){
-         if(!hit([490,229],150))return miss();g.phase='assando';return 'wait';
+         if(!hit([490,229],150)||!tap&&!src([145,262],122))return miss();g.phase='assando';return 'wait';
        }
        if(g.phase==='servir')return hit([360,242],182)?win():miss();
      }
@@ -518,7 +518,12 @@ const RECIPES=[
        else {box(194,411,332,29,15,ink);box(199,416,322*Math.min(1,g.angle/6.2),19,10,aqua)}
        const y=mix?217:188;
        shadow(360,y+113,161);box(215,y,290,112,61,'#b04754');dot(360,y,145,'#ff8383',70);dot(360,y,129,'#f7cf83',56);
-       for(let i=0;i<8;i++)dot(360+91*Math.sin(g.angle+4*i),y+41*Math.cos(g.angle+4*i),8,iv);
+       if(mix)for(let i=0;i<8;i++)dot(360+91*Math.sin(g.angle+4*i),y+41*Math.cos(g.angle+4*i),8,iv);
+       else{
+         dot(360,y,129,'#ad4146',56);
+         const contents=rec.ing.flatMap(([key],j)=>Array(g.amount[j]).fill(key));
+         contents.forEach((k,j)=>toy(k,360+(j-(contents.length-1)/2)*42,y+(j%2?10:-8),62));
+       }
        if(mix)toy('colher',360+70*Math.cos(g.angle),y-42+48*Math.sin(g.angle),152);
        else if(d){const j=g.amount.findIndex((_,i)=>near(d.ox,d.oy,pos(i,g.amount.length),81));if(j>=0)toy(rec.ing[j][0],d.x,d.y-34,105)}
       }else if(phase==='forma'){
@@ -536,7 +541,7 @@ const RECIPES=[
        if(phase==='enfeite'||rec.steps.includes('enfeite'))berries.forEach(([x,y],j)=>{
         if(phase==='servir'||marked.has(j))toy('morango',x,y,84);else{glowing(x,y,37);text('+',x,y,49,pink)}
        });
-       if(phase==='enfeite')toy('morango',360,421,96);
+       if(phase==='enfeite')toy('morango',d?.x??360,d?.y??421,96);
       }break;
     }
    }

@@ -477,7 +477,8 @@ const Oficinas29=(()=>{
        cv.width=3*Math.ceil(240*factor);cv.height=cv.width*2/3;
        cv.setAttribute('aria-label',desc);let pointer=null,frame=false;
        const active=()=>turn===current()&&cv.isConnected&&!turn.lock&&!paused();
-       const hint=()=>{const msg=prompt(g);setLine(msg,msg)};
+       let previous='';
+       const hint=()=>{const msg=prompt(g);if(msg&&msg!==previous){setLine(msg,msg);previous=msg}};
        const paint=()=>{frame=false;if(cv.isConnected&&turn===current())draw(c,g)};
        const refresh=()=>{if(!frame){frame=true;requestAnimationFrame(paint)}};
        if(g.pts){
@@ -499,7 +500,11 @@ const Oficinas29=(()=>{
            if(current()!==turn||!cv.isConnected||turn.finished||g.won){g.base=null;return}
            if(!active()||document.hidden){Pilotos.stop(g);last=0}
            else if(!last||now-last>=(g.steer!==null||g.power!==null||g.aim||g.speed>1?1000/60-1:50)){
-             const r=Pilotos.step(g,last?(now-last)/1000:0);last=now;
+             // Subpassos mantêm o volante estável em telas lentas.
+             const dt=last?Math.min(200,now-last)/1000:0,steps=Math.max(1,Math.ceil(dt/.05));
+             let r;
+             for(let j=0;j<steps&&!g.won;j++)r=Pilotos.step(g,dt/steps)||r;
+             last=now;
              if(!g.car||g.dirty||g.speed>.2||g.pulse>0||r){paint();g.dirty=false}
              if(r==='win'){g.base=null;success('Chegou!',cv);return}
              if(r==='ok'){tone(390+70*g.n,.2,'triangle',.09);hint()}
@@ -533,6 +538,7 @@ const Oficinas29=(()=>{
          const x=(e.clientX-r.left)*720/r.width,y=(e.clientY-r.top)*480/r.height;
          const result=act(g,x,y,mode);refresh();
          if(id==='cozinhar')turn.rec=g.rec;
+         if(id==='frutas'&&g.won)turn.harvest={kind:g.v,qty:g.total};
          if(result==='listen'){listen();return}
          if(id==='musica'&&mode==='end'&&g.lit>=0){
            ring(g.lit);const chord=g.beat=(g.beat||0)+1;
@@ -545,22 +551,39 @@ const Oficinas29=(()=>{
              g.lit=-1;refresh();
            },1020);
          }
-         if(result==='miss')return retry(null,prompt(g));
+         if(result==='miss'){
+           const msg=id==='memoria'?'Essas cartas são diferentes. Tente outro par.':prompt(g);
+           return retry(null,msg);
+         }
          if(result==='win'){g.drag=null;paint();success('Conseguiu!',cv);return}
          if(result==='wait'){
            g.wait=true;g.drag=null;hint();
            const duration=id==='hortinha'?4300:2600;
-           let last=0,elapsed=0;
+           // O tempo da horta e do forno é o tempo visível, mesmo a poucos FPS.
+           // A animação pode pular quadros, a espera não fica mais longa por isso.
+           let last=performance.now(),elapsed=0;
+           const visibility=()=>{last=document.hidden?null:performance.now()};
+           function clean(){
+             document.removeEventListener?.('visibilitychange',visibility);
+             turn.stopWait=null;
+           }
            function waitStep(t){
-             if(turn!==current()||!cv.isConnected||!g.wait)return;
-             if(!active()||document.hidden)last=0;
-             else if(!last||t-last>=50){
-               if(last)elapsed+=Math.min(150,t-last);last=t;g.grow=Math.min(1,elapsed/duration);
-               if(g.grow===1){resume(g);paint();hint();return}
+             if(turn!==current()||!cv.isConnected||!g.wait){clean();return}
+             if(!active()||document.hidden)last=null;
+             else if(last==null)last=t;
+             else if(t-last>=50){
+               elapsed+=t-last;last=t;g.grow=Math.min(1,elapsed/duration);
+               if(g.grow===1){
+                 clean();resume(g);paint();
+                 if(id==='cozinhar')tone(784,.34,'triangle',.08);
+                 hint();return;
+               }
                paint();
              }
              requestAnimationFrame(waitStep);
            }
+           turn.stopWait=clean;
+           document.addEventListener('visibilitychange',visibility);
            requestAnimationFrame(waitStep);
          }else if(result==='ok'){
            if(id==='musica')return;

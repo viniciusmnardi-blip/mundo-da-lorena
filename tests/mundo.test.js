@@ -1079,3 +1079,28 @@ suite('As capas e os 48 jogos têm mapeamento um a um',()=>{
  assert.equal(new Set([...html.matchAll(/tab30" style="background-position:([^"]+)/g)].map(m=>m[1])).size,48);
  test.closeModal();
 });
+suite('O relógio da horta segue o tempo visível, com ou sem quadros lentos',()=>{
+ test.openGame('hortinha');
+ const cv=ids['.touch29'],tap=(x,y)=>{
+   const e={pointerId:3,button:0,preventDefault:noop,clientX:30+x*300/720,clientY:240+y*300/480};
+   cv.onpointerdown(e);cv.onpointerup(e);
+ };
+ tap(120,274);tap(608,277);
+ const turn=test.session(),start=performance.now();
+ const tick=t=>{const f=callbacks.pop();assert.equal(f.name,'waitStep');f(start+t)};
+ assert.match(ids['#sayLine'].textContent,/Espere/);
+ tick(1500);document.hidden=true;tick(1900);document.hidden=false;tick(8000);
+ tick(10000);assert.match(ids['#sayLine'].textContent,/Espere/);
+ tick(10950);assert.match(ids['#sayLine'].textContent,/Puxe/);assert.equal(turn.stopWait,null);
+ test.closeScreen();
+});
+suite('O que entra na mochila é o que foi colhido no jogo do pomar',()=>{
+ const bag=S.bag;S.bag={};
+ try{
+  for(const [kind,key] of ['g:maca','g:laranja','g:pera'].entries()){
+   test.openGame('frutas');test.session().harvest={kind,qty:4-kind};
+   test.finishGame();test.finishGame();assert.equal(S.bag[key],4-kind);
+   test.closeScreen();
+  }
+ }finally{S.bag=bag}
+});
