@@ -1,0 +1,171 @@
+// Posições em casas do tabuleiro. As oficinas não ocupam as calçadas.
+const Familia=(()=>{
+ const profiles={};
+ function person(id,name,cor,hairColor,hair,extras,games,line,x,y,scale=1.12){
+   const look={skin:0,cor,hair,hairColor,crown:'nada',shoes:'marrom',smile:true,...extras};
+   profiles[id]={id,name,look,line,games,scale,hx:x,hy:y,fixed:true,family:true,kid:id==='max'};
+ }
+ person('vini','Papai Vini',0x292939,'castanho','curto',{boy:true,beard:.72,eye:0x447592,fone:true},['circuito','torre','contas'],'Vamos montar um brinquedo?',31,14);
+ person('ro','Mamãe Ro',0x865438,'mel','longo',{acc:'colar',dress:'babado'},['vestir','cha','arrumar'],'Vamos combinar as roupas?',25,14);
+ person('juh','Tia Juh',0x563139,'cafe','longo',{acc:'oculos',glass:'clear',dress:'macacao'},['hortinha','cultivar','frutas'],'Vamos plantar uma cenoura juntas?',11,18,1.25);
+ person('vi','Tio Vi',0x2a7471,'preto','curto',{boy:true,beard:1.1,glass:'sun'},['tijolos','encaixe','parede'],'Duas pessoas estão me ajudando na obra. Vamos construir?',20,22,1.27);
+ person('jo','Vovó Jô',0xffefdd,'cinza','longo',{acc:'colar',neck:'pedra',ear:'perola'},['pao','batedeira','camadas','acucar','cozinhar'],'Hoje tem pão quentinho e bolo!');
+ person('airton','Vovô Airton',0x302e38,'prata','curto',{acc:'oculos',boy:true},['luz','sequencia'],'Eu cuido do poste. Vamos acender a lanterna de brinquedo?',40,13);
+ person('japa','Tio Japa',0xc2c2bc,'preto','curto',{boy:true,fone:true},['discos','musica','ritmo'],'Vamos tocar juntos na festa?',74,41);
+ person('alexandre','Tio Alexandre',0x2e3042,'castanho','curto',{boy:true,pad:true,eye:0x578597},['voo','trilha'],'Olhe o voo do meu drone!',62,20,1.18);
+ person('max','Priminho Max',0x262235,'cafe','curto',{boy:true,pad:true,max:true},['pista','formas'],'Vrum, vrum! Vamos brincar?',64,21,.66);
+ person('mariana','Tia Mariana',0xfff5e6,'preto','longo',{xadrez:true,crown:'laco',ear:'perola'},['costura','vestir','pintar'],'Vamos costurar um vestido?');
+ person('eduarda','Tia Eduarda',0x3e3244,'mel','longo',{acc:'oculos',glass:'clear'},['perfumaria','lavar'],'Temos frascos de muitos tamanhos!');
+ person('le','Tia Lê',0x342c3d,'castanho','coque',{ear:'perola'},['rosquinhas','metade'],'Vamos enfeitar rosquinhas?');
+ person('debs','Tia Debs',0x383342,'cafe','curto',{dress:'macacao',ear:'perola'},['banhoPet','bichos'],'O Kurt adora passear comigo!');
+ person('vitorio','Vovô Vitorio',0xeb487a,'cafe','curto',{boy:true,beard:1.62,acc:'colar'},['carga','ritmo'],'Minha caminhonete está tocando música!',32,22,1.17);
+ const dogs=['una','joe','kurt'];
+ const stores={doceria:['jo','Padaria da Vovó'],casinha:['mariana','Ateliê da Mariana'],bombons:['le','Rosquinhas da Lê'],gelato:['eduarda','Perfumaria da Eduarda'],boutique:['ro','Boutique da Mamãe']};
+ const places={vini:[31,15],ro:[25,15],juh:[10,17],vi:[20,23],airton:[40,14],japa:[74,43],alexandre:[62,22],max:[64,22],vitorio:[32,23],una:[26,15],joe:[30,15]};
+ const residents=Object.values(profiles).filter(n=>n.hx!=null).map(n=>({...n}));
+ for(const [id,hx] of [['una',23],['joe',33]])residents.push({id,ani:id,name:id==='una'?'Una':'Joe',hx,hy:15,family:true,games:['banhoPet','bichos'],line:'Vamos cuidar de mim?'});
+ const patches=[
+  ['obra',23,20,2,1,'vi'],['pickup',34,20,1,1,'vitorio'],['mesaDJ',74,42,1,0,'japa'],
+  ['poste',40,12,0,0,'airton'],['aula',8,18,0,0,'juh']
+ ];
+ // O canteiro de demonstração tem estoque separado, sem gastar as sementes da Lorena.
+ const lesson={step:-1,time:0,stage:-1};
+ const steps=[
+  [2.1,'Vamos até o canteiro.'],[1.8,'Uma sementinha na terra.'],[1.6,'Agora vou regar.'],
+  [5,'A água e o sol ajudam a crescer.'],[4,'Olhe o brotinho!'],[4,'Já tem folhas!'],
+  [2,'A cenoura cresceu!'],[1.6,'Hora de colher!'],[2,'Pronto! Agora é a sua vez.']
+ ];
+ function teach(n){if(lesson.step>=0)return;lesson.step=lesson.time=0;n.talk=0}
+ function update(n,dt,say,toast){
+   if(n.talk>0){n.talk=Math.max(0,n.talk-dt);return}
+   if(n.id!=='juh'||lesson.step<0)return;
+   const l=lesson,j=l.step;
+   if(!l.time){const line=steps[j][1];toast(line);say(line)}
+   l.time+=dt;
+   const u=Math.min(1,l.time/steps[j][0]);
+   n.walk=j===0||j===8;n.dir='side';n.flip=j!==8;
+   n.fx=11.5-2.14*(j===0?u:j===8?1-u:1);
+   n.action=j===1||j===7?'act':j===2?'carry':'';
+   l.stage=j<2||j>=8?-1:Math.min(3,Math.max(0,j-3));
+   if(u>=1){
+     l.step++;l.time=0;
+     if(l.step===steps.length){l.step=-1;n.walk=false;n.dir='down';n.flip=false}
+   }
+ }
+ const colors=[0xf37470,0x71dac9,0xffcd4c,0xa891f4],wood=0xb56844,iv=0xfff0d1,blue=0x466388,ink=0x343245;
+ function prop(id,angle=Vista.angle){
+   return Volume.get('familia/'+id+'/'+angle,()=>{
+    const m=Volume.mesh(angle),{box,post,rod,ball,cone,group}=m;
+    if(id==='obra'){
+     box(0,0,0,76,42,2,0xc0aaa2,.7);
+     for(let j=0;j<6;j++)for(let i=0;i<7;i++){
+       if(i===3&&j<5||j>=2&&j<5&&(i===1||i===5)||i===6&&j>3)continue;
+       box(-29+9.6*i+(j%2)*1.4,-14,2+4.6*j,9.2,5,4.3,[0xcd6141,0xf59862,0xe27954][(i+j)%3],.43);
+     }
+     for(const a of [-1,1]){
+       const x=a*19;
+       for(const b of [-1,1])box(x+b*5.3,-13.2,11,1.2,6,14,iv,.2);
+       box(x,-13,10,13.8,7.1,1.66,iv);
+       box(34*a,-6,1,3,3,35,wood);
+       rod([a*34,-6,36],[0,-6,52],1.55,wood,5);
+       rod([a*34,-6,34],[0,-6,34],1.5,0xde9155,5);
+       for(let j=0;j<3;j++)for(let i=0;i<3-j;i++)box(a*(15+i*6),12,2+3*j,5.67,4.6,2.8,0xd06745,.26);
+     }
+     for(let j=0;j<3;j++){post(j*6-5,16,2,2.96,5,iv,12);post(j*6-5,16,6.9,2.55,.7,colors[j],12)}
+     for(let j=0;j<2;j++)box(29+j*6,5,1,1.12,2,30,0xffb640);
+     for(let j=0;j<7;j++)box(32,5,3+4*j,6,2,1,iv);
+    }else if(id==='pickup'||id==='carro'){
+     const big=id==='pickup',c=big?0xfffaf2:0xe9413b;
+     group(0,0,0,0,()=>{
+       box(0,0,3,47,20,8.2,c,1.82);box(-4,0,9,19,19,9,0x5187a8,1.27);
+       box(-4,0,17,20.3,20,2,c,.79);
+       for(const k of [-1,1]){
+         for(const x of [-12.5,-4,4.6])box(x,9.26*k,10,1.4,1.23,8,c,.3);
+         box(13,8*k,10.38,18,3,3,c,.48);
+         box(-22.91,6*k,7,2,5,3,0xffd26b,.42);
+         for(const x of [-14,14]){
+           rod([x,7*k,4.8],[x,11.5*k,4.8],4.75,ink,12);
+           rod([x,11.5*k,4.8],[x,11.9*k,4.8],2.6,0xbbc2cc,10);
+         }
+       }
+       box(13,0,11,15,13,.56,ink);box(-23.6,0,5,.95,10,3,ink);
+       box(22,0,10,2,17,3,c);box(-23.4,0,3,2,20,1.8,0x9394a5);
+     },big?1:.33);
+    }else if(id==='mesaDJ'){
+     box(0,0,0,35,11,10,ink,1);box(0,0,10,36,12,1,blue,.36);
+     for(const a of [-1,1]){
+       box(a*19,-2,0,9,10,21,ink,.7);
+       for(const z of [6,15])rod([a*19,2,z],[a*19,4,z],3.46,blue,10);
+       post(9*a,0,11,4.85,.67,ink,16);post(9*a,0,11.67,2,.7,a<0?colors[0]:colors[1]);
+       for(let j=0;j<3;j++){rod([a*20,-4,16],[a*(20+j*3),-4,30+j*4],.18,iv);ball(a*(20+j*3),-4,30+j*4,3.7,3.9,4.86,colors[j+(a>0?1:0)])}
+     }
+     for(let j=0;j<8;j++)box(j*3.6-12.6,5.6,2,2.1,1,3+2.4*Math.sin(j),colors[j%4]);
+    }else if(id==='drone'){
+     for(const i of [-1,1])for(const j of [-1,1]){
+       rod([0,0,2],[i*6,j*5,3],.8,ink);post(i*6,j*5,3,1.25,1.5,0xf67c50);
+       box(i*6,j*5,4.6,6,.77,.35,ink);
+     }
+     box(0,0,0,8,6,4,iv,1.1);ball(0,3,.7,1.5,1.6,1.5,ink);
+    }else if(id==='aula'){box(0,0,0,15,13,1.6,wood,1.2);box(0,0,1,13,10,1,0x73392b,.66)}
+    else if(id==='poste'){
+     box(0,0,0,7,6,12,blue,1);box(0,3,2,6,1,9,0xa5b5be);
+     for(let j=0;j<3;j++)ball(j*1.6-1.5,4,7,.65,.5,.65,colors[j]);
+     post(0,0,10,1.4,14,ink);ball(0,0,25,3.24,3.24,4.1,0xffed92);cone(0,0,28,4,.5,3,blue);
+    }
+    return m;
+   },4);
+ }
+ const workers=[0,1].map(i=>({skin:i?1:2,cor:colors[i+1],helmet:true,boy:true,hairColor:'castanho'}));
+ function notes(c,x,y,t){
+   c.save();c.font='bold 7px sans-serif';
+   for(let i=0;i<3;i++){const u=(t*.53+i/3)%1;c.globalAlpha=1-u*u;c.fillStyle=['#a23c78','#375782','#9143b2'][i];c.fillText(i===1?'♪':'♫',x+Math.cos(i+t)*4,y-u*13)}
+   c.restore();
+ }
+ function scenery(c,t,add,music){
+   for(const [id,gx,gy] of patches){
+     const x=gx*16+8,y=gy*16+8;
+     add(x,y,()=>{
+       const im=prop(id);
+       Volume.shadow(c,x,y,im.w*.41,im.w*.112);
+       Volume.put(c,im,x,y);
+       if(id==='aula'){
+         if(lesson.stage>=0)Volume.put(c,Objetos.plant('cenoura',lesson.stage),x,y,.93);
+         if(lesson.step===2)for(let i=0;i<6;i++){c.fillStyle='#64c9fd';c.fillRect(x+4-i,y-13+(t*15+i*2)%9,1.2,1.72)}
+       }
+       if(id==='mesaDJ'){
+         for(let i=0;i<7;i++){
+           c.fillStyle=['#f99077','#ffda80','#56dac8'][i%3];
+           c.fillRect(x-14+3.12*i,y+2,1.6,-2.8-Math.sin(4*t+i)*1.7);
+         }
+       }
+       if(music&&(id==='pickup'||id==='mesaDJ'))notes(c,x+9,y-20,t);
+       if(id==='poste'){
+         c.fillStyle='#fff0a6';c.globalAlpha=.32+.18*Math.sin(t*3);
+         c.beginPath();c.arc(x,y-20,5.8,0,6.3);c.fill();c.globalAlpha=1;
+       }
+     },0,54,85);
+   }
+   for(let i=0;i<2;i++){
+     const x=23.5*16+(i?1:-1)*(23+Math.sin(t*.89+i)*4),y=21.25*16;
+     add(x,y,()=>{
+       const f=Math.floor(t*3+i)%4+1;
+       Volume.shadow(c,x,y,7,2.2);Volume.put(c,Bonecos.person('obra'+i,workers[i],i?1.38:-.86,f,'dj'),x,y);
+       if(i){const h=16+Math.sin(t*4)*3; c.fillStyle='#965434';c.fillRect(x-7,y-h,1,9);c.fillStyle='#5dd2c0';c.fillRect(x-9,y-h,6,2)}
+       else{c.fillStyle='#aa4a36';c.fillRect(x+2,y-12+Math.sin(t*4)*2,6,3)}
+     },1);
+   }
+   const x=(60.7+Math.sin(t*.74)*1.51)*16,y=(20.7+Math.cos(t*.74)*1.06)*16;
+   add(x,y,()=>{
+     const lift=36+3*Math.sin(t*2);Volume.shadow(c,x,y,7,1.9);
+     Volume.put(c,prop('drone'),x,y-lift);
+     c.save();c.strokeStyle='#36456b99';c.lineWidth=.7;
+     for(const i of [-1,1])for(const j of [-1,1]){
+       const v=Vista.point(i*6,j*5);
+       c.beginPath();c.ellipse(x+v.x,y-lift+v.y-3.8,3.7,1.85,t*.02,t*20,t*20+5.5);c.stroke()
+     }c.restore();
+   },46);
+   const a=t*.97,b=(66.7+Math.sin(a)*1.36)*16,d=(21.12+Math.cos(a)*.89)*16;
+   add(b,d,()=>{Volume.shadow(c,b,d,6,2.2);Volume.put(c,prop('carro',Vista.angle+Math.round((Math.PI-a%(2*Math.PI))*4)/4),b,d)},1);
+ }
+ return {residents,profiles,places,stores,patches,dogs,prop,teach,lesson,update,scenery};
+})();

@@ -21,6 +21,15 @@ Depois acesse http://localhost:8000. No celular, toque no destino para andar. No
 - `assets/v3/` — artes da etapa 3 em 2× (64 px por tile)
 - `assets/ui/`, `assets/atividades/` — botões e ícones dos minijogos
 
+## Versão 2.9 • A família e a mochila da Lolo
+
+- O botão Família no mapa leva ao passeio da Tia Debs e do Kurt, à obra do Tio Vi, à horta da Tia Juh e aos outros encontros. No balcão da padaria, da perfumaria, da loja de rosquinhas e do ateliê, toque para conversar e brincar.
+- Há 48 jogos. Os 19 da seção Em família aceitam gestos ou toques curtos. O enunciado pode ser ouvido de novo com um toque. Um erro dá uma pista e uma pausa de 1,15 segundo.
+- Na mochila, escolha Plantar, Levar, Usar ou Decorar. Toque na figura para ouvir a dica. Levar mantém a quantidade até o uso. As sementes são plantadas em terra vazia e precisam de água e espera a cada fase.
+- São 21 trajes, com calçados, brincos, colares, luvas, acessórios de cabelo e guarda-chuvas. Os efeitos dos produtos da perfumaria duram 30 segundos.
+- Em Ajustes, escolha os gráficos e ative o contador de FPS. O modo Leve limita a imagem a 660 mil pixels. O Equilibrado usa até 1,06 milhão. O Nítido usa até 2,3 milhões. O cache de pisos e paredes é separado de janelas, moradores e interações.
+- O tempo muda durante a exploração. Para experimentar os efeitos por um minuto, toque em uma janela ou use Olhar o céu. A música acompanha os lugares, o clima e as oficinas.
+
 ## Versão 2.8 • Entradas e partidas salvas
 
 - O piso do interior encontra o caminho de entrada no nível do gramado. Toque no capacho ou na calçada que o liga à rua. Os jardins ao redor são cenográficos e usam a mesma câmera do interior.
@@ -151,7 +160,7 @@ O contador FPS nos ajustes mostra os quadros exibidos por segundo na vila e nos 
 
 ### APK Android para teste
 
-A versão 2.8 de teste usa o identificador `br.lorena.mundo.v28` para funcionar ao lado da 2.7. Cada aplicativo mantém seus próprios dados, incluindo progresso e rotina de sono.
+A versão 2.9 de teste usa o identificador `br.lorena.mundo.v29` para funcionar ao lado da 2.8. Para transferir a partida da 2.8, abra Menu → Ajustes → Progresso → Guardar cópia. Na 2.9, escolha Abrir cópia e confirme a restauração com a senha dos responsáveis. Confira as estrelas e a mochila antes de remover qualquer versão. Cada aplicativo mantém seus próprios dados, incluindo progresso e rotina de sono.
 
 Em [Android de teste](https://github.com/viniciusmnardi-blip/mundo-da-lorena/actions/workflows/android.yml), abra uma execução concluída e baixe o artefato. A execução manual também instala o pacote em um emulador Android 15 sem rede e verifica a entrada no jogo. O aplicativo requer Android 8 ou superior e um WebView atualizado. A voz brasileira deve estar instalada para uso offline.
 

@@ -96,6 +96,8 @@ const Progresso=(()=>{
    out.boxes=list(v.boxes,4096,b=>has(items,b.id)&&['casa','jardim'].includes(b.scope)&&
      (b.gx==null||inBounds(b.gx,b.gy,b.scope==='casa')));
    for(const b of out.boxes)delete b.opening;
+   delete out.inHand;
+   if(typeof v.inHand==='string'&&has(goods,v.inHand)&&goods[v.inHand][2]>0&&out.bag[v.inHand])out.inHand=v.inHand;
    delete out.held20;
    if(v.held20){check(has(items,v.held20));out.held20=v.held20}
    out.skyStamps=list(v.skyStamps||[],5,k=>['sol','neve','chuva','brisa','petalas'].includes(k));

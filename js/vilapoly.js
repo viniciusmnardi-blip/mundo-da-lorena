@@ -22,6 +22,7 @@ const VilaPoly=(()=>{
    }
  }
  function roof(m,w,d,z,h,col,y){
+   if(m.snow)col=0xe4f7ff;
    const ring=(u,zz)=>{
      const a=w*.5-u*Math.min(w*.44,d*.44),b=d*.5*(1-u*.97);
      return [[a,-b],[a,b],[-a,b],[-a,-b]].map(([x,t])=>[x,y+t,zz]);
@@ -82,7 +83,13 @@ const VilaPoly=(()=>{
    if(id==='escola'){
      for(let i=0;i<12;i++)m.ball(5.5*Math.cos(i*pi/6),y,z+5.5*Math.sin(i*pi/6),.46,.46,.46,wood,5,3);
      m.rod([0,y,z],[0,y,z+4],.55,dark);m.rod([0,y,z],[3,y,z-1],.55,dark);
-   }else if(['pomar','sucos','floricultura','estufa','doceria','bombons'].includes(id)){
+   }else if(id==='bombons'){
+     for(let i=0;i<14;i++){
+       const x=3.55*Math.cos(i*pi/7),h=3.55*Math.sin(i*pi/7);
+       m.ball(x,y,z+h,2,1.7,2,0xd88c44);m.ball(x,y+1.1,z+h+.4,1.9,.96,1.9,0xfc6baa);
+       if(i%2)m.ball(x,y+2,z+h,.46,.4,.4,ivory);
+     }
+   }else if(['pomar','sucos','floricultura','estufa','doceria'].includes(id)){
      const fruit=['pomar','sucos'].includes(id),cake=['doceria','bombons'].includes(id);
      if(fruit){m.ball(0,y,z-1,4,2.5,4,id==='sucos'?0xff8531:0xd93646);m.rod([0,y,z+2],[1,y,z+5],.6,wood);m.ball(2.9,y,z+4,2.4,1,1.4,0x4e9f61)}
      else if(cake){m.cone(0,y,z-4,2.7,4.1,4,col);m.ball(0,y,z,4,2.4,3,0xff8caf);m.ball(0,y,z+3,1.45,1.45,1.45,0xca204e)}
@@ -99,12 +106,14 @@ const VilaPoly=(()=>{
      m.ball(0,y,z,3.9,2.4,5,ivory);m.cone(0,y+.43,z-3,.4,2,3,gold);
      for(const a of [-1,1])m.ball(a*1.6,y+2,z+1,.64,.63,.72,dark);
    }else if(id==='casinha'){
-     for(let i=0;i<4;i++)m.ball(Math.cos(i*pi/2)*3,y,Math.sin(i*pi/2)*3+z,2.25,2,2.25,[0xe4515c,gold,glass,0x8e5ed2][i]);
+     m.post(0,y,z-4,3,8,0xdd4781,12);
+     for(let a of [-4,4])m.post(0,y,z+a,4,.94,wood);
+     m.rod([2,y+2,z-4],[5,y+2,z+4],.45,dark);
    }else if(id==='conservatorio'){
      for(const x of [-2.5,2.5]){m.ball(x-1,y,z-3,1.8,1,1.5,dark);m.box(x,y,z-3,.9,1,7,dark)}
      m.box(0,y,z+2,6,1,1.7,dark);
    }else if(id==='gelato'){
-     m.cone(0,y,z-6,.2,3,6,0xd78536);m.ball(0,y,z+2,3.7,2.5,3.7,0xed6296);
+     m.box(0,y,z-5,6,3,8,0x77cce4,.9);m.box(0,y,z+3,3.4,2,2,0xec6399,.32);m.ball(0,y+1.44,z-1,1.9,.54,1.87,ivory);
    }else{
      for(let a=-1;a<=1;a++)m.cone(a*3,y,z-2,2,.3,a?5:7,gold,6);
      m.box(0,y,z-3.6,9,2,2.6,gold,.5);
@@ -112,6 +121,7 @@ const VilaPoly=(()=>{
  }
  // Torres facetadas, telhas sobrepostas e cornijas em relevo.
  function spire(m,x,y,r,h,k,lit,flag,clock=false){
+   if(m.snow)k=0xe4f7ff;
    const post=(z,w,d,col)=>m.post(x,y,z,w,d,col,16);
    post(0,r,h,0xffdeb7);
    for(const a of [-1,1])m.group(x,y,0,a*pi*.5,()=>{
@@ -196,6 +206,7 @@ const VilaPoly=(()=>{
  // Oitão, testeira e telhado em duas águas. No celeiro, a quebra na
  // inclinação dá espaço para o mezanino de feno e para o alçapão alto.
  function gable(m,w,d,h,paint,top,barn){
+   if(m.snow)top=0xe4f7ff;
    const r=w*.5,peak=h+(barn?28:22);
    for(const s of [-1,1]){
      const path=[[0,peak],...(barn?[[s*r*.7,h+18]]:[]),[s*(r+3),h]];
@@ -256,7 +267,7 @@ const VilaPoly=(()=>{
    const school=id==='escola',glasshouse=id==='estufa',music=id==='conservatorio';
    const sweet=['doceria','gelato','bombons'].includes(id);
    const w=small?49:62,d=small?39:51,h=small?30:35;
-   const roofCol=glasshouse?0x489c94:shade(tile,-.085);
+   const roofCol=m.snow?0xe4f7ff:glasshouse?0x489c94:shade(tile,-.085);
    const {box,rod,ball}=m;
    box(0,-d/2,0,w,d,h,wall,1.7);
    for(const z of [0,4.15,h-3])box(0,-d/2,z,w+1.4,d+1.45,z===0?4:1.6,z===0?0xb67765:ivory,.4);
@@ -410,22 +421,22 @@ const VilaPoly=(()=>{
    const height=-delta.y+delta.x*Math.tan(Vista.angle)*.6;
    return P.fy>=y-.15&&delta.x>-w&&delta.x<w+10&&height>=0&&height<(w>40?82:w<30?43:55);
  }
- function frame(id,night=false,tint){
-   return get('casa'+id+night+tint,()=>{
+ function frame(id,night=false,tint,snow=false){
+   return get('casa'+id+night+tint+snow,()=>{
      const m=mesh(Vista.angle);
-     m.sun=true;
+     m.sun=true;m.snow=snow;
      if(id==='castelo')palace(m,night);else if(id==='galinheiro')granary(m,night);else cottage(m,id,night,tint);
      return m;
    },id==='castelo'?4:4.5);
  }
- function draw(c,b,t,p,night,tint){
+ function draw(c,b,t,p,night,tint,snow=false){
    const [x,y]=b.door,cx=x*16+8,base=y*16,castle=b.id==='castelo';
    const d=Math.hypot(p.fx-x-.5,p.fy-y-.5);
    const dt=Math.max(0,Math.min(.16,t-(b.polyTime??t-.05)));b.polyTime=t;
    const to=d<1.5?1:0;
    b.swing=to?Math.min(1,(b.swing||0)+dt*2.9):Math.max(0,(b.swing||0)-dt*2.2);
    const step=Math.round(b.swing*10);
-   const im=frame(b.id,night,b.id==='casinha'?tint:null);
+   const im=frame(b.id,night,b.id==='casinha'?tint:null,snow);
    c.save();
    const delta=Vista.point((p.fx-x-.5)*16,(p.fy-y)*16);
    if(p.fy<y&&delta.y>-im.h&&delta.x>=-im.ox-4&&delta.x<im.w-im.ox+4)c.globalAlpha=.31;

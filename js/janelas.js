@@ -87,13 +87,15 @@ const Janelas=(()=>{
    for(let i=0;i<12;i++)dot(c,i*32,107,25,i%2?'#79b484':'#5c9e80',11+i*17%13);
    poly(c,'#e2b78b',0,143,320,123,320,145,0,164);
    poly(c,'#fcd6a5',0,143,320,123,320,141,0,160);
+   c.save();c.beginPath();c.rect(0,114,320,54);c.clip();
+   Ceu.ground(c,0,114,320,54,t,state);c.restore();
    const houseX=side<0?95:225;
    const tree=(x,y,h,i)=>Objetos.fit(c,Objetos.model('tree'+i),x+Math.sin(t*2+x)*(1+intensity),y-h/2,h*.9,h);
    tree(163,115,49,3);tree(307,117,73,2);tree(18,128,74,3);
    c.save();c.translate(houseX,129);
-   const im=VilaPoly.frame(house,dark>.4,house==='casinha'?tint:null);
+   const im=VilaPoly.frame(house,dark>.4,house==='casinha'?tint:null,snow>.24);
    const k=Math.min(96/im.h,132/im.w);c.scale(k,k);c.translate(-8,0);
-   VilaPoly.draw(c,{id:house,door:[0,0]},t,{fx:-50,fy:50},dark>.4,tint);
+   VilaPoly.draw(c,{id:house,door:[0,0]},t,{fx:-50,fy:50},dark>.4,tint,snow>.24);
    c.restore();
    tree(side<0?278:42,150,107,seed%4);
    for(let i=0;i<21;i++){
@@ -125,13 +127,13 @@ const Janelas=(()=>{
  }
  const glassViews=new Map();
  function thumbnail(c,p,t,state,dark){
-   const key=p.id+p.side;
+   const key=p.id+p.side+(p.open?'aberta':'');
    let prev=glassViews.get(key);
-   if(!prev||t-prev.t>.09||prev.event!==state.event||prev.dark!==dark||prev.tint!==p.tint){
+   if(!prev||t-prev.t>.24||prev.event!==state.event||Math.abs(prev.dark-dark)>.025||prev.tint!==p.tint){
      const image=prev?.image||document.createElement('canvas');
      if(!prev){image.width=160;image.height=84}
      const g=image.getContext('2d');
-     g.save();g.scale(.5,.5);view(g,p,t,state,dark);g.restore();
+     g.save();g.scale(.5,.5);view(g,p,t,state,dark,!p.open);g.restore();
      glassViews.set(key,prev={image,t,event:state.event,dark,tint:p.tint});
    }
    c.drawImage(prev.image,0,0,320,168);
@@ -143,9 +145,14 @@ const Janelas=(()=>{
    box(c,-18,-11.5,36,23,rim,'#995d5b');
    c.save();c.beginPath();c.roundRect(-17,-11,34,22,[7,7,0,0]);c.clip();
    c.scale(34/320,22/168);c.translate(-160,-84);thumbnail(c,p,t,state,dark);
-   poly(c,'#ffffff27',82,0,110,0,58,168,30,168);
+   if(!p.open)poly(c,'#ffffff27',82,0,110,0,58,168,30,168);
    c.restore();
-   box(c,-.52,-11.5,1.04,23,.25,'#fff3cb');box(c,-17,-3,34,.82,.25,'#ffedca');
+   const slide=13*(p.slide||0);
+   for(const dir of [-1,1]){
+     c.save();c.scale(dir,1);
+     box(c,slide-.52,-11.5,1.04,23,.25,'#fff3cb');box(c,slide,-3,17-slide,.82,.25,'#ffedca');
+     c.restore();
+   }
    for(const a of [-1,1]){
      c.save();c.scale(a,1);
      poly(c,p.color,11,-10,20,-11,20,11,15,11,18,4);

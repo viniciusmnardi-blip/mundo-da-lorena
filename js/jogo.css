@@ -512,3 +512,60 @@ body #modal .mbox.vale24{width:min(94vw,494px);text-align:center;color:#633951}
 #screen .arena .itm.chosen25{outline:4px solid #ac4676;outline-offset:3px;border-radius:18%;background:#fffaf0}
 #screen .arena .dz.pop{animation:fit25 .36s ease-out}
 @keyframes fit25{50%{transform:translate(-50%,-50%) scale(1.07)}}
+#screen .wait29{pointer-events:none}
+#screen .feedback20.retry{top:25%;font-size:clamp(18px,3vmin,28px);padding:12px 18px;box-shadow:0 6px 20px #59223e55}
+.dwrap .tabs19,.shop .tabs.wrap{max-width:100%;overflow:auto;flex-flow:row nowrap;justify-content:flex-start;touch-action:pan-x;overscroll-behavior:contain;scrollbar-width:thin}
+.dwrap .tabs19 button,.shop .tabs.wrap button{flex:0 0 auto;min-height:48px;padding-inline:13px;white-space:nowrap}
+.scard.selected29{outline:3px solid #508b7b;outline-offset:-4px}
+.relative29{display:flex;justify-content:center;align-items:center;gap:14px;text-align:center;padding:0 28px}
+.relative29 p{font-size:clamp(15px,2.3vmin,21px);line-height:1.2;margin:6px;color:#783850}
+.relative29 canvas{width:clamp(65px,16vmin,115px);height:auto}
+.choices29,.people29{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(138px,40%),1fr));gap:12px;padding:12px}
+.people29 button,.choices29 .gcard{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:56px;background:#fffbf1;border:2px solid #f3c099;box-shadow:0 4px #d39471;color:#76374d;padding:8px;border-radius:18px;font-size:clamp(14px,2.15vmin,18px);line-height:1.2}
+.people29 canvas{width:auto;height:78px}
+.people29 small{color:#865852}
+.choices29 img{max-width:180px;height:auto}
+#find29{min-height:48px;font-size:16px}
+#screen #gbody:has(.touch29){gap:8px;justify-content:center;padding:3px}
+#screen #gbody .touch29{display:block;width:min(97cqw,calc(148cqh - 99px));height:auto;max-height:calc(100cqh - 60px);aspect-ratio:1.5;flex:0 0 auto;touch-action:none;border-radius:clamp(14px,4vmin,34px);box-shadow:0 4px 0 #a6606155,0 10px 21px #6a315125;cursor:pointer}
+#screen #gbody:has(.touch29) .say{flex:0 0 auto;min-height:46px;max-width:96%;margin:0;padding-block:4px}
+#modal .family29 #portrait29 canvas,#modal .people29 canvas,#skp canvas{image-rendering:auto!important}
+
+/* A dica e as ações ficam visíveis enquanto os montes rolam. */
+#modal .bag29{width:min(750px,96vw);height:min(550px,93dvh)}
+#modal .bag29 .inside20{display:flex;flex-direction:column;gap:8px;height:100%;overflow:hidden}
+#modal .bag29 .mtitle{margin:0;font-size:clamp(17px,3.1vh,25px)}
+#pockets29{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#pockets29 button,#use29 button{border-radius:14px;padding:5px 8px;background:#ffe6ba;color:#673f4c;font-size:clamp(13px,2.1vw,18px);min-height:48px;font-weight:900;box-shadow:inset 0 -3px #a4583929;touch-action:manipulation}
+#pockets29 button[aria-pressed=true],#use29 button:last-child{background:#287464;color:#fff}
+#pockets29 span{margin-right:5px}
+#stock29{min-height:0;flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:11px;align-content:start;padding:10px 8px;touch-action:pan-y}
+#stock29 .empty{grid-column:1/-1;text-align:center}
+#stock29 .bcard{min-height:91px;justify-content:center;gap:5px;overflow:visible;touch-action:pan-y}
+#stock29 .bcard[aria-pressed=true]{border-color:#318777;background:#ddfff0}
+#stock29 .bi,#stock29 img,#stock29 canvas{height:46px;max-width:66px;object-fit:contain;display:grid;place-items:center}
+#stock29 .bi{font-size:36px}
+#stock29 .bc{background:#845389;font-size:17px;min-width:30px}
+#use29{background:#fffbef;display:flex;align-items:center;gap:7px;border-radius:16px;padding:9px}
+#use29 p{flex:1;text-align:left;font-size:16px;line-height:1.23;margin:0}
+#use29 b{color:#873b5c}
+#use29 button{font-size:14px}
+#use29 #listenBag29{min-width:48px;font-size:21px}
+@media(max-width:590px){
+ #pockets29 button{padding-inline:1px;font-size:12px}
+ #pockets29 span{display:block;font-size:18px;margin:0}
+ #stock29{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+ #use29{flex-wrap:wrap;justify-content:center;padding:6px;gap:4px}
+ #use29 p{flex-basis:100%;font-size:14px}
+ #use29 button{padding-inline:6px;font-size:12px}
+}
+@media(max-height:440px){
+ #modal .bag29 .mtitle{display:none}
+ #modal .bag29 .inside20{padding:3px;gap:3px}
+ #pockets29{margin-right:26px}
+ #use29 p{font-size:13px}
+ #use29{padding:4px}
+}
+.glass22{position:relative}
+#sash29{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);height:46px;white-space:nowrap;border-radius:18px;padding:0 14px;font-size:14px;color:#fff;background:#365677e8;touch-action:manipulation}
+#help24.retry29{color:#8b3746;background:#ffddbe;border-radius:14px}

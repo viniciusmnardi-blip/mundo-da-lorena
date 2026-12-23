@@ -54,7 +54,7 @@ const Vale=(()=>{
  const wait=(s,key,now=Date.now())=>Math.max(0,Math.ceil(((state(s).ready[key]||0)-now)/1000));
  function take(s,req){
    if(req.some(([k,n])=>!(s.bag[k]>=n)))return false;
-   for(const [k,n] of req)if(!(s.bag[k]-=n))delete s.bag[k];
+   for(const [k,n] of req)if(!(s.bag[k]-=n)){delete s.bag[k];if(s.inHand===k)delete s.inHand}
    return true;
  }
  function harvest(s,key,sec,now=Date.now()){

@@ -34,9 +34,9 @@ const Interiores=(()=>{
  // Só o jardim imóvel vai para o cache. A margem permite andar sem redesenhar a cada passo.
  const terrain=document.createElement('canvas');
  let crop;
- function garden(c,id,left,top,width,height,scale,neighbours,night){
+ function garden(c,id,left,top,width,height,scale,neighbours,night,snow=false){
    const k=Math.min(scale,3,1450/(Math.max(width,height)+112)),pad=56;
-   if(crop&&crop.id===id&&crop.night===night&&crop.k===k&&crop.w===width&&crop.h===height&&
+   if(crop&&crop.id===id&&crop.snow===snow&&crop.night===night&&crop.k===k&&crop.w===width&&crop.h===height&&
       Math.abs(left-crop.x)<pad-2&&Math.abs(top-crop.y)<pad-2){
      c.drawImage(terrain,crop.x-pad,crop.y-pad,terrain.width/k,terrain.height/k);return;
    }
@@ -51,7 +51,7 @@ const Interiores=(()=>{
    const seed=id.charCodeAt(0)+id.length*7;
    const {rect,border,oval,flower,compass}=Arquitetura.kit(g);
    const mix=(i,j)=>Math.abs(Math.sin(i*44.4+j*1.73+seed)*3632)%1;
-   const gardenGreen=forest?'#83bc61':farm?'#b3d970':'#9dd776';
+   const gardenGreen=snow?'#def4ff':forest?'#83bc61':farm?'#b3d970':'#9dd776';
    const pavement=farm?['#f3d395','#efc78a','#f3ce92']:castle?['#ffd9c1','#ffe1c9','#f9d2b9']:['#f7ceae','#ffd9b5','#f6d3b2'];
    const roadY=H+44;
    // Vizinhos da mesma rua no limite do lote. Os fundos da casa ficam livres.
@@ -130,7 +130,7 @@ const Interiores=(()=>{
    for(const a of lots){
      const p=point(a.x,a.y);
      if(p.x+100<x0||p.x-100>x0+sw||p.y+32<y0||p.y-124>y0+sh)continue;
-     const im=VilaPoly.frame(a.b.id,night);
+     const im=VilaPoly.frame(a.b.id,night,null,snow);
      const door=Volume.get('eixo'+a.b.id+0,()=>VilaPoly.parts(a.b.id,0),4);
      props.push({...p,im,s:1,door});
    }
@@ -147,7 +147,7 @@ const Interiores=(()=>{
      Volume.put(g,im,x,y,s);
      if(door)Volume.put(g,door,x,y,s);
    }
-   crop={id,night,k,x:left,y:top,w:width,h:height};
+   crop={id,night,snow,k,x:left,y:top,w:width,h:height};
    c.drawImage(terrain,x0,y0,terrain.width/k,terrain.height/k);
  }
  function floor(c,rooms,castle,getRoom,flat,t,visible,panes,night){
@@ -379,15 +379,13 @@ const Interiores=(()=>{
        }
      }
    }else if(art){
-     box(0,0,11.2,17,10,.28,white);post(1,0,11.56,3,.42,brass);
-     for(let i=-2;i<=2;i++){
-       const x=i*4.55-12;post(x,1,11,2.07,3,white);post(x,1,13.82,1.83,.63,paints[i+2]);
-       rod([19,0,13],[19+i*1.57,0,21],.27,wood);rod([19+i*1.57,0,21],[19+i*1.85,0,22.4],.62,paints[i+2]);
-     }
-     post(19,0,11,2.7,5,blue);
-     for(const d of pair){
-       post(d*28,1,0,2.8,9,ink);post(d*28,1,9,3.13,1,edge);
-       for(let i=-1;i<=1;i++)post(d*28+i*1.4,1,10,.86,6+i*2.1,white);
+     box(-1,0,11,20,10,1.72,white,.7);box(-4,3,12.7,11,9,.46,pink);
+     box(5,-1,12.7,5,6,10.7,mint,1);box(0,-1,20,15,6,4.5,mint,.9);
+     box(-6,-1,17,3.34,4,5,white,.63);post(-6,0,13,.31,5,ink);
+     post(4,-1,24,1.38,3,rose);ball(8.3,-1,21,1.24,3.45,3.45,brass);
+     for(let i=0;i<3;i++){
+       box(-18,-1,11.2+i*1.7,11,8,1.65,paints[i],.42);
+       const x=13+i*4.3;post(x,2,11,1.94,5,paints[4-i]);post(x,2,16,2.09,.78,white);
      }
    }else if(woods){
      for(const k of pair){
@@ -437,13 +435,26 @@ const Interiores=(()=>{
        box(0,0,10.8,63,15,2.55,brass,.68);box(0,0,11.8,63.5,15.7,1.94,white,.63);
        box(15,1,13.67,8,5.5,3,ink,.62);box(15,-.4,16.4,8,2.3,3.8,k,.46);
        box(15,.86,17,6,.4,2,0xb1eef4);
+       if(id==='gelato')for(let j=0;j<5;j++){
+         const x=j*7-23,h=6+(j%3)*2;
+         box(x,1,13.6,5.3,5,h,paints[j],.97);post(x,1,13.6+h,1.42,2,brass);
+         box(x,3.6,15,3.7,.3,3.23,white,.3);
+       }
+       if(id==='bombons')for(let j=0;j<3;j++){
+         const x=j*11-22;post(x,1,13.6,5.43,.64,edge);
+         for(let i=0;i<10;i++){
+           const u=x+Math.cos(i*.6283)*2.98,v=1+Math.sin(i*.6283)*2.98;
+           ball(u,v,15.76,1.91,1.91,1.56,wood,6,4);ball(u,v,16.63,1.83,1.83,1.12,[rose,brass,pink][j],6,4);
+           if(i%2)ball(u,v,17.72,.37,.4,.4,white);
+         }
+       }
        for(let i=0;i<3;i++)box(12.8+i*2.16,2.1,16.73,1.43,1.38,.52,white,.11);
      }
      return m;
    });
  }
  function goods(c,id,t,x,y){
-   if(studios.includes(id))return;
+   if(studios.includes(id)||id==='bombons'||id==='gelato')return;
    const [a,b]=Arquitetura.displays[id];
    for(const k of pair){
      const bird=id==='galinheiro',v=point(bird?k*22:k<0?-20:25,2);
@@ -752,5 +763,22 @@ const Interiores=(()=>{
    }else return false;
    return true;
  }
- return {lot,garden,floor,walls,doors,face,plane,color,model,desk,goods,rug};
+ // Uma janela deslizante por plano, compartilhada entre todas as casas.
+ // A borda cobre as translações pequenas, inclusive com a câmera em diagonal.
+ const layers=[];
+ function layer(c,i,key,x,y,w,h,scale,draw){
+   const pad=28,k=Math.min(scale,Math.sqrt(1610000/((w+2*pad)*(h+2*pad))));
+   let q=layers[i];
+   if(!q||q.key!==key||Math.abs(x-q.x)>=pad-1||Math.abs(y-q.y)>=pad-1){
+     const cv=q?.cv||document.createElement('canvas'),u=x-pad,v=y-pad;
+     cv.width=Math.ceil((w+2*pad)*k);cv.height=Math.ceil((h+2*pad)*k);
+     const g=cv.getContext('2d');
+     g.setTransform(k,0,0,k,-u*k,-v*k);g.lineCap=g.lineJoin='round';
+     const [l,t,a,b]=Vista.bounds(u,v,cv.width/k,cv.height/k,0,0);
+     draw(g,(x,y,w,h)=>x+w>=l-60&&x<=l+a+60&&y+h>=t-60&&y<=t+b+120);
+     layers[i]=q={key,cv,x,y};
+   }
+   c.drawImage(q.cv,q.x-pad,q.y-pad,q.cv.width/k,q.cv.height/k);
+ }
+ return {layer,lot,garden,floor,walls,doors,face,plane,color,model,desk,goods,rug};
 })();

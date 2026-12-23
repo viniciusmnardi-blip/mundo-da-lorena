@@ -127,8 +127,9 @@ const Quintais=(()=>{
    if(left>=0&&top>=0&&left+width<=w&&top+height<=h)return;
    if(!vista){
      const v=vista=document.createElement('canvas');
-     v.width=768;v.height=448;
-     const g=v.getContext('2d');g.scale(2,2);
+     // O fundo distante usa 1/16 dos pixels, ampliados com interpolação.
+     v.width=192;v.height=112;
+     const g=v.getContext('2d');g.scale(.5,.5);
      g.fillStyle='#8cc353';g.fillRect(0,0,384,224);
      for(let j=0;j<2;j++)for(let i=0;i<2;i++){
        const x=12+i*192,y=12+j*112;
@@ -143,10 +144,13 @@ const Quintais=(()=>{
      for(const y of [0,112,224])for(let x=0;x<384;x+=8){
        g.fillStyle='#c1d261';g.fillRect(x,y-3,6,7);
      }
+     g.fillStyle='#fffbdd38';g.fillRect(0,0,384,224);
    }
+   c.save();c.imageSmoothingEnabled=true;
    for(let a=Math.floor(left/384);a*384<left+width;a++)
      for(let b=Math.floor(top/224);b*224<top+height;b++)
        if(a<0||b<0||a*384+384>w||b*224+224>h)c.drawImage(vista,a*384,b*224,384,224);
+   c.restore();
  }
  return {landscape,meadows,prop,activities};
 })();

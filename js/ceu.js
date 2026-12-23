@@ -67,7 +67,7 @@ const Ceu=(()=>{
     if(birds&&pass<9&&mix<.2)for(let j=0;j<3;j++)bird(c,x+(w+62)*pass/9-14-j*16,y+h*.28+Math.sin(pass*.75+j)*6+j*8,t+j);
     if(mix>0){
       const rain=event==='chuva',snow=event==='neve';
-      c.globalAlpha=mix*(rain?.16:.08);c.fillStyle=rain?'#3d5384':snow?'#cbecff':'#ffdebb';c.fillRect(x,y,w,h);
+      c.globalAlpha=mix*(rain?.29:.08);c.fillStyle=rain?'#3d5384':snow?'#cbecff':'#ffdebb';c.fillRect(x,y,w,h);
       const count=Math.min(185,Math.round(w*h/(rain?500:920)));
       for(let i=1;i<=count;i++){
         const r=frac(i*.75487766),s=frac(i*.562393);
@@ -86,6 +86,40 @@ const Ceu=(()=>{
     }
     c.restore();
   }
-  return {create,draw};
+    // Sementes fixas por trecho. A poça permanece na mesma rua quando a câmera anda.
+  function ground(c,x,y,w,h,t,state,valid=()=>true){
+    if(!state||state.mix<.02||state.event==='sol')return;
+    const {event,mix}=state,rain=event==='chuva',snow=event==='neve',petal=event==='petalas';
+    const gap=rain?51:snow?31:39;
+    const oval=(x,y,w,h,k,col)=>{
+      c.fillStyle=col;c.beginPath();c.ellipse(x,y,w,h,k,0,7);c.fill();
+    };
+    c.save();
+    for(let i=Math.floor((x-22)/gap);i*gap<x+w+22;i++)for(let j=Math.floor((y-20)/gap);j*gap<y+h+20;j++){
+      const seed=Math.imul(i+173,74621)^Math.imul(j+51,19717);
+      const a=(seed&255)/256,b=((seed>>8)&255)/256;
+      const u=gap*(i+.15+.7*a),v=gap*(j+.15+.7*b);
+      if(!valid(u,v))continue;
+      c.globalAlpha=mix;
+      if(rain){
+        const r=6+6*a;
+        oval(u,v,r,4+b,0,'#41648c74');oval(u,v-.75,r-.4,3.65+b,0,'#a6dcf2c2');
+        oval(u-2,v-2,3,.56,0,'#f9ffffcc');
+        const z=frac(t*1.2+b);c.globalAlpha=mix*(1-z);c.strokeStyle='#ffffff';c.lineWidth=.48;
+        c.beginPath();c.ellipse(u+2,v,4*z,2.2*z,0,0,7);c.stroke();
+      }else if(snow){
+        const r=10+9*a;
+        oval(u,v+1,r,8+4*b,a-.5,'#aac9e9c7');oval(u,v,r,8+4*b,a-.5,'#f6fbfffa');
+        oval(u+8,v-2,8,6,.2,'#f8fdff');oval(u-10,v+7,3,2,.4,'#edfaff');
+      }else for(let k=0;k<3;k++){
+        const X=u+k*(3+b),Y=v+Math.sin(4*k+a)*4,angle=(a-.5)*5+k;
+        oval(X,Y+.6,2.36,1.2,angle,'#59375338');
+        oval(X,Y,2.4,1.2,angle,petal?(k?'#ffacd6':'#fff0ee'):['#de6e39','#ffbd38','#9caa33'][k]);
+        oval(X,Y,1.6,.21,angle,'#fff0a6');
+      }
+    }
+    c.restore();
+  }
+  return {create,draw,ground};
 })();
 if(typeof module!=='undefined')module.exports=Ceu;

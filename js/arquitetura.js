@@ -313,7 +313,7 @@ const Arquitetura=(()=>{
      if(visible(x,y,192,160))c.drawImage(getRoom(r.id),x,y,192,160);
    }
    if(visible(416,0,400,160)){
-     c.drawImage(cached('patio','stone',400,160,terrace),416,0,400,160);
+     if(!anim)c.drawImage(cached('patio','stone',400,160,terrace),416,0,400,160);
      for(let i=0;i<32;i++){
        const u=Math.sin(i*51)*52,v=Math.cos(i*31)*31;
        if((u/63)**2+(v/36)**2<1){
@@ -463,9 +463,10 @@ const Arquitetura=(()=>{
    }
  }
 
- function patio(c,t,water){
+ function patio(c,t,water,anim=false){
    const {oval}=kit(c);
-   c.drawImage(cached('patio','stone',400,160,terrace),416,0,400,160);
+   if(!anim)c.drawImage(cached('patio','stone',400,160,terrace),416,0,400,160);
+   if(!anim)return;
    for(let i=0;i<32;i++){
      const u=Math.sin(i*51)*52,v=Math.cos(i*31)*31;
      if((u/63)**2+(v/36)**2<1){

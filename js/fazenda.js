@@ -23,7 +23,12 @@ const Fazenda=(()=>{
       done=true;
       const hint=fn();
       if(typeof hint==='string'){
-        done=false;select('#help24').textContent=hint;say(hint);SFX.pop();
+        const retry=['cocho','fruta','colmeia','toalha'].includes(id);
+        const area=select('#help24');
+        area.textContent=(retry?'Tente de novo! ':'')+hint;say(hint);
+        if(!retry){done=false;SFX.pop();return}
+        SFX.no();area.classList.add('retry29');
+        setTimeout(()=>{done=false;area.classList.remove('retry29')},1150);
       }
     });
     say(voice);

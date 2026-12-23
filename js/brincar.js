@@ -18,7 +18,8 @@ function instalarBrincadeiras({GAMES,G15,body,shuffle,say,setLine,goodRound,badT
     const b=document.createElement('button');b.innerHTML=html;b.setAttribute('aria-label',nome);
     b.onclick=()=>{if(active())click(b)};panel.appendChild(b);return b;
    }
-   setLine(ajuda,ajuda);fn({sample,panel,active,escolha});
+   if(id!=='lavar'&&id!=='tempo')setLine(ajuda,ajuda);
+   fn({sample,panel,active,escolha});
   }};
  }
  jogo('musica','MELODIA','Escute e repita as duas notas.','estrela_1_acesa',({sample,active,escolha})=>{

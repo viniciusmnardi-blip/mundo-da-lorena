@@ -1,7 +1,10 @@
 // O nome da folha é o identificador salvo. O vestido original mantém a tintura comprada.
 const Trajes19 = {
   lorena:'Lacinhos', rosas:'Princesa das Rosas', lua:'Princesa da Lua',
-  mar:'Princesa do Mar', conchas:'Conchinhas', jardineira:'Jardineira', pijama:'Pijama'
+  mar:'Princesa do Mar', conchas:'Conchinhas', jardineira:'Jardineira', pijama:'Pijama',
+ coral:'Praia de coral',marinheira:'Marinheira',lima:'Sol de verão',moletom:'Moletom',jeans:'Passeio de jeans',
+ jardim:'Margaridas',simples:'Vestido de linho',poa:'Bolinhas',bailarina:'Bailarina',gala:'Festa de laços',
+ aurora:'Princesa da Aurora',nevasca:'Princesa da Neve',bosque:'Princesa do Bosque',capa:'Capa de chuva'
 };
 function trajeAtual(look) {
   return Object.hasOwn(Trajes19,look?.traje) ? look.traje : 'lorena';
@@ -12,7 +15,7 @@ const folhas18={
  lorena:[5,112,108],amigos:[6,112,116],bichos:[4,112,104],assentos:[4,160,160],
  casas:[3,296,320],moveis:[5,144,144],natureza:[4,208,224],icones:[5,96,96]
 };
-const extras = new Set([...Object.keys(Trajes19).slice(1),'detalhes']);
+const extras = new Set([...Object.keys(Trajes19).slice(1,7),'detalhes']);
 for(const k of extras)folhas18[k]=k==='detalhes'?[5,160,160]:[5,112,108];
 const recortes18=new Map();
 for(const [nome,folha] of Object.entries(folhas18)){
@@ -72,7 +75,7 @@ function lorena18(L,row,f){
  const i=row>=100?row-100:row>=15&&row<=17?24:row===0&&f===5?19:
   row===4?[10,11,10,12][f%4]:row===5?[5,6,5,7][f%4]:row===3?[0,2,0,3][f%4]:row===1?10:row===2?5:0;
  const selected=trajeAtual(L);
- const sheet=folhas18[selected][3].naturalWidth?selected:'lorena';
+ const sheet=folhas18[selected]?.[3].naturalWidth?selected:'lorena';
  const src=atlasFrame(sheet,i);if(!src)return null;
  const d=sheet==='lorena'?L?.dressColor:null,h=L?.hairColor,key=[sheet,d,h,i].join('|');
  if(roupas18.has(key))return roupas18.get(key);
