@@ -529,7 +529,7 @@ canvas#game,#tcan,.ditem canvas,.bcard canvas,.scard canvas,.opt canvas,.chars c
 <script src="js/bonecos.js?v=29.1"></script>
 <script src="js/objetos.js?v=29.1"></script>
 <script src="js/vale.js?v=29.1"></script>
-<script src="js/fazenda.js?v=29.1"></script>
+<script src="js/fazenda.js?v=29.2"></script>
 <script src="js/oficinas29.js?v=29.1"></script>
 <script src="js/familia.js?v=29.1"></script>
 <script src="js/passeios.js?v=29.1"></script>
@@ -2384,6 +2384,19 @@ function sellTarget(x,y){
   return {tx:x,ty:y,lbl:'VENDER',run:()=>{
     const total=Object.keys(S.bag).reduce((sum,k)=>sum+(GOODS[k]?GOODS[k][2]*S.bag[k]:0),0);
     if(!total)return sellAll(x,y);
+    // Ao vir da mochila, só a unidade que a Lolo trouxe está à venda.
+    const k=S.inHand,g=GOODS[k];
+    if(S.bag[k]&&g?.[2]>0){
+      showModal('<h2>VENDER 1 '+g[1]+'?</h2><div style="text-align:center;font-size:30px">'+icon(k,g[0])+' → ⭐ '+g[2]+'</div><div class="cfg"><button class="cbtn" id="sellCancel">VOLTAR</button><button class="cbtn green" id="sellOne">VENDER 1</button></div>');
+      $('#sellCancel').onclick=closeModal;
+      $('#sellOne').onclick=()=>{
+        if(S.inHand!==k||!Vale.take(S,[[k,1]]))return;
+        delete S.inHand;closeModal();addStars(g[2]);SFX.box();
+        toast(g[1]+' · +'+g[2]+' ⭐');
+      };
+      say('Quer vender só o que está na sua mão?');
+      return;
+    }
     showModal('<h2>VENDER TUDO?</h2><div style="text-align:center;font-size:30px">🎒 → ⭐ '+total+'</div><div class="cfg"><button class="cbtn" id="sellCancel">VOLTAR</button><button class="cbtn green" id="sellOk">VENDER</button></div>');
     $('#sellCancel').onclick=closeModal;
     $('#sellOk').onclick=()=>{closeModal();sellAll(x,y);};
@@ -2598,9 +2611,9 @@ function frontTile(){const dx=P.dir==='side'?(P.flip?-1:1):0,dy=P.dir==='down'?1
 function findFront(){
   if(P.pose)return {lbl:'LEVANTAR',run:standUp};
   const px=Math.floor(P.fx),py=Math.floor(P.fy);
-  if(scene==='world'&&G[py]?.[px]==='f'&&S.field[px+','+py]){
+  if(scene==='world'&&G[py]?.[px]==='f'){
     const pl=S.field[px+','+py];
-    return {tx:px,ty:py,lbl:pl.st>=3?'COLHER':pl.w?'ESPERAR':'REGAR',run:()=>fieldAct(px,py)};
+    return {tx:px,ty:py,lbl:!pl?'PLANTAR':pl.st>=3?'COLHER':pl.w?'ESPERAR':'REGAR',run:()=>fieldAct(px,py)};
   }
   const[gx,gy]=frontTile();let t=targetAt((gx+.5)*TS,(gy+.5)*TS+4,gx,gy,true);if(t){t.gx=gx;t.gy=gy;return t;}
   if(scene==='world'){
@@ -2610,7 +2623,7 @@ function findFront(){
     }
     for(const a of ANIMALS)if(Math.hypot(a.fx-P.fx,a.fy-P.fy)<1.6)return petTarget(a);
     let best=null,bd=1.7;for(const n of NPCS){const d=Math.hypot(n.fx-P.fx,n.fy-P.fy);if(d<bd){bd=d;best=n;}}if(best)return{tx:Math.floor(best.fx),ty:Math.floor(best.fy),lbl:'FALAR',pre:()=>{best.wig=1;best.talk=999;},run:()=>openNpc(best)};
-    const fx=Math.floor(P.fx),fy=Math.floor(P.fy);if(G[fy]&&G[fy][fx]==='f'){const pl=S.field[fx+','+fy];return{gx:fx,gy:fy,tx:fx,ty:fy,lbl:!pl?'PLANTAR':pl.st>=3?'COLHER':!pl.w?'REGAR':'ESPERAR',run:()=>fieldAct(fx,fy)};}}
+  }
   if(scene==='shop'&&P.fy<5.2&&P.fx>2&&P.fx<8)return{lbl:shopId==='venda'?'VENDER':SHOPS[shopId].game||shopId==='doceria'?'FALAR':'COMPRAR',run:()=>shopTalk(shopId)};
   const sign=sinais.find(q=>q.d<3.8&&q.title!=='SAIR');
   if(sign){
@@ -2672,7 +2685,7 @@ function fieldAct(x,y){const k=x+','+y,pl=S.field[k];
   toast('🌱 Crescendo… '+Math.max(1,Math.ceil((pl.t+GROW_MS-Date.now())/1000))+' s');say('Está crescendo! Espere um pouquinho.');SFX.pop();}
 function plant(x,y,c){if(!bagTake('s:'+c)){openSeeds(x,y);return;}setAct(5,.93);S.field[x+','+y]={c,st:0,w:false,t:0};S.seed=c;save();SFX.pop();addParts(x*TS+8,y*TS,'✨',4);toast('🌱 '+CROPS[c][1]+' · Agora regue');say(`Plantou ${CROPS[c][2]}! Agora regue.`);}
 function openSeeds(x,y){const have=Object.keys(CROPS).filter(k=>S.bag['s:'+k]);
-  if(!have.length){say('Acabaram as sementes! Compre mais na floricultura da fazenda.');toast('🌱 COMPRE SEMENTES NA FLORICULTURA');return;}
+  if(!have.length){say('Acabaram as sementes! Pegue mais na sementeira.');toast('🌱 PEGUE SEMENTES NA SEMENTEIRA');return;}
   let h='<div class="mtitle">🌱 PLANTAR</div><div class="grid">';for(const k of have)h+=`<button class="gcard" data-c="${k}"><span class="gi">${icon('s:'+k,CROPS[k][0])}</span>${CROPS[k][1]}<span class="gn">x${S.bag['s:'+k]}</span></button>`;h+='</div>';
   showModal(h);say('O que você quer plantar?');$('#modal').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{closeModal();plant(x,y,b.dataset.c);});}
 function sellAll(x,y){const items=Object.keys(S.bag).filter(k=>GOODS[k]?.[2]>0);if(!items.length){toast('A mochila está vazia. Colha ou pesque!');say('A mochila não tem nada para vender. Colha, pesque e procure coisas pelo mapa!');SFX.pop();return;}
@@ -2756,7 +2769,7 @@ for(const [id,shop] of Object.entries(SHOPS)){
 SHOPS.casinha.props=[['arara',0,2,3],['manequim',8,2],['espelho',0,5],['pilha_caixas',8,6]];
 SHOPS.gelato.props=[['espelho',0,2],['louceiro',8,2],['vasos',1,5],['poltrona',8,6]];
 function exitInterior(){if(decorOn)setDecor(false);dropCarry();fadeTo(()=>{scene='world';P.fx=worldPos.fx;P.fy=worldPos.fy+(blocked(Math.floor(worldPos.fx),Math.floor(worldPos.fy)+1)?0:1);P.path=[];P.dir='down';setPix();assignBoxes();updateHUD();});SFX.magic();}
-function teleport(x,y){stopFishing();dropCarry();fadeTo(()=>{if(scene!=='world'){scene='world';setPix();}P.fx=x+.5;P.fy=y+.5;P.path=[];P.dir='down';assignBoxes();updateHUD();});SFX.magic();}
+function teleport(x,y,look){stopFishing();dropCarry();fadeTo(()=>{if(scene!=='world'){scene='world';setPix();}P.fx=x+.5;P.fy=y+.5;P.path=[];P.dir='down';if(look)faceTo(...look);assignBoxes();updateHUD();});SFX.magic();}
 function renderRoomTabs(){
  const el=$('#roomTabs'),current=Palacio.index[S.room]||ROOMS[1];
  el.innerHTML='<button id="rooms18" aria-label="Cômodos do castelo"><span>'+current.i+'</span> '+current.n+' ▾</button>';
@@ -2872,12 +2885,34 @@ function pocket29(){
 }
 function pocketTravel29(place){
  let dest=({horta:[10,20],venda:[SHOPDOOR.venda[0],SHOPDOOR.venda[1]+1],castelo:[28,13]})[place];
- if(!dest){const p=Vale.spots.find(p=>p.id===place);if(!p)return;dest=[p.x,p.face]}
+ const spot=dest?null:Vale.spots.find(p=>p.id===place);
+ if(spot)dest=[spot.x,spot.face];
+ if(!dest)return;
  const [x,y]=dest,free=(u,v)=>!BLOCK.has(u+','+v)&&gAt(u,v)!=='w'&&
    !NPCS.some(n=>Math.floor(n.fx)===u&&Math.floor(n.fy)===v)&&
    !S.boxes.some(b=>b.scope==='jardim'&&b.gx===u&&b.gy===v)&&!S.garden.some(g=>ITEMS[g.id]?.b&&occ(g,u,v));
+ // Um toque em Ação deve servir para plantar, mesmo se houver alguém perto.
+ const look=spot?[spot.x,spot.y]:[x,y-1];
+ if(place==='horta'){
+   const plots=[];
+   for(let j=24;j>=19;j--)for(let i=5;i<=15;i++){
+     if(gAt(i,j)!=='f'||!free(i,j))continue;
+     const crop=S.field[i+','+j];
+     const rank=!crop?0:crop.st>=3?1:!crop.w?2:3;
+     const side=[[0,1],[-1,0],[1,0],[0,-1]].find(([a,b])=>gAt(i+a,j+b)!=='f'&&free(i+a,j+b));
+     plots.push({i,j,side,rank});
+   }
+   const best=plots.sort((a,b)=>a.rank-b.rank||Number(!!b.side)-Number(!!a.side))[0];
+   if(best){
+     const {i,j,rank,side}=best;
+     const [dx,dy]=side||[0,0];
+     closeModal();standUp();cancelRoute();teleport(i+dx,j+dy,[i,j]);
+     say(['Toque em plantar.','Vamos colher para abrir espaço.','Vamos regar para a planta crescer.','A horta está crescendo. Vamos esperar!'][rank]);
+     return;
+   }
+ }
  for(const [a,b] of [[0,0],...DIRS])if(free(x+a,y+b)){
-   closeModal();standUp();cancelRoute();teleport(x+a,y+b);return;
+   closeModal();standUp();cancelRoute();teleport(x+a,y+b,look);return;
  }
  say('Vamos abrir espaço primeiro.');
 }

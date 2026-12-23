@@ -25,7 +25,7 @@ Depois acesse http://localhost:8000. No celular, toque no destino para andar. No
 
 - O botão Família no mapa leva ao passeio da Tia Debs e do Kurt, à obra do Tio Vi, à horta da Tia Juh e aos outros encontros. No balcão da padaria, da perfumaria, da loja de rosquinhas e do ateliê, toque para conversar e brincar.
 - Há 48 jogos. Os 19 da seção Em família aceitam gestos ou toques curtos. O enunciado pode ser ouvido de novo com um toque. Um erro dá uma pista e uma pausa de 1,15 segundo.
-- Na mochila, escolha Plantar, Levar, Usar ou Decorar. Toque na figura para ouvir a dica. Levar mantém a quantidade até o uso. As sementes são plantadas em terra vazia e precisam de água e espera a cada fase.
+- Na mochila, escolha Plantar, Levar, Usar ou Decorar. Toque na figura para ouvir a dica. Levar mantém a quantidade até o uso. O atalho Horta procura terra vazia. Regue e espere a cada fase. No piquenique, o lanche na mão aparece primeiro. No empório, com um item na mão, dá para vender só uma unidade. Guarde o item para voltar à venda em lote.
 - São 21 trajes, com calçados, brincos, colares, luvas, acessórios de cabelo e guarda-chuvas. Os efeitos dos produtos da perfumaria duram 30 segundos.
 - Em Ajustes, escolha os gráficos e ative o contador de FPS. O modo Leve limita a imagem a 660 mil pixels. O Equilibrado usa até 1,06 milhão. O Nítido usa até 2,3 milhões. O cache de pisos e paredes é separado de janelas, moradores e interações.
 - O tempo muda durante a exploração. Para experimentar os efeitos por um minuto, toque em uma janela ou use Olhar o céu. A música acompanha os lugares, o clima e as oficinas.

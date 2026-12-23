@@ -123,6 +123,9 @@ const Fazenda=(()=>{
   }else if(id==='toalha'){
     const food=['pao','torta','suco',...frutas,'morango','bolo','mel','leite'].filter(count);
     if(!food.length){end('Traga frutas ou um lanche para dividir.',6,'pop');return}
+    // O lanche que veio na mão nunca fica fora das seis opções.
+    const held=food.findIndex(k=>key(k)===S.inHand);
+    if(held>0)food.unshift(...food.splice(held,1));
     panel('Piquenique','Qual lanche vamos dividir?',[],food.slice(0,6).map(k=>[k,name(k),()=>{
       const n=2+Math.floor(Math.random()*2);
       panel('Para todos','Um prato por amigo. Quantos pratos?',Array.from({length:n},(_,i)=>'convidado_'+['coelho','gato','pato'][i]),[1,2,3].map(i=>[null,i,()=>{

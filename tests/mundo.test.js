@@ -963,3 +963,42 @@ suite('Pausa • não deixa dois dedos pontuarem nem reabre uma partida encerrad
  assert.equal(S.stars,stars+1);assert.equal(turn.round,1);
  test.closeScreen();retry.f();assert.equal(test.session(),null);
 });
+suite('Mochila cheia • cada categoria tem dicas, e os atalhos já oferecem a ação certa',()=>{
+ const keys=[...Object.keys(test.CROPS).map(k=>'s:'+k),...Object.keys(test.GOODS),...Object.keys(test.SWEETS).map(k=>'d:'+k)];
+ S.bag=Object.fromEntries(keys.map(k=>[k,3]));
+ S.inv=Object.fromEntries(Object.keys(test.ITEMS).map(k=>[k,3]));
+ const list=test.pocket29().flatMap(t=>t.list);
+ for(const k of [...keys,...Object.keys(S.inv)]){
+   const entries=list.filter(it=>it.k===k);
+   assert.equal(entries.length,1,k);
+   const [it]=entries;
+   assert.ok(it.hint&&it.label&&it.name&&it.count===3,k);
+ }
+ const actions={horta:'PLANTAR',suco:'FAZER SUCO',moinho:'MOER',forno:'ASSAR',toalha:'PIQUENIQUE',cesta:'ENCOMENDAS',venda:'ENTRAR',castelo:'ENTRAR',sementes:'SEMENTES',fruta:'COLHER'};
+ for(const place of new Set([...list.map(t=>t.place).filter(Boolean),'sementes','fruta'])){
+   move('shop',4,5,'boutique');
+   test.pocketTravel29(place);runTimer(205);runTimer(80);
+   assert.equal(test.cam()[4],'world');
+   assert.equal(blocked(Math.floor(P.fx),Math.floor(P.fy)),false,place);
+   assert.equal(test.findFront()?.lbl,actions[place],place);
+ }
+});
+suite('Mochila • a semente chega à terra, o leite aparece primeiro e o empório vende só uma unidade',()=>{
+ S.seed='cenoura';S.field={};
+ S.bag=Object.fromEntries(['s:cenoura','f:peixe','g:pao','g:torta','g:suco','g:maca','g:laranja','g:pera','g:leite'].map(k=>[k,3]));
+ test.pocketTravel29('horta');runTimer(205);runTimer(80);
+ assert.equal(test.findFront()?.lbl,'PLANTAR');game.interact();
+ assert.equal(S.bag['s:cenoura'],2);assert.equal(test.findFront()?.lbl,'REGAR');
+ S.inHand='g:leite';
+ test.pocketTravel29('toalha');runTimer(205);runTimer(80);
+ farm24('toalha');
+ assert.match(ids['#modal'].innerHTML,/choice24_0[^]*?<b>LEITE<\/b>/);
+ assert.ok(ids['#modal'].innerHTML.indexOf('LEITE')<ids['#modal'].innerHTML.indexOf('choice24_1'));
+ test.closeModal();
+ S.inHand='f:peixe';move('shop',4,4,'venda');P.dir='up';
+ const stars=S.stars;
+ game.interact();ids['#sellCancel'].onclick();assert.equal(S.bag['f:peixe'],3);
+ game.interact();const sell=ids['#sellOne'].onclick;sell();sell();
+ assert.equal(S.stars,stars+1);assert.equal(S.bag['f:peixe'],2);
+ assert.equal(S.inHand,undefined);assert.equal(S.bag['g:leite'],3);
+});
