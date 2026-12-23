@@ -2195,7 +2195,7 @@ function hints17(t){
   sinais.length=0;
   if(!titleOff||decorOn||FISH||P.pose||P.carry)return;
   const options=[];
-  function mark(x,y,raise,icon,title,range,act,rank=0,badge){
+  function mark(x,y,raise,icon,title,range,act,rank=0,badge,focusPlot=false){
     const d=Math.hypot(x-P.fx,y-P.fy);
     if(d>range)return;
     const at=w2s(x*TS,y*TS,raise);
@@ -2204,7 +2204,7 @@ function hints17(t){
     }
     if(at.x<23||at.x>W-23||at.y<29||at.y>H+25)return;
     if(icon===0&&title==='SAIR')at.y=Math.min(H-10,at.y);
-    options.push({x:at.x,y:at.y,wx:x*TS,wy:y*TS,d,icon,title,act,badge,score:d+rank});
+    options.push({x:at.x,y:at.y,wx:x*TS,wy:y*TS,d,icon,title,act,badge,focusPlot,score:d+rank});
   }
   if(scene==='world'){
     for(const p of Vale.spots){
@@ -2223,6 +2223,8 @@ function hints17(t){
     for(const f of FORAGE)if(!forageTaken(f))mark(f.x+.5,f.y+.5,11,8,'PEGAR',3.6);
     for(const e of S.eggs)mark(e.x+.5,e.y+.5,9,8,'PEGAR',3.8);
     const tx=Math.floor(P.fx),ty=Math.floor(P.fy);
+    // O canteiro em uso tem prioridade sobre a colheita vizinha.
+    const [ax,ay]=gAt(tx,ty)==='f'?[tx,ty]:frontTile();
     let fish,plant;
     for(let j=ty-4;j<=ty+4;j++)for(let i=tx-4;i<=tx+4;i++){
       const terrain=gAt(i,j);
@@ -2233,9 +2235,10 @@ function hints17(t){
         if(!fish||score<fish.score)fish={i,j,score};
       }else{
         const p=S.field[i+','+j];
-        if(p&&p.w&&p.st<3)continue;
-        const score=d-(p?2:0);
-        if(!plant||score<plant.score)plant={i,j,score,p};
+        const focus=i===ax&&j===ay;
+        if(!focus&&p?.w&&p.st<3)continue;
+        const score=focus?-5:d-(p?2:0);
+        if(!plant||score<plant.score)plant={i,j,score,p,focus};
       }
     }
     if(fish&&!swimming()){
@@ -2243,8 +2246,9 @@ function hints17(t){
       mark(i+.5,j+.5,1,5,swimmable(i,j)?'LAGO':'PESCAR',4.2,()=>swimmable(i,j)?lakeTarget(i,j):{tx:i,ty:j,lbl:'PESCAR',run:()=>startFishing(i,j)});
     }
     if(plant){
-      const {i,j,p}=plant;
-      mark(i+.5,j+.5,p?12:2,!p?9:p.st>=3?8:7,!p?'PLANTAR':p.st>=3?'COLHER':'REGAR',4.5);
+      const {i,j,p,focus}=plant;
+      const action=()=>plotTarget(i,j);
+      mark(i+.5,j+.5,p?12:2,!p?9:p.st>=3?8:7,action().lbl,4.5,action,focus?-5:0,null,focus);
     }
     for(const a of ANIMALS)mark(a.fx,a.fy,19,1,'CARINHO',2.4,()=>petTarget(a),2);
     for(const tr of TREES)if(tr.kind==='oak'&&!treeCovers(tr))mark(tr.x+.5,tr.y+.5,35,8,'BALANÇAR',2.6,null,3);
@@ -2279,10 +2283,15 @@ function hints17(t){
     if(sinais.length>=(scene==='world'?(W>=1000?4:3):W>=1000?7:5))break;
     const active=opt.d<3.8&&sinais.length===0;
     const r=active?20:16;
-    const x=Math.round(opt.x),y=Math.round(opt.y-r-7+Math.sin(t*2.7+opt.wx)*2);
+    let x=Math.round(opt.x);
+    const y=Math.round(opt.y-r-7+Math.sin(t*2.7+opt.wx)*2);
     const label=active&&y>74&&!(opt.title==='SAIR'&&Math.abs(x-face.x)<60&&y-face.y<55+10*Z)?opt.title:'';
     const w=label?Math.ceil(c.measureText(label).width/2)+10:0;
     const half=Math.max(w,23),top=label?46:23;
+    // Encoste o balão ao lado da Lolo mantendo a ponta ligada à terra.
+    const beside=opt.focusPlot&&
+      Math.abs(face.x-x)<half+9*Z&&Math.abs(face.y-y)<23+12*Z;
+    if(beside)x=Math.round(face.x)+(x<face.x?-1:1)*Math.ceil(half+9*Z+2);
     if(x-half<0||x+half>W||y-top<2||y>H-23)continue;
     if(scene==='castle'&&opt.icon!==0&&Palacio.openings.some(([gx,gy])=>{
       const d=w2s(gx*16,gy*16);
@@ -2299,6 +2308,10 @@ function hints17(t){
     if(opt.icon!==0&&nearDoors.some(p=>Math.abs(p.x-x)<half+p.w&&y+23>=p.y-p.h&&y-top<=p.y+3))continue;
     if(sinais.some(q=>Math.abs(x-q.x)<half+q.half+3&&y-top<q.y+28&&y+28>q.y-q.top))continue;
     const bg=active?'#fff3b8':'#fffaf0',edge=active?'#9a4d50':'#754257';
+    if(beside){
+      c.strokeStyle=edge;c.lineWidth=4;c.beginPath();c.moveTo(x,y+r);c.lineTo(opt.x,opt.y);c.stroke();
+      c.strokeStyle=bg;c.lineWidth=2;c.stroke();
+    }
     c.fillStyle='#47244c40';c.beginPath();c.arc(x,y+3,r+1,0,7);c.fill();
     c.fillStyle=bg;c.strokeStyle=edge;c.lineWidth=2.4;c.lineJoin='round';
     c.beginPath();c.moveTo(x+5,y+r-1);c.lineTo(x,y+r+5);c.lineTo(x-5,y+r-1);
@@ -2536,7 +2549,7 @@ function targetAt(wx,wy,gx,gy,btn){
   for(const b of BUILD)if(btn?(gx===b.door[0]&&gy===b.door[1]-1):VilaPoly.hit(b,wx,wy,P))return{door:b.door,self:!b.door,lbl:b.door?'ENTRAR':'OLHAR',run:b.act};
   if(gx<0||gy<0||gx>=MW||gy>=MH)return null;
   const tt=G[gy][gx];
-  if(tt==='f'){const pl=S.field[gx+','+gy];return{tx:gx,ty:gy,lbl:!pl?'PLANTAR':pl.st>=3?'COLHER':!pl.w?'REGAR':'ESPERAR',run:()=>fieldAct(gx,gy)};}
+  if(tt==='f')return plotTarget(gx,gy);
   if(tt==='w'){
     if(swimmable(gx,gy)){
       if(swimming()&&!btn)return swimTarget(gx,gy);
@@ -2608,13 +2621,15 @@ function handleTap(sx,sy){if(changingRoom)return;if(FISH){pullFish();return;}can
   if(t){useTarget(t,gx,gy);return;}
   if(!blocked(gx,gy)){if(goTo(gx,gy)&&S.tut===1){S.tut=2;save();setTimeout(()=>say('Isso! Agora fale com os amigos para jogar e ganhar estrelas!'),700);}}else noRoute();}
 function frontTile(){const dx=P.dir==='side'?(P.flip?-1:1):0,dy=P.dir==='down'?1:P.dir==='up'?-1:0;return[Math.floor(P.fx)+dx,Math.floor(P.fy)+dy];}
+function plotTarget(x,y){
+  const pl=S.field[x+','+y];
+  const lbl=!pl?'PLANTAR':pl.st>=3?'COLHER':pl.w?'ESPERAR':'REGAR';
+  return {tx:x,ty:y,lbl,run:()=>fieldAct(x,y)};
+}
 function findFront(){
   if(P.pose)return {lbl:'LEVANTAR',run:standUp};
   const px=Math.floor(P.fx),py=Math.floor(P.fy);
-  if(scene==='world'&&G[py]?.[px]==='f'){
-    const pl=S.field[px+','+py];
-    return {tx:px,ty:py,lbl:!pl?'PLANTAR':pl.st>=3?'COLHER':pl.w?'ESPERAR':'REGAR',run:()=>fieldAct(px,py)};
-  }
+  if(scene==='world'&&G[py]?.[px]==='f')return plotTarget(px,py);
   const[gx,gy]=frontTile();let t=targetAt((gx+.5)*TS,(gy+.5)*TS+4,gx,gy,true);if(t){t.gx=gx;t.gy=gy;return t;}
   if(scene==='world'){
     for(const n of street.actors){

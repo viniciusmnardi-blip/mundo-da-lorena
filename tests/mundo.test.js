@@ -1002,3 +1002,27 @@ suite('Mochila • a semente chega à terra, o leite aparece primeiro e o empór
  assert.equal(S.stars,stars+1);assert.equal(S.bag['f:peixe'],2);
  assert.equal(S.inHand,undefined);assert.equal(S.bag['g:leite'],3);
 });
+suite('Mochila • balão e ação acompanham o mesmo canteiro até a colheita',()=>{
+ const [w,h]=[context.innerWidth,context.innerHeight];
+ for(const [width,height] of [[800,1280],[1280,800],[390,844],[844,390],[360,720],[720,360]]){
+  context.innerWidth=width;context.innerHeight=height;
+  for(let z=0;z<5;z++){
+   S.zoom=z;test.resize();S.seed='morango';S.bag['s:morango']=2;
+   S.field={'12,24':{c:'morango',st:3,w:false}};
+   move('world',13,25);P.dir='up';test.cancelRoute();updateCam();
+   for(const title of ['PLANTAR','REGAR','ESPERAR','COLHER']){
+    renderUI(2);
+    const a=sinais[0],id=[width,height,z,title].join(' / ');
+    assert.equal(test.findFront()?.lbl,title,id);
+    assert.equal(a?.title,title,id);
+    assert.equal(a.act().tx,13);assert.equal(a.act().ty,24);
+    handleTap(a.x,a.y);
+    if(title==='ESPERAR'){
+      assert.ok(S.field['13,24'].w);S.field['13,24'].st=3;
+    }
+   }
+   assert.equal(S.bag['s:morango'],1);assert.ok(S.field['12,24']);assert.ok(!S.field['13,24']);
+  }
+ }
+ context.innerWidth=w;context.innerHeight=h;test.resize();
+});
