@@ -7,20 +7,59 @@ const Palacio=(()=>{
     ['quintal','QUINTAL','🌳',26,11,4,0],['piscina','PISCINA','🛟',39,11,2,2]
   ].map(([id,n,i,x,y,wall,floor])=>({id,n,i,x,y,wall,floor}));
   const index=Object.fromEntries(rooms.map(r=>[r.id,r]));
-  function room(x,y){return rooms[(y>=10.5?4:0)+Math.min(3,Math.max(0,Math.floor((x+.5)/13)))];}
-  function inWater(x,y){return ((x-44.5)/4.4)**2+((y-16.45)/2.55)**2<1;}
-  const passages=[5,21,31,44];
+  // A porta principal abre para o sul. A primeira fileira da planta é o fundo.
+  for(const r of rooms)r.y=11-r.y;
+  function room(x,y){return rooms[(y<10.5?4:0)+Math.min(3,Math.max(0,Math.floor((x+.5)/13)))];}
+  function inWater(x,y){return ((x-44.5)/4.4)**2+((y-5.45)/2.55)**2<1;}
+  const passages=[5,13,23,31,44];
   function passage(x){return passages.some(n=>x===n||x===n+1)}
   function wall(x,y){
     if(y>=10&&y<=12)return !passage(x);
-    if(x===12||x===25||x===38&&y<10)return ![6,7,17,18].includes(y);
+    if(x===12||x===25||x===38&&y>12)return ![6,7,17,18].includes(y);
     return false;
   }
   function reserved(x,y){
     return wall(x,y)||inWater(x+.5,y+.5)||y<2||y>=10&&y<=12||passage(x)&&(y===9||y===13)||
       ((x%13===0||x%13>=11)&&[6,7,17,18].includes(y))||
-      x===8&&y===7||((x===18||x===19)&&y===8);
+      x===8&&y===18||((x===18||x===19)&&y>=19);
   }
+  // O toque no vão continua até o outro lado, sem carregar uma nova cena.
+  function doorway(x,y,px,py){
+    if(passage(x)&&y>=10&&y<=12)return [x,py<10.5?13:9];
+    if((x===12||x===25||x===38&&y>12)&&[6,7,17,18].includes(y))return [px<x+.5?x+1:x-1,y];
+    return null;
+  }
+  // A geometria de uma peça é mantida. Ao mudar de ala uma peça só
+  // muda de lugar dentro da sala se cobrir uma nova passagem.
+  function relocate(S,items,occ,fw,fh){
+    if(S.planta26)return;
+    const shift=y=>y+(y>=11?-11:11);
+    const list=S.castleItems,boxes=S.boxes.filter(b=>b.scope==='casa'&&b.gx!=null);
+    for(const obj of [...list,...boxes])obj.gy=shift(obj.gy);
+    for(const b of boxes)if(reserved(b.gx,b.gy))b.gx=b.gy=null;
+    for(const it of list.slice()){
+      if(!items[it.id])continue;
+      const w=fw(it),h=fh(it);
+      function free(x,y,check){
+        for(let i=x;i<x+w;i++)for(let j=y;j>y-h;j--){
+          if(reserved(i,j))return false;
+          if(check&&(list.some(o=>o!==it&&!!items[o.id]?.flat===!!items[it.id].flat&&occ(o,i,j))||
+            boxes.some(b=>b.gx===i&&b.gy===j)))return false;
+        }
+        return true;
+      }
+      if(free(it.gx,it.gy,false))continue;
+      const r=room(it.gx,it.gy);let best;
+      for(let y=r.y+1+h;y<r.y+10;y++)for(let x=r.x;x<=r.x+12-w;x++){
+        const score=Math.abs(x-it.gx)+2*Math.abs(y-it.gy);
+        if((!best||score<best.score)&&free(x,y,true))best={x,y,score};
+      }
+      if(best){it.gx=best.x;it.gy=best.y}
+      else{list.splice(list.indexOf(it),1);S.inv[it.id]=(S.inv[it.id]||0)+1}
+    }
+    S.planta26=true;
+  }
+
   const furnishings=[
     ['geladeira','GELADEIRA',1,'guardar'],['fogao','FOGÃO',2,'cozinhar'],['pia','PIA',2,'lavar'],['bancada','BANCADA',2,'cozinhar'],['louceiro','LOUCEIRO',2,'cha'],
     ['banheira','BANHEIRA',2,'lavar'],['lavabo','LAVATÓRIO',1,'lavar'],['vaso','VASO SANITÁRIO',1],['toalhas','TOALHAS',1,'guardar'],['cesto','CESTO',1,'arrumar'],
@@ -63,7 +102,7 @@ const Palacio=(()=>{
       ['fruteiraReal',27,5],['folhinha',35,5],
       ['lavadora',49,6],['madreperola',46,6],
       ['telescopio',1,19],['lunar',4,18],
-      ['cavalinho',14,20],['teatrinho',22,17],['paleta',18,19],
+      ['cavalinho',15,20],['teatrinho',22,17],['paleta',18,19],
       ['ninho',36,16],['piquenique',29,19],['folhinha',30,20],
       ['cestaPiscina',49,18],['madreperola',40,20]
     ];
@@ -71,7 +110,7 @@ const Palacio=(()=>{
       const {w,h,flat}=items[id];
       let open=true;
       for(let x=gx;x<gx+w;x++)for(let y=gy;y>gy-h;y--){
-        if(reserved(x,y)||S.castleItems.some(o=>occ(o,x,y))||
+        if(reserved(x,y+(y>=11?-11:11))||S.castleItems.some(o=>occ(o,x,y))||
            S.boxes.some(b=>b.scope==='casa'&&b.gx===x&&b.gy===y))open=false;
         // Numa casa salva, não fechar um vão entre outros móveis.
         if(!flat&&from18&&S.castleItems.some(o=>items[o.id]?.b&&
@@ -159,6 +198,6 @@ const Palacio=(()=>{
   function draw(c,getRoom,stamp,t,view){
     Arquitetura.palace(c,rooms,getRoom,stamp,t,view,water,passages);
   }
-  return {details,dressing,decorate,finishRoom,rooms,index,room,wall,reserved,inWater,furnish,furnishings,actions,draw};
+  return {doorway,relocate,details,dressing,decorate,finishRoom,rooms,index,room,wall,reserved,inWater,furnish,furnishings,actions,draw};
 })();
 if(typeof module!=='undefined')module.exports=Palacio;

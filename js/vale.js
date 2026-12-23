@@ -67,16 +67,19 @@ const Vale=(()=>{
    return count;
  }
  function at(wx,wy,gx,gy,button){
-   return spots.find(p=>button?gy===p.y&&Math.abs(gx-p.x)<=p.radius:
-    Math.abs(wx-(p.x+.5)*16)<Math.max(p.radius*16+9,p.id==='fruta'?19:14)
-    &&wy<=(p.y+1)*16&&wy>=(p.y+.75)*16-p.rise);
+   return spots.find(p=>gx===p.x&&gy===p.y)||spots.find(p=>{
+     if(button)return gy===p.y&&Math.abs(gx-p.x)<=p.radius;
+     const v=Vista.point(wx-(p.x+.5)*16,wy-(p.y+.75)*16);
+     return Math.abs(v.x)<Math.max(p.radius*15+9,p.id==='fruta'?19:12)&&v.y<=5&&v.y>=-p.rise;
+   });
  }
  const cream=0xffedcc,wood=0x965337,dark=0x683b49,apricot=0xf7ad6c,
   sky=0x63b9c4,ruby=0xd55656,green=0x72b34c,gold=0xf7be36;
  const {mesh,get,put,shade,tau}=Volume;
  function shape(id){
    return get('vale24/'+id,()=>{
-     const m=mesh(),{box,rod,ball,cone,post,arch,group}=m;
+     const m=mesh(Vista.angle),{box,rod,ball,cone,post,arch,group}=m;
+     m.sun=true;
      const pair=[-1,1];
      function bloom(x,y,z,col){
        for(let j=0;j<5;j++)ball(x+1.8*Math.sin(tau*j/5),y,z+1.8*Math.cos(tau*j/5),1.4,1,1.4,col);
@@ -243,7 +246,9 @@ const Vale=(()=>{
    return icons.get(id);
  }
  function blades(c,x,y,t,s=1){
-   c.save();c.translate(x,y);c.scale(s,s);c.rotate(t*.42+.68);
+   c.save();c.translate(x,y);c.scale(s,s);
+   const axis=Vista.point(1,0),hub=Vista.point(0,10);
+   c.translate(hub.x,hub.y);c.transform(axis.x,axis.y,0,.8,0,0);c.rotate(t*.42+.68);
    for(let i=0;i<4;i++){
      c.rotate(Math.PI/2);
      c.fillStyle='#965337';c.fillRect(-.88,0,1.76,29);
@@ -257,10 +262,13 @@ const Vale=(()=>{
    }
    c.restore();
  }
+ function scenery(p,s){
+   return shape(p.id==='trigo'&&s&&wait(s,p.key)>0?'palha':p.id);
+ }
  function draw(c,p,t,s,map=false,cover=false){
    const x=p.x*16+8,y=p.y*16+11,k=p.id,busy=!map&&wait(s,p.key)>0;
    const size=map?1:k==='moinho'?1.18:k==='fruta'?1.11:1;
-   const im=shape(k==='trigo'&&busy?'palha':k);
+   const im=scenery(p,map?null:s);
    Volume.shadow(c,x+1,y,Math.min(32,im.w*size*.52),k==='moinho'?8:4,.21);
    c.save();if(cover)c.globalAlpha=.32;
    put(c,im,x,y,size);
@@ -289,5 +297,5 @@ const Vale=(()=>{
    }
    c.restore();
  }
- return {W,H,regions,spots,decor,goods,state,wait,take,harvest,water,at,draw,image,url,action};
+ return {W,H,regions,spots,decor,goods,state,wait,take,harvest,water,at,draw,image,url,action,scenery};
 })();

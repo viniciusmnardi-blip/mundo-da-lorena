@@ -21,6 +21,15 @@ Depois acesse http://localhost:8000. No celular, toque no destino para andar. No
 - `assets/v3/` — artes da etapa 3 em 2× (64 px por tile)
 - `assets/ui/`, `assets/atividades/` — botões e ícones dos minijogos
 
+## Versão 2.6 • A vila em três quartos
+
+- A câmera externa mostra a frente e o lado das construções. Árvores, prédios e plantações projetam sombras. Toque nas portas ou caminhe até a soleira. O analógico segue a tela e as setas seguem os eixos das ruas.
+- Mais duas pontes ligam as margens do rio. Os circuitos a pé passam pela orla, pelo bosque e pelos pomares. O mapa mostra os canteiros ativos. A caminhada automática favorece caminhos e calçadas. Enfeites do jardim que coincidirem com novas ruas voltam ao inventário.
+- O celeiro tem um silo, portões articulados, feno e uma área para cuidar dos animais. Os canteiros vêm com uma primeira safra de seis cultivos. O que você plantar e colher continua salvo.
+- Toque nas flores da floricultura, no ábaco da escola, no xilofone do bosque e na caixa de água da fazenda para brincar. As lojas têm objetos de trabalho próprios e as vitrines abrem as atividades.
+- No castelo, o quarto, o trono, a cozinha e o banheiro ficam no piso da entrada. A biblioteca, a brinquedoteca, o jardim e a piscina ficam acima dessa ala. Ande ou toque nas soleiras para atravessá-las. Móveis são reposicionados uma vez na primeira abertura da partida antiga.
+- O APK de teste tem dados separados dos outros aplicativos. O progresso no navegador é mantido ao atualizar no mesmo endereço e perfil.
+
 ## Versão 2.5 • O novo castelo
 
 - A entrada tem mosaico, canteiros e três degraus. As portas das casas se alinham às soleiras e os telhados ganham profundidade. Os personagens têm cabeças menores.
@@ -128,7 +137,7 @@ O contador FPS nos ajustes mostra os quadros exibidos por segundo na vila e nos 
 
 ### APK Android para teste
 
-A versão 2.5 de teste usa o identificador `br.lorena.mundo.v25` para funcionar ao lado da 2.4. Cada aplicativo mantém seus próprios dados, incluindo progresso e rotina de sono.
+A versão 2.6 de teste usa o identificador `br.lorena.mundo.v26` para funcionar ao lado da 2.5. Cada aplicativo mantém seus próprios dados, incluindo progresso e rotina de sono.
 
 Em [Android de teste](https://github.com/viniciusmnardi-blip/mundo-da-lorena/actions/workflows/android.yml), abra uma execução concluída e baixe o artefato. A execução manual também instala o pacote em um emulador Android 15 sem rede e verifica a entrada no jogo. O aplicativo requer Android 8 ou superior e um WebView atualizado. A voz brasileira deve estar instalada para uso offline.
 

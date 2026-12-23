@@ -35,7 +35,7 @@ const Volume=(()=>{
        const k=Math.sign(nz)/Math.sqrt(nx*nx+ny*ny+nz*nz);
        nx*=k;ny*=k;nz*=k;
        const z=.6*nz-.8*ny,shine=Math.max(0,-.52*nx-.64*ny+.55*nz);
-       let f=.84+.25*shine+.115*z+.08*nz+light;
+       let f=.676+.372*shine+.119*z+.113*nz+light;
        const col=color(c),tone=(n,l)=>Math.min(255,Math.max(0,Math.round(n*f+l*Math.max(0,1-f)+Math.max(0,f-1)*26)));
        tris.push([a,b,d,0xff000000|(tone(col&255,57)<<16)|(tone(col>>8&255,21)<<8)|tone(col>>16,39)]);
      }
@@ -103,6 +103,7 @@ const Volume=(()=>{
    depth.fill(-1e5,0,w*h);
    for(const [a,b,d,col] of m.tris){
      const x=a[0]*s-x0-.5,y=a[1]*s-y0-.5,ux=(b[0]-a[0])*s,uy=(b[1]-a[1])*s,vx=(d[0]-a[0])*s,vy=(d[1]-a[1])*s;
+     if(Math.abs(ux*vy-uy*vx)<1e-7)continue;
      const inv=1/(ux*vy-uy*vx),du=vy*inv,dv=-uy*inv;
      const left=Math.ceil(x+Math.min(0,ux,vx)),right=Math.floor(x+Math.max(0,ux,vx));
      const top=Math.ceil(y+Math.min(0,uy,vy)),bottom=Math.floor(y+Math.max(0,uy,vy));
@@ -116,17 +117,26 @@ const Volume=(()=>{
        }
      }
    }
-   ctx.putImageData(im,0,0);return cv;
+   ctx.putImageData(im,0,0);
+   if(m.sun){
+     // Reprojetar os vértices sobre o plano horizontal na direção do sol.
+     const ground=([x,y,d])=>{
+       const h=.6*d-.8*y;
+       return [x+h*.72,(.6*y+.8*d)*.6+h*.185,0];
+     };
+     cv.sun=render({tris:m.tris.map(([a,b,c])=>[ground(a),ground(b),ground(c),0xff4b3b15])},1.65);
+   }
+   return cv;
  }
  const cache=new Map();let pixels=0;
  function get(key,fn,s=4){
    let cv=cache.get(key);
    if(cv){cache.delete(key);cache.set(key,cv);return cv}
    const geometry=fn();if(!geometry)return null;cv=render(geometry,s);
-   cache.set(key,cv);pixels+=cv.width*cv.height;
+   cache.set(key,cv);pixels+=cv.width*cv.height+(cv.sun?cv.sun.width*cv.sun.height:0);
    while(pixels>6500000&&cache.size>1){
      const oldest=cache.keys().next().value,v=cache.get(oldest);
-     cache.delete(oldest);pixels-=v.width*v.height;
+     cache.delete(oldest);pixels-=v.width*v.height+(v.sun?v.sun.width*v.sun.height:0);
    }
    return cv;
  }
@@ -142,4 +152,35 @@ const Volume=(()=>{
    c.restore();
  }
  return {mesh,render,get,put,shadow,shade,css,mix,pi,tau,proj};
+})();
+
+// A inclinação do terreno é a mesma que a das malhas. Só o chão recebe
+// a matriz plana. Modelos, pessoas e placas são projetados a partir dos pés.
+const Vista=(()=>{
+ const angle=.493,a=Math.cos(angle),b=Math.sin(angle),pitch=.60;
+ const point=(x,y)=>({x:a*x-b*y,y:(b*x+a*y)*pitch});
+ const inverse=(x,y)=>({x:a*x+b*y/pitch,y:-b*x+a*y/pitch});
+ function ground(c,x,y){
+   c.translate(x,y);c.transform(a,b*pitch,-b,a*pitch,0,0);c.translate(-x,-y);
+ }
+ function bounds(l,t,w,h,cx,cy){
+   const mid=inverse(l+w*.5-cx,t+h*.5-cy),dx=a*w+b*h/pitch,dy=b*w+a*h/pitch;
+   return [cx+mid.x-dx*.5-4,cy+mid.y-dy*.5-4,dx+8,dy+8];
+ }
+ function fence(c,x,y,dirs,wood){
+   const key='poste26'+dirs.join('')+wood;
+   const im=Volume.get(key,()=>{
+     const m=Volume.mesh(angle),paint=wood?0xbc6b36:0xfff4d7,cap=wood?0xe5ae68:0xffffff;
+     for(const [k,[u,v]]of [[-1,0],[1,0],[0,-1],[0,1]].entries())if(dirs[k]){
+       for(const h of [2.4,6.4])m.box(u*4,v*4,h,u?8.25:1.2,v?8.25:1.2,1.74,paint,.16);
+       if(!wood)m.box(5*u,5*v,0,u?1.7:1,v?1.7:1,9.25,cap,.26);
+     }
+     m.box(0,0,0,2.5,2.5,10,paint,.22);
+     m.box(0,0,9.4,3.02,3.02,1.2,cap,.24);
+     m.cone(0,0,10.48,1.65,.36,1.45,cap,6);
+     return m;
+   },3);
+   Volume.put(c,im,x,y);
+ }
+ return {point,inverse,ground,bounds,fence,angle};
 })();

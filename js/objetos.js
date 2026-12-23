@@ -48,14 +48,22 @@ const Objetos=(()=>{
       for(const k of lados)ball(k*3,0,12,2,2,1.8,ros);
       box(0,0,8,7,4,1.6,ouro);
     }else if(id.startsWith('tree')){
-      const j=+id.slice(4),pine=j===2||j===6,c=[0x71b24d,0xf87ba4,0x419367,0x4fb080,0x98c54f,0xf5a451,0x5aabb0,0x88c555][j]||folha;
+      m.sun=true;
+      const j=+id.slice(4),pine=j===2||j===6,c=[0x71b733,0xfe81a8,0x288650,0x489f42,0x9ac238,0xf5a451,0x268870,0x75bc34][j]||folha;
       cone(0,0,0,4.33,1.94,22,cedro,8);
       roda(5,5,(x,y)=>rod([x,y,.3],[0,0,5],1.12,cedro,5,2));
-      if(pine)for(let i=0;i<4;i++)cone(0,0,9+i*9,17-i*2.25,1.6,20,shade(c,i*.059),9);
+      if(pine)for(let i=0;i<4;i++){
+        cone(0,0,8+i*9,16-i*2.5,.48,17,shade(c,i*.075),9);
+        roda(8,12-i*2,(x,y,k)=>cone(x,y,7+i*9+k%2,4.39-i*.56,.36,7,shade(c,i*.066-.09+k%3*.055),6));
+      }
       else{
         roda(5,10,(x,y,i)=>{rod([0,0,8],[x,y,21],1.8,cedro);ball(x,y,23+i%3*3,10.5,10.5,11.5,shade(c,(i-2)*.072),7,4)});
         ball(-3,-1,35,14,13,13,shade(c,.15),8,5);
         ball(6,5,34,10.6,10.6,10.6,c,7,4);
+        for(let l=0;l<4;l++)roda(12-l,17-l*2.4,(x,y,i)=>{
+          const r=3.69-l*.22;
+          ball(x+l%2,y,21+l*6.7+i%3,r,r,4.76,shade(c,(i*7%5-2)*.04+l*.064),6,3);
+        });
         if(j<2)for(let i=0;i<9;i++){const x=(i*11%29)-13,z=22+i*7%17,y=18-Math.abs(x)*.34-(z-23)*.3;if(j)flor(x,y,z,0xffc5d4,5,1.3);else{ball(x,y,z,2.43,2.48,2.48,0xed3344);rod([x,y,z+2],[x+1,y,z+4],.48,cedro)}}
       }
     }else if(id==='pedra'||id==='arbusto'){
@@ -279,5 +287,49 @@ const Objetos=(()=>{
    const k=Math.min(w/im.w,h/im.h);
    c.drawImage(im,x-im.w*k/2,y-im.h*k/2,im.w*k,im.h*k);
  }
- return {model,url,fit};
+ // Cada muda é renderizada uma vez por fase. A fruta nasce no pé.
+ function plant(kind,stage){
+   return get('horta26'+kind+stage,()=>{
+     const m=mesh(Vista.angle),{rod,ball,cone,post}=m;
+     m.sun=true;
+     const greens=[0x28733c,0x549b30,0x7bc53a];
+     const high=kind==='milho'||kind==='girassol',h=(high?1.9:1.23)*(1+stage*2.4);
+     cone(0,0,0,5.25,3.5,1.64,0x91452a,8,.66);
+     if(!stage){ball(0,0,1.74,1.56,1.3,.83,0xf3d681);return m}
+     post(0,0,0,.72,h,greens[0],7);
+     for(let j=0;j<stage*2+2;j++){
+       const a=j*2.38,r=3+stage-.24*j,u=r*Math.cos(a),v=r*Math.sin(a),z=1.4+j*.55*h/(2*stage+2);
+       rod([0,0,z],[u,v,z+2],1.78,greens[j%3],6,.54);
+       ball(u*.75,v*.75,z+1.7,1.55,1.47,1.3,greens[j%3],6,3);
+     }
+     if(stage===3){
+       if(kind==='girassol'){
+         for(let j=0;j<11;j++){
+           const u=3.76*Math.cos(j*tau/11),v=3.76*Math.sin(j*tau/11);
+           ball(u,v*.45,h+v*.9,1.55,1.46,1.56,j%2?0xffda19:0xffb800,6,3);
+         }
+         ball(0,.85,h+.7,2.99,2.48,2.79,0x68391c);
+       }else if(kind==='abobora'){
+         for(let j=0;j<8;j++)ball(2.88*Math.cos(j*pi/4),2.88*Math.sin(j*pi/4),4,2.88,2.9,4.1,j%2?0xfc7f09:0xff9211,7,4);
+         rod([0,0,6],[1,.2,10],.89,0x668537);
+       }else if(kind==='cenoura'){
+         for(const s of [-1,1]){
+           cone(2.06*s,2.15,.3,1.22,2.27,4,0xff7d0b,7);
+           for(let j=-1;j<=1;j++)rod([s*2,2,4],[s*2+j*2,2+j%2,9-j*j],1.19,greens[j+1],6,.46);
+         }
+       }else if(kind==='milho'){
+         for(const s of [-1,1])rod([0,0,5],[s*3,1,12],1.99,0xffcc12,7,.89);
+         for(const s of [-1,0,1])rod([0,0,14],[s*2,0,18-s*s],.55,0xffec80);
+       }else for(let j=-1;j<=1;j++){
+         const x=j*3.7,y=j?1.77:3.55,z=j===1?4:j===0?5.5:6.5;
+         if(kind==='tomate')ball(x,y,z,2.52,2.46,2.35,0xf33524,7,4);
+         else cone(x,y,z-2.45,.4,2.34,4.4,0xe61132,8);
+         cone(x,y,z+1.87,1.77,.33,1,0x69ba2f,6);
+       }
+     }
+     return m;
+   },3);
+ }
+
+ return {model,url,fit,plant};
 })();

@@ -32,8 +32,8 @@ const context={document,ImageData:Elem,devicePixelRatio:2.75,innerWidth:390,inne
 context.window=context;
 const read=n=>fs.readFileSync(n,'utf8');
 vm.createContext(context);
-for(const f of ['js/volume.js','js/vilapoly.js','js/bonecos.js','js/objetos.js','js/vale.js','js/fazenda.js','js/passeios.js','js/arquitetura.js','js/parque.js','js/ludoteca.js','js/brincar.js','js/arte.js','js/palacio.js','js/ceu.js','js/janelas.js','js/vila.js','js/paisagem.js','js/oficinas.js','js/rotina.js','index.html']){
-  const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={snapInto,album25,earn25,trilha25,presentes25,openAlbum25,finishGame,REGIONS,street,streetTarget,Passeios,Vale,farmTarget,FENCE,gates23,Parque,swimming,swimmable,petTarget,talkTarget,shore23,useTarget,speed,resize,closeModal,setZoom,openSky22,paintSky22,panes22,w2s,s2w,weather:()=>weather,cam:()=>[camX,camY,VW,VH,scene],brinquedos21,S,ITEMS,openDress,drawDressPreview,openBoutique,modelos19,vestir19,provar19,trajeAtual,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,ANIMALS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,musStep15,clearControls,tilePixels,goTo,goNear,cancelRoute,fishFromShore,pullFish,stopFishing,updateFish,fieldAct,findFront,treeCovers,recoverHeld,liftItem,dropCarry,numOpts,gameBack,setSide,changing:()=>changingRoom,fish:()=>FISH};routine=Rotina.mount({'):read(f);
+for(const f of ['js/volume.js','js/vilapoly.js','js/bonecos.js','js/objetos.js','js/vale.js','js/fazenda.js','js/passeios.js','js/arquitetura.js','js/parque.js','js/quintais.js','js/ludoteca.js','js/brincar.js','js/arte.js','js/palacio.js','js/ceu.js','js/janelas.js','js/vila.js','js/paisagem.js','js/oficinas.js','js/rotina.js','index.html']){
+  const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={Vista,Quintais,fw,fh,snapInto,album25,earn25,trilha25,presentes25,openAlbum25,finishGame,REGIONS,street,streetTarget,Passeios,Vale,farmTarget,FENCE,gates23,Parque,swimming,swimmable,petTarget,talkTarget,shore23,useTarget,speed,resize,closeModal,setZoom,openSky22,paintSky22,panes22,w2s,s2w,weather:()=>weather,cam:()=>[camX,camY,VW,VH,scene],brinquedos21,S,ITEMS,openDress,drawDressPreview,openBoutique,modelos19,vestir19,provar19,trajeAtual,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,ANIMALS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,musStep15,clearControls,tilePixels,goTo,goNear,cancelRoute,fishFromShore,pullFish,stopFishing,updateFish,fieldAct,findFront,treeCovers,recoverHeld,liftItem,dropCarry,numOpts,gameBack,setSide,changing:()=>changingRoom,fish:()=>FISH};routine=Rotina.mount({'):read(f);
   vm.runInContext(code,context,{filename:f});
 }
 const {test,__lorena:game}=context;
@@ -58,7 +58,7 @@ for(const b of BUILD){
  for(let i=0;i<45;i++)test.updatePlayer(.02);
  assert.equal(timers.filter(e=>e.ms===205).length,1,b.id);
  runTimer(205);runTimer(80);
- assert.equal(P.fy,b.id==='castelo'?8.5:6.5,b.id+' in');
+ assert.equal(P.fy,b.id==='castelo'?19.5:6.5,b.id+' in');
  render();test.keys.ArrowDown=true;
  for(let i=0;i<45;i++)test.updatePlayer(.02);
  runTimer(205);runTimer(80);assert.equal(Math.floor(P.fx),x,b.id+' out');
@@ -66,15 +66,61 @@ for(const b of BUILD){
 }
 });
 suite('Os oito ambientes têm caminhos a partir da entrada',()=>{
-move('castle',18,8);
+move('castle',18,19);
 for(const room of test.Palacio.rooms){
- const path=findPath(18,8,(x,y)=>x>=room.x&&x<room.x+12&&y>=room.y+3&&y<room.y+10);
+ const path=findPath(18,19,(x,y)=>x>=room.x&&x<room.x+12&&y>=room.y+3&&y<room.y+10);
  assert.ok(path,room.id);move('castle',room.x+5,room.y+7);render();
 }
 for(const x of [5,6,31,32,44,45])for(let y=9;y<=13;y++)assert.equal(blocked(x,y),false,x+','+y);
 });
+suite('Câmera da vila • o toque volta ao mesmo lugar e as 17 portas recebem o toque na folha',()=>{
+ for(const b of BUILD){
+   const [x,y]=b.door;move('world',x,y+1);
+   const foot=test.w2s((x+.5)*16,y*16);
+   const floor=test.s2w(foot.x,foot.y);
+   assert.ok(Math.abs(floor.x-(x+.5)*16)+Math.abs(floor.y-y*16)<1e-7,b.id);
+   const door=test.w2s((x+.5)*16,y*16,10);
+   const q=test.s2w(door.x,door.y);
+   const action=targetAt(q.x,q.y,Math.floor(q.x/16),Math.floor(q.y/16),false);
+   assert.deepEqual(action?.door,b.door,b.id);
+ }
+});
+suite('Ala dos fundos • os cinco vãos e as portas laterais atravessam nos dois sentidos',()=>{
+ const p=test.Palacio;
+ for(const id of ['biblioteca','brinquedos','quintal','piscina'])assert.ok(p.index[id].y<p.index.trono.y);
+ for(const x of [5,13,23,31,44])for(const y of [9,13]){
+   move('castle',x,y);test.cancelRoute();
+   const a=targetAt(x*16+8,184,x,11,false);
+   assert.equal(a.lbl,'PASSAR',x+','+y);a.run();
+   for(let i=0;i<85&&P.path.length;i++)test.updatePlayer(.04);
+   assert.equal(Math.floor(P.fy),22-y,x+','+y);
+ }
+ for(const [x,y]of [[12,6],[25,6],[12,17],[25,17],[38,17]])for(const s of [-1,1]){
+   move('castle',x+s,y);test.cancelRoute();
+   const a=targetAt(x*16+8,y*16+8,x,y,false);assert.equal(a.lbl,'PASSAR');a.run();
+   for(let i=0;i<85&&P.path.length;i++)test.updatePlayer(.04);
+   assert.equal(Math.floor(P.fx),x-s,x+','+y);
+ }
+});
+suite('Móveis antigos, caixas e quantidades sobrevivem à mudança da planta',()=>{
+ const state={castleItems:[{id:'cadeira',gx:5,gy:2},{id:'pufe',gx:17,gy:15}],boxes:[{scope:'casa',gx:1,gy:5}],inv:{}};
+ const migrate=()=>test.Palacio.relocate(state,test.ITEMS,test.occ,test.fw,test.fh);
+ migrate();assert.equal(state.boxes[0].gy,16);assert.equal(state.castleItems.length,2);
+ for(const it of state.castleItems)assert.equal(test.Palacio.reserved(it.gx,it.gy),false);
+ assert.equal(state.castleItems[1].gy,4);
+ const snapshot=JSON.stringify(state);migrate();assert.equal(JSON.stringify(state),snapshot);
+});
+suite('Quintais • as atividades têm minijogo, alvo e acesso desde a praça',()=>{
+ move('world',28,13);
+ for(const [x,y,id,game,label]of test.Quintais.activities){
+   assert.ok(test.GAMES[game],id);assert.equal(blocked(x,y),true,id);
+   assert.equal(targetAt(x*16+8,y*16+10,x,y,false)?.lbl,label,id);
+   assert.ok(findPath(28,13,(u,v)=>Math.abs(x-u)+Math.abs(y-v)===1),id);
+ }
+});
+
 suite('Giros preservam os móveis e orientam a personagem sentada',()=>{
-move('castle',18,8);
+move('castle',18,19);
 for(const it of S.castleItems.filter(it=>test.SEATS[it.id]||it.id==='cama')){
  const {gx,gy,rot}=it;
  for(let i=0;i<4;i++){
@@ -83,9 +129,9 @@ for(const it of S.castleItems.filter(it=>test.SEATS[it.id]||it.id==='cama')){
  }
  Object.assign(it,{gx,gy,rot});
 }
-assert.equal(test.canPlace('cadeira',18,9),false);
+assert.equal(test.canPlace('cadeira',18,20),false);
 assert.equal(test.canPlace('sofa',31,12),false);
-assert.equal(test.canPlace('cadeira',44,16),false);
+assert.equal(test.canPlace('cadeira',44,5),false);
 });
 suite('As 29 atividades iniciam, com no máximo duas rodadas ou três pares',()=>{
  assert.equal(Object.keys(test.GAMES).length,29);
@@ -140,7 +186,7 @@ suite('O guarda-roupa veste sete modelos e mantém os acessórios, as estrelas e
  S.looks.lorena=old;
 });
 suite('Mobília e tapetes extras têm acesso, atividades válidas e espaço livre nas passagens',()=>{
- move('castle',18,8);
+ move('castle',18,19);
  const p=test.Palacio;
  for(const [id,d] of Object.entries(p.details)){
   const it=S.castleItems.find(o=>o.id===id);
@@ -151,7 +197,7 @@ suite('Mobília e tapetes extras têm acesso, atividades válidas e espaço livr
    assert.equal(blocked(x,y),!d.rug,id);
   }
   if(!d.rug){
-    assert.ok(findPath(18,8,(x,y)=>Math.abs(x-it.gx)+Math.abs(y-it.gy)===1),id);
+    assert.ok(findPath(18,19,(x,y)=>Math.abs(x-it.gx)+Math.abs(y-it.gy)===1),id);
     const action=targetAt(it.gx*16+8,it.gy*16+8,it.gx,it.gy,true);
     assert.equal(action?.lbl,id==='penteadeira'?'ROUPAS':'JOGAR',id);
   }
@@ -179,7 +225,7 @@ suite('Cinco níveis de zoom distintos e previsíveis com tela em pé, deitada e
  }
 });
 suite('Andar na brinquedoteca na coluna da porta do trono não dispara a saída',()=>{
- move('castle',18,15);test.keys.ArrowDown=true;
+ move('castle',18,4);test.keys.ArrowDown=true;
  for(let i=0;i<10;i++)test.updatePlayer(.03);
  assert.equal(test.changing(),false);test.clearControls();
 });
@@ -199,8 +245,10 @@ suite('Analógico filtra o repouso e o desvio lateral e mantém a caminhada até
  move('world',28,13);const joy=ids['#joy'];joy.setPointerCapture=noop;
  const touch=(x,y,pointerId=1)=>({clientX:x,clientY:y,pointerId,preventDefault:noop});
  joy.onpointerdown(touch(181,392));test.updatePlayer(.04);assert.equal(P.fy,13.5);
- joy.onpointermove(touch(203,523));for(let i=0;i<7;i++)test.update(.04);assert.equal(P.fx,28.5);assert.ok(P.fy>14.05&&P.fy<=14.45);
- const prev=P.fy;joy.onpointerup(touch(200,523,2));test.update(.04);assert.ok(P.fy>prev+.12&&P.fy<=prev+.135);
+ joy.onpointermove(touch(203,523));for(let i=0;i<7;i++)test.update(.04);const dx=P.fx-28.5,dy=P.fy-13.5;
+ assert.ok(Math.abs(dx*Math.cos(test.Vista.angle)-dy*Math.sin(test.Vista.angle))<.001,'analógico vertical deve andar para baixo na tela');
+ assert.ok(Math.hypot(dx,dy)>.55&&Math.hypot(dx,dy)<=.95);
+ const prev=P.fy;joy.onpointerup(touch(200,523,2));test.update(.04);assert.ok(P.fy>prev+.105&&P.fy<=prev+.12);
  joy.onlostpointercapture(touch(200,523));const y=P.fy;test.updatePlayer(.04);assert.equal(P.fy,y);
 });
 suite('Uma árvore que encobre Lorena deixa a personagem visível',()=>{
@@ -235,7 +283,7 @@ suite('A horta mostra a ação da planta aos pés e confirma a colheita na mochi
  assert.match(ids['#toast'].textContent,/MOCHILA/);
 });
 suite('Cancelar o arraste preserva a posição e o inventário recupera o item uma vez',()=>{
- move('castle',18,8);const it=S.castleItems.find(i=>i.id==='penteadeira');
+ move('castle',18,19);const it=S.castleItems.find(i=>i.id==='penteadeira');
  const before={...it};test.liftItem({arr:S.castleItems,it});it.gx=42;test.clearControls();
  assert.deepEqual({...it},before);
  const snapshot={inv:{penteadeira:1},held20:'penteadeira'};
@@ -332,7 +380,7 @@ suite('As 44 janelas dos 16 prédios e seis cômodos apontam para vizinhos e res
    assert.equal(panes.length,castle?12:2);
    for(const pane of panes){
      const r=test.Palacio.index[pane.id];
-     if(pane.id==='brinquedos')assert.ok(pane.x+21<21*16);
+     if(pane.id==='trono')assert.ok(pane.x-21>=15*16&&pane.x+21<23*16);
      if(castle)move('castle',r.x+5,r.y+6);
      assert.ok(pane.house!==b.id&&BUILD.some(q=>q.id===pane.house));
      const at=test.w2s(pane.x,pane.y);
@@ -353,7 +401,7 @@ suite('Chuva dentro da loja acompanha a saída, rega uma vez e respeita o relóg
    assert.ok(S.field['4,5'].w);assert.equal(S.field['5,5'].t,now-1000);
    assert.ok(!S.field['6,5'].w);
    S.field['4,5'].t-=11000;
-   move('castle',18,7);test.update(.03);test.update(.03);
+   move('castle',18,18);test.update(.03);test.update(.03);
    assert.equal(S.field['4,5'].st,2);assert.equal(S.field['4,5'].w,false);
    move('world',28,13);test.update(.01);
    assert.equal(test.weather().event,'chuva');
@@ -365,7 +413,7 @@ suite('Chuva dentro da loja acompanha a saída, rega uma vez e respeita o relóg
  }finally{S.field=previous;test.sky.preview('auto')}
 });
 suite('O álbum oferece três figuras, dá uma dica e só registra a resposta certa uma vez',()=>{
- move('castle',18,7);S.room='trono';S.skyStamps=[];
+ move('castle',18,18);S.room='trono';S.skyStamps=[];
  const panel=ids['#answers22'];
  const old=panel.querySelectorAll;
  let buttons=[];
@@ -438,8 +486,8 @@ suite('Nadar no lago, mudar o destino, voltar à margem e pescar sem molhar os p
  assert.equal(blocked(38,10,true),true);
 });
 suite('O toque e as setas permitem entrar e sair da água sem abrir outro jogo',()=>{
- test.clearControls();move('castle',44,13);
- const t=targetAt(44.5*16,16.5*16,44,16,false);
+ test.clearControls();move('castle',44,2);
+ const t=targetAt(44.5*16,5.5*16,44,5,false);
  assert.equal(t.lbl,'NADAR');t.run();arrive23();
  assert.equal(test.swimming(),true);test.shore23();arrive23();assert.equal(test.swimming(),false);
  move('world',29,33);test.keys.ArrowRight=true;
@@ -594,10 +642,10 @@ suite('Ao perder quadros no trajeto, a caminhada mantém as colisões e a chegad
 });
 
 suite('Atalho do trono, saída e laterais dos móveis usam destinos diferentes',()=>{
- test.clearControls();move('castle',21,8);
- const short=findPath(21,8,(x,y)=>x===21&&y===13);
+ test.clearControls();move('castle',23,14);
+ const short=findPath(23,14,(x,y)=>x===23&&y===9);
  assert.equal(short.length,5);
- for(const x of [21,22])for(let y=9;y<=13;y++){
+ for(const x of [13,14,23,24])for(let y=9;y<=13;y++){
    assert.ok(test.Palacio.reserved(x,y));assert.equal(blocked(x,y),false);
  }
  assert.equal(test.canPlace('cadeira',21,10),false);
@@ -609,7 +657,7 @@ suite('Atalho do trono, saída e laterais dos móveis usam destinos diferentes',
  let reached=0;
  test.useTarget({...t,run:()=>reached++},x-1,y);
  assert.equal(P.path.length,0);assert.equal(reached,1);
- assert.equal(targetAt(19*16,9.5*16,19,9,false).lbl,'SAIR');
+ assert.equal(targetAt(19*16,20.5*16,19,20,false).lbl,'SAIR');
 });
 suite('Os 29 jogos contam uma vez e preservam os presentes entre dias e partidas',()=>{
  const old={done:{outraCoisa:'ontem'},inv:{ursinho:1}};
@@ -650,10 +698,10 @@ suite('Percurso contínuo pelas portas, áreas do mapa e Vale com os moradores a
  for(const b of BUILD){
    transition(...b.door,'ENTRAR');
    if(b.id==='castelo'){
-     for(const [x,y]of [[21,12],[19,17],[6,17],[6,8],[31,7],[44,8],[44,16],[32,16],[18,8]]){
+     for(const [x,y]of [[23,12],[19,6],[6,6],[6,19],[31,18],[44,19],[44,5],[32,5],[18,19]]){
        assert.ok(test.goTo(x,y));walk();
      }
-     transition(18,9,'SAIR');
+     transition(18,20,'SAIR');
    }else{
      assert.ok(test.goTo(4,4));walk();transition(4,7,'SAIR');
    }
@@ -669,4 +717,20 @@ suite('As formas mantêm o centro e o tamanho do encaixe quando a tela gira',()=
  assert.equal(shape.style.left,target.style.left);
  assert.equal(shape.style.top,target.style.top);
  assert.equal(shape.style.transform,'translate(-50%,-50%) scale(1)');
+});
+
+suite('Alamedas • as três pontes atravessam o rio e a horta mantém uma faixa de passagem',()=>{
+ test.clearControls();move('world',28,13);
+ for(const y of [4,16,24]){
+   for(const x of [37,38])for(const row of [y,y+1]){
+     assert.equal(game.G[row][x],'b');assert.equal(blocked(x,row),false);
+   }
+   const cross=findPath(36,y,(i,j)=>i===39&&j===y);
+   assert.equal(cross.length,3);
+ }
+ for(const [a,b,x,y]of [[12,17,10,33],[18,25,44,25],[45,30,58,30],[68,39,67,59]]){
+   const p=findPath(a,b,(u,v)=>u===x&&v===y);
+   assert.ok(p?.length);
+   assert.ok(p.every(([u,v])=>!['f','w'].includes(game.G[v][u])));
+ }
 });

@@ -3,9 +3,9 @@ const VilaPoly=(()=>{
  const {mesh,get,put,shade,shadow,pi,tau}=Volume;
  const ivory=0xffeed1,gold=0xffb840,wood=0x9b5140,dark=0x57354b,glass=0x65c3d7,berry=0xab3158;
  const styles={
-  castelo:[0xd84178,0xffcbac,0x99315d],boutique:[0xe05a93,0xffe1d7,0x864578],
-  moveis:[0x37869c,0xffd18f,0x924c34],doceria:[0xcb566f,0xffddb0,0xbe3955],
-  floricultura:[0x659b73,0xffedce,0xe47c96],escola:[0x3b779c,0xffce74,0xae4538],
+  castelo:[0xdd3164,0xffcbac,0x99315d],boutique:[0xe04778,0xffe1d7,0x864578],
+  moveis:[0x2375a7,0xffd18f,0x924c34],doceria:[0xd44345,0xffddb0,0xbe3955],
+  floricultura:[0x189c84,0xffedce,0xe47c96],escola:[0x3b779c,0xffce74,0xae4538],
   casinha:[0x9366bf,0xffdfa2,0x357d8e],galinheiro:[0xb74641,0xf2b067,0x814141],
   pomar:[0xe55a4b,0xffda9e,0x779541],bombons:[0x8a4b43,0xffcfb9,0xcd507d],
   estufa:[0x459e8d,0xc4eed9,0x377d72],sucos:[0xf88339,0xffe98b,0x33988b],
@@ -113,7 +113,16 @@ const VilaPoly=(()=>{
  // Torres facetadas, telhas sobrepostas e cornijas em relevo.
  function spire(m,x,y,r,h,k,lit,flag,clock=false){
    const post=(z,w,d,col)=>m.post(x,y,z,w,d,col,16);
-   post(0,r,h,0xffdbbc);
+   post(0,r,h,0xffdeb7);
+   for(const a of [-1,1])m.group(x,y,0,a*pi*.5,()=>{
+     for(const f of [14,24,...(h>56?[48]:[])])pane(m,0,r-.35,f,r*.37,8,lit);
+   });
+   for(let i=0;i<12;i++){
+     const a=tau*i/12;
+     m.group(x+r*Math.sin(a),y+r*Math.cos(a),h-4,-a,()=>{
+       m.box(0,0,0,2.7,2.7,3.65,ivory,.42);
+     });
+   }
    post(.2,r+.9,5,0xd58877);post(4.8,r+1,1.52,ivory);
    for(const z of [9,h-6,h-3])post(z,r+.79,1.24,z===h-6?gold:ivory);
    if(!clock)for(const a of [-1,0,1])m.group(x,y,0,a*pi*.263,()=>{
@@ -138,7 +147,7 @@ const VilaPoly=(()=>{
    }
  }
  function palace(m,night){
-   const pink=0xc33860,slate=0x744c86;
+   const pink=0xd52052,slate=0x504691;
    // Bloco recuado, duas alas e um vestíbulo à frente.
    m.box(0,-39,0,132,49,53,0xffc2ab,2.4);
    roof(m,138,51,53,19,slate,-39);
@@ -184,6 +193,63 @@ const VilaPoly=(()=>{
      pane(m,0,5.5,1.6,w*.44,7.4,night,false);
    });
  }
+ // Oitão, testeira e telhado em duas águas. No celeiro, a quebra na
+ // inclinação dá espaço para o mezanino de feno e para o alçapão alto.
+ function gable(m,w,d,h,paint,top,barn){
+   const r=w*.5,peak=h+(barn?28:22);
+   for(const s of [-1,1]){
+     const path=[[0,peak],...(barn?[[s*r*.7,h+18]]:[]),[s*(r+3),h]];
+     for(let i=1;i<path.length;i++){
+       const [x,z]=path[i-1],[u,v]=path[i];
+       m.face([[x,0,z],[u,0,v],[u,0,h],[x,0,h]],paint);
+       m.face([[x,-d-3,z],[x,4,z],[u,4,v],[u,-d-3,v]],i===1?top:shade(top,-.135));
+       for(const j of [4,-d-3])m.rod([x,j,z],[u,j,v],1.26,ivory,7);
+       for(let y=1;y>-d;y-=8)m.rod([x,y,z],[u,y,v],.36,shade(top,.12),6);
+     }
+     m.box(s*(r+2),-d/2,h-1.5,2.33,d+7,2.3,ivory,.32);
+   }
+   m.rod([0,4,peak],[0,-d-3,peak],1.42,shade(top,.25),7);
+   m.box(0,1,h-1.6,w+3,2,2,ivory);
+ }
+ function granary(m,night){
+   const red=0xd63b30,navy=0x156cce,steel=0x567694;
+   m.box(0,-26,0,62,52,35,red,.7);
+   for(let i=-30;i<=30;i+=3)m.box(i,.14,1,.52,.58,34,0xb22326);
+   for(const s of [-1,1]){
+     m.box(s*30.6,-26,0,2,53,3,ivory);
+     m.box(s*30,.4,0,2.6,2,35,ivory);
+     m.box(s*12,.8,1,2,2,27,ivory);
+     pane(m,s*21,.8,11,9,12,night);
+     m.group(31*s,-26,0,-s*pi*.5,()=>{
+       for(let j=-24;j<=24;j+=4)m.box(j,0,2,.58,.74,33,0xaf2626);
+       for(const j of [-16,0,16])pane(m,j,1,13,9,10,night);
+     });
+   }
+   m.box(0,1.2,26,28,2,2,ivory);m.box(0,1,0,21.8,1.85,26,0x522939);
+   m.box(0,1,39,14,1,13,ivory);m.box(0,1.6,40,12,1,11,0x932b28);
+   for(const a of [-1,1])m.rod([-a*6,2.5,40],[a*6,2.5,51],.8,ivory);
+   gable(m,62,52,35,red,navy,true);
+   m.box(0,-33,59,12,12,12,ivory,.5);
+   for(let i=0;i<3;i++){
+     m.box(0,-27,64+i*2,9,1,1,steel);m.box(6,-33,64+i*2,1,9,1,steel);
+   }
+   m.cone(0,-33,71,11,1,7,navy,4,1,pi/4);
+   m.post(0,-33,77,.61,8,steel);m.rod([-5,-33,83],[5,-33,83],.62,steel);m.ball(4,-33,83,2,1,1.6,gold);
+   // Silo canelado e escada de acesso.
+   const x=46,y=-39;
+   m.post(x,y,0,13,49,0xb82e26,16);
+   for(const z of [0,12,24,36,48])m.post(x,y,z,13.64,1.65,ivory,16);
+   m.cone(x,y,49,14.34,11,7,steel,16);
+   m.cone(x,y,56,11,5,4,0x96b4ce,16);m.post(x,y,60,5,.98,steel);
+   for(const a of [-2,2])m.post(x+a,y+13.65,1,.47,50,steel,6);
+   for(let h=3;h<50;h+=4)m.box(x,y+14,h,4.7,1,.57,ivory);
+   for(let i=0;i<3;i++){
+     const u=(i===2?25:20+10*i);
+     m.box(u,5,i===2?6:0,10,8,6,0xecad24,1.04);
+     for(const a of [-2,2])m.box(u+a,5,i===2?6:0,.72,8.5,6.26,0xa96523);
+   }
+ }
+
  function cottage(m,id,night,tint){
    const [tile,paint,trim]=styles[id],wall=tint||paint;
    const barn=id==='galinheiro',mush=id==='cogumelo',tree=id==='arvore',small=barn||id==='casinha';
@@ -210,6 +276,23 @@ const VilaPoly=(()=>{
      m.cone(0,-23,46,34,25,11,0xd73451,16,.94);
      m.cone(0,-23,57,25,10,7,0xf85567,16,.94);
      for(let i=0;i<9;i++){const a=i*tau/9;ball(25*Math.cos(a),-23+23*Math.sin(a),56,4.5,4.4,2.4,ivory)}
+    }else if(['pomar','casinha','moveis','doceria','floricultura','bombons'].includes(id)){
+     gable(m,w,d,h,wall,tile,false);
+     for(const s of [-1,1]){
+       pane(m,s*12,1,h+2,5.7,8.5,night);
+       if(id==='moveis'||id==='casinha'){
+         m.box(s*(w*.5-2),7,0,2.2,2.2,28,ivory);
+         m.rod([s*(w*.5-2),7,20],[s*(w*.5-8),7,26],.89,ivory);
+       }
+     }
+     if(id==='moveis'||id==='casinha'){
+       m.box(0,4.7,26,w,10,2.4,tile,.65);
+       m.box(0,9.62,25.6,w,1.2,1.24,ivory);
+     }
+     if(id!=='floricultura'){
+       m.box(11,-d+9,h+6,6,7,19,0xac4d34,.52);
+       m.box(11,-d+9,h+24,8,9,2.6,ivory,.39);
+     }
    }else if(glasshouse){
      for(const s of [-1,1])for(let i=0;i<6;i++){
        const a=-33+11*i;
@@ -271,10 +354,20 @@ const VilaPoly=(()=>{
  }
 
  function parts(id,step){
-   const palace=id==='castelo',m=mesh(),col=styles[id][2];
+   const palace=id==='castelo',m=mesh(Vista.angle),col=styles[id][2];
    const w=palace?24:15,h=palace?32:23,y=palace?5.35:2.35;
    const k=step/10,angle=(k*k*(3-2*k))*1.4;
    for(const a of [-1,1]){
+     if(id==='galinheiro'){
+       m.group(a*11,2.6,0,-a*angle,()=>{
+         const x=-a*5.5;
+         m.box(x,0,0,11,1,26,0xdf4634);
+         for(const u of [x-5,x+5])m.box(u,1,0,1.22,1,26,ivory);
+         for(const z of [0,24.7])m.box(x,1,z,11,1,1.3,ivory);
+         for(const s of [-1,1])m.rod([x-5*s,1,1],[x+5*s,1,25],.81,ivory);
+       });
+       continue;
+     }
      const W=w/2;
      m.group(a*W,y,0,-a*angle,()=>{
        const x=-a*W/2;
@@ -307,19 +400,21 @@ const VilaPoly=(()=>{
  // Metade da largura e profundidade projetada da base em casas do mapa.
  function lot(id){
    if(id==='castelo')return [5,3];
-   if(id==='casinha'||id==='galinheiro')return [1,2];
+   if(id==='galinheiro')return [2,3];
+   if(id==='casinha')return [1,2];
    return [2,2];
  }
  function hit(b,wx,wy,P){
-   const [x,y]=b.door,dx=Math.abs(wx-x*16-8),dy=y*16-wy;
-   if(dy<0||dx>(b.id==='castelo'?84:lot(b.id)[0]===1?27:35))return false;
-   // Do lado de trás, o telhado transparente não rouba os toques no chão.
-   return P.fy>=y-.15&&dy<(b.id==='castelo'?81:lot(b.id)[0]===1?42:54);
+   const [x,y]=b.door,delta=Vista.point(wx-x*16-8,wy-y*16);
+   const w=b.id==='castelo'?78:lot(b.id)[0]===1?24:31;
+   const height=-delta.y+delta.x*Math.tan(Vista.angle)*.6;
+   return P.fy>=y-.15&&delta.x>-w&&delta.x<w+10&&height>=0&&height<(w>40?82:w<30?43:55);
  }
  function frame(id,night=false,tint){
    return get('casa'+id+night+tint,()=>{
-     const m=mesh();
-     if(id==='castelo')palace(m,night);else cottage(m,id,night,tint);
+     const m=mesh(Vista.angle);
+     m.sun=true;
+     if(id==='castelo')palace(m,night);else if(id==='galinheiro')granary(m,night);else cottage(m,id,night,tint);
      return m;
    },id==='castelo'?4:4.5);
  }
@@ -332,9 +427,10 @@ const VilaPoly=(()=>{
    const step=Math.round(b.swing*10);
    const im=frame(b.id,night,b.id==='casinha'?tint:null);
    c.save();
-   if(p.fy<y&&p.fy>y-im.h/16-1&&Math.abs(p.fx-x-.5)<im.w/32+.15)c.globalAlpha=.36;
-   shadow(c,cx+4,base-6,im.w*.5,10,.25);
-   shadow(c,cx,base-1.4,im.w*.46,4.4,.25);
+   const delta=Vista.point((p.fx-x-.5)*16,(p.fy-y)*16);
+   if(p.fy<y&&delta.y>-im.h&&delta.x>=-im.ox-4&&delta.x<im.w-im.ox+4)c.globalAlpha=.31;
+
+   shadow(c,cx,base-2,im.w*.36,3.2,.16);
    put(c,im,cx,base);
    put(c,get('eixo'+b.id+step,()=>parts(b.id,step),4),cx,base);
    const s=castle?12:7.5;
