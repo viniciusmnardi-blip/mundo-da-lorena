@@ -29,7 +29,18 @@ const Objetos=(()=>{
     const placa=(z,w=17,d=9,c=mel)=>box(0,0,z,w,d,1.6,cedro,.46,c);
     const pes=(w,d,h)=>{for(let k of lados)for(let j of lados)post(k*w,j*d,0,1,h,cedro,7)};
     const cabo=(x,z,c)=>{for(let j=0;j<10;j++){const p=j*pi/10,q=p+pi/10;rod([x+3*Math.sin(p),0,z+3*Math.cos(p)],[x+3*Math.sin(q),0,z+3*Math.cos(q)],.83,c)}};
-    if(id==='almofada'){
+    if(id.startsWith('rosquinha')){
+      const icing=({rosquinhaCacau:0x91472e,rosquinhaLimao:0xa1d657,rosquinhaMorango:0xfa5d79})[id]||0xff8eab;
+      roda(16,5.3,(x,y,i)=>{
+        ball(x,y,2.65,3.12,3.12,2.72,mel,8,5);ball(x,y,4.38,3.06,3.06,1.85,icing,8,5);
+        if(i%2)rod([x-.65,y,6.2],[x+.7,y+.65,6.2],.33,i%3?creme:ouro);
+      });
+    }else if(id==='shampoo'||id==='creme'){
+      const tall=id==='shampoo',h=tall?13:7;
+      box(0,0,0,tall?9:13,8,h,tall?azul:ros,1.74);
+      box(0,0,h,tall?4:13,7.5,2.82,tall?ouro:creme,.45);
+      flor(0,4.28,h*.49,creme,5,tall?1.68:1.27);
+    }else if(id==='almofada'){
       box(0,0,0,17,16,6,roxo,2.92);box(0,0,5,14,14,2,0xcf9ae4,1);flor(0,0,7,creme,5,2);
     }else if(id==='sabonete'){
       box(0,0,1,14,9,5,ros,2.3,0xff93bb);for(let j=0;j<3;j++)ball(j*3.4-4,1,7+j%2,1.5,1.5,1.6,creme);

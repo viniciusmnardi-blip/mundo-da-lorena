@@ -523,30 +523,30 @@ canvas#game,#tcan,.ditem canvas,.bcard canvas,.scard canvas,.opt canvas,.chars c
 </dialog>
 <dialog id="parents" aria-label="Área dos responsáveis"></dialog>
 <script src="js/rotina.js?v=16.2"></script>
-<script src="js/progresso.js?v=29.0"></script>
-<script src="js/volume.js?v=29.0"></script>
-<script src="js/vilapoly.js?v=29.0"></script>
-<script src="js/bonecos.js?v=29.0"></script>
-<script src="js/objetos.js?v=29.0"></script>
-<script src="js/vale.js?v=29.0"></script>
-<script src="js/fazenda.js?v=29.0"></script>
-<script src="js/oficinas29.js?v=29.0"></script>
-<script src="js/familia.js?v=29.0"></script>
-<script src="js/passeios.js?v=29.0"></script>
-<script src="js/arquitetura.js?v=29.0"></script>
-<script src="js/parque.js?v=29.0"></script>
-<script src="js/quintais.js?v=29.0"></script>
-<script src="js/ludoteca.js?v=29.0"></script>
-<script src="js/oficinas.js?v=29.0"></script>
-<script src="js/paisagem.js?v=29.0"></script>
-<script src="js/palacio.js?v=29.0"></script>
-<script src="js/ceu.js?v=29.0"></script>
-<script src="js/arte.js?v=29.0"></script>
-<script src="js/vila.js?v=29.0"></script>
-<script src="js/brincar.js?v=29.0"></script>
-<script src="js/janelas.js?v=29.0"></script>
-<script src="js/interiores.js?v=29.0"></script>
-<link rel="stylesheet" href="js/jogo.css?v=29.0">
+<script src="js/progresso.js?v=29.1"></script>
+<script src="js/volume.js?v=29.1"></script>
+<script src="js/vilapoly.js?v=29.1"></script>
+<script src="js/bonecos.js?v=29.1"></script>
+<script src="js/objetos.js?v=29.1"></script>
+<script src="js/vale.js?v=29.1"></script>
+<script src="js/fazenda.js?v=29.1"></script>
+<script src="js/oficinas29.js?v=29.1"></script>
+<script src="js/familia.js?v=29.1"></script>
+<script src="js/passeios.js?v=29.1"></script>
+<script src="js/arquitetura.js?v=29.1"></script>
+<script src="js/parque.js?v=29.1"></script>
+<script src="js/quintais.js?v=29.1"></script>
+<script src="js/ludoteca.js?v=29.1"></script>
+<script src="js/oficinas.js?v=29.1"></script>
+<script src="js/paisagem.js?v=29.1"></script>
+<script src="js/palacio.js?v=29.1"></script>
+<script src="js/ceu.js?v=29.1"></script>
+<script src="js/arte.js?v=29.1"></script>
+<script src="js/vila.js?v=29.1"></script>
+<script src="js/brincar.js?v=29.1"></script>
+<script src="js/janelas.js?v=29.1"></script>
+<script src="js/interiores.js?v=29.1"></script>
+<link rel="stylesheet" href="js/jogo.css?v=29.1">
 <script>
 (()=>{
 'use strict';
@@ -1211,7 +1211,8 @@ for(const k in cuidados29)GOODS['h:'+k]=[...cuidados29[k].slice(0,2),0];
 const SEEDP={morango:1,cenoura:1,tomate:1,milho:1,girassol:2,abobora:2};
 const icoCache={};
 function icoKey(k){if(k==='ovo')return 'icones/ovo';const i=k.indexOf(':');const p=k.slice(0,i),n=k.slice(i+1);return p==='s'?'icones/semente_'+n:'icones/'+n;}
-function icon(k,emo,cls){const n=k==='ovo'?'ovo':k.slice(k.indexOf(':')+1);if(Vale.goods[k])return `<img class="hdi ${cls||''}" src="${Vale.url(n==='suco'?'copo':n)}" alt="">`;if(!k.startsWith('s:')&&hd(n))return `<img class="hdi ${cls||''}" src="${ACT(n)}" alt="">`;return `<span class="emi ${cls||''}">${emo}</span>`;}
+function icon(k,emo,cls){const n=k==='ovo'?'ovo':k.slice(k.indexOf(':')+1);if(n.startsWith('rosquinha')||k.startsWith('h:'))return '<img class="hdi" alt="" src="'+Objetos.url(n)+'">';
+ if(Vale.goods[k])return `<img class="hdi ${cls||''}" src="${Vale.url(n==='suco'?'copo':n)}" alt="">`;if(!k.startsWith('s:')&&hd(n))return `<img class="hdi ${cls||''}" src="${ACT(n)}" alt="">`;return `<span class="emi ${cls||''}">${emo}</span>`;}
 function bagAdd(k,n=1){
   S.bag[k]=(S.bag[k]||0)+n;save();
   if(GOODS[k])toast(GOODS[k][0]+' +'+n+' '+GOODS[k][1]+' NA MOCHILA');
@@ -1894,9 +1895,7 @@ function outside28(c,t,castle,player,l,top,w,h){
       if(next)neighbors.push({...next,side:sign});
     }
   }
-  Interiores.garden(c,castle?'castelo':shopId,x,y,VW,VH,Z*DPR,neighbors,darkness()>.4,snow29());
-  if(weather.mix)Interiores.plane(c,()=>Ceu.ground(c,l,top,w,h,t,weather,
-    (x,y)=>(x<0||y<0||x>width||y>depth)&&neighbors.every(n=>Math.abs(x-(n.side>0?width+93:-93))>59||y>depth+4||y<depth-108)));
+  Interiores.garden(c,castle?'castelo':shopId,x,y,VW,VH,Z*DPR,neighbors,darkness()>.4,weather);
   // A vida do lado de fora continua. Os pedestres seguem as duas faixas do passeio.
   if(top+h>=depth+4){
     for(const [i,sign] of [1,-1].entries()){
@@ -2863,7 +2862,11 @@ function pocket29(){
      add(1,k,g,count,hint,label,place);
    }
  }
- for(const k in S.inv)if(ITEMS[k])add(3,k,['',ITEMS[k].n],S.inv[k],'Escolha o enfeite e arraste para um espaço livre.','DECORAR');
+ for(const k in S.inv)if(ITEMS[k]){
+   const yard=ITEMS[k].s==='jardim',here=scene===(yard?'world':'castle');
+   const hint=here?'Arraste o enfeite para um espaço livre.':yard?'Vá ao jardim para colocar o enfeite.':'Entre no castelo para colocar o móvel.';
+   add(3,k,['',ITEMS[k].n],S.inv[k],hint,here?'DECORAR':yard?'JARDIM':'CASTELO',here?null:'castelo');
+ }
  if(S.boxes.length)add(3,'@',['🎁','CAIXAS'],S.boxes.length,'Abra as caixas no castelo ou no jardim.','CASTELO','castelo');
  return tabs;
 }
@@ -2915,7 +2918,10 @@ function openBag(){
      if(!bagTake(k))return;
      FX[cuidados29[id][3]]=TT+30;SFX.magic();setAct(4,1);toast(hint);say(hint);
    });
-   if(t===3&&!place)button('decor29',label,()=>{closeModal();setDecor(true)});
+   if(t===3&&!place)button('decor29',label,()=>{
+     closeModal();setDecor(true);selItem=k;renderDecorList();
+     $('#decorList .sel')?.scrollIntoView?.({block:'nearest',inline:'center'});
+   });
    if(place)button('travel29','➜ '+(t===0?'HORTA':label),()=>{
      if(t===0)pickSeed();else if(t===1){S.inHand=k;save()}
      pocketTravel29(place);
@@ -2925,6 +2931,7 @@ function openBag(){
    for(const [j,b] of Array.from(bar.children).entries())b.setAttribute('aria-pressed',String(j===t));
    grid.innerHTML='';grid.scrollTop=0;
    const list=tabs[t].list;
+   grid.dataset.compact=String(list.length<6);
    list.forEach(({j,k,pic,name,count},i)=>{
      const b=document.createElement('button');b.className='bcard';b.dataset.k=k;
      if(j===3&&k!=='@')b.appendChild(itemCanvas(k));
@@ -3107,8 +3114,8 @@ function openShopUI(id){if(id==='boutique')return openBoutique();const s=SHOPS[i
   const card=(inner,price,owned,buy)=>{const b=document.createElement('button');b.className='scard'+(S.stars<price?' no':'');b.innerHTML=inner+`<span class="sp">⭐ ${price}</span>${owned?`<span class="so">x${owned}</span>`:''}`;b.onclick=()=>{if(S.stars>=price){S.stars-=price;save();updateHUD();SFX.coin();buy();openShopUI(id);}else{SFX.no();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');say('Precisa de mais estrelas! Venda coisas na caixa de venda e jogue os joguinhos.');}};g.appendChild(b);return b;};
   if(tab==='casa'||tab==='jardim'){for(const k in ITEMS){const it=ITEMS[k];if(it.s!==tab)continue;const own=(S.inv[k]||0)+S.boxes.filter(b=>b.id===k).length;const b=card('',it.p,own,()=>{S.boxes.push({id:k,scope:tab});save();burst(30);SFX.magic();say(`Comprou ${it.n.toLowerCase()}! Vai chegar numa caixa de presente ${tab==='casa'?'no castelo':'na frente do castelo'}.`);});b.prepend(itemCanvasFit(k,70));b.insertBefore(Object.assign(document.createElement('span'),{className:'sn',textContent:it.n}),b.querySelector('.sp'));}}
   else if(tab==='sementes'){for(const k in CROPS){const p=SEEDP[k];card(`<span class="semoji">${icon('s:'+k,CROPS[k][0])}</span><span class="sn">${CROPS[k][1]}</span><span class="sub">3 SEMENTES</span>`,p,S.bag['s:'+k]||0,()=>{bagAdd('s:'+k,3);S.seed=k;save();say(`Comprou sementes de ${CROPS[k][1].toLowerCase()}! Plante na terra da fazenda.`);});}}
-  else if(id==='gelato'){for(const [k,[icon,n,price]] of Object.entries(cuidados29))
-    card('<span class="semoji">'+icon+'</span><span class="sn">'+n+'</span>',price,S.bag['h:'+k],()=>bagAdd('h:'+k))}
+  else if(id==='gelato'){for(const [k,[,n,price]] of Object.entries(cuidados29))
+    card('<span class="semoji"><img class="hdi" src="'+Objetos.url(k)+'" alt=""></span><span class="sn">'+n+'</span>',price,S.bag['h:'+k],()=>bagAdd('h:'+k))}
   else{for(const k in SWEETS){if(k.startsWith('rosquinha')!==(id==='bombons'))continue;const sw=SWEETS[k];card(`<span class="semoji">${icon('d:'+k,sw[0])}</span><span class="sn">${sw[1]}</span><span class="sub">${sw[4].toUpperCase()}</span>`,sw[2],S.bag['d:'+k]||0,()=>{bagAdd('d:'+k);say(`Comprou ${sw[1].toLowerCase()}! Coma pela mochila para ganhar o poder.`);});}}}
 function openBoutique(announce=true,scroll=0){const id='boutique',left=announce?0:$('#modal .tabs.wrap')?.scrollLeft||0;const BT=boutiqueTabs();const tab=BT.some(t=>t[0]===shopTab[id])?shopTab[id]:BT[0][0];shopTab[id]=tab;const L=look(),K=isKid(S.char);
   showModal(shopHead(id)+`<div class="tabs wrap">${BT.map(t=>`<button data-t="${t[0]}" class="${t[0]===tab?'on':''}">${t[1]}</button>`).join('')}</div><div class="grid" id="sgrid"></div><div class="snote">${tab==='dressColor'&&S.char==='lorena'?'CORES DO VESTIDO DE LACINHOS':'TOQUE PARA VESTIR'}</div>`,'shop');

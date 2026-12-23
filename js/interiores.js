@@ -34,9 +34,10 @@ const Interiores=(()=>{
  // Só o jardim imóvel vai para o cache. A margem permite andar sem redesenhar a cada passo.
  const terrain=document.createElement('canvas');
  let crop;
- function garden(c,id,left,top,width,height,scale,neighbours,night,snow=false){
+ function garden(c,id,left,top,width,height,scale,neighbours,night,weather={event:'sol',mix:0}){
+   const climate=weather.mix>.24?weather.event:'sol',snow=climate==='neve';
    const k=Math.min(scale,3,1450/(Math.max(width,height)+112)),pad=56;
-   if(crop&&crop.id===id&&crop.snow===snow&&crop.night===night&&crop.k===k&&crop.w===width&&crop.h===height&&
+   if(crop&&crop.id===id&&crop.climate===climate&&crop.night===night&&crop.k===k&&crop.w===width&&crop.h===height&&
       Math.abs(left-crop.x)<pad-2&&Math.abs(top-crop.y)<pad-2){
      c.drawImage(terrain,crop.x-pad,crop.y-pad,terrain.width/k,terrain.height/k);return;
    }
@@ -98,6 +99,9 @@ const Interiores=(()=>{
        rect(a,H+5,b-a,25,8,'#639e4c');rect(a+1,H+6,b-a-2,22,7,'#83bc52');
        border(a+1,H+6,b-a-2,22,7,'#e2eea2',1.3);
      }
+     // Poças e folhas são parte do chão. Desenhá-las depois das árvores cobriria as copas.
+     if(climate!=='sol')Ceu.ground(g,l,t,dw,dh,0,{event:climate,mix:1},
+       (u,v)=>u<-11||u>W+11||v<0||v>H+8);
      const shade=g.createLinearGradient(0,H,0,H+8);
      shade.addColorStop(0,'#70393654');shade.addColorStop(1,'#48284100');
      rect(0,H,X-17,8,0,shade);rect(X+17,H,W-X-17,8,0,shade);
@@ -147,7 +151,7 @@ const Interiores=(()=>{
      Volume.put(g,im,x,y,s);
      if(door)Volume.put(g,door,x,y,s);
    }
-   crop={id,night,snow,k,x:left,y:top,w:width,h:height};
+   crop={id,night,climate,k,x:left,y:top,w:width,h:height};
    c.drawImage(terrain,x0,y0,terrain.width/k,terrain.height/k);
  }
  function floor(c,rooms,castle,getRoom,flat,t,visible,panes,night){

@@ -86,7 +86,7 @@ const Ceu=(()=>{
     }
     c.restore();
   }
-    // Sementes fixas por trecho. A poça permanece na mesma rua quando a câmera anda.
+  // Sementes fixas por trecho. A poça permanece na mesma rua quando a câmera anda.
   function ground(c,x,y,w,h,t,state,valid=()=>true){
     if(!state||state.mix<.02||state.event==='sol')return;
     const {event,mix}=state,rain=event==='chuva',snow=event==='neve',petal=event==='petalas';
@@ -96,21 +96,24 @@ const Ceu=(()=>{
     };
     c.save();
     for(let i=Math.floor((x-22)/gap);i*gap<x+w+22;i++)for(let j=Math.floor((y-20)/gap);j*gap<y+h+20;j++){
-      const seed=Math.imul(i+173,74621)^Math.imul(j+51,19717);
+      const raw=Math.imul(i+173,74621)^Math.imul(j+51,19717);
+      const seed=Math.imul(raw^(raw>>>13),0x45d9f3b);
+      if(rain&&(seed>>>26)<18)continue;
       const a=(seed&255)/256,b=((seed>>8)&255)/256;
       const u=gap*(i+.15+.7*a),v=gap*(j+.15+.7*b);
       if(!valid(u,v))continue;
       c.globalAlpha=mix;
       if(rain){
-        const r=6+6*a;
-        oval(u,v,r,4+b,0,'#41648c74');oval(u,v-.75,r-.4,3.65+b,0,'#a6dcf2c2');
+        const r=4+8*a;
+        oval(u,v,r,3+2*b,0,'#41648c74');oval(u,v-.75,r-.4,2.65+2*b,0,'#a6dcf2c2');
+        oval(u+r*.62,v+1,r*.66,1.2+2*b,.2,'#a6dcf2ad');
         oval(u-2,v-2,3,.56,0,'#f9ffffcc');
         const z=frac(t*1.2+b);c.globalAlpha=mix*(1-z);c.strokeStyle='#ffffff';c.lineWidth=.48;
         c.beginPath();c.ellipse(u+2,v,4*z,2.2*z,0,0,7);c.stroke();
       }else if(snow){
-        const r=10+9*a;
-        oval(u,v+1,r,8+4*b,a-.5,'#aac9e9c7');oval(u,v,r,8+4*b,a-.5,'#f6fbfffa');
-        oval(u+8,v-2,8,6,.2,'#f8fdff');oval(u-10,v+7,3,2,.4,'#edfaff');
+        const r=6+12*a;
+        oval(u,v+1,r,6+4*b,a-.5,'#aac9e999');oval(u,v,r,6+4*b,a-.5,'#f6fbffed');
+        oval(u+5,v-2,5+6*b,5,.2,'#f8fdff');if(a>.39)oval(u-10,v+7,3,2,.4,'#edfaff');
       }else for(let k=0;k<3;k++){
         const X=u+k*(3+b),Y=v+Math.sin(4*k+a)*4,angle=(a-.5)*5+k;
         oval(X,Y+.6,2.36,1.2,angle,'#59375338');
