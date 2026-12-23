@@ -27,6 +27,7 @@ const Bancada=(()=>{
      g.won=true;return 'win';
    }
    if(g.selected>=0&&inBed(x,y)&&g.n<slots.length){
+     if(g.manifest&&g.selected!==g.manifest[g.n]){g.selected=-1;return 'miss'}
      g.boxes.push(g.selected);g.selected=-1;g.n++;
      return 'mark';
    }
@@ -70,7 +71,13 @@ const Bancada=(()=>{
    box(291,203,382,14,6,iv);line(300,222,490,222,5,'#eee3d9');box(652,221,19,26,6,red);
    box(19,12,116,62,27,iv);text(n+' / '+want,77,44,32);
    box(282,14,375,37,17,ink);
-   for(let i=0;i<want;i++)star(470+(i-(want-1)*.5)*63,32,15,i<n?yellow:'#897998');
+   for(let i=0;i<want;i++){
+     const x=470+(i-(want-1)*.5)*63;
+     if(g.manifest&&i>=n){
+       if(i===n)box(x-25,9,50,46,9,yellow);
+       parcel(x,33,g.manifest[i],.43);
+     }else star(x,32,15,i<n?yellow:'#897998');
+   }
    for(const [i,[x,y]] of parcels.entries()){
      box(x-67,y-57,134,120,22,g.selected===i?'#abffe2':iv);parcel(x,y,i);
    }
@@ -134,6 +141,12 @@ const Bancada=(()=>{
      line(-78,-17,-57,-40,12,'#fdb746');box(-40,-34,86,77,18,'#248792');box(-39,-33,72,66,16,'#4ac8b4');
      dot(1,-33,43,'#98f0d1',13);dot(1,-34,35,'#246e85',8);
      dot(-8,1,14,iv);dot(-8,1,7,yellow);c.restore();
+   }
+   if(g.level>1&&g.n===1){
+     for(let j=0;j<g.level;j++){
+       const x=360+(j-(g.level-1)/2)*53;
+       dot(x,373,20,iv);dot(x,373,15,j<g.water?skyBlue:'#b9947f');
+     }
    }
    const hints=cover?-1:g.n;
    for(const [x,i] of [[119,0],[606,1]]){

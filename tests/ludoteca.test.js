@@ -15,12 +15,12 @@ function make(){
  vm.runInContext(fs.readFileSync(require.resolve('../js/ludoteca'),'utf8'),ctx);
  const lib=ctx.Ludoteca({GAMES:games,G15:{},body:()=>area,session:()=>g,shuffle:a=>a.slice(),setLine:noop,
   goodRound:()=>{g.lock=true;events.push('ok')},badTry:()=>events.push('erro'),SFX:{pop:noop},paused:()=>paused});
- function play(id){buttons.length=events.length=0;g={};games[id].next()}
+ function play(id,level=1){buttons.length=events.length=0;g={level};games[id].next()}
  const press=i=>buttons[i].onclick();
  return {play,buttons,events,press,surprise:lib.surprise,pause:b=>paused=b,leave:()=>{g=null}};
 }
 for(const [id,wrong,steps] of [
- ['torre',0,[2,1,0]],['balanca',0,[2]],['ponte',null,[2,2,1]],
+ ['torre',0,[2,1,0]],['balanca',1,[0]],['ponte',2,[1]],
  ['sombras',1,[0]],['visita',null,[0,0,2]],['metade',null,[0,0,1]],['ritmo',5,[0,0,1]]
 ]){
  test(id+' permite errar e corrigir, sem duplicar a estrela',()=>{
@@ -52,5 +52,20 @@ test('Os rótulos lidos em voz alta distinguem uma peça de várias',()=>{
  for(const [id,one,many] of [['ponte','tábua','tábuas'],['balanca','fruta','frutas']]){
   g.play(id);
   assert.deepEqual(g.buttons.map(b=>b['aria-label']),['1 '+one,'2 '+many,'3 '+many]);
+ }
+});
+
+test('Os oito jogos de inventores permitem chegar do primeiro ao quinto nível',()=>{
+ const paths=[[0,1,1,3],[1,1,0,0,2,2],[3,3,3,1,1,1],[3,3,3,1,1,1,0,0,0],[1,1,3,3,3,3,1,1,0,0,0,0]];
+ for(let level=1;level<=5;level++){
+   const seqs={
+     torre:Array.from({length:Math.min(level+2,6)},(_,j)=>Math.min(level+2,6)-1-j),
+     balanca:[level===1?0:level-1],ponte:Array(level+1).fill(0),
+     sombras:[0],visita:[0,level+1],metade:Array.from({length:2*level},(_,j)=>j%2),
+     ritmo:Array.from({length:level+1},(_,i)=>i),trilha:paths[level-1]
+   };
+   for(const [id,seq] of Object.entries(seqs)){
+     const g=make();g.play(id,level);seq.forEach(g.press);assert.deepEqual(g.events,['ok'],id+' '+level);
+   }
  }
 });

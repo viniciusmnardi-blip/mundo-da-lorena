@@ -76,6 +76,7 @@ const Progresso=(()=>{
    out.inv=dict(v.inv,(k,n)=>has(items,k)&&nat(n,1000000));
    out.bag=dict(v.bag,(k,n)=>(has(goods,k)||k.startsWith('s:')&&has(crops,k.slice(2))||k.startsWith('d:')&&has(sweets,k.slice(2)))&&nat(n,1000000));
    out.done=dict(v.done,(_,v)=>token(v));
+   out.levels=dict(v.levels===undefined?{}:v.levels,(_,level)=>nat(level,5));
    out.presentes25=dict(v.presentes25||{},(k,b)=>has(items,k)&&b===true);
    out.treeT=dict(v.treeT,(_,v)=>nat(v));out.forage=dict(v.forage,(_,v)=>nat(v));
    const inBounds=(x,y,castle)=>nat(x,castle?50:w-1)&&nat(y,castle?20:h-1);

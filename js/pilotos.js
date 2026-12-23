@@ -10,12 +10,19 @@ const Pilotos=(()=>{
   [[62,110],[207,230],[349,219],[485,90],[645,214]]
  ];
  const stick=[103,393],turbo=[625,393];
- function create(id,random){
+ function create(id,random=Math.random,level=1){
    const car=id==='pista';
-   const pts=routes[Math.floor(random()*routes.length)].map(p=>p.slice());
+   // Os pontos voltam a alternar entre as duas faixas sem reduzir os alvos.
+   // Cada novo nível é mais comprido até que a rota mais longa do anterior.
+   const count=level+3,low=level>1&&random()<.5,amplitude=155+(level-2)*10;
+   const pts=level===1?routes[Math.floor(random()*routes.length)].map(p=>p.slice()):
+     Array.from({length:count+1},(_,i)=>[
+       60+Math.round(600*i/count),
+       161+(i%2===Number(low)?1:-1)*(amplitude/2+Math.round(random()*10)-5)
+     ]);
    if(random()<.5)pts.forEach(p=>p[0]=720-p[0]);
    const [x,y]=pts[0];
-   return {id,car,x,y,pts,n:0,t:0,speed:0,angle:Math.atan2(pts[1][1]-y,pts[1][0]-x),won:false,
+   return {id,level,car,x,y,pts,n:0,t:0,speed:0,angle:Math.atan2(pts[1][1]-y,pts[1][0]-x),won:false,
     steer:null,power:null,aim:null,dx:0,dy:0,stars:[],trail:[],pulse:0,dirty:true};
  }
  function stop(g){
@@ -70,7 +77,7 @@ const Pilotos=(()=>{
    g.pulse=Math.max(0,g.pulse-dt);
    if(dist(g.x,g.y,g.pts[g.n+1])<(g.car?42:46)){
      g.n++;g.pulse=.6;
-     if(g.n===4){stop(g);g.won=true;return 'win'}
+     if(g.n===g.pts.length-1){stop(g);g.won=true;return 'win'}
      return 'ok';
    }
  }
@@ -122,11 +129,13 @@ const Pilotos=(()=>{
       }
       c.stroke();c.setLineDash([]);
     }
-    track(110,'#538e7544');track(99,iv);track(97,red,[7,47]);track(83,'#514c69');track(76,'#706c89');track(4,'#fdf1c6',[14,14]);
+    const road=Math.min(99,462/(points.length-1));
+    track(road+7,'#538e7544');track(road,iv);track(road-2,red,[7,47]);
+    track(road-12,'#514c69');track(road-18,'#706c89');track(4,'#fdf1c6',[14,14]);
     for(const [x,y] of [[13,21],[216,16],[471,302],[702,284],[707,18],[42,300]]){
       dot(x+5,y+8,26,'#366f5f66',14);dot(x,y,21,'#28775c');dot(x-6,y-6,16,'#55a75c');dot(x-11,y-13,10,'#99d556');
     }
-    const [x,y]=points[4];
+    const [x,y]=points.at(-1);
     for(let i=0;i<3;i++)for(let j=-3;j<=3;j++)box(x+i*10-15,y+j*10-5,10.4,10.4,0,(i+j)%2?ink:iv);
    }
    box(-1,309,722,181,24,'#373457');box(-2,315,724,176,22,'#615887');box(190,327,340,148,29,'#4a446c');
@@ -196,7 +205,8 @@ const Pilotos=(()=>{
    const down=g.power!==null;
    dot(625,402,67,ink);dot(625,396,65,'#fa9894');dot(625,down?402:390,60,down?'#bb4c69':red);
    for(const w of [-12,12])path([[608+w,370],[630+w,391],[608+w,412]],iv,11);
-   for(let j=0;j<4;j++)star(291+j*46,366,20,j<g.n?gold:'#6b648c');
+   const total=g.pts.length-1,spacing=184/total;
+   for(let j=0;j<total;j++)star(360+(j-(total-1)/2)*spacing,366,spacing*.44,j<g.n?gold:'#6b648c');
    if(!g.won){
      const [a,b]=g.pts[g.n+1];c.save();c.translate(360,422);c.rotate(Math.atan2(b-g.y,a-g.x));
      path([[-31,-9],[6,-9],[6,-22],[34,0],[6,22],[6,9],[-31,9]],iv);c.restore();

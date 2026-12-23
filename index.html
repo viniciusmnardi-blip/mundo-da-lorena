@@ -523,23 +523,23 @@ canvas#game,#tcan,.ditem canvas,.bcard canvas,.scard canvas,.opt canvas,.chars c
 </dialog>
 <dialog id="parents" aria-label="Área dos responsáveis"></dialog>
 <script src="js/rotina.js?v=16.2"></script>
-<script src="js/progresso.js?v=30"></script>
+<script src="js/progresso.js?v=31"></script>
 <script src="js/volume.js?v=30"></script>
 <script src="js/vilapoly.js?v=30"></script>
-<script src="js/bonecos.js?v=30"></script>
+<script src="js/bonecos.js?v=31"></script>
 <script src="js/objetos.js?v=30"></script>
 <script src="js/vale.js?v=30"></script>
 <script src="js/fazenda.js?v=30"></script>
-<script src="js/pilotos.js?v=30"></script>
-<script src="js/bancada.js?v=30.1"></script>
-<script src="js/historias.js?v=30.1"></script>
-<script src="js/oficinas29.js?v=30.1"></script>
-<script src="js/familia.js?v=30"></script>
+<script src="js/pilotos.js?v=31"></script>
+<script src="js/bancada.js?v=31"></script>
+<script src="js/historias.js?v=31"></script>
+<script src="js/oficinas29.js?v=31"></script>
+<script src="js/familia.js?v=31"></script>
 <script src="js/passeios.js?v=30"></script>
 <script src="js/arquitetura.js?v=30"></script>
 <script src="js/parque.js?v=30"></script>
 <script src="js/quintais.js?v=30"></script>
-<script src="js/ludoteca.js?v=30"></script>
+<script src="js/ludoteca.js?v=31"></script>
 <script src="js/paisagem.js?v=30"></script>
 <script src="js/palacio.js?v=30"></script>
 <script src="js/ceu.js?v=30"></script>
@@ -547,7 +547,7 @@ canvas#game,#tcan,.ditem canvas,.bcard canvas,.scard canvas,.opt canvas,.chars c
 <script src="js/vila.js?v=30"></script>
 <script src="js/janelas.js?v=30"></script>
 <script src="js/interiores.js?v=30"></script>
-<link rel="stylesheet" href="js/jogo.css?v=30">
+<link rel="stylesheet" href="js/jogo.css?v=31">
 <script>
 (()=>{
 'use strict';
@@ -1119,7 +1119,7 @@ function drawPartitions(c){for(const x of[12,25]){const X=x*16;for(let y=2;y<10;
 /* ===== save ===== */
 const progress=Progresso.create(()=>localStorage);
 function defaultState(){return{
-  stars:8,char:'lorena',looks:JSON.parse(JSON.stringify(DEFLOOK)),owned:{},
+  stars:8,levels:{},char:'lorena',looks:JSON.parse(JSON.stringify(DEFLOOK)),owned:{},
   inv:{cerca:2},
   rooms:{
     quarto:{wall:0,floor:0,items:[{id:'cama',gx:2,gy:2},{id:'guardaroupa',gx:4,gy:2},{id:'ursinho',gx:6,gy:2},{id:'estante',gx:8,gy:2},{id:'planta',gx:10,gy:2},{id:'tapete',gx:4,gy:5},{id:'tapete',gx:6,gy:5},{id:'tapete',gx:4,gy:6},{id:'tapete',gx:6,gy:6}]},
@@ -1747,9 +1747,10 @@ function drawNpc(c,n,t){
     const controls=n.id==='alexandre'||n.id==='max',working=n.id==='vi'||n.id==='airton';
     const gesture=n.action||(dj?'dj':controls?'pilot':rock?'dance':working&&Math.sin(t*1.65+n.fx)>.18?'wave':'');
     const f=n.walk?1+Math.floor(t*6)%4:gesture?1+Math.floor(phase)%4:0;
-    const angle=orientation21(n.dir,n.flip)+Vista.angle;
+    const gaze=Familia.gaze(n,t,P);
+    const angle=(gaze?.body??orientation21(n.dir,n.flip))+Vista.angle;
     const pose=n.walk?'':gesture||((t+n.fx)%5.1<.14?'blink':'');
-    const im=n.ani?Bonecos.pet(n.id,angle,f%2):Bonecos.person(n.id,n.look,angle,f,pose);
+    const im=n.ani?Bonecos.pet(n.id,angle,f%2):Bonecos.person(n.id,n.look,angle,f,pose,gaze);
     c.save();c.translate(x,y+1);
     Volume.shadow(c,0,0,n.ani?5:7,2.66,.24);
 
@@ -2137,7 +2138,7 @@ function drawInterior(t){
     const p=Vista.point(80,41.6),k=def.keeper;
     if(k)queue.push({z:p.y,draw(){
       c.save();c.translate(p.x-80,p.y-41.6);
-      drawNpc(c,{...k,fx:5,fy:2.6,dir:'down'},t);c.restore();
+      drawNpc(c,{...k,shop:shopId==='boutique'?shopId:null,fx:5,fy:2.6,dir:'down'},t);c.restore();
     }});
   }
   queue.push({z:motion.y+1,draw(){
@@ -3191,11 +3192,21 @@ let G2=null;
 for(const type of ['pointerdown','click'])$('#screen').addEventListener(type,e=>{
  if(G2?.retry&&e.target.closest('#gbody')){e.preventDefault();e.stopImmediatePropagation();}
 },true);
-function openGame(id){clearControls();closeModal();if(decorOn)setDecor(false);stopFishing();const def=GAMES[id];const sc=$('#screen');sc.className='screen';
+const maxLevel=5;
+function unlocked(id){
+  const won=S.levels?.[id];
+  return Number.isInteger(won)&&won>0?Math.min(maxLevel,won+1):1;
+}
+function openGame(id,level=unlocked(id)){
+  const previous=G2;
+  level=Number.isInteger(level)?clamp(level,1,unlocked(id)):1;
+  const heard=previous?.finished&&previous.id===id?previous.heard:new Set();
+  previous?.stopWait?.();
+  clearControls();closeModal();if(decorOn)setDecor(false);stopFishing();const def=GAMES[id];const sc=$('#screen');sc.className='screen';
   sc.innerHTML=`<div class="shead"><button class="xbtn" id="gx" aria-label="Sair do jogo"><img src="${UIP('fechar')}" alt=""></button><div class="gtitle">${def.name}</div><div class="prog" id="prog"></div></div><div class="gbody g-${id}" id="gbody"></div>`;
-  $('#gx').onclick=()=>{closeScreen();SFX.pop();};G2={id,round:0,total:def.rounds,earned:0,lock:false,used:[]};renderProg();def.next();}
+  $('#gx').onclick=()=>{closeScreen();SFX.pop();};G2={id,level,heard,round:0,total:def.rounds,earned:0,lock:false,used:[]};renderProg();def.next();}
 function closeScreen(){G2?.stopWait?.();const sc=$('#screen');sc.classList.add('hidden');sc.innerHTML='';G2=null;dressCan=null;stopVoice();}
-function renderProg(){const p=$('#prog');if(!p||!G2)return;let h='';for(let i=0;i<G2.total;i++)h+=`<span class="${i<G2.round?'on':''}">⭐</span>`;p.innerHTML=h;}
+function renderProg(){const p=$('#prog');if(!p||!G2)return;let h='<b class="level31">NÍVEL '+G2.level+'</b>';for(let i=0;i<G2.total;i++)h+=`<span class="${i<G2.round?'on':''}">⭐</span>`;p.innerHTML=h;}
 const body=()=>$('#gbody');
 function gameFeedback(ok){
   const sc=$('#screen');
@@ -3213,12 +3224,32 @@ function badTry(el,msg){if(!G2||G2.lock)return;
   setTimeout(()=>{if(turn!==G2||!turn.retry||turn.finished)return;
     turn.lock=turn.retry=false;area.classList.remove('wait29');
   },1150);
-  gameFeedback(false);SFX.no();if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');}say(msg||pick(['Tente de novo!','Quase! Tente outra vez.']));}
-function finishGame(){G2.finished=true;G2.lock=true;const bonus=2;S.stars+=bonus;S.done=S.done||{};S.done[G2.id]=todayKey();const def=GAMES[G2.id];const fresh=earn25(S),reward=def.reward?def.reward():'';
+  gameFeedback(false);SFX.no();if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');}// O aviso visual e o som de erro continuam em todas as tentativas.
+  if(msg&&msg!==turn.line)gameVoice(msg,'erro:'+msg);
+}
+function finishGame(){
+  if(!G2||G2.finished)return;
+  const {id,level}=G2;
+  S.levels??={};
+  S.levels[id]=Math.max(S.levels[id]||0,level);
+  G2.finished=true;G2.lock=true;const bonus=2;S.stars+=bonus;S.done=S.done||{};S.done[G2.id]=todayKey();const def=GAMES[G2.id];const fresh=earn25(S),reward=def.reward?def.reward():'';
   const gift=fresh.length?'Presente para o castelo! '+ITEMS[fresh[0]].n:'';
   const extra=[reward,gift].filter(Boolean).join(' • ');save();const tot=G2.earned+bonus;burst(50);SFX.win();
-  body().innerHTML=`<div class="win"><div class="wbig">${AI(def.winIcon||def.icon)}</div><h1>OBRIGADA!</h1><div class="wstars">⭐ +${tot}</div>${extra?`<div class="wextra">${extra}</div>`:''}<div class="row winrow"><button class="roundbtn again" id="again" aria-label="Jogar de novo">🔁</button><button class="roundbtn ok" id="home" aria-label="Voltar ao mundo">✔</button></div></div>`;
-  updateHUD();say(`${def.thanks||'Muito obrigada, Lorena!'} Você ganhou ${tot} estrelas! ${gift}`);const id=G2.id;$('#again').onclick=()=>openGame(id);$('#home').onclick=closeScreen;}
+  const next=level<maxLevel;
+  const advance=next?`<div class="wb"><button class="roundbtn more" id="more" aria-label="Subir nível, jogar o nível ${level+1}">↑${level+1}</button><b>SUBIR NÍVEL</b></div>`:'';
+  body().innerHTML=`<div class="win"><div class="wbig">${AI(def.winIcon||def.icon)}</div>
+    <h1>${next?'MUITO BEM!':'NÍVEL 5 COMPLETO!'}</h1><div class="wstars">⭐ +${tot}</div>${extra?`<div class="wextra">${extra}</div>`:''}
+    <div class="row winrow">
+      <div class="wb"><button class="roundbtn again" id="again" aria-label="Jogar de novo">↻</button><b>DE NOVO</b></div>
+      ${advance}
+      <div class="wb"><button class="roundbtn ok" id="home" aria-label="Voltar ao mundo">✔</button><b>VOLTAR</b></div>
+    </div></div>`;
+  updateHUD();say(`${def.thanks||'Muito obrigada, Lorena!'} Você ganhou ${tot} estrelas! ${gift}`);
+  const turn=G2;
+  $('#again').onclick=()=>{if(turn===G2)openGame(id,level)};
+  if(next)$('#more').onclick=()=>{if(turn===G2)openGame(id,level+1)};
+  $('#home').onclick=()=>{closeScreen();SFX.pop()};
+}
 function inside(el,x,y,pad){const r=el.getBoundingClientRect();pad=pad||0;return x>r.left-pad&&x<r.right+pad&&y>r.top-pad&&y<r.bottom+pad;}
 function makeDrag(el,o){el.addEventListener('pointerdown',e=>{if(G2&&G2.lock)return;if(el.classList.contains('done')||el.classList.contains('dragging'))return;e.preventDefault();e.stopPropagation();ac();const x0=e.clientX,y0=e.clientY;let moved=false;try{el.setPointerCapture(e.pointerId);}catch(_){}
   const base=el.style.transform||'';el.classList.add('dragging');if(o.start)o.start();
@@ -3230,7 +3261,21 @@ function makeDrag(el,o){el.addEventListener('pointerdown',e=>{if(G2&&G2.lock)ret
   el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);});}
 function choices(el,opts,correct,onRight,lbl){el.innerHTML='';for(const v of opts){const b=document.createElement('button');b.className='choice';b.textContent=lbl?lbl(v):v;b.onclick=()=>{if(G2.lock)return;if(v===correct){b.classList.add('right','pop');onRight(b);}else badTry(b);};el.appendChild(b);}}
 function numOpts(n,max){const s=new Set([n]);let g=0;while(s.size<3&&g++<50){const v=n+pick([-2,-1,1,2]);if(v>=1&&v<=max)s.add(v);}for(let i=1;s.size<3;i++)s.add(i);return shuffle([...s]);}
-function setLine(txt,voice){const el=$('#sayLine');if(el){el.innerHTML=txt;el.onclick=()=>say(voice||txt);}say(voice||txt);}
+// Uma orientação nova por ação. Mudar o número na tela não reinicia a voz.
+function gameVoice(text,key){
+  if(!G2||key===false||G2.heard.has(key)||!S.voice)return;
+  G2.heard.add(key);
+  say(text,true);
+}
+function setLine(txt,voice,key){
+ const el=$('#sayLine'),plain=String(voice||txt).replace(/<[^>]+>/g,'').trim();
+ if(el){
+   el.textContent=plain;
+   el.onclick=()=>{SFX.pop();say(plain,true)};
+ }
+ if(G2)G2.line=plain;
+ gameVoice(plain,key??plain);
+}
 function placeEl(parent,cls,html,x,y){const d=document.createElement('div');d.className=cls;d.innerHTML=html;d.style.left=x+'%';d.style.top=y+'%';d.style.transform='translate(-50%,-50%)';parent.appendChild(d);return d;}
 function snapInto(d,t){
   const shape=t.classList.contains('hole');
@@ -4408,9 +4453,9 @@ const G15={frutas:['CONTAR','Conte e colha as frutas',0],estrelas:['1, 2, 3','To
   mover:['LEVAR','Arraste até o lugar certo',2],arrumar:['ARRUMAR','Guarde brinquedos e roupas',2],cha:['HORA DO CHÁ','Sirva as xícaras pedidas',2],cozinhar:['COZINHAR','Siga a receita',2]};
 const G15SEC=['NÚMEROS E LETRAS','CORES E FORMAS','CUIDAR E ARRUMAR','APRENDER BRINCANDO'];
 Object.assign(G15,{
- silabas:['SÍLABAS','Junte os dois pedaços da palavra.',3],contas:['CONTINHAS','Junte ou retire as frutas e conte.',3],
+ silabas:['SÍLABAS','Junte os pedaços da palavra.',3],contas:['CONTINHAS','Junte ou retire as frutas e conte.',3],
  guardar:['CADA COISA','Separe os objetos por grupo.',3],cultivar:['MEU JARDIM','Faça a flor crescer para a abelha.',3],
- musica:['MELODIA','Escute e toque as três notas.',3],lavar:['MÃOS LIMPAS','Use água, sabão e toalha.',3],
+ musica:['MELODIA','Escute e repita a melodia.',3],lavar:['MÃOS LIMPAS','Use água, sabão e toalha.',3],
  sequencia:['COLAR','Complete o colar seguindo as cores.',3],tempo:['OLHE O CÉU','Escolha o que usar lá fora.',3],
  bolhas:['BOLHAS','Estoure as bolhas de 1 a 4.',3]
 });
@@ -4427,13 +4472,23 @@ const miniatura30=id=>{
  if(j<0)return capaJogo(id);
  return '<span class="cena18 capa21 tab30" style="background-position:'+((j%6)*20)+'% '+(Math.floor(j/6)*100/7)+'%"></span>';
 };
-const capaJogo=id=>(Oficinas29.keys.includes(id)||Historias.keys.includes(id))?Oficinas29.cover(id):antiga29(id);
+const capaJogo=(id,level=1)=>(Oficinas29.keys.includes(id)||Historias.keys.includes(id))?Oficinas29.cover(id,level):antiga29(id);
 function explain(id,n){
- const [name,desc]=G15[id],prompt=/[?!.]$/.test(desc)?desc:desc+'.';
+ const [name,desc]=G15[id],top=unlocked(id);
+ let level=top;
  clearControls();standUp();P.path=[];P.cb=null;
- showModal('<div class="mtitle">'+(n?n.name+' · ':'')+name+'</div>'+capaJogo(id)+'<div class="brief18">'+prompt+'</div><div class="cfg"><button class="cbtn" id="hear18">OUVIR</button><button class="cbtn green" id="go18">▶ JOGAR</button></div>','intro18');
- $('#hear18').onclick=()=>say(prompt,true);$('#go18').onclick=()=>openGame(id);
- say((n?'Oi, Lorena! ':'')+prompt);
+ const choices=top>1?'<div class="levels31">NÍVEL '+Array.from({length:top},(_,i)=>`<button data-level="${i+1}" aria-label="Nível ${i+1}" aria-pressed="${i+1===top}">${i+1}</button>`).join('')+'</div>':'';
+ const prompt=()=>desc.replace('de 1 a 4','de 1 a '+(3+level));
+ showModal('<div class="mtitle">'+(n?n.name+' · ':'')+name+'</div>'+capaJogo(id,level)+'<div class="brief18"><span id="brief31">'+prompt()+'</span>'+choices+'</div><div class="cfg"><button class="cbtn" id="hear18">OUVIR</button><button class="cbtn green" id="go18">▶ JOGAR</button></div>','intro18');
+ const buttons=$('#modal').querySelectorAll('[data-level]');
+ buttons.forEach(b=>b.onclick=()=>{
+   level=Number(b.dataset.level);SFX.pop();
+   buttons.forEach(k=>k.setAttribute('aria-pressed',String(b===k)));
+   $('#brief31').textContent=prompt();
+   if(!inventores30[id])$('#modal').querySelector('.capa21').outerHTML=capaJogo(id,level);
+ });
+ $('#hear18').onclick=()=>say(prompt(),true);$('#go18').onclick=()=>openGame(id,level);
+
 }
 function delayInGame(fn,ms){
  const game=G2;return setTimeout(()=>{if(game&&game===G2)fn()},ms);
@@ -4484,26 +4539,10 @@ openGamesMenu=function(){
  };
 
   for(const s of [5,3,4,0,1,2]){h+=`<div class="gsecw"><div class="gsec"><span>${G15SEC[s]}</span></div><div class="grid g15">`;for(const id in GAMES)if(G15[id]&&G15[id][2]===s)h+=card(id);h+='</div></div>';}
-  const rest=Object.keys(GAMES).filter(id=>!G15[id]);if(rest.length){h+='<div class="gsecw"><div class="gsec"><span>MAIS JOGOS</span></div><div class="grid g15">'+rest.map(card).join('')+'</div></div>';}
+  const rest=Object.keys(GAMES).filter(id=>!G15[id]);if(rest.length){h+='<div class="gsecw"><div class="gsec"><span>OUTRAS BRINCADEIRAS</span></div><div class="grid g15">'+rest.map(card).join('')+'</div></div>';}
   h+='</div>';showModal(h,'wide games15');$('#album25').onclick=openAlbum25;$('#surpresa21').onclick=()=>explain(sorteio21());say('Qual jogo você quer jogar?');
   $('#modal').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>explain(b.dataset.g));};
 {const jb=document.querySelector('#side [data-act=jogos] b');if(jb)jb.textContent='JOGOS';}
-// Um único enunciado. O áudio continua disponível ao tocar novamente.
-setLine=function(txt,voice){
- const el=$('#sayLine'),plain=String(voice||txt).replace(/<[^>]+>/g,'').trim(),target=String(txt).replace(/<[^>]+>/g,'').trim();
- const eq=/^[\d\s+=?−]+$/.test(target)&&target.includes('+')||target.includes('−');
- if(el){
-   el.textContent=eq?target:plain;
-   el.onclick=()=>{SFX.pop();say(plain,true)};
- }
- say(plain);
-};
-
-const _finishGame15=finishGame;
-finishGame=function(){if(!G2||G2.finished)return;const id=G2.id;_finishGame15();const row=document.querySelector('.winrow');if(!row||!id)return;
-  row.innerHTML='<div class="wb"><button class="roundbtn again" id="again" aria-label="Jogar de novo">🔁</button><b>DE NOVO</b></div><div class="wb"><button class="roundbtn more" id="more" aria-label="Outro jogo">🎮</button><b>OUTRO JOGO</b></div><div class="wb"><button class="roundbtn ok" id="home" aria-label="Voltar ao mundo">✔</button><b>VOLTAR</b></div>';
-  $('#again').onclick=()=>openGame(id);$('#home').onclick=()=>{closeScreen();SFX.pop();};$('#more').onclick=()=>{closeScreen();openGamesMenu();};};
-
 /* --- capa: mostra a arte inteira, logo grande no céu, emendas esfumadas e pétalas caindo --- */
 let capaSky15=null,capaKey15='';
 function capaTones15(){if(capaSky15)return capaSky15;const k=document.createElement('canvas');k.width=k.height=2;const x=k.getContext('2d');const iw=CAPA.naturalWidth,ih=CAPA.naturalHeight;

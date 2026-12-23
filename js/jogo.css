@@ -591,3 +591,19 @@ body #modal .mbox.vale24{width:min(94vw,494px);text-align:center;color:#633951}
 
 #modal .tab30.capa21{aspect-ratio:3/2;background-image:url(../assets/ui/catalogo.webp);background-size:600% 800%;background-repeat:no-repeat}
 #modal .intro18 .capa21{height:auto;aspect-ratio:auto}
+
+/* Escolha e avanço sem perder o jogo atual. */
+.levels31,.levels31 button,.level31{display:inline-flex;align-items:center;justify-content:center;font-weight:900}
+.levels31{display:flex;gap:5px;margin-top:8px;font-size:clamp(12px,3vmin,17px);flex-wrap:wrap}
+.levels31 button{width:clamp(36px,7vmin,48px);height:clamp(36px,7vmin,48px);border-radius:50%;border:2px solid #e7b6bc;background:#fffaf3;color:#813b59;font-size:19px}
+.levels31 button[aria-pressed=true]{color:white;background:#a04277;border-color:#a04277}
+#screen .level31{font-size:clamp(12px,3.8vmin,19px);color:#853e60;vertical-align:middle;letter-spacing:0;padding:5px 9px;border-radius:18px;background:#ffe1d3;margin-right:4px}
+#screen .win .roundbtn.more{color:#693745;background:#ffca53;letter-spacing:-2px}
+@media(max-width:370px){#screen .win .winrow{gap:10px}#screen .win .wb{font-size:11px}}
+@media(max-height:420px){#screen .win h1{font-size:clamp(20px,6.8vh,28px)}.levels31{margin-top:3px}}
+
+#screen #gbody .picks21:has(button:nth-child(5)){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#screen #gbody .mini21 .picks21:has(button:nth-child(5)) button{max-width:none;height:clamp(46px,15cqh,84px);padding:2px}
+#screen #gbody .picks21:has(button:nth-child(7)):not(.flores21){grid-template-columns:repeat(4,minmax(0,1fr))}
+#screen #gbody .picks21 .lote21{max-width:100%}
+#screen #gbody .picks21 .lote21 img{min-width:0}

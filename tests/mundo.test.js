@@ -1104,3 +1104,90 @@ suite('O que entra na mochila é o que foi colhido no jogo do pomar',()=>{
   }
  }finally{S.bag=bag}
 });
+
+suite('Olhares individuais, atenção à Lolo e prioridade da caminhada e da aula',()=>{
+ const F=test.Familia,far={fx:-12,fy:-12};
+ const at=(id,t=1)=>F.gaze({id,fx:4,fy:4},t,far);
+ const poses=Object.keys(F.profiles).map(id=>at(id));
+ assert.ok(new Set(poses.map(q=>q.body)).size>10);
+ assert.ok(at('alexandre').lift>at('max').lift);
+ assert.ok(at('ro').body<0&&at('vini').body>0);
+ assert.equal(F.gaze({id:'debs',walk:true},4,far),null);
+ const step=F.lesson.step;
+ try{
+   F.lesson.step=3;assert.equal(F.gaze({id:'juh'},0,far),null);
+ }finally{F.lesson.step=step}
+ const n={id:'vi',fx:23,fy:22};
+ assert.ok(F.gaze(n,0,{fx:24,fy:22}).body<0);
+ assert.ok(F.gaze(n,0,{fx:22,fy:22}).body>0);
+ const fixed=new Set(Array.from({length:900},(_,j)=>JSON.stringify(at('airton',j/30))));
+ assert.equal(fixed.size,2);
+});
+suite('O nível desbloqueado acompanha cada atividade, a cópia e a restauração',()=>{
+ const app=test.Progresso,state=JSON.parse(fresh28);
+ state.levels={voo:4,pista:2};
+ const unpack=()=>app.unpack(app.pack(state),JSON.parse(fresh28),catalog28).state.levels;
+ assert.equal(unpack().voo,4);assert.equal(unpack().pista,2);
+ state.levels.voo=6;assert.throws(unpack);
+ delete state.levels;assert.equal(Object.keys(unpack()).length,0);
+});
+suite('Subir nível mantém o jogo, de novo conserva a escolha e a voz não repete a cada curva',()=>{
+ const pilots=vm.runInContext('Pilotos',context),create=pilots.create;
+ const saved={voice:S.voice,levels:S.levels},lines=[];
+ let g,now=2000;
+ S.levels={};S.voice=true;
+ const old=context.LorenaVoz;
+ context.LorenaVoz={say:s=>lines.push(s),cancel:noop};
+ pilots.create=(...args)=>(g=create(...args));
+ try{
+   test.openGame('voo');
+   for(let level=1;level<=5;level++){
+     assert.equal(test.session().id,'voo');assert.equal(test.session().level,level);
+     assert.ok(ids['#prog'].innerHTML.includes('NÍVEL '+level));
+     assert.equal(g.pts.length,level+4);
+     const cv=ids['.touch29'];
+     for(let k=1;k<g.pts.length;k++){
+       const [x,y]=g.pts[k];
+       const e={pointerId:3,preventDefault:noop,clientX:30+x*300/720,clientY:240+y*300/480};
+       cv.onpointerdown(e);cv.onpointerup(e);
+       for(let j=0;j<100&&g.n<k;j++){
+         const tick=callbacks.pop();assert.equal(tick.name,'tick');tick(now+=50);
+       }
+       assert.equal(g.n,k);
+       if(k===2&&level===1){
+         assert.match(ids['#sayLine'].textContent,/arco 3/);
+         assert.equal(lines.length,1);ids['#sayLine'].onclick();
+         assert.match(lines[1],/arco 3/);
+       }
+     }
+     timers.filter(t=>t.ms===2400).at(-1).f();
+     assert.equal(S.levels.voo,level);assert.equal(S.levels.pista,undefined);
+     assert.equal(ids['#gbody'].innerHTML.includes('SUBIR NÍVEL'),level!==5);
+     if(level===2){
+       ids['#again'].onclick();assert.equal(test.session().level,2);
+       test.closeScreen();test.openGame('voo');
+     }else if(level<5)ids['#more'].onclick();
+   }
+   assert.deepEqual(lines.filter(t=>t.includes('arco')),['Voe até o arco 1.','Voe até o arco 3.','Voe até o arco 1.']);
+   test.closeScreen();test.openGame('voo',1);test.finishGame();
+   assert.equal(S.levels.voo,5);
+   ids['#home'].onclick();assert.equal(test.session(),null);
+ }finally{
+   test.closeScreen();Object.assign(S,saved);context.LorenaVoz=old;pilots.create=create;
+ }
+});
+suite('A voz não relê a instrução ao errar, mas avisa quando muda a ação',()=>{
+ const old=context.LorenaVoz,voice=S.voice,lines=[];
+ context.LorenaVoz={say:s=>lines.push(s),cancel:noop};S.voice=true;
+ try{
+   test.openGame('hortinha',1);
+   const cv=ids['.touch29'],tap=(x,y)=>{
+     const e={pointerId:4,button:0,preventDefault:noop,clientX:30+x*300/720,clientY:240+y*300/480};
+     cv.onpointerdown(e);cv.onpointerup(e);
+   };
+   tap(571,278);assert.ok(test.session().retry);
+   timers.filter(t=>t.ms===1150).at(-2).f();
+   tap(141,278);tap(571,278);
+   assert.deepEqual(lines,['Ponha a semente na terra.','Agora regue a semente.','Espere brotar…']);
+ }finally{test.closeScreen();context.LorenaVoz=old;S.voice=voice}
+});

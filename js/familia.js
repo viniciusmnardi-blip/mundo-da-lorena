@@ -35,6 +35,35 @@ const Familia=(()=>{
   [5,'A água e o sol ajudam a crescer.'],[4,'Olhe o brotinho!'],[4,'Já tem folhas!'],
   [2,'A cenoura cresceu!'],[1.6,'Hora de colher!'],[2,'Pronto! Agora é a sua vez.']
  ];
+ // Ângulos estáveis em radianos. Os pequenos olhares usam as mesmas malhas
+ // em cache, sem rasterizar uma cabeça nova a cada quadro.
+ const poses={
+   // corpo, giro do pescoço, elevação do rosto, período e defasagem
+   vini:[.42,.19,.49,9,2], ro:[-.88,-.24,.49,8,4],
+   vi:[-1.31,-.25,.55,10,1], juh:[.55,.19,.42,12,8],
+   airton:[.57,.27,.76,11,4], japa:[-.22,.15,.28,7,3],
+   alexandre:[.47,.21,.79,8,1], max:[-1.18,-.34,.35,6,4],
+   vitorio:[-1.13,-.27,.55,9,5], una:[-.96,0,0,7,2], joe:[.7,0,0,9,6],
+   jo:[.1,.18,.58,10,7], mariana:[-.61,-.18,.53,8,2],
+   eduarda:[.21,.17,.44,11,1], le:[-.87,-.19,.61,9,3],
+   debs:[.18,-.28,.45,9,4], boutique:[-.32,.22,.52,10,5]
+ };
+ function gaze(n,t,player){
+   if(n.walk||n.id==='juh'&&lesson.step>=0)return null;
+   const pose=poses[n.shop||n.id];if(!pose)return null;
+   const [body,turn,lift,period,offset]=pose;
+   const dx=player.fx-n.fx,dy=player.fy-n.fy,r2=dx*dx+dy*dy;
+   if(r2>.04&&r2<6.25){
+     // Olhar para a criança nas proximidades sem girar as pernas durante a caminhada.
+     const step=Math.PI/6,dir=Math.round(Math.atan2(-dx,dy)/step)*step;
+     const delta=Math.atan2(Math.sin(dir-body),Math.cos(dir-body));
+     const head=Math.abs(delta)<.22?0:Math.sign(delta)*.24;
+     return {body:dir-head,turn:head,lift:n.kid?.69:.48};
+   }
+   const glance=(t+offset)%period<1.85;
+   if(n.ani)return {body:body*(glance?.4:1),turn:0,lift:0};
+   return {body,turn:glance?-turn:turn,lift:glance?(lift>.64?.57:.65):lift};
+ }
  function teach(n){if(lesson.step>=0)return;lesson.step=lesson.time=0;n.talk=0}
  function update(n,dt,say,toast){
    if(n.talk>0){n.talk=Math.max(0,n.talk-dt);return}
@@ -149,7 +178,7 @@ const Familia=(()=>{
      const x=23.5*16+(i?1:-1)*(23+Math.sin(t*.89+i)*4),y=21.25*16;
      add(x,y,()=>{
        const f=Math.floor(t*3+i)%4+1;
-       Volume.shadow(c,x,y,7,2.2);Volume.put(c,Bonecos.person('obra'+i,workers[i],i?1.38:-.86,f,'dj'),x,y);
+       Volume.shadow(c,x,y,7,2.2);Volume.put(c,Bonecos.person('obra'+i,workers[i],i?1.38:-.86,f,'dj',{turn:i?.24:-.13,lift:i?.59:.32}),x,y);
        if(i){const h=16+Math.sin(t*4)*3; c.fillStyle='#965434';c.fillRect(x-7,y-h,1,9);c.fillStyle='#5dd2c0';c.fillRect(x-9,y-h,6,2)}
        else{c.fillStyle='#aa4a36';c.fillRect(x+2,y-12+Math.sin(t*4)*2,6,3)}
      },1);
@@ -182,5 +211,5 @@ const Familia=(()=>{
    c.fillStyle='#fff9dc';for(const j of [-1,1])c.fillRect(j*4-1,-6,2.3,12);
    c.fillRect(-4,-1,8,2);c.restore();
  }
- return {pista,residents,profiles,places,stores,patches,dogs,prop,teach,lesson,update,scenery};
+ return {gaze,pista,residents,profiles,places,stores,patches,dogs,prop,teach,lesson,update,scenery};
 })();

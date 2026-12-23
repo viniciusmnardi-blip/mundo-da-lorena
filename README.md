@@ -21,6 +21,14 @@ Depois acesse http://localhost:8000. No celular, toque no destino para andar. No
 - `assets/v3/` — artes da etapa 3 em 2× (64 px por tile)
 - `assets/ui/`, `assets/atividades/` — botões e ícones dos minijogos
 
+## Versão 3.1 • Um passo de cada vez
+
+- As 48 atividades têm cinco níveis. **Subir nível** mantém a brincadeira e aumenta o desafio. **De novo** repete a dificuldade atual. A tela da atividade permite escolher qualquer nível liberado.
+- Cada jogo guarda seu próprio avanço, inclusive na cópia de progresso. Uma partida antiga preserva estrelas e conquistas e começa com o primeiro nível disponível.
+- Toque na instrução para ouvir o passo atual. A voz automática acompanha as mudanças de ação. Os contadores continuam visíveis a cada movimento.
+- A família tem novas direções de olhar e reage à aproximação da Lorena.
+- O APK de teste 3.1 usa `br.lorena.mundo.v31`. No anterior, use **Menu → Ajustes → Progresso → Guardar cópia**. Na versão 3.1, use **Abrir cópia** no mesmo menu.
+
 ## Versão 3.0 • Na pista com a família
 
 - Os 48 jogos usam ilustrações da partida. A galeria lê uma folha de miniaturas. Para gerá-la na raiz do projeto, rode `node scripts/catalogo.cjs` com `@napi-rs/canvas` instalado. Execute `node --test` para verificar os percursos, as receitas, o inventário e as interações.

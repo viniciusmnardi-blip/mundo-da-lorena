@@ -102,33 +102,38 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
       b.onclick=()=>{if(!b.block&&active()&&!b.disabled)click(b)};
       panel.appendChild(b);return b;
     }
-    const hint=s=>{if(!demo)setLine(s,s)},miss=(b,s)=>{badTry(b,s);const el=area.querySelector('#sayLine');el.textContent=s;el.onclick=()=>setLine(s,s)};
+    const level=g?.level||1;
+    const hint=s=>{if(!demo)setLine(s,s,id==='visita'?s:id)};
+    const miss=(b,s)=>{badTry(b,s);setLine(s,s,false)};
     const win=(s,b)=>goodRound(s,b);
-    const choose=list=>demo?list[0]:drawBag(id,list);
-    build({c,base,rect,toy,label,hint,miss,win,button,choose,panel,board,demo});
+    const choose=list=>demo?list[0]:drawBag(id+':'+level,list);
+    build({level,c,base,rect,toy,label,hint,miss,win,button,choose,panel,board,demo});
   }
  }
- game('torre','TORRE','Monte do maior para o menor.','torre',({base,rect,hint,miss,win,button,choose,demo,toy})=>{
-   const sizes=choose([[1,3,4],[2,3,5],[1,2,5],[2,4,5]]),colors=shuffle(['#ea5e7a','#6356ba','#3289cc']);
-   let n=demo?3:0;
+ game('torre','TORRE','Monte do maior para o menor.','torre',({level,base,rect,hint,miss,win,button,choose,demo,toy})=>{
+   const sizes=level>1?Array.from({length:Math.min(6,level+2)},(_,i)=>i+1):choose([[1,3,4],[2,3,5],[1,2,5],[2,4,5]]),colors=shuffle(['#ea5e7a','#6356ba','#3289cc']);
+   const count=sizes.length,h=Math.min(73,248/count);
+   let n=demo?count:0;
    function draw(){
     base();toy('carrinho',79,282,142);toy('trem',669,256,153);rect(150,305,460,35,16,'#b06954');rect(369,54,22,257,11,'#945238');
-    for(let j=0;j<3;j++){const w=80+sizes[2-j]*64;
-     if(j>=n){rect(380-w/2,242-j*73,w,69,21,'#fff8');continue}
-     rect(380-w/2,242-j*73,w,75,21,colors[j]);rect(388-w/2,248-j*73,w-16,18,9,'#ffffff75')}
+    for(let j=0;j<count;j++){
+     const w=80+sizes[count-1-j]*55,y=315-(j+1)*h;
+     if(j>=n){if(level<5)rect(380-w/2,y,w,h-4,16,'#fff8');continue}
+     rect(380-w/2,y,w,h+1,16,colors[j%3]);rect(388-w/2,y+6,w-16,10,6,'#ffffff75')
+    }
    }
    draw();hint('Comece pela peça maior.');
    for(const v of shuffle(sizes)){
      const b=button('Peça de tamanho '+v,'',el=>{
-       if(v!==sizes[2-n])return miss(el,'Qual é a mais comprida que sobrou?');
+       if(v!==sizes[count-1-n])return miss(el,'Qual é a mais comprida que sobrou?');
        el.disabled=true;n++;SFX.pop();draw();
-       if(n===3)win('Do maior para o menor!',el);else hint(n===1?'Agora, a maior das duas.':'Falta a pequenininha.');
-     },'<i class="peca21" style="width:'+(15+v*16)+'%;background:'+colors[2-sizes.indexOf(v)]+'"></i>');
+       if(n===count)win('Do maior para o menor!',el);else hint(n===count-1?'Falta a pequenininha.':'Agora, a maior que sobrou.');
+     },'<i class="peca21" style="width:'+(14+v*14)+'%;background:'+colors[(count-1-sizes.indexOf(v))%3]+'"></i>');
      b.className='stack21';
    }
  });
- game('balanca','BALANÇA','Deixe a mesma quantidade dos dois lados.','balanca',({c,base,toy,label,rect,choose,button,hint,miss,win})=>{
-   const [n,a]=choose([[2,0],[3,1],[3,2],[3,0],[4,2],[4,1]]),fruit=shuffle(['maca','pera','laranja'])[0];
+ game('balanca','BALANÇA','Deixe a mesma quantidade dos dois lados.','balanca',({level,c,base,toy,label,rect,choose,button,hint,miss,win})=>{
+   const [n,a]=level===1?choose([[2,0],[3,1],[3,2]]):[level+2,choose([1,2])],fruit=shuffle(['maca','pera','laranja'])[0];
    function draw(b){
     base('#ffe2ac','#eca474');rect(271,327,218,35,16,'#824956');rect(345,190,70,156,24,'#92475b');
     for(const x of [39,633])toy('girassolVaso',x+26,277,117);
@@ -143,7 +148,7 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
     c.restore();toy('estrela',380,204,56);
    }
    let repor;draw(a);hint('Quantas frutas faltam à direita?');
-   for(let j of shuffle([1,2,3]))button(j===1?'1 fruta':j+' frutas','',b=>{
+   for(let j of shuffle(Array.from({length:Math.max(3,level+1)},(_,i)=>i+1)))button(j===1?'1 fruta':j+' frutas','',b=>{
     draw(a+j);
     clearTimeout(repor);
     if(a+j===n)win('Equilíbrio! Os dois lados têm '+n+'.',b);
@@ -153,18 +158,22 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
     }
    },'<div class="lote21">'+('<img alt="" src="'+url(fruit)+'">').repeat(j)+'</div><b>'+j+'</b>');
  });
- game('trilha','ROBÔ','Use as setas para chegar ao presente.','robo',({base,toy,rect,hint,miss,win,button,choose,board})=>{
+ game('trilha','ROBÔ','Use as setas para chegar ao presente.','robo',({level,base,toy,rect,hint,miss,win,button,choose,board})=>{
    // As pedras nunca separam o começo e o fim.
-   const [start,end,rocks]=choose([[6,2,[4,8]],[8,0,[5,1]],[0,8,[3,4]],[2,6,[1,7]],[3,5,[4,8]],[7,1,[4,5]]]);
+   const [start,end,rocks]=level===1?choose([[6,2,[4,8]],[8,0,[5,1]],[0,8,[3,4]],[2,6,[1,7]],[3,5,[4,8]],[7,1,[4,5]]]):
+     [null,null,[8,6,[7,4]],[12,3,[4,5,9,10]],[12,0,[4,5,6,10]],[20,0,[5,6,7,8,16,17,18,19]]][level];
+   const width=level<=2?3:level===5?5:4;
+   const size=width*width,step=366/width;
+   const left=380-(width-1)*step/2,top=195-(width-1)*step/2;
    let pos=start;
    function draw(){
     base('#b9bfff','#7fcbbd');
-    for(let j=0;j<9;j++){
-      const x=248+j%3*132,y=74+Math.floor(j/3)*122;
-      rect(x-61,y-55,122,113,23,'#6b947e');rect(x-61,y-60,122,113,23,j===pos?'#fff1a0':'#fff9e2');
+    for(let j=0;j<size;j++){
+      const x=left+j%width*step,y=top+Math.floor(j/width)*step,r=step/2-3;
+      rect(x-r,y-r+5,2*r,2*r,step*.18,'#6b947e');rect(x-r,y-r,2*r,2*r,step*.18,j===pos?'#fff1a0':'#fff9e2');
       const obj=j===pos?'robo':j===end?'presente':rocks.includes(j)?'pedra':null;
-      if(obj)toy(obj,x,y-3,94);else{
-        const valid=Math.abs(j%3-pos%3)+Math.abs(Math.floor(j/3)-Math.floor(pos/3))===1;
+      if(obj)toy(obj,x,y-3,step*.78);else{
+        const valid=Math.abs(j%width-pos%width)+Math.abs(Math.floor(j/width)-Math.floor(pos/width))===1;
         rect(x-10,y-10,20,20,10,valid?'#43c89e':'#eedbbe');
       }
     }
@@ -173,22 +182,22 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
    draw();hint('Guie o robô até o presente.');
    board((x,y,dx,dy)=>{
      if(Math.hypot(dx,dy)>48)return Math.abs(dx)>Math.abs(dy)?dx<0?0:3:dy<0?1:2;
-     const i=Math.round((x-248)/132),j=Math.round((y-74)/122);
-     if(i<0||i>2||j<0||j>2)return -1;
-     return [-1,-3,3,1].indexOf(j*3+i-pos);
+     const i=Math.round((x-left)/step),j=Math.round((y-top)/step);
+     if(i<0||i>=width||j<0||j>=width)return -1;
+     return [-1,-width,width,1].indexOf(j*width+i-pos);
    });
-   for(const [d,arrow,text] of [[-1,'←','Esquerda'],[-3,'↑','Cima'],[3,'↓','Baixo'],[1,'→','Direita']]){
+   for(const [d,arrow,text] of [[-1,'←','Esquerda'],[-width,'↑','Cima'],[width,'↓','Baixo'],[1,'→','Direita']]){
      button(text,'',el=>{
        const q=pos+d;
-       if(q<0||q>8||Math.abs(q%3-pos%3)>1)return miss(el,'Esse é o fim da trilha. Tente outra seta.');
+       if(q<0||q>=size||Math.abs(q%width-pos%width)>1)return miss(el,'Esse é o fim da trilha. Tente outra seta.');
        if(rocks.includes(q))return miss(el,'Tem uma pedra. Vamos dar a volta.');
        pos=q;SFX.pop();draw();
-       if(pos===end)win('Chegou ao presente!',el);else hint(text+'!');
+       if(pos===end)win('Chegou ao presente!',el);else hint('Guie o robô até o presente.');
      },'<b class="seta21">'+arrow+'</b>');
    }
  });
- game('ponte','PONTE','Complete o caminho sem deixar buracos.','ponte',({base,toy,rect,hint,miss,win,button,choose,board})=>{
-   const n=choose([2,3,4,5]);let falta=n;
+ game('ponte','PONTE','Complete o caminho sem deixar buracos.','ponte',({level,base,toy,rect,hint,miss,win,button,choose,board})=>{
+   const n=level+1,span=Math.max(5,n),unit=435/span;let falta=n;
    function draw(){
     base('#ace2f9','#8bd492');rect(162,0,436,390,0,'#40bed7');
     for(let j=0;j<18;j++)rect(175+j*141%346,12+j*131%359,62,5,3,'#c7f9ff');
@@ -196,16 +205,16 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
     for(let k of [119,288])rect(132,k,496,9,5,'#996345');
     for(let x of [138,603])for(let y of [100,262]){rect(x-14,y,29,60,8,'#824937');rect(x-14,y,29,17,7,'#ffc681')}
     toy('peixe',375,60,87);
-    for(let i=0;i<5;i++){
-      const x=165+87*i;
-      rect(x,145,82,129,10,i<5-falta?'#b76643':'#2a8daf');
-      rect(x,138,82,121,10,i<5-falta?'#ffbc72':'#92dcef');
+    for(let i=0;i<span;i++){
+      const x=165+unit*i;
+      rect(x,145,unit-5,129,10,i<span-falta?'#b76643':'#2a8daf');
+      rect(x,138,unit-5,121,10,i<span-falta?'#ffbc72':'#92dcef');
       for(let y of [152,235])rect(x+35,y,11,11,5,'#74474e');
     }
     toy('convidado_coelho',falta?80:626,182,139);toy('cenoura',704,200,66);
    }
    draw();hint('Complete a ponte com as tábuas.');
-   board((x,y)=>y>126&&y<281&&x>=165+87*(5-falta)&&x<600?0:-1);
+   board((x,y)=>y>126&&y<281&&x>=165+unit*(span-falta)&&x<600?0:-1);
    for(let i of [1,2,3])button(i===1?'1 tábua':i+' tábuas','',el=>{
      if(i>falta)return miss(el,'É comprida demais. Conte os espaços azuis.');
      falta-=i;draw();SFX.pop();
@@ -213,12 +222,12 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
    },'<div class="ponte21">'+'<i></i>'.repeat(i)+'</div>');
  });
 
- game('sombras','SOMBRAS','Observe o contorno e descubra o brinquedo.','aviao',({base,toy,rect,hint,miss,win,button,choose})=>{
-   const answer=choose(figuras),options=shuffle([answer,...shuffle(figuras.filter(v=>v!==answer)).slice(0,2)]);
+ game('sombras','SOMBRAS','Observe o contorno e descubra o brinquedo.','aviao',({level,base,toy,rect,hint,miss,win,button,choose})=>{
+   const answer=choose(figuras),options=shuffle([answer,...shuffle(figuras.filter(v=>v!==answer)).slice(0,Math.min(5,level+1))]);
    function draw(done){
      base('#695397','#b36195');rect(171,24,418,340,50,'#fff6df');
      for(let j=0;j<12;j++){const x=j<6?0:603;rect(x+j%6*21,0,33,370,16,j%2?'#d3597e':'#b74770');rect(x+j%6*21,185,33,25,9,'#f9b64b')}
-     toy(answer,380,191,311,311,!done);
+     toy(answer,380,191,311,311,!done,level===5?-.84:.14);
    }
    draw(false);hint('Qual peça tem esta sombra?');
    for(const fig of options)button(nome(fig),fig,b=>{
@@ -226,28 +235,28 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
     draw(true);win('Você encontrou! '+nome(answer)+'!',b);
    });
  });
- game('visita','ESCONDEU','Veja em qual casinha o bichinho entrou.','casinha',({c,base,toy,rect,label,hint,miss,win,button,choose,panel,board})=>{
-   const ans=choose([0,1,2]),animal=shuffle(figuras.slice(4,7))[0],homes=shuffle(['boutique','gelato','estufa','doceria','casinha']).slice(0,3);
+ game('visita','ESCONDEU','Veja em qual casinha o bichinho entrou.','casinha',({level,c,base,toy,rect,label,hint,miss,win,button,choose,panel,board})=>{
+   const count=level+2,ans=choose(Array.from({length:count},(_,i)=>i)),animal=shuffle(figuras.slice(4,7))[0],homes=shuffle(['boutique','gelato','estufa','doceria','casinha','moveis','floricultura']).slice(0,count);
    function draw(show){
     base();rect(0,301,760,61,20,'#f6d08b');
-    for(let j=0;j<3;j++){
-     const x=130+j*250;
-     Objetos.fit(c,VilaPoly.frame(homes[j]),x,150,232,220);
-     if(show&&j===ans)toy(animal,x,268,133);else{rect(x-29,253,58,59,21,'#fff9d2');label(j+1,x,298)}
+    for(let j=0;j<count;j++){
+     const x=760*(j+.5)/count;
+     Objetos.fit(c,VilaPoly.frame(homes[j]),x,150,706/count,220);
+     if(show&&j===ans)toy(animal,x,268,Math.min(133,690/count));else{rect(x-29,253,58,59,21,'#fff9d2');label(j+1,x,298)}
     }
    }
 
    draw(true);hint('Onde está o '+nome(animal)+'? Guarde bem.');
    button('Esconder','',()=>{
-    draw(false);panel.innerHTML='';hint('Em qual casa ele entrou?');board(x=>1+Math.min(2,Math.max(0,Math.floor(x/253))));
-    for(let j=0;j<3;j++)button('Casa '+(j+1),'',b=>{
+    draw(false);panel.innerHTML='';hint('Em qual casa ele entrou?');board(x=>1+Math.min(count-1,Math.max(0,Math.floor(x*count/760))));
+    for(let j=0;j<count;j++)button('Casa '+(j+1),'',b=>{
      if(j!==ans)return miss(b,'Pense em qual telhado você viu.');
      draw(true);win('Achou o '+nome(animal)+'!',b);
     },'<b>'+(j+1)+'</b>');
    },'<b>ESCONDER</b>');
  });
- game('metade','PIQUENIQUE','Reparta o lanche igualmente entre os amigos.','biscoito',({base,toy,label,hint,miss,win,button,choose,rect,board})=>{
-   const total=choose([4,6,2]),snack=shuffle(['biscoito','maca','morango'])[0];
+ game('metade','PIQUENIQUE','Reparta o lanche igualmente entre os amigos.','biscoito',({level,base,toy,label,hint,miss,win,button,choose,rect,board})=>{
+   const total=2*level,snack=shuffle(['biscoito','maca','morango'])[0];
    const friends=shuffle(['convidado_coelho','convidado_pato','convidado_gato','convidado_unicornio']).slice(0,2),count=[0,0];
    function draw(){
     base('#ffe9b5','#ea928c');
@@ -256,10 +265,10 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
     for(let k of [0,1]){
       const x=k?581:179;
       toy(friends[k],x,102,165);toy('prato',x,257,246,183);
-      for(let j=0;j<count[k];j++)toy(snack,x+59*(j-(count[k]-1)/2),245,58);
+      for(let j=0;j<count[k];j++)toy(snack,x+(j-(count[k]-1)/2)*Math.min(59,215/count[k]),245,Math.min(58,215/count[k]));
       label(count[k],x,361);
     }
-    for(let j=0;j<total-count[0]-count[1];j++)toy(snack,380,55+57*j,55);
+    for(let j=0;j<total-count[0]-count[1];j++)toy(snack,380+(total>6?j%2*49-24:0),55+57*(total>6?Math.floor(j/2):j),55);
    }
    board(x=>x<308?0:x>452?1:-1);draw();hint('Dê a mesma quantidade para cada amigo.');
    friends.forEach((id,k)=>button('Dar para o '+nome(id),id,b=>{
@@ -268,18 +277,18 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
     if(count[0]+count[1]===total)win('Cada amigo ganhou '+count[0]+'!',b);
    }));
  });
- game('ritmo','JARDIM','Colha só as flores iguais ao modelo.','flor',({base,toy,label,rect,choose,hint,miss,win,button,panel,demo})=>{
-   const alvo=choose(['flor','girassol','cogumelo']),qty=shuffle([2,3])[0];
+ game('ritmo','JARDIM','Colha só as flores iguais ao modelo.','flor',({level,base,toy,label,rect,choose,hint,miss,win,button,panel,demo})=>{
+   const alvo=choose(['flor','girassol','cogumelo']),qty=level+1;
    let n=0;
    const others=['flor','girassol','cogumelo','morango','folhinha'].filter(k=>k!==alvo);
    function draw(){
     base();toy('tree1',50,162,164);toy('girassol',682,248,133);rect(92,52,232,282,38,'#fff5d5');toy(alvo,208,194,162);toy('cesta',516,207,233);
-    for(let j=0;j<n;j++)toy(alvo,467+48*j,136,77);
+    for(let j=0;j<n;j++)toy(alvo,467+48*(j%3),136+50*Math.floor(j/3),70);
     label(n+' / '+qty,514,349,39);
    }
    draw();hint('Pegue só o que é igual ao modelo.');
    if(!demo)panel.classList.add('flores21');
-   for(const id of shuffle([...Array(qty).fill(alvo),...shuffle(others).slice(0,6-qty)])){
+   for(const id of shuffle([...Array(qty).fill(alvo),...shuffle(others).slice(0,Math.min(4,9-qty))])){
     button(id,id,b=>{
       if(id!==alvo)return miss(b,'Olhe a cor e a forma do modelo.');
       n++;b.disabled=true;draw();SFX.pop();if(n===qty)win('A cesta ficou linda!',b);

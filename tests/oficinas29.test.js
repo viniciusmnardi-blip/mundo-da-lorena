@@ -4,9 +4,9 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
 const O=vm.runInNewContext(['pilotos','bancada','oficinas29'].map(f=>fs.readFileSync('js/'+f+'.js','utf8')).join('\n')+';Oficinas29',{Familia:{dogs:['una','joe','kurt']}});
 for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família • '+O.catalog[id][0]+' aceita toques e gestos e só termina uma vez',()=>{
- for(let variation=0;variation<12;variation++){
+ for(let variation=0;variation<20;variation++){
    let seed=(variation+1)*54377;
-   const g=O.create(id,()=>((seed=seed*16807%2147483647)/2147483647));
+   const level=1+variation%5,g=O.create(id,()=>((seed=seed*16807%2147483647)/2147483647),level);
    const drag=variation%2;
    let wins=0;
    function act(pt,phase){
@@ -28,18 +28,18 @@ for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família 
    if(g.points)sweep(g.points);
    else switch(id){
      case 'tijolos':
-       for(const p of [[204,268],[360,268],[516,268],[280,168],[436,168]])tap(drag?[360,405]:p,p);
+       for(const p of g.wall)tap(drag?[360,405]:p,p);
        break;
      case 'encaixe':
        for(const [k,p] of [[0,[196,202]],[1,[357,245]],[2,[518,202]]]){
          if(drag)tap(from(k),p);else{tap(from(k));tap(p)}
        }break;
-     case 'parede':sweep(Array.from({length:8},(_,i)=>[182+i%4*119,167+111*Math.floor(i/4)]));break;
+     case 'parede':sweep(O.spots(g));break;
      case 'hortinha':
-       for(const x of [141,571])tap([x,278],drag?[360,296]:undefined);
+       for(const x of [141,...Array(level).fill(571)])tap([x,278],drag?[360,296]:undefined);
        tap([358,225],drag?[358,31]:undefined);break;
      case 'pao':case 'discos':
-       for(const x of [573,147,573])tap(drag?[340,240]:[x,241],[x,241]);
+       for(const x of Array.from({length:g.beats},(_,j)=>360+213*g.direction(j)))tap(drag?[340,240]:[x,241],[x,241]);
        if(id==='pao')tap([358,231]);break;
      case 'batedeira':case 'perfumaria':case 'camadas':
        for(let n=0;n<3;n++){
@@ -47,32 +47,37 @@ for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família 
          tap(from(k),drag?(id==='perfumaria'?[141+219*k,188]:[360,190]):undefined);
        }
        if(id==='batedeira'){
-         if(drag)sweep(Array.from({length:33},(_,i)=>[359+84*Math.cos(i/4),238+84*Math.sin(i/4)]));
-         else for(let i=0;i<3;i++)tap([360,238]);
+         if(drag)sweep(Array.from({length:66},(_,i)=>[359+84*Math.cos(i/4),238+84*Math.sin(i/4)]));
+         else for(let i=0;i<Math.ceil(g.spin/2.12);i++)tap([360,238]);
        }break;
-     case 'acucar':sweep([[186,237],[277,218],[360,241],[443,218],[531,237]]);break;
+     case 'acucar':sweep(O.spots(g));break;
      case 'rosquinhas':tap(supply(g.value));tap(supply(g.next));break;
      case 'vestir':tap(supply(g.value));break;
      case 'circuito':for(const k of g.order)tap(supply(k));break;
-     case 'banhoPet':sweep([[280,181],[425,182],[351,301]]);tap([587,175]);break;
+     case 'banhoPet':sweep(O.spots(g));tap([587,175]);break;
      case 'luz':tap(from(1));tap(drag?[222,315]:[495,316],[495,316]);tap(supply(g.value));break;
      case 'carga':
-       for(let i=0;i<g.value+2;i++){tap([100,391],drag?[446,167]:undefined);if(!drag)tap([446,167])}
+       for(let i=0;i<g.value+2;i++){tap([100+147*(g.manifest?.[i]||0),391],drag?[446,167]:undefined);if(!drag)tap([446,167])}
        tap([641,395]);break;
      default:assert.fail(id);
    }
-   assert.equal(g.won,true,id);assert.equal(wins,1,id);
+   if(g.details){
+     assert.equal(g.decorate,true);
+     for(const [i,k] of g.details.pattern.entries())tap(supply(k),drag?g.details.points[i]:undefined);
+   }
+   assert.equal(g.won,true,id+' nível '+level);assert.equal(wins,1,id);
    tap([360,238]);assert.equal(wins,1);
  }
 });
 const P=vm.runInNewContext(fs.readFileSync('js/pilotos.js','utf8')+';Pilotos');
 for(const id of ['voo','pista'])for(const assisted of [true,false]){
- test(id+' • oito percursos com '+(assisted?'toque assistido':'controle e acelerador simultâneos'),()=>{
-  for(let m=0;m<8;m++){
-   const draws=[(m%4+.1)/4,m>=4?.1:.8],g=O.create(id,()=>draws.shift());
+ test(id+' • cinco níveis com '+(assisted?'toque assistido':'controle e acelerador simultâneos'),()=>{
+  for(let level=1;level<=5;level++)for(let m=0;m<8;m++){
+   const draws=[(m%4+.1)/4,m>=4?.1:.8],g=O.create(id,()=>draws.shift()??.55,level);
+   assert.equal(g.pts.length,4+level);
    let frames=0,wins=0;
    if(!assisted)O.act(g,103,393,'start',5);
-   for(let k=1;k<=4;k++){
+   for(let k=1;k<g.pts.length;k++){
     const [x,y]=g.pts[k],start=[g.x,g.y];
     if(assisted){O.act(g,x,y,'start',5);O.act(g,x,y,'end',5)}
     else O.act(g,625,393,'start',6);

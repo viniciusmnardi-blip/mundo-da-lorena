@@ -3,12 +3,12 @@ const Bonecos=(()=>{
  const {mesh,get,pi,shade}=Volume,iv=0xfff1da,ouro=0xffc453,olho=0x422536;
  const cabelo={cinza:0xc2b8ac,prata:0x766f73,cafe:0x382732,mel:0x88512f,loiro:0xe9ad54,preto:0x332038,castanho:0x5a342b,ruivo:0xc54c2c,rosa:0xf784a8,azul:0x5599ed,lilas:0xa17adc};
  const cores={vermelho:0xb32951,rosa:0xf67db0,lilas:0x9d77eb,azul:0x499eee,amarelo:0xffbd35,verde:0x47c49e,branco:iv,dourado:ouro,noite:0x404493,marrom:0x885239,prata:0xa7bada};
- function person(id,l={},yaw=0,f=0,a=''){
+ function person(id,l={},yaw=0,f=0,a='',gaze=null){
   const conjuntos={coral:0xff765f,marinheira:0x2472b0,lima:0xbcd744,moletom:0xa685cc,jeans:0x499bd4,
    jardim:0xcf5675,simples:0xffdfab,poa:0xe45154,bailarina:0xee9ed4,gala:0x8b3881,
    aurora:0xffb330,nevasca:0x62d5f3,bosque:0x279b83,capa:0xffc339};
   const t=l.traje||'lorena',d=l.cor||conjuntos[t]||({pijama:0x9287e4,conchas:0xffe5bf,mar:0x309cb0,lua:0x6760c1,rosas:0xf05293,jardineira:0x3b80bd})[t]||cores[l.dressColor]||0xbf447b,h=cabelo[l.hairColor]||0x63372d;
-  return get('boneco'+JSON.stringify([id,l,yaw,f,a]),()=>{
+  return get('boneco'+JSON.stringify([id,l,yaw,f,a,gaze?.turn,gaze?.lift]),()=>{
     const m=mesh(yaw),{group,ball,rod,box,cone,post}=m;
     const pele=[0xffc092,0xf5ad7c,0xd4855f,0xa8644a,0x834436][l.skin]||0xffbc90;
     const s=({tenis:0x2ebba9,botas:0xf7bf38,bota:0x7f4950})[l.shoes]||cores[l.shoes]||0x9b3255,cor=shade(d,.39),preto=0x393351;
@@ -123,7 +123,7 @@ const Bonecos=(()=>{
         const anim=a==='dance'?.09*anda:a==='dj'?.056*anda:0;
         post(0,0,5,1.79,3.56,pele,9);
         if(vestido)for(const k of [-1,1])ball(k*1.6,2.6,5.4,1.8,.88,1.32,iv,7,4);
-        group(0,0,11.87,0,()=>{
+        group(0,0,11.87,gaze?.turn||0,()=>{
           ball(0,-1.75,.7,8.6,7.68,8.55,h,14,9);
           ball(0,1.2,-.4,7.71*bochecha,6.98,toddler?7.22:7.55,pele,16,10);
           if(l.hair==='coque')ball(0,-4,7,5.3,5.3,5.6,h);
@@ -226,7 +226,7 @@ const Bonecos=(()=>{
           }else if(l.crown==='flores'){
             for(let j=-2;j<=2;j++)ball(j*2.74,5,7-j*j*.32,1.57,1.38,1.46,j%2?iv:0xff829c);
           }else if(!menino&&l.crown!=='nada')laco(4,2,8.33,l.crown==='laco'?3.54:2.74,d);
-        },cabeca,.38+(a==='pilot'?.035*anda:0),anim);
+        },cabeca,(gaze?.lift??.38)+(a==='pilot'?.035*anda:0),anim);
       },1,a==='act'?-.38:0,a==='dance'?anda*.095:a==='dj'?anda*.04:0);
     },1,dorme?pi/2:0);
     if(l.rain){
