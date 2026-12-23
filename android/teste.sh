@@ -100,7 +100,7 @@ find('CONTINHAS')
 adb('input','keyevent','4')
 # A entrada principal fica diretamente à frente de Lorena na primeira partida.
 find('Menu')
-adb('input','tap','199','372')
+adb('input','tap','199','362')
 find('Cômodos do castelo')
 # Janela à esquerda do trono, na tela 360 × 720 do emulador.
 adb('input','tap','120','268')

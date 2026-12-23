@@ -2100,6 +2100,12 @@ function hints17(t){
     for(const b of S.boxes)if(b.gx!=null&&!b.opening&&b.scope===(scene==='world'?'jardim':'casa'))mark(b.gx+.5,b.gy+.5,13,6,'ABRIR',7);
   }
   const c=uctx,face=w2s(P.fx*TS,P.fy*TS,13);
+  // O balão de uma pessoa em movimento não pode encobrir uma maçaneta.
+  const nearDoors=scene==='world'?BUILD.filter(({door:[x,y]})=>
+    P.fy>=y-.15&&Math.hypot(x+.5-P.fx,y-P.fy)<8).map(b=>{
+      const [x,y]=b.door,p=w2s(x*16+8,y*16);
+      return {x:p.x,y:p.y,w:(b.id==='castelo'?14:8)*Z,h:(b.id==='castelo'?32:21)*Z};
+    }):[];
   c.save();c.imageSmoothingEnabled=false;c.textAlign='center';c.textBaseline='middle';
   c.font='800 13px "Baloo 2", sans-serif';
   for(const opt of options.sort((a,b)=>a.score-b.score)){
@@ -2115,6 +2121,7 @@ function hints17(t){
     if(scene!=='world'&&y-top<58&&Math.abs(x-W/2)<80+half)continue;
     if(showCtrl&&y+24>H-155&&(x-half<125||x+half>W-155)&&!(opt.icon===0&&opt.title==='SAIR'))continue;
     if(Math.abs(face.x-x)<half+9*Z&&Math.abs(face.y-y)<23+12*Z&&opt.title!=='SAIR')continue;
+    if(opt.icon!==0&&nearDoors.some(p=>Math.abs(p.x-x)<half+p.w&&y+23>=p.y-p.h&&y-top<=p.y+3))continue;
     if(sinais.some(q=>Math.abs(x-q.x)<half+q.half+3&&y-top<q.y+28&&y+28>q.y-q.top))continue;
     const bg=active?'#fff3b8':'#fffaf0',edge=active?'#9a4d50':'#754257';
     c.fillStyle='#47244c40';c.beginPath();c.arc(x,y+3,r+1,0,7);c.fill();
@@ -2305,7 +2312,7 @@ function targetAt(wx,wy,gx,gy,btn){
     // A folha da porta fica na frente dos moradores que olham a vitrine.
     if(!btn&&P.fy>=y-.15){
       const v=Vista.point(wx-x*16-8,wy-y*16);
-      if(Math.abs(v.x)<(b.id==='castelo'?11:7)&&v.y>=-18&&v.y<=1)
+      if(Math.abs(v.x)<(b.id==='castelo'?14:8)&&v.y>=-(b.id==='castelo'?32:21)&&v.y<=3)
         return {door:b.door,lbl:'ENTRAR',run:b.act};
     }
   }
@@ -2361,7 +2368,19 @@ function useTarget(t,gx,gy){
   else if(t.walk)goTo(t.tx,t.ty,t.run);
   else{SFX.pop();goNear(t.tx,t.ty,t.run,t.furniture);}
 }
-function handleTap(sx,sy){if(changingRoom)return;if(FISH){pullFish();return;}cancelRoute();const signal=!decorOn&&sinais.find(q=>Math.abs(q.x-sx)<=q.half&&sy>=q.y-q.top&&sy<=q.y+23);
+function handleTap(sx,sy){if(changingRoom)return;if(FISH){pullFish();return;}cancelRoute();
+  if(!decorOn&&scene==='world'){
+    // Entre o desenho de um quadro e o toque um morador pode mudar de lugar.
+    for(const b of BUILD){
+      const [x,y]=b.door;
+      if(P.fy<y-.15)continue;
+      const p=w2s(x*16+8,y*16);
+      if(Math.abs(sx-p.x)<(b.id==='castelo'?14:8)*Z&&sy>=p.y-(b.id==='castelo'?32:21)*Z&&sy<=p.y+3*Z){
+        useTarget({door:b.door,run:b.act},x,y);return;
+      }
+    }
+  }
+  const signal=!decorOn&&sinais.find(q=>Math.abs(q.x-sx)<=q.half&&sy>=q.y-q.top&&sy<=q.y+23);
   const w=signal?{x:signal.wx,y:signal.wy}:s2w(sx,sy);const gx=Math.floor(w.x/TS),gy=Math.floor(w.y/TS);
   if(decorOn){decorTap(w.x,w.y,gx,gy);return;}
   if(!signal&&scene!=='world'){

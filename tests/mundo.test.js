@@ -734,3 +734,19 @@ suite('Alamedas • as três pontes atravessam o rio e a horta mantém uma faixa
    assert.ok(p.every(([u,v])=>!['f','w'].includes(game.G[v][u])));
  }
 });
+
+suite('A porta mantém prioridade sobre um balão da rainha do quadro anterior',()=>{
+ const restore=[context.innerWidth,context.innerHeight,S.zoom];test.clearControls();test.cancelRoute();
+ try{
+   context.innerWidth=360;context.innerHeight=720;test.resize();S.zoom=1;
+   move('world',28,13);
+   const point=test.w2s(28.5*16,12*16,16);
+   sinais.length=0;let tea=false;
+   sinais.push({x:point.x,y:point.y,half:25,top:25,act:()=>({self:true,run:()=>tea=true})});
+   handleTap(point.x,point.y);assert.equal(tea,false);
+   assert.equal(P.path.at(-1).join(','),'28,12');
+ }finally{
+   sinais.length=0;test.cancelRoute();
+   [context.innerWidth,context.innerHeight,S.zoom]=restore;test.resize();
+ }
+});
