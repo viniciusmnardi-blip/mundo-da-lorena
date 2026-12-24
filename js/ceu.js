@@ -8,10 +8,15 @@ const Ceu=(()=>{
       trial=kinds.includes(event)||event==='sol'?{event,left:60}:null;
       return update(0);
     }
+    function climate(event,mix,age){
+      // O volume que cai não altera a neve já acumulada nem reinicia a rega.
+      const power=.62+.29*Math.cos(age*.255)+.09*Math.sin(age*.51);
+      return {event,mix,power:event==='chuva'||event==='neve'?power:1};
+    }
     function update(dt){
       if(trial){
         trial.left-=dt;
-        if(trial.left>0)return {event:trial.event,mix:trial.event==='sol'?0:Math.min(1,trial.left/3)};
+        if(trial.left>0)return climate(trial.event,trial.event==='sol'?0:Math.min(1,trial.left/3),60-trial.left);
         trial=null;
       }
       clock+=dt;
@@ -19,7 +24,7 @@ const Ceu=(()=>{
         last=(last+1+Math.floor(rand()*(kinds.length-1)))%kinds.length;
         duration=55+rand()*45;clock=0;due=duration+300+rand()*300;
       }
-      return {event:clock<duration?kinds[last]:'sol',mix:Math.max(0,Math.min(1,clock/6,(duration-clock)/9))};
+      return climate(clock<duration?kinds[last]:'sol',Math.max(0,Math.min(1,clock/6,(duration-clock)/9)),clock);
     }
     return {update,preview,current:()=>trial?.event||'auto'};
   }
@@ -60,24 +65,27 @@ const Ceu=(()=>{
     }
     c.restore();
   }
-  function draw(c,x,y,w,h,t,state,birds=true){
-    c.save();c.beginPath();c.rect(x,y,w,h);c.clip();clouds(c,x,y,w,h,t);
+  function draw(c,x,y,w,h,t,state,birds=true,outdoor=null){
+    if(!birds&&(!state.mix||!['chuva','neve'].includes(state.event)))return;
+    c.save();c.beginPath();c.rect(x,y,w,h);c.clip();if(birds)clouds(c,x,y,w,h,t);
     const {event,mix}=state;
     const pass=(t+46)%96;
     if(birds&&pass<9&&mix<.2)for(let j=0;j<3;j++)bird(c,x+(w+62)*pass/9-14-j*16,y+h*.28+Math.sin(pass*.75+j)*6+j*8,t+j);
     if(mix>0){
       const rain=event==='chuva',snow=event==='neve';
-      c.globalAlpha=mix*(rain?.29:.08);c.fillStyle=rain?'#3d5384':snow?'#cbecff':'#ffdebb';c.fillRect(x,y,w,h);
-      const count=Math.min(185,Math.round(w*h/(rain?500:920)));
+      const power=state.power??1;
+      if(birds){c.globalAlpha=mix*(rain?.14+.17*power:.06);c.fillStyle=rain?'#3d5384':snow?'#cbecff':'#ffdebb';c.fillRect(x,y,w,h)}
+      const count=Math.ceil(Math.min(birds?138:76,w*h/(rain?420:670))*(.18+.82*power));
       for(let i=1;i<=count;i++){
         const r=frac(i*.75487766),s=frac(i*.562393);
-        const a=t*(rain?84:snow?9:13)*(r+.8);
+        const a=t*(rain?90:snow?11:13)*(r+.8);
         const px=x+frac(s+(t*(rain?-13:8)+Math.sin(t+r*90)*5+x*.25)/w)*w;
         const py=y+frac(r+(a+y*.3)/h)*h;
-        c.globalAlpha=mix*(.34+.56*s);
+        if(outdoor&&!outdoor(px,py))continue;
+        c.globalAlpha=mix*(.32+.6*s);
         if(rain){
-          c.fillStyle='#cbeeff';c.fillRect(px,py,.42,3);c.fillRect(px-.5,py+3,.42,1.5);
-          if(i%7===0){const u=(t*3+s)%1;c.globalAlpha*=1-u;c.strokeStyle='#effaff';c.lineWidth=.32;c.beginPath();c.ellipse(x+r*w,y+s*h,3*u,1.15*u,0,0,7);c.stroke()}
+          c.fillStyle='#cbeeff';c.fillRect(px,py,.45,2+power*3);c.fillRect(px-.45,py+2+power*3,.45,1.25);
+          if(birds&&i%7===0){const u=(t*3+s)%1;c.globalAlpha*=1-u;c.strokeStyle='#effaff';c.lineWidth=.32;c.beginPath();c.ellipse(x+r*w,y+s*h,3*u,1.15*u,0,0,7);c.stroke()}
         }else{
           c.fillStyle=snow?'#fff':event==='petalas'?(i%2?'#ffe1ef':'#ff9cbd'):'#e1e981';
           c.fillRect(px,py,1.6,.85);c.fillRect(px+.45,py-.55,.78,snow?1.95:1.25);
@@ -123,6 +131,38 @@ const Ceu=(()=>{
     }
     c.restore();
   }
-  return {create,draw,ground};
+  // O atlas meteorológico acompanha a câmera com folga. Quando mudam
+  // apenas intensidade e horário, reaproveitamos a superfície pronta.
+  let patch;
+  function surface(c,x,y,w,h,state,valid){
+    if(state.mix<.02||state.event==='sol')return;
+    const margin=82,k=1.5;
+    if(!patch||patch.event!==state.event||patch.w!==w||patch.h!==h||
+       Math.abs(x-patch.x)>=margin-2||Math.abs(y-patch.y)>=margin-2){
+      const cv=patch?.cv||document.createElement('canvas');
+      const a=Math.floor(x)-margin,b=Math.floor(y)-margin;
+      const W=Math.ceil(w+2*margin),H=Math.ceil(h+2*margin);
+      cv.width=Math.ceil(W*k);cv.height=Math.ceil(H*k);
+      const g=cv.getContext('2d');g.setTransform(k,0,0,k,-a*k,-b*k);
+      // Clareia os gramados, preservando os limites de cada rua e as margens.
+      const snow=state.event==='neve',rain=state.event==='chuva';
+      if(snow||rain){
+        g.fillStyle=snow?'#eaf6ff9b':'#25497338';
+        for(let i=Math.floor(a/16);i*16<a+W;i++){
+          let first=null;
+          for(let j=Math.floor(b/16);j*16<b+H+16;j++){
+            const ok=j*16<b+H&&valid(i*16+8,j*16+8);
+            if(ok&&first===null)first=j;
+            if(!ok&&first!==null){g.fillRect(i*16,first*16,16,(j-first)*16);first=null}
+          }
+        }
+      }
+      ground(g,a,b,W,H,0,{event:state.event,mix:1},valid);
+      patch={cv,a,b,x,y,w,h,event:state.event};
+    }
+    c.save();c.globalAlpha=state.mix;
+    c.drawImage(patch.cv,(x-patch.a)*k,(y-patch.b)*k,w*k,h*k,x,y,w,h);c.restore();
+  }
+  return {create,draw,ground,surface};
 })();
 if(typeof module!=='undefined')module.exports=Ceu;

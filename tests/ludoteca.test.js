@@ -5,11 +5,11 @@ const fs=require('node:fs'),vm=require('node:vm');
 // Teste dos botões reais com sorteio determinístico. Não inspeciona respostas
 // internas e não depende do tempo de narração nem de imagens externas.
 function make(){
- const events=[],buttons=[],noop=()=>{};
+ let board;const events=[],buttons=[],noop=()=>{};
  const canvas=new Proxy({createLinearGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]??noop});
  const document={createElement:()=>({isConnected:true,getContext:()=>canvas,setAttribute(k,v){this[k]=v}})};
  const picks={set innerHTML(v){buttons.length=0},appendChild:b=>buttons.push(b),classList:{add:noop}};
- const area={isConnected:true,querySelector:s=>s==='.picks21'?picks:{appendChild:noop}};
+ const area={isConnected:true,querySelector:s=>s==='.picks21'?picks:{appendChild:a=>board=a}};
  const games={};let paused=false,g;
  let clock=0;
  const ctx=vm.createContext({document,requestAnimationFrame:fn=>fn(clock+=90),setTimeout:noop,clearTimeout:noop,Objetos:{url:k=>k,model:k=>k,fit:noop},VilaPoly:{frame:noop}});
@@ -18,7 +18,7 @@ function make(){
   goodRound:()=>{g.lock=true;events.push('ok')},badTry:()=>events.push('erro'),SFX:{pop:noop},paused:()=>paused});
  function play(id,level=1){buttons.length=events.length=0;g={level};games[id].next()}
  const press=i=>buttons[i].onclick();
- return {play,buttons,events,press,surprise:lib.surprise,pause:b=>paused=b,leave:()=>{g=null}};
+ return {get board(){return board},play,buttons,events,press,surprise:lib.surprise,pause:b=>paused=b,leave:()=>{g=null}};
 }
 for(const [id,wrong,steps] of [
  ['torre',0,[2,1,0]],['balanca',1,[0]],['ponte',2,[1]],
@@ -69,4 +69,16 @@ test('Os oito jogos de inventores permitem chegar do primeiro ao quinto nível',
      const g=make();g.play(id,level);seq.forEach(g.press);assert.deepEqual(g.events,['ok'],id+' '+level);
    }
  }
+});
+
+test('Robô • use a alavanca da direita até o presente sem botões externos',()=>{
+ const g=make();g.play('trilha',2);
+ const board=g.board;
+ board.getBoundingClientRect=()=>({left:0,top:0,width:760,height:390});
+ for(const [dx,dy] of [[0,-70],[0,-70],[-70,0],[-70,0],[0,70],[0,70]]){
+   const e={pointerId:10,clientX:602,clientY:193,preventDefault(){}};
+   board.onpointerdown(e);e.clientX+=dx;e.clientY+=dy;board.onpointermove(e);
+   board.onpointerup(e);
+ }
+ assert.deepEqual(g.events,['ok']);
 });

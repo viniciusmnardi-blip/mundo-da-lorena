@@ -523,35 +523,36 @@ canvas#game,#tcan,.ditem canvas,.bcard canvas,.scard canvas,.opt canvas,.chars c
 </dialog>
 <dialog id="parents" aria-label="Área dos responsáveis"></dialog>
 <script src="js/rotina.js?v=16.2"></script>
-<script src="js/bairro.js?v=34.1"></script>
+<script src="js/bairro.js?v=35"></script>
 <script src="js/progresso.js?v=34"></script>
 <script src="js/volume.js?v=30"></script>
-<script src="js/vilapoly.js?v=34.1"></script>
-<script src="js/bonecos.js?v=32"></script>
+<script src="js/vilapoly.js?v=35"></script>
+<script src="js/bonecos.js?v=35"></script>
 <script src="js/objetos.js?v=30"></script>
 <script src="js/vale.js?v=34"></script>
 <script src="js/fazenda.js?v=32"></script>
-<script src="js/pilotos.js?v=32"></script>
+<script src="js/pilotos.js?v=35"></script>
 <script src="js/bancada.js?v=33"></script>
 <script src="js/padaria.js?v=32"></script>
-<script src="js/cuidados.js?v=33"></script>
+<script src="js/cuidados.js?v=35"></script>
 <script src="js/historias.js?v=33"></script>
 <script src="js/obra.js?v=34"></script>
-<script src="js/oficinas29.js?v=34"></script>
-<script src="js/familia.js?v=34"></script>
-<script src="js/passeios.js?v=34"></script>
+<script src="js/missoes.js?v=35"></script>
+<script src="js/oficinas29.js?v=35"></script>
+<script src="js/familia.js?v=35"></script>
+<script src="js/passeios.js?v=35"></script>
 <script src="js/arquitetura.js?v=34"></script>
 <script src="js/parque.js?v=34"></script>
 <script src="js/quintais.js?v=30"></script>
-<script src="js/ludoteca.js?v=32"></script>
+<script src="js/ludoteca.js?v=35"></script>
 <script src="js/paisagem.js?v=34"></script>
 <script src="js/palacio.js?v=30"></script>
-<script src="js/ceu.js?v=30"></script>
+<script src="js/ceu.js?v=35"></script>
 <script src="js/arte.js?v=32"></script>
 <script src="js/vila.js?v=30"></script>
-<script src="js/janelas.js?v=30"></script>
-<script src="js/interiores.js?v=34"></script>
-<link rel="stylesheet" href="js/jogo.css?v=34">
+<script src="js/janelas.js?v=35"></script>
+<script src="js/interiores.js?v=35"></script>
+<link rel="stylesheet" href="js/jogo.css?v=35">
 <script>
 (()=>{
 'use strict';
@@ -1079,7 +1080,7 @@ function roomLights(){const L=[];const add=(x,y,r,col,a,lift=0)=>{
 const lightWash=document.createElement('canvas');
 function applyLighting(c,lights,t){const dk=darkness();const w=cv.width,h=cv.height;c.setTransform(1,0,0,1,0,0);
   // Reutiliza o degradê estático. A luz dinâmica das janelas continua independente.
-  if(S.video29==='leve'&&dk<=.02)return;
+  if(dk<=.02&&(S.video29==='leve'||scene==='castle'&&mobile34()))return;
   const key=w+'_'+h+'_'+Math.round(dk*48);
   if(lightWash.key!==key){
     lightWash.key=key;
@@ -1181,12 +1182,6 @@ const SFX={
   bite(){tone(1200,.08,'square',.07);tone(1500,.1,'square',.07,.1);},
   win(){[523,659,784,659,784,1047].forEach((f,i)=>tone(f,.3,'triangle',.13,i*.12));}
 };
-const MEL=[659,0,784,0,880,784,659,0,587,0,659,587,523,0,0,0,523,0,587,659,784,0,659,587,523,0,440,0,523,0,0,0];
-const BASS=[131,110,147,98];
-let musicT=null,mStep=0;
-function startMusic(){if(musicT||!S.music||!AC)return;musicT=setInterval(()=>{const n=MEL[mStep%MEL.length];if(n)tone(n,.4,'triangle',.028);if(mStep%8===0)tone(BASS[(mStep/8|0)%4],1.5,'sine',.04);if(mStep%4===2)tone(BASS[(mStep/8|0)%4]*2,.3,'sine',.02);mStep++;},300);}
-function stopMusic(){clearInterval(musicT);musicT=null;}
-
 /* ===== voice ===== */
 let ptVoice=null;
 function pickVoice(){try{const vs=speechSynthesis.getVoices();ptVoice=vs.find(v=>/pt[-_]BR/i.test(v.lang))||vs.find(v=>/^pt/i.test(v.lang))||null;}catch(e){}}
@@ -1201,7 +1196,7 @@ function say(text,repeat=false){
   const now=performance.now(),phrase=String(text).trim().toLowerCase().replace(/[!?.]+$/,'');
   if(!repeat&&now-(heard29.get(phrase)??-Infinity)<(phrase.length>14?9500:2100))return;
   if(heard29.size>72)heard29.delete(heard29.keys().next().value);
-  heard29.set(phrase,now);
+  heard29.set(phrase,now);soften35(text);
   if(window.LorenaVoz){window.LorenaVoz.say(String(text));return;}
   if(!('speechSynthesis' in window))return;
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';if(ptVoice)u.voice=ptVoice;u.rate=.92;u.pitch=1.15;speechSynthesis.speak(u);}catch(e){}}
@@ -1728,7 +1723,7 @@ function wander(e,dt,isBlocked){
 function update(dt){TT+=dt;weather=sky.update(dt);updatePlayer(dt);if(scene==='castle'){const rr=roomAtX(P.fx);if(rr!==S.room){S.room=rr;renderRoomTabs();if(decorOn)renderDecorList();}}
   if(scene==='world'){
     if(!P.cb)for(const n of street.actors)if(n.talk>100)n.talk=0;
-    if(agenda.work('debs'))street.update(dt,P);
+    if(agenda.work('debs')&&agenda.trips.group===street.actors)street.update(dt,P);
     for(const n of NPCS){
       if(!agenda.work(n.id))continue;
       if(n.fixed){Familia.update(n,dt,say,toast);continue}
@@ -1774,7 +1769,7 @@ const mobile34=()=>navigator.maxTouchPoints>0||/Android/.test(navigator.userAgen
 const budget34={scale:1,elapsed:0,n:0,last:0};
 function sceneResolution(){
   const adaptive=scene==='castle'&&S.video29!=='nitido'&&(mobile34()||S.video29==='leve');
-  const cap=S.video29==='leve'?390000:670000;
+  const cap=S.video29==='leve'?335000:560000;
   sceneDpr=adaptive?Math.min(DPR,Math.sqrt(cap/(W*H))*budget34.scale):DPR;
   const w=Math.round(W*sceneDpr),h=Math.round(H*sceneDpr);
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
@@ -1808,7 +1803,8 @@ function drawNpc(c,n,t){
     const x=n.fx*16,y=n.fy*16;
     const dj=n.id==='japa',rock=n.id==='vitorio',phase=t*(dj?6:3);
     const controls=n.id==='alexandre'||n.id==='max',working=n.id==='vi'||n.id==='airton';
-    const gesture=n.action||(dj?'dj':controls?'pilot':rock?'dance':working&&Math.sin(t*1.65+n.fx)>.18?'wave':'');
+    const greeting=['ro','vini','mariana','jo','eduarda','le'].includes(n.id)&&!n.walk&&(t*1.3+n.fx)%17<1.6;
+    const gesture=n.action||(greeting?'wave':dj?'dj':controls?'pilot':rock?'dance':working&&Math.sin(t*1.65+n.fx)>.18?'wave':'');
     const f=n.walk?1+Math.floor(t*6)%4:gesture?1+Math.floor(phase)%4:0;
     const gaze=Familia.gaze(n,t,P);
     const angle=(gaze?.body??orientation21(n.dir,n.flip))+Vista.angle;
@@ -1857,13 +1853,14 @@ function landscape(c,t,l,top,width,height){
   c.imageSmoothingEnabled=true;drawGround(c,camX,camY,VW,VH);
   Parque.walkways(c,BUILD.filter(b=>b.base>camY-113&&b.base<camY+VH+10&&b.x1>=camX&&b.x<=camX+VW));
   if(camX<57*16&&camX+VW>46*16&&camY<46*16&&camY+VH>39*16)Familia.pista(c);
-  Ceu.ground(c,camX,camY,VW,VH,t,weather,(x,y)=>x>=0&&y>=0&&x<MW*16&&y<MH*16&&gAt(Math.floor(x/16),Math.floor(y/16))!=='w');
+  Ceu.surface(c,camX,camY,VW,VH,weather,(x,y)=>x>=0&&y>=0&&x<MW*16&&y<MH*16&&gAt(Math.floor(x/16),Math.floor(y/16))!=='w');
   drawMarkers(c);drawHover(c);drawPP(c);
   c.restore();
   c.save();c.imageSmoothingEnabled=true;
   for(const o of STATIC){
     if(!inView(o,camX,camY,VW,VH))continue;
     const b=o.building;
+    if(b?.id==='bombons')b.closed=agenda.trips.closed;
     if(b){
       const x=(b.door[0]+.5)*16;
       // Uma fachada larga tem profundidades diferentes em suas duas pontas.
@@ -1903,7 +1900,8 @@ function landscape(c,t,l,top,width,height){
     else{c.globalAlpha*=n.alpha;drawNpc(c,n,t)}
   },n.threshold?22:1);
   for(const b of street.mail)add(b.x*16,b.y*16,()=>Passeios.mailbox(c,b));
-  for(const n of street.actors)if(agenda.work(n.id))add(n.fx*16,n.fy*16,()=>street.draw(c,n,t,drawNpc),1);
+  agenda.trips.draw(c,t,add,drawNpc);
+  if(agenda.trips.group===street.actors)for(const n of street.actors)if(agenda.work(n.id))add(n.fx*16,n.fy*16,()=>street.draw(c,n,t,drawNpc),1);
   for(const n of NPCS)if(agenda.work(n.id))add(n.fx*16,n.fy*16,()=>drawNpc(c,n,t),1);
   {
     const o=playerObj(c,t);
@@ -1955,10 +1953,7 @@ function landscape(c,t,l,top,width,height){
   Ceu.draw(c,l,top,width,height,t,weather);
 }
 // O passeio já está em coordenadas de piso, igual aos móveis, ao toque e à porta.
-function outside28(c,t,castle,player,l,top,w,h){
-  const {w:width,h:depth}=Interiores.lot(castle);
-  if(l>=0&&top>=32&&l+w<=width&&top+h<=depth)return;
-  const x=camX+player.x-P.fx*16,y=camY+player.y-P.fy*16;
+function outside28(c,castle,x,y,w,h){
   const neighbors=[];
   if(!castle){
     const [a,b]=SHOPDOOR[shopId];
@@ -1967,20 +1962,7 @@ function outside28(c,t,castle,player,l,top,w,h){
       if(next)neighbors.push({...next,side:sign});
     }
   }
-  Interiores.garden(c,castle?'castelo':shopId,x,y,VW,VH,Z*sceneDpr,neighbors,darkness()>.4,weather);
-  // A vida do lado de fora continua. Os pedestres seguem as duas faixas do passeio.
-  if(top+h>=depth+4&&agenda.work('una')&&agenda.work('joe')){
-    for(const [i,sign] of [1,-1].entries()){
-      const stride=970,start=sign*(t*12%stride)+(i?108:459);
-      for(let j=Math.floor((l-start-40)/stride);start+j*stride<l+w+40;j++){
-        const q=Vista.point(start+j*stride,depth+55+i*10);
-        if(q.x<x-22||q.x>x+VW+20||q.y<y-5||q.y>y+VH+40)continue;
-        const n=NPCS.find(n=>n.id===(i?'una':'joe'));
-        if(n)drawNpc(c,{...n,fx:q.x/16,fy:(q.y-3)/16,walk:true,dir:'side',flip:sign<0},t);
-      }
-    }
-  }
-  Ceu.draw(c,x,y,VW,VH,t,weather);
+  Interiores.garden(c,castle?'castelo':shopId,x,y,w,h,1,neighbors,darkness()>.4,weather);
 }
 const districts22=new Map();
 function panes22(){
@@ -2159,7 +2141,7 @@ function drawInterior(t){
   const visible=(x,y,dx,dy)=>x+dx>=l-42&&x<=l+w+42&&y+dy>=top-30&&y<=top+h+90;
   const panes=panes22(),night=darkness(),player=Vista.point(px,py);
   beginWorld(c);c.save();c.translate(px-player.x,py-player.y);
-  outside28(c,t,castle,player,l,top,w,h);
+
   const flat=(c)=>{
     if(castle)for(const it of S.castleItems)if(ITEMS[it.id]?.flat){
       if(!Arquitetura.rug(c,it.id,it.gx,it.gy,S.castleItems,-(it.rot||0)*Math.PI/2))
@@ -2173,18 +2155,29 @@ function drawInterior(t){
   const key=[castle?'castle':shopId,theme,night>.5,Z,sceneDpr,VW,VH].join(',');
   const propKey=castle?S.castleItems.map(it=>it.id+it.gx+','+it.gy+':'+(it.rot||0)+':'+!!it.compact).join(';'):'';
   const layer=(slot,config,draw)=>Interiores.layer(c,slot,key+config,x0,y0,VW,VH,Z*sceneDpr,draw);
-  layer(0,propKey,(g,inView)=>{
+  const surfaceWeather=weather.mix>.24?weather.event:'sol';
+  layer(0,propKey+'|'+surfaceWeather+'|'+(night>.4),(g,inView,x,y,width,height)=>{
+    outside28(g,castle,x,y,width,height);
     Interiores.floor(g,rooms,castle,surface,()=>flat(g),t,inView,panes,night);
     // A parede do fundo não muda ao passar pelas portas. O vidro continua ao vivo.
     if(castle)Interiores.walls(g,rooms,true,surface,[],t,weather,night,py,inView,true);
+    if(castle&&surfaceWeather!=='sol'&&inView(416,0,400,160)){
+      Interiores.plane(g,()=>{
+        g.beginPath();g.rect(416,0,400,160);g.clip();
+        Ceu.ground(g,416,0,400,160,0,{mix:1,event:surfaceWeather},(x,y)=>!Palacio.inWater(x/16,y/16));
+      });
+    }
   });
+  const lot=Interiores.lot(castle);
+  if(weather.mix&&(l<0||l+w>lot.w||top<0||top+h>lot.h)){
+    Ceu.draw(c,x0,y0,VW,VH,t,weather,false,(x,y)=>{
+      const q=Vista.inverse(x,y);
+      return q.y>lot.h+4||q.x<-6||q.x>lot.w+6||q.y<-46;
+    });
+  }
   Interiores.plane(c,()=>{
     if(castle&&visible(416,0,400,160)){
       Arquitetura.patio(c,t,Palacio.water,true);
-      if(weather.mix){
-        c.save();c.beginPath();c.rect(416,0,400,160);c.clip();
-        Ceu.ground(c,l,top,w,h,t,weather,(x,y)=>!Palacio.inWater(x/16,y/16));c.restore();
-      }
     }
     drawHover(c);drawMarkers(c);drawPP(c);
   });
@@ -2251,7 +2244,7 @@ function drawInterior(t){
   for(const q of queue)if(q.rear)q.draw();
   wall(false);
   for(const q of queue)if(!q.rear)q.draw();
-  if(castle&&visible(416,0,400,160)){
+  if(castle&&weather.mix&&visible(416,0,400,160)){
     c.save();c.beginPath();
     for(const [x,y]of [[416,0],[816,0],[816,160],[416,160]]){
       const v=Vista.point(x,y);c.lineTo(v.x,v.y);
@@ -2289,11 +2282,12 @@ function hints17(t){
       mark(p.x+.5,p.y+.75,p.rise,8,a.label,p.radius?6:4,()=>farmTarget(p),p.guide?1:-.3,a.icon);
     }
     for(const p of Quintais.activities)mark(p[0]+.5,p[1]+.6,p[2]==='caixa'?40:20,8,p[4],4,()=>gardenAction(p));
-    for(const n of street.actors)if(agenda.work(n.id))mark(n.fx,n.fy,30,1,'TIA DEBS',4,()=>streetTarget(n));
+    if(agenda.trips.travel)mark(34.5,20.5,19,1,'BILHETE',5,()=>letter35('vitorio'));
+    for(const n of agenda.trips.group)if(n.id==='le'||agenda.work(n.id))mark(n.fx,n.fy,30,1,n.name.toUpperCase(),4,()=>streetTarget(n));
     for(const n of NPCS)if(agenda.work(n.id))mark(n.fx,n.fy,npcTop(n),1,n.name.toUpperCase(),4.6,()=>talkTarget(n),-.6);
     for(const b of BUILD)if(b.door){
       const x=b.door[0]+.5;
-      mark(x,b.base/TS-.32,b.id==='castelo'?73:34,0,b.id==='castelo'?'ENTRAR':SHOPS[b.id]?.n||'ENTRAR',6,()=>({door:b.door,run:b.act}));
+      mark(x,b.base/TS-.32,b.id==='castelo'?73:34,0,b.id==='bombons'&&agenda.trips.closed?'BILHETE':b.id==='castelo'?'ENTRAR':SHOPS[b.id]?.n||'ENTRAR',6,()=>({door:b.door,run:b.act}));
     }
 
 
@@ -2430,6 +2424,16 @@ function jornal24(){
   say(frase);
   $('#viajar24').onclick=()=>{closeModal();cancelRoute();standUp();teleport(...Vale.regions[i].go)};
 }
+function letter35(id){
+ const truck=id==='vitorio';
+ return {tx:truck?34:68,ty:truck?22:12,lbl:'LER',run:()=>{
+   const closed=truck?agenda.trips.travel:agenda.trips.closed;
+   if(!closed){toast('Já voltei!');return}
+   const text=truck?'Saí de caminhonete para fazer uma entrega. Já volto!':'Fui passear com a Tia Debs e o Kurt. Já volto!';
+   showModal('<div class="note35"><div class="mtitle">'+(truck?'BILHETE':'LOJA FECHADA')+'</div><p>'+text+'</p><b>'+Familia.profiles[id].name+'</b><div class="cfg"><button class="cbtn" id="read35">OUVIR</button><button class="cbtn green" id="ok35">OK</button></div></div>');
+   $('#ok35').onclick=closeModal;$('#read35').onclick=()=>say(text,true);say(text);
+ }};
+}
 function streetTarget(n,dog=false){
   const p=dog?n.dog:n;
   return {tx:Math.floor(p.fx),ty:Math.floor(p.fy),lbl:dog?'CARINHO':'FALAR',
@@ -2536,7 +2540,7 @@ function loop(now){
     return;
   }
   Bairro.advance(S,elapsed);
-  const before=agenda.stage;agenda.sync();
+  const before=agenda.stage;agenda.sync(TT);
   if(before!==agenda.stage){
     if(agenda.stage==='volta')toast('🌇 Hora de voltar para casa!');
     if(agenda.stage==='ida')toast('☀️ Bom dia, Lorena!');
@@ -2631,10 +2635,11 @@ function targetAt(wx,wy,gx,gy,btn){
         return {door:b.door,lbl:'ENTRAR',run:b.act};
     }
   }
+  if(agenda.trips.travel&&(hitEnt(34.5,20.5,wx,wy,18,12)||Math.abs(gx-34)<=1&&Math.abs(gy-20)<=1))return letter35('vitorio');
   const exact=Vale.spots.find(p=>gx===p.x&&gy===p.y);if(exact)return farmTarget(exact);
   for(const b of street.mail)if(hitEnt(b.x,b.y,wx,wy,14,6))
     return {tx:Math.floor(b.x),ty:Math.floor(b.y),lbl:'LER',run:jornal24};
-  for(const n of street.actors){if(!agenda.work(n.id))continue;
+  for(const n of agenda.trips.group){if(n.id!=='le'&&!agenda.work(n.id))continue;
     if(n.dog&&hitEnt(n.dog.fx,n.dog.fy,wx,wy,11,7))return streetTarget(n,true);
     if(hitEnt(n.fx,n.fy,wx,wy,24,8))return streetTarget(n);
   }
@@ -2744,7 +2749,7 @@ function findFront(){
   if(scene==='world'&&G[py]?.[px]==='f')return plotTarget(px,py);
   const[gx,gy]=frontTile();let t=targetAt((gx+.5)*TS,(gy+.5)*TS+4,gx,gy,true);if(t){t.gx=gx;t.gy=gy;return t;}
   if(scene==='world'){
-    for(const n of street.actors){if(!agenda.work(n.id))continue;
+    for(const n of agenda.trips.group){if(n.id!=='le'&&!agenda.work(n.id))continue;
       if(n.dog&&Math.hypot(n.dog.fx-P.fx,n.dog.fy-P.fy)<1.28)return streetTarget(n,true);
       if(Math.hypot(n.fx-P.fx,n.fy-P.fy)<1.55)return streetTarget(n);
     }
@@ -2875,7 +2880,11 @@ function fadeTo(fn,hold){
 function enterCastle(){stopFishing();dropCarry();fadeTo(()=>{worldPos={fx:28.5,fy:12.5};scene='castle';S.room='trono';P.fx=19;P.fy=19.5;P.path=[];P.dir='up';setPix();assignBoxes();updateHUD();if(decorOn)renderDecorList();});SFX.magic();
   const hasBox=S.boxes.some(b=>b.scope==='casa');
   if(!S.visitedCastle){S.visitedCastle=true;save();setTimeout(()=>{if(scene==='castle')say('Bem-vinda ao seu castelo, Lorena! '+(hasBox?'Tem um presente para você abrir!':'Toque no trono para se sentar.'))},400);}else setTimeout(()=>say(hasBox?'Tem caixa de presente para abrir!':ROOMS.find(r=>r.id===S.room).n.toLowerCase()),400);}
-function enterShop(id){stopFishing();dropCarry();fadeTo(()=>{worldPos={fx:SHOPDOOR[id][0]+.5,fy:SHOPDOOR[id][1]+.5};shopId=id;scene='shop';P.fx=4.5;P.fy=6.5;P.path=[];P.dir='up';setPix();updateHUD();});SFX.magic();setTimeout(()=>{
+function enterShop(id){
+ if(id==='bombons'&&agenda.trips.closed){
+   clearControls();P.fy=Math.max(P.fy,12.5);setPix();letter35('le').run();return;
+ }
+ stopFishing();dropCarry();fadeTo(()=>{worldPos={fx:SHOPDOOR[id][0]+.5,fy:SHOPDOOR[id][1]+.5};shopId=id;scene='shop';P.fx=4.5;P.fy=6.5;P.path=[];P.dir='up';setPix();updateHUD();});SFX.magic();setTimeout(()=>{
  if(scene!=='shop'||id!==shopId)return;
  const shop=SHOPS[id],k=shop.keeper;
  say(k&&!agenda.work(k.id)?k.name+' volta de manhã.':shop.greet);
@@ -3270,7 +3279,7 @@ function meet29(n){
   if(n.fx!=null)n.talk=999;
   const buttons=n.games.map(id=>'<button class="gcard" data-meet="'+id+'">'+miniatura30(id)+'<b>'+GAMES[id].name+'</b></button>').join('');
   const store=Object.keys(Familia.stores).find(id=>Familia.stores[id][0]===n.id);
-  const shop=store&&store!=='casinha'?'<button class="cbtn" id="buy29">COMPRAR</button>':'';
+  const shop=store&&store!=='casinha'&&agenda.work(n.id)?'<button class="cbtn" id="buy29">COMPRAR</button>':'';
   const demo=n.id==='juh'?'<button class="cbtn green" id="garden29">VER A TIA PLANTAR</button>':'';
   const pet=n.ani?'<button class="cbtn green" id="pet29">CARINHO</button>':'';
   showModal('<div class="relative29"><div id="portrait29"></div><div><div class="mtitle">'+n.name+'</div><p>'+n.line+'</p><div class="cfg">'+demo+shop+pet+'</div></div></div><div class="choices29">'+buttons+'</div>','wide family29');
@@ -3283,6 +3292,7 @@ function meet29(n){
   say(n.line);
 }
 function shopTalk(id){
+ if(id==='bombons'&&agenda.trips.closed)return letter35('le').run();
  const s=SHOPS[id],g=s?.game;
  if(s.home)return;
  if(s.keeper&&!agenda.work(s.keeper.id)){
@@ -3295,7 +3305,7 @@ function shopTalk(id){
  if(g)return explain(g);
  return openShopUI(id);
 }
-function openShopUI(id){if(id==='boutique')return openBoutique();const s=SHOPS[id];const tabs=id==='moveis'?[['casa','🛋️ MÓVEIS']]:id==='floricultura'?[['sementes','🌱 SEMENTES'],['jardim','🌳 JARDIM']]:[['doces','🍭 DOCES']];
+function openShopUI(id){if(id==='bombons'&&agenda.trips.closed)return letter35('le').run();if(id==='boutique')return openBoutique();const s=SHOPS[id];const tabs=id==='moveis'?[['casa','🛋️ MÓVEIS']]:id==='floricultura'?[['sementes','🌱 SEMENTES'],['jardim','🌳 JARDIM']]:[['doces','🍭 DOCES']];
   const tab=shopTab[id]&&tabs.some(t=>t[0]===shopTab[id])?shopTab[id]:tabs[0][0];shopTab[id]=tab;
   showModal(shopHead(id)+(tabs.length>1?`<div class="tabs">${tabs.map(t=>`<button data-t="${t[0]}" class="${t[0]===tab?'on':''}">${t[1]}</button>`).join('')}</div>`:'')+`<div class="grid" id="sgrid"></div>`+(id==='moveis'||tab==='jardim'?'<div class="snote">🎁 VEM NUMA CAIXA DE PRESENTE!</div>':''),'shop');
   mountKeeper(id);$('#modal').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{shopTab[id]=b.dataset.t;SFX.pop();openShopUI(id);});
@@ -3888,6 +3898,7 @@ function speakWords(words,onWord,onEnd,rate){const text=words.join(' ');const st
   PSPEAK.talking=true;
   if(window.LorenaVoz){say(text.toLowerCase());timed();return finish;}
   if(routine?.paused||document.hidden||!S.voice||!('speechSynthesis' in window)){timed();return finish;}
+  soften35(text);
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.toLowerCase());u.lang='pt-BR';if(ptVoice)u.voice=ptVoice;u.rate=rate||.85;u.pitch=1.15;let gotB=false;
     u.onboundary=e=>{if(e.name&&e.name!=='word')return;gotB=true;let i=0;for(let j=0;j<starts.length;j++)if(starts[j]<=e.charIndex)i=j;onWord(i);};
     u.onstart=()=>{setTimeout(()=>{if(!gotB&&!done)timed();},500);};u.onend=()=>setTimeout(finish,120);u.onerror=()=>{if(!done)timed();};
@@ -4538,25 +4549,6 @@ Object.assign(SFX,{
   box(){[523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>bell(f,.08,i*.05,0,.5));bell(1568,.09,.3,0,1.1);},
   eat(){for(let i=0;i<3;i++){nz({f:900,q:1.5,d:.05,v:.05,w:i*.11});nt(240,{to:190,d:.05,v:.04,w:i*.11});}}
 });
-const mf=m=>440*Math.pow(2,(m-69)/12);
-/* Ciranda de nuvens — 100 bpm. Piano de feltro, sinos, baixo e percussão leve. */
-const chords16=[
- [43,59,62,66,69],[45,57,61,64,71],[42,57,61,64,69],[47,57,62,66,73],
- [40,55,59,62,66],[45,55,59,62,64],[38,54,57,61,64],[38,57,61,64,66]
-];
-// Pequenas composições, com a mesma subdivisão para trocar de ambiente sem cortar o som.
-const music29={
-  vila:     [0, [1,3,4,2,3,0,1,2], [0,3,6], [0,2,4,1]],
-  castelo:  [5, [4,0,3,2,1,0,3,0], [0,4], [0,1,2,7]],
-  horta:    [-2,[1,0,2,0,3,4,0,2], [0,3,5], [3,0,5,7]],
-  padaria:  [3, [2,3,2,0,1,0,4,3], [0,2,6], [0,5,3,4]],
-  atelie:   [2, [1,0,4,0,2,0,3,0], [0,4,6], [3,1,5,7]],
-  festa:    [0, [3,0,1,2,0,4,0,3], [0,3,6], [5,3,0,4]],
-  estrada:  [-5,[1,2,0,3,4,3,1,0], [0,2,5,7], [0,3,0,4]],
-  lago:     [0, [3,0,0,2,4,0,0,0], [0,5], [3,2,1,0]],
-  neve:     [7, [1,0,2,0,0,3,0,0], [0,4], [0,2,3,7]],
-  chuva:    [-4,[3,0,0,1,0,2,0,0], [0,3], [2,3,5,4]]
-};
 function zone29(){
   if(G2){
     const k=Oficinas29.catalog[G2.id]?.[2];
@@ -4573,36 +4565,31 @@ function zone29(){
   if(near(31,36,13))return 'lago';
   return 'vila';
 }
-const STEP15=60/100/2;
-let mus15T=null,mus15N=0,mus15S=0;
-function musStep15(s,t0){
-  const bus=bus15();if(!bus)return;
-  const w=Math.max(0,t0-bus.ctx.currentTime),bar=Math.floor(s/8)%16,e=s%8;
-  const zone=zone29(),[shift,melody,beats,sequence]=music29[zone],dance=zone==='festa';
-  const chord=chords16[bar%8===7?7:sequence[bar%4]];
-  const quiet=!!G2||darkness()>.62,vol=G2?.42:quiet?.64:1;
-  const play=(p,v,d,extra)=>nt(mf(p+shift),{m:1,w,v:v*vol,d,...extra});
-  if(beats.includes(e)){
-    const strum=zone==='estrada'||zone==='horta';
-    for(let i=1;i<4;i++)play(chord[i],e?.017:.027,strum?.37:.86,{w:w+i*(strum?.025:.011),a:.018,t:'triangle'});
-    if(e===0||!quiet)play(chord[0]+(e?12:0),e?.055:.092,e?.4:.77,{a:.018});
-  }
-  if(!quiet&&!['lago','chuva','neve','castelo'].includes(zone)){
-    if(e%4===0||dance&&e%2===0)nt(139,{m:1,w,v:dance?.122:.067,d:.18,to:48,gl:.08});
-    if(e%4===2)nz({m:1,w,f:1600,q:.7,d:.098,v:.031});
-    if(e%2&&dance)nz({m:1,w,f:4900,q:.5,d:.052,v:.023});
-  }
-  const k=melody[bar%4===3?7-e:e];
-  if(k&&bar!==15&&!(bar>10&&s%3===0)){
-    const p=chord[k]+(k<3?12:0);
-    play(p,.052,dance?.27:.61,{a:.018,t:zone==='estrada'?'triangle':'sine'});
-    if(!quiet)play(p+12,.011,.19,{a:.007});
-  }
+// O arquivo da família toca em um único elemento, sem decodificar três minutos
+// inteiros no AudioContext. O WebView offline usa o MP3 local sem pedidos Range.
+let song35=null,volumeTimer35,waiting35=false;
+function soften35(text){
+  if(!song35)return;
+  clearTimeout(volumeTimer35);song35.volume=.065;
+  volumeTimer35=setTimeout(()=>{song35.volume=.28},Math.min(12000,1000+String(text).length*76));
 }
-startMusic=function(){if(routine?.paused||document.hidden||mus15T||!S.music||!AC)return;const b=bus15();if(!b)return;b.mus.gain.cancelScheduledValues(AC.currentTime);b.mus.gain.setTargetAtTime(.9,AC.currentTime,.4);mus15N=AC.currentTime+.12;
-  mus15T=setInterval(()=>{if(!AC||AC.state!=='running')return;if(mus15N<AC.currentTime)mus15N=AC.currentTime+.05;
-    while(mus15N<AC.currentTime+.4){musStep15(mus15S,mus15N);mus15N+=STEP15*(mus15S%2?.9:1.1);mus15S++;}},100);};
-stopMusic=function(){clearInterval(mus15T);mus15T=null;if(BUS15&&AC)BUS15.mus.gain.setTargetAtTime(.0001,AC.currentTime,.15);};
+function startMusic(){
+  if(!titleOff||routine?.paused||document.hidden||!S.music||typeof Audio==='undefined'||waiting35)return;
+  const src='assets/ui/chave-de-prata.mp3';
+  if(!song35){
+    song35=new Audio();song35.loop=true;song35.volume=.28;
+    if(window.LorenaVoz){
+      waiting35=true;
+      fetch(src).then(res=>{if(!res.ok)throw Error('mp3');return res.blob()})
+        .then(file=>{song35.src=URL.createObjectURL(file)})
+        .catch(()=>{song35.src=src}).finally(()=>{waiting35=false;startMusic()});
+      return;
+    }
+    song35.src=src;
+  }
+  if(song35.paused)song35.play().catch(()=>{});
+}
+function stopMusic(){song35?.pause()}
 
 /* Passada sincronizada à distância percorrida, sem sobrepor duas silhuetas. */
 const basePose=l3pose;
@@ -4646,15 +4633,19 @@ const catalogo30=[...Oficinas29.keys,...Historias.keys,...Object.keys(inventores
 const miniatura30=id=>{
  const j=catalogo30.indexOf(id);
  if(j<0)return capaJogo(id);
- return '<span class="cena18 capa21 tab30" style="background-position:'+((j%6)*20)+'% '+(Math.floor(j/6)*100/7)+'%"></span>';
+ return '<span class="cena18 capa21 tab30" style="background-position:'+((j%6)*20)+'% '+(Math.floor(j/6)*100/8)+'%"></span>';
 };
-const capaJogo=(id,level=1,pet=null)=>(Oficinas29.keys.includes(id)||Historias.keys.includes(id))?Oficinas29.cover(id,level,pet):antiga29(id);
+const capaJogo=(id,level=1,pet=null)=>(Oficinas29.keys.includes(id)||Historias.keys.includes(id))?Oficinas29.cover(id,level,pet):antiga29(id,level);
 function explain(id,n){
  const [name,desc]=G15[id],top=unlocked(id);
  const pet=id==='banhoPet'?(Cuidados.petOf(n)||pick(Familia.dogs)):null;
  let level=top;
  clearControls();standUp();P.path=[];P.cb=null;
- const choices=top>1?'<div class="levels31">NÍVEL '+Array.from({length:top},(_,i)=>`<button data-level="${i+1}" aria-label="Nível ${i+1}" aria-pressed="${i+1===top}">${i+1}</button>`).join('')+'</div>':'';
+ const j=catalogo30.indexOf(id);
+ const choices='<div class="levels31">'+Array.from({length:5},(_,k)=>{
+   const i=k+1,idx=j*5+k;
+   return '<button data-level="'+i+'" aria-label="Nível '+i+(i>top?', bloqueado':'')+'" aria-pressed="'+(i===top)+'" '+(i>top?'disabled':'')+'><span style="background-position:'+(idx%10*100/9)+'% '+(Math.floor(idx/10)*100/24)+'%"></span><b>'+(i>top?'🔒 ':'')+'Nível '+i+'</b></button>';
+ }).join('')+'</div>';
  const prompt=()=>desc.replace('de 1 a 4','de 1 a '+(3+level));
  showModal('<div class="mtitle">'+(n?n.name+' · ':'')+name+'</div>'+capaJogo(id,level,pet)+'<div class="brief18"><span id="brief31">'+prompt()+'</span>'+choices+'</div><div class="cfg"><button class="cbtn" id="hear18">OUVIR</button><button class="cbtn green" id="go18">▶ JOGAR</button></div>','intro18');
  const buttons=$('#modal').querySelectorAll('[data-level]');
@@ -4662,7 +4653,7 @@ function explain(id,n){
    level=Number(b.dataset.level);SFX.pop();
    buttons.forEach(k=>k.setAttribute('aria-pressed',String(b===k)));
    $('#brief31').textContent=prompt();
-   if(!inventores30[id])$('#modal').querySelector('.capa21').outerHTML=capaJogo(id,level,pet);
+   $('#modal').querySelector('.capa21').outerHTML=capaJogo(id,level,pet);
  });
  $('#hear18').onclick=()=>say(prompt(),true);$('#go18').onclick=()=>openGame(id,level,pet);
 
@@ -4764,8 +4755,9 @@ drawTitle=function(){
 
 /* conferência do áudio fora do tempo real (usada nos testes) */
 window.__lorena.renderAudio=async function(kind,sec){const real=AC,rb=BUS15;const off=new OfflineAudioContext(1,Math.round(44100*sec),44100);AC=off;BUS15=null;
-  try{if(kind==='music'){let t=.1,s=0;while(t<sec-.5){musStep15(s,t);t+=STEP15*(s%2?.9:1.1);s++;}}
-    else{let i=0;for(const k of Object.keys(SFX)){NT15=.2+i*1.1;SFX[k]();i++;}NT15=0;}
+  try{
+    if(kind==='music')throw new Error('A música é o arquivo assets/ui/chave-de-prata.mp3');
+    let i=0;for(const k of Object.keys(SFX)){NT15=.2+i*1.1;SFX[k]();i++;}NT15=0;
     const buf=await off.startRendering();const d=buf.getChannelData(0);let pk=0,sq=0;for(let i=0;i<d.length;i++){const v=Math.abs(d[i]);if(v>pk)pk=v;sq+=v*v;}
     const i16=new Int16Array(d.length);for(let i=0;i<d.length;i++)i16[i]=Math.max(-1,Math.min(1,d[i]))*32767;let bin='';const u8=new Uint8Array(i16.buffer);for(let i=0;i<u8.length;i+=8192)bin+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));
     return{peak:pk,rms:Math.sqrt(sq/d.length),names:Object.keys(SFX),b64:btoa(bin)};}finally{AC=real;BUS15=rb;NT15=0;}};
@@ -4837,7 +4829,7 @@ function quiet(){
   if(AC?.state==='running')AC.suspend().catch(()=>{});
 }
 function continueAudio(){
-  if(document.hidden||routine?.paused||!titleOff||!AC)return;
+  if(document.hidden||routine?.paused||!titleOff)return;
   ac();startMusic();
 }
 // Diorama 2.1. As regras e as posições continuam no tabuleiro de 16 unidades.
@@ -5096,10 +5088,14 @@ openMap=function(){
      const b=document.createElement('button');
      const shop=Object.keys(Familia.stores).find(id=>Familia.stores[id][0]===n.id);
      const home=Bairro.of[n.id];
-     const loc=home&&!agenda.work(n.id)?(agenda.sleep.has(n.id)?'🌙 ':'🚶 ')+(home.id==='castelo'?'Castelo':'Casa '+home.name):shop?SHOPS[shop].n:({juh:'Horta',vi:'Obra',japa:'Festa',alexandre:'Pista do lago',max:'Pista do lago',airton:'Poste',debs:'Passeio com Kurt',kurt:'Passeio com a Tia Debs',vitorio:'Caminhonete'})[n.id]||'Castelo';
+     const trip=()=>agenda.trips.group.find(a=>a.id===n.id||(n.id==='kurt'&&a.dog));
+     const loc=agenda.trips.travel&&n.id==='vitorio'?'Fazendo uma entrega':trip()&&agenda.trips.closed?'Passeio com Kurt':home&&!agenda.work(n.id)?(agenda.sleep.has(n.id)?'🌙 ':'🚶 ')+(home.id==='castelo'?'Castelo':'Casa '+home.name):shop?SHOPS[shop].n:({juh:'Horta',vi:'Obra',japa:'Festa',alexandre:'Pista do lago',max:'Pista do lago',airton:'Poste',debs:'Passeio com Kurt',kurt:'Passeio com a Tia Debs',vitorio:'Caminhonete'})[n.id]||'Castelo';
      b.innerHTML='<b>'+n.name+'</b><small>'+loc+'</small>';
      b.appendChild(npcPortrait(n));
      b.onclick=()=>{
+       if(n.id==='vitorio'&&agenda.trips.travel){go(34,22);return}
+       const next=trip();
+       if(next&&agenda.stage==='dia'){go(Math.floor(next.fx),Math.floor(next.fy)+1);return}
        if(home&&!agenda.work(n.id)){go(home.x,home.y+1);return}
        if(shop){const [x,y]=SHOPDOOR[shop];go(x,y+1);return}
        const a=n.id==='kurt'?street.actors[0].dog:street.actors.find(p=>p.id===n.id)||NPCS.find(p=>p.id===n.id);

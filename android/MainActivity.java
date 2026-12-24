@@ -42,11 +42,12 @@ public final class MainActivity extends Activity {
         if(file.endsWith(".js")) type="application/javascript";
         else if(file.endsWith(".css")) type="text/css";
         else if(file.endsWith(".html")) type="text/html";
+        else if(file.endsWith(".mp3")) type="audio/mpeg";
         else if(file.endsWith(".webp")) type="image/webp";
         else if(file.endsWith(".png")) type="image/png";
         else return blocked();
         try {
-            return new WebResourceResponse(type, type.startsWith("image/")?null:"UTF-8", getAssets().open(file));
+            return new WebResourceResponse(type, type.startsWith("image/")||type.startsWith("audio/")?null:"UTF-8", getAssets().open(file));
         } catch(IOException ignored) { return blocked(); }
     }
 
@@ -161,6 +162,7 @@ public final class MainActivity extends Activity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setBlockNetworkLoads(true);
+        settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         game.setWebViewClient(new WebViewClient(){
             @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest req) {

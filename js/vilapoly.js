@@ -458,7 +458,7 @@ const VilaPoly=(()=>{
    const [x,y]=b.door,cx=x*16+8,base=y*16,castle=b.id==='castelo';
    const d=Math.hypot(p.fx-x-.5,p.fy-y-.5);
    const dt=Math.max(0,Math.min(.16,t-(b.polyTime??t-.05)));b.polyTime=t;
-   const to=visitor||d<1.5;
+   const to=!b.closed&&(visitor||d<1.5);
    b.swing=to?Math.min(1,(b.swing||0)+dt*2.9):Math.max(0,(b.swing||0)-dt*2.2);
    const step=Math.round(b.swing*10);
    const im=frame(b.id,night,b.id==='casinha'?tint:null,snow);

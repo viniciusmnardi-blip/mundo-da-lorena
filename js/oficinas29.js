@@ -14,10 +14,12 @@ const Oficinas29=(()=>{
   costura:['Ponto a ponto','Costure o vestido seguindo os números.','Ateliê'],
   vestir:['Look em dupla','Escolha a saia com a mesma estampa da blusa.','Ateliê'],
   perfumaria:['Cada frasco','Guarde os frascos na ordem de altura.','Perfumaria'],
-  luz:['Lanterna','Só adultos mexem na rede elétrica. Brinque com a lanterna de faz de conta.','Praça'],
+  luz:['Lanterna','Monte a lanterna de brinquedo e segure o facho sobre os bichinhos.','Praça'],
+  pulseira:['Pulseira da Lolo','Complete a pulseira seguindo a ordem das peças.','Ateliê'],
+  entregas:['Entrega do Vovô','Combine o símbolo da caixa com o da casa.','Vila'],
   discos:['Na festa','Siga as setas no disco do Tio Japa.','Festa'],
-  voo:['Entrega pelo ar','Mova o controle azul até passar pelos arcos de 1 a 4.','Parque'],
-  pista:['Pista do Max','Guie o carrinho com o volante azul. Passe pelas bandeiras de 1 a 4.','Parque'],
+  voo:['Entrega pelo ar','Complete a volta pelos arcos de 1 a 4 com o controle azul.','Parque'],
+  pista:['Pista do Max','Dê uma volta com o volante azul. Passe pelas bandeiras de 1 a 4.','Parque'],
   carga:['Na caminhonete','Arraste as caixas para a caçamba. Confira a quantidade e confirme.','Parque'],
   circuito:['Controle do Papai','Toque nos botões na ordem do desenho.','Casa']
  };
@@ -29,8 +31,9 @@ const Oficinas29=(()=>{
    costura:[[164,341],[302,254],[415,339],[554,253]]
  };
  function create(id,random=Math.random,level=1,pet=null){
+  if(['luz','pulseira','entregas'].includes(id))return Missoes.make(id,random,level);
   if(id==='tijolos')return Obra.create(level,Math.floor(random()*3));
-  if(id==='banhoPet')return Cuidados.create(level,pet||Familia.dogs[Math.floor(random()*3)]);
+  if(id==='banhoPet')return Cuidados.create(level,pet||Familia.dogs[Math.floor(random()*Familia.dogs.length)]);
   if(Padaria.has(id))return Padaria.create(id,random,level);
   if(special(id))return Historias.create(id,random,level);
    if(id==='voo'||id==='pista')return Pilotos.create(id,random,level);
@@ -54,7 +57,6 @@ const Oficinas29=(()=>{
     camadas:['Enfeite as camadas.',[[360,87],[297,161],[423,161],[360,241]]],
     vestir:['Combine os acessórios.',[[359,186],[270,92],[450,92],[359,263]]],
     perfumaria:['Cole os selos.',[[142,201],[360,193],[579,174],[360,277]]],
-    luz:['Acenda as luzes na ordem.',[[114,88],[635,148],[116,245],[593,246]]]
   };
   if(level>1&&finishers[id]){
     const [title,points]=finishers[id];
@@ -66,6 +68,7 @@ const Oficinas29=(()=>{
   return g;
  }
  function prompt(g){
+   if(g.mission)return Missoes.prompt(g);
    if(g.wall)return Obra.prompt(g);
    if(g.care)return Cuidados.prompt(g);
    if(Padaria.has(g.id))return Padaria.prompt(g);
@@ -84,7 +87,7 @@ const Oficinas29=(()=>{
     camadas:n===0?'Comece pela camada maior.':'Qual é a maior que sobrou?',
     acucar:'Espalhe o açúcar por cima do bolo.',
     perfumaria:n===0?'Comece pelo frasco mais baixo.':'Guarde o menor que sobrou.',
-    luz:['Qual destas peças é a pilha?','Deslize o botão até a estrela.','Ache o ursinho na luz!'][n],
+
     discos:g.direction(n)<0?'Gire para a esquerda.':'Gire para a direita.',
     carga:n===v+2?'Pronto! Toque no botão verde.':n>v+2?'Tire uma caixa da caçamba.':g.manifest?'Leve as caixas na ordem das cores.':g.selected>=0?'Toque na caçamba.':'Leve '+(v+2)+' caixas para a caçamba.',
     circuito:'Toque na sequência de formas.'
@@ -115,6 +118,7 @@ const Oficinas29=(()=>{
  }
  // Um dedo por vez. O segundo toque não repete a ação.
  function act(g,x,y,kind,finger){
+   if(g.mission)return Missoes.act(g,x,y,kind);
    if(g.wall)return Obra.act(g,x,y,kind);
    if(g.care)return Cuidados.act(g,x,y,kind);
    if(Padaria.has(g.id))return Padaria.act(g,x,y,kind,finger);
@@ -208,11 +212,6 @@ const Oficinas29=(()=>{
      if(dist>36?(!hit(d.ox,d.oy,[360,241],210)||(x-d.ox)*dir<52):!hit(x,y,[360+dir*213,241],97))return miss();
      g.n++;if(g.n===g.beats)return finish(g);return 'ok';
    }
-   if(id==='luz'&&up){
-     if(n===0)return hit(x,y,supply(order.indexOf(1)),93)?advance(3):miss();
-     if(n===1)return hit(x,y,[495,316],90)?advance(3):miss();
-     return hit(x,y,supply(v),94)?finish(g):miss();
-   }
    if((id==='vestir'||id==='circuito')&&up){
      const k=[0,1,2].find(i=>hit(x,y,supply(i),99));
      if(k==null)return;
@@ -286,8 +285,6 @@ const Oficinas29=(()=>{
        const X=x+Math.cos(i*71)*(22+u*65),Y=y+37*Math.sin(i*71)-u*84,r=7+i%6*1.7;
        dot(X,Y,r,'#edffff');dot(X,Y,r-2,'#7ad8ec');dot(X-r*.3,Y-r*.33,3,'#ffffff');
      }
-   }else if(id==='luz'){
-     for(let j=0;j<9;j++)line(485+55*Math.sin(j),151+55*Math.cos(j),485+(56+62*u)*Math.sin(j),151+(56+62*u)*Math.cos(j),9,'#ffdd65');
    }else if(id==='carga'){
      for(let i=0;i<9;i++)dot(x+(i-4)*23*u,y+30-39*Math.sin(Math.PI*u+i*.22),4+i%4,cream);
    }else{
@@ -297,6 +294,7 @@ const Oficinas29=(()=>{
  }
  function draw(c,g,cover=false){
    c.save();c.scale((c.canvas?.width||720)/720,(c.canvas?.height||480)/480);
+   if(g.mission){Missoes.draw(c,g,cover);c.restore();return}
    if(g.wall){Obra.draw(c,g,cover);c.restore();return}
    if(g.care){Cuidados.draw(c,g,cover);c.restore();return}
    if(Padaria.has(g.id)){Padaria.draw(c,g,cover);c.restore();return}
@@ -312,7 +310,7 @@ const Oficinas29=(()=>{
    const image=(im,x,y,w,h=w)=>Objetos.fit(c,im,x,y,w,h);
    const toy=(id,x,y,w,h=w)=>image(Objetos.model(id,.15),x,y,w,h);
    const outdoor=['encaixe','parede','hortinha','pista','voo','carga'].includes(id);
-   const dark=id==='luz'||id==='discos';
+   const dark=id==='discos';
    const bg=c.createLinearGradient(0,0,0,420);
    bg.addColorStop(0,dark?'#483965':outdoor?'#92d8ff':sweet.includes(id)?'#ffb1bb':'#baa9fb');
    bg.addColorStop(1,dark?'#935695':cream);
@@ -344,7 +342,7 @@ const Oficinas29=(()=>{
        for(const y of [104,177])line(x-30,y,x+30,y,12,'#965746');
      }
    }
-   if(id==='luz')for(let j=0;j<35;j++)star(j*163%719,j*101%310,4+j%6,'#ffe4ab87');
+
    if(id==='discos'){
      box(12,26,696,429,50,'#312747');
      for(const x of [63,657]){
@@ -534,12 +532,6 @@ const Oficinas29=(()=>{
        for(let j=0;j<9;j++){const h=33+26*Math.sin(j*3+(n-fall)*2);box(209+j*35,448-h,23,h,7,pal[j%3])}
      for(let j=0;j<g.beats;j++)dot(360+(j-(g.beats-1)/2)*32,29,11,j<n?mint:j===n?gold:cream);
      if(n<g.beats)for(const i of [-1,1]){const on=i===g.direction(n);dot(360+i*213,241,58,on?mint:'#ffffffac');text(i<0?'←':'→',360+i*213,239,74,on?cream:ink)}
-   }else if(id==='luz'){
-     if(n===2||g.won)path([[482,121],[177+219*v,306],[78+219*v,347],[474,183]],'#fff4ad77');
-     box(224,105,264,103,31,gold);box(430,88,70,137,18,peach);
-     if(n===0){box(277,119,144,77,22,ink);text('?',348,161,48,cream)}
-     if(n===1){line(222,315,493,315,51,ink);dot(d?Math.max(220,Math.min(493,d.x)):220,315,52,cream);text('★',494,315,88,gold)}
-     if(n>=2||g.won){dot(141+219*v,360,105,'#ffe99199');dot(490,157,38,cream)}
    }else if(id==='batedeira'){
      const t=fx?.u??1,adding=fx?.add&&fx.n<3,k=adding?fx.n:-1;
      const ready=n===3,spin=g.rotation-(fx&&!adding?2.12*(1-t):0);
@@ -633,10 +625,6 @@ const Oficinas29=(()=>{
      if(id==='batedeira')choiceMixer(k,x,y);
      if(id==='camadas')cake(x,y+27,43+17*k,k);
      if(id==='perfumaria')bottle(k,x,y+53);
-     if(id==='luz'){
-       if(n===0&&k===1){box(x-49,y-29,92,58,8,ink);box(x+19,y-29,28,58,6,gold);text('+',x+32,y,26);box(x+47,y-12,8,24,4,ink)}
-       else toy(n===0?k===0?'bola':'livros':i===v?'ursinho':i===0?'carrinho':'robo',x,y,102);
-     }
      if(id==='vestir')skirt(i,x,y);
      if(id==='circuito')shape(i,x,y,39);
    };
@@ -672,7 +660,7 @@ const Oficinas29=(()=>{
        if(i===at){dot(x,y,36,ink);dot(x,y,31,cream)}
        decal(pattern[i],x,y,i===at?24:21);
      });
-   }else if(['encaixe','batedeira','camadas','perfumaria','luz','vestir','circuito'].includes(id)&&!(id==='luz'&&n===1)&&!(id==='batedeira'&&n>=3)){
+   }else if(['encaixe','batedeira','camadas','perfumaria','vestir','circuito'].includes(id)&&!(id==='batedeira'&&n>=3)){
      for(let i=0;i<3;i++){
        if(marked.has(i))continue;
        const [x,y]=supply(i);button(x,y,g.selected===i?'#96eedb':cream);
@@ -688,11 +676,38 @@ const Oficinas29=(()=>{
    if(g.wait&&id!=='hortinha'){button(360,83,cream,224,54);text('Aguarde…',360,84,30)}
    c.restore();
  }
+ // Cada prévia usa o desenho e os objetos do nível em questão, sem abrir uma partida.
+ function preview(c,id,level,pet){
+   const g=create(id,()=>((level*37+14)%99)/100,level,pet||(
+     id==='banhoPet'?['una','joe','kurt','otto','aila'][level-1]:null));
+   let cover=true;
+   if(g.details){
+     g.decorate=true;g.details.at=level-2;
+     if(id==='encaixe')g.placed=new Set([0,1,2]);
+     if(id==='perfumaria')g.n=3;
+   }
+   if(g.wall&&level>1){
+     g.n=g.wall.length;g.phase=Math.min(3,level-1);g.value=level%4;
+     g.wall.forEach((_,i)=>g.marked.add(i));
+     g.spots.slice(0,level*2).forEach((_,i)=>g.covered.add(i));
+   }
+   if(Padaria.has(id)){
+     const k=(g.ring?['servir','furar','fios','fruta','calda']:['servir','abrir','graos','recheio','manteiga'])[level-1];
+     cover=false;g.n=g.steps.indexOf(k);g.flavor=(level-1)%3;
+   }
+   if(id==='hortinha'&&level>1){g.n=1;g.wet.add(0);g.drag={x:386,y:246};cover=false}
+   if(id==='batedeira'){g.n=level-1;g.rotation=level;g.n=Math.min(3,g.n);cover=false}
+   if(id==='parede'||id==='acucar'){
+     cover=false;spots(g).slice(0,level+1).forEach((_,i)=>g.marked.add(i));
+     if(id==='acucar')g.drag={x:179+level*56,y:204};
+   }
+   draw(c,g,cover);
+ }
  function cover(id,level=1,pet=null){
    const key=id+':'+level+':'+(pet||'');
    if(!skins.has(key)){
      const cv=document.createElement('canvas');cv.width=810;cv.height=540;
-     draw(cv.getContext('2d'),create(id,()=>.51,level,pet),true);
+     preview(cv.getContext('2d'),id,level,pet);
      if(skins.size>=4)skins.delete(skins.keys().next().value);
      skins.set(key,'<img class="cena18 capa21" alt="" src="'+(cv.toDataURL?.()||'')+'">');
    }
@@ -786,7 +801,7 @@ const Oficinas29=(()=>{
          const x=(e.clientX-r.left)*720/r.width,y=(e.clientY-r.top)*480/r.height;
          const before=g.n,sel=g.selected,v=g.v,phase=g.phase,origin=g.drag;
          const result=act(g,x,y,mode);refresh();
-         if(!g.care&&!g.wall&&!Padaria.has(id)&&['ok','mark','win','wait','stir'].includes(result)){
+         if(!g.care&&!g.wall&&!g.mission&&!Padaria.has(id)&&['ok','mark','win','wait','stir'].includes(result)){
            const last=set=>set?.size?[...set].at(-1):-1;
            const fx=g.fx={x,y,ox:origin?.ox??x,oy:origin?.oy??y,u:0,n:before,sel,v,phase,
              index:last(g.marked),slot:last(g.placed||g.done),add:g.n>before};
@@ -868,20 +883,25 @@ const Oficinas29=(()=>{
        cv.onpointerup=e=>{if(e.pointerId===pointer){pointer=null;process(e,'end')}};
        cv.onlostpointercapture=cv.onpointercancel=e=>{
          if(e.pointerId!==pointer)return;
-         pointer=null;g.drag=null;if(id!=='memoria')g.selected=-1;refresh();
+         pointer=null;if(g.mission)Missoes.act(g,0,0,'cancel');g.drag=null;if(id!=='memoria')g.selected=-1;refresh();
        };
        // O tabuleiro de banho já recebe uma pintura por gesto. Entre gestos, limite
        // a animação à dica, à reação do animal e ao fluxo de água.
-       if(g.care||g.wall){
+       if(g.care||g.wall||g.mission){
          let last;
          function bathtime(now){
            if(turn!==current()||!cv.isConnected)return;
-           if(paused()||document.hidden){last=null;g.drag=null;pointer=null}
+           if(paused()||document.hidden){last=null;g.drag=null;pointer=null;if(g.mission)g.progress=0}
            else{
              const busy=g.drag||g.won||g.clock-(g.wall?g.touch:g.touchTime)<.7;
              if(last==null)last=now;
              if(now-last>=(busy?33:78)){
-               g.clock+=Math.min(.13,(now-last)/1000);last=now;
+               const dt=Math.min(.13,(now-last)/1000);last=now;
+               if(g.mission){
+                 const result=Missoes.step(g,dt);
+                 if(result==='win'){pointer=null;paint();success('A turma toda apareceu!',cv);return}
+                 if(result==='ok'){SFX.pop();hint()}
+               }else g.clock+=dt;
                if(!frame)paint();
              }
              if(g.won&&g.clock-(g.wall?g.touch:g.change)>1.25)return;
@@ -894,5 +914,5 @@ const Oficinas29=(()=>{
      }};
    }
  }
- return {create,act,draw,spots,install,keys,cover,prompt,resume,catalog};
+ return {create,act,draw,preview,spots,step:(g,dt)=>Missoes.step(g,dt),install,keys,cover,prompt,resume,catalog};
 })();

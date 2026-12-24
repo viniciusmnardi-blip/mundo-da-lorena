@@ -36,7 +36,7 @@ const Interiores=(()=>{
  let crop;
  function garden(c,id,left,top,width,height,scale,neighbours,night,weather={event:'sol',mix:0}){
    const climate=weather.mix>.24?weather.event:'sol',snow=climate==='neve';
-   const k=Math.min(scale,3,1450/(Math.max(width,height)+112)),pad=56;
+   const k=Math.min(scale,1.08,910/(Math.max(width,height)+240)),pad=120;
    if(crop&&crop.id===id&&crop.climate===climate&&crop.night===night&&crop.k===k&&crop.w===width&&crop.h===height&&
       Math.abs(left-crop.x)<pad-2&&Math.abs(top-crop.y)<pad-2){
      c.drawImage(terrain,crop.x-pad,crop.y-pad,terrain.width/k,terrain.height/k);return;
@@ -52,7 +52,7 @@ const Interiores=(()=>{
    const seed=id.charCodeAt(0)+id.length*7;
    const {rect,border,oval,flower,compass}=Arquitetura.kit(g);
    const mix=(i,j)=>Math.abs(Math.sin(i*44.4+j*1.73+seed)*3632)%1;
-   const gardenGreen=snow?'#def4ff':forest?'#83bc61':farm?'#b3d970':'#9dd776';
+   const gardenGreen=snow?'#def4ff':climate==='chuva'?'#729d77':forest?'#83bc61':farm?'#b3d970':'#9dd776';
    const pavement=farm?['#f3d395','#efc78a','#f3ce92']:castle?['#ffd9c1','#ffe1c9','#f9d2b9']:['#f7ceae','#ffd9b5','#f6d3b2'];
    const roadY=H+44;
    // Vizinhos da mesma rua no limite do lote. Os fundos da casa ficam livres.
@@ -150,6 +150,9 @@ const Interiores=(()=>{
    for(const {im,x,y,s,door} of props){
      Volume.put(g,im,x,y,s);
      if(door)Volume.put(g,door,x,y,s);
+   }
+   if(climate==='chuva'){
+     g.fillStyle='#35588838';g.fillRect(x0,y0,sw+1,sh+1);
    }
    crop={id,night,climate,k,x:left,y:top,w:width,h:height};
    c.drawImage(terrain,x0,y0,terrain.width/k,terrain.height/k);
@@ -771,7 +774,7 @@ const Interiores=(()=>{
  // A borda cobre as translações pequenas, inclusive com a câmera em diagonal.
  const layers=[];
  function layer(c,i,key,x,y,w,h,scale,draw){
-   const pad=28,k=Math.min(scale,Math.sqrt(1610000/((w+2*pad)*(h+2*pad))));
+   const pad=i===0?48:30,k=Math.min(scale,Math.sqrt(1600000/((w+2*pad)*(h+2*pad))));
    let q=layers[i];
    if(!q||q.key!==key||Math.abs(x-q.x)>=pad-1||Math.abs(y-q.y)>=pad-1){
      const cv=q?.cv||document.createElement('canvas'),u=x-pad,v=y-pad;
@@ -782,12 +785,15 @@ const Interiores=(()=>{
      if(!resize){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,width,height)}
      g.setTransform(k,0,0,k,-u*k,-v*k);g.lineCap=g.lineJoin='round';
      const [l,t,a,b]=Vista.bounds(u,v,cv.width/k,cv.height/k,0,0);
-     draw(g,(x,y,w,h)=>x+w>=l-60&&x<=l+a+60&&y+h>=t-60&&y<=t+b+120);
+     draw(g,(x,y,w,h)=>x+w>=l-60&&x<=l+a+60&&y+h>=t-60&&y<=t+b+120,u,v,cv.width/k,cv.height/k);
      layers[i]=q={key,cv,x,y};
    }
    // Copie só a região visível, pixel a pixel sempre que as densidades coincidirem.
    const left=(x-q.x+pad)*k,top=(y-q.y+pad)*k;
-   c.drawImage(q.cv,left,top,w*k,h*k,x,y,w,h);
+   if(k===scale){
+     c.drawImage(q.cv,Math.floor(left),Math.floor(top),Math.ceil(w*k)+1,Math.ceil(h*k)+1,
+       x-(left%1)/k,y-(top%1)/k,(Math.ceil(w*k)+1)/k,(Math.ceil(h*k)+1)/k);
+   }else c.drawImage(q.cv,left,top,w*k,h*k,x,y,w,h);
  }
  return {layer,lot,garden,floor,walls,doors,face,plane,color,model,desk,goods,rug};
 })();

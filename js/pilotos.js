@@ -3,23 +3,23 @@ const Pilotos=(()=>{
  const pi=Math.PI,tau=pi*2,ink='#393553',iv='#fff9e2',gold='#ffbf34',red='#f45157',mint='#30bd93',sky='#39bde6';
  const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
  const dist=(x,y,p)=>Math.hypot(x-p[0],y-p[1]);
- // Curvas largas, voltas no parque e uma espiral. O ponto de partida fica
- // separado da chegada, inclusive quando se percorre o caminho ao contrário.
+ // Cada volta tem uma largada compartilhada com a chegada. Os dois
+ // pontos de controle vizinhos da emenda deixam a curva contínua.
  const routes={
-  pista:[
-   [[73,221],[183,93],[353,73],[529,92],[647,222]],
-   [[87,87],[85,213],[245,248],[424,247],[591,222],[642,78]],
-   [[239,240],[84,200],[134,85],[311,68],[500,68],[638,129],[570,241]],
-   [[470,239],[273,248],[103,214],[95,87],[255,64],[460,65],[620,90],[641,222]],
-   [[625,242],[432,247],[237,245],[77,188],[130,79],[324,63],[506,63],[641,117],[488,155]]
-  ],
-  voo:[
-   [[79,96],[205,179],[360,226],[525,180],[645,81]],
-   [[101,235],[115,100],[296,72],[450,117],[550,219],[664,181]],
-   [[630,222],[472,241],[290,217],[119,191],[98,72],[296,71],[471,102]],
-   [[68,244],[101,91],[278,67],[469,67],[637,112],[588,233],[411,243],[281,184]],
-   [[70,65],[223,66],[407,69],[590,78],[647,205],[497,247],[319,246],[144,239],[256,153]]
-  ]
+   pista:[
+    [[177,160],[341,83],[529,160],[341,234]],
+    [[160,216],[200,89],[413,68],[568,162],[418,239]],
+    [[116,153],[226,67],[495,67],[606,153],[490,236],[222,236]],
+    [[97,153],[190,65],[359,97],[542,65],[627,162],[482,239],[225,239]],
+    [[78,154],[160,68],[328,66],[557,71],[642,162],[532,244],[360,210],[171,244]]
+   ],
+   voo:[
+    [[165,151],[297,65],[527,150],[306,242]],
+    [[150,149],[290,70],[541,81],[551,215],[272,239]],
+    [[108,177],[235,64],[438,83],[599,142],[491,232],[222,247]],
+    [[91,162],[176,76],[434,64],[628,94],[610,230],[362,216],[202,245]],
+    [[75,209],[141,70],[352,95],[566,65],[646,155],[582,243],[375,219],[213,248]]
+   ]
  };
  const stick=[103,393],turbo=[625,393];
  function create(id,random=Math.random,level=1){
@@ -27,6 +27,7 @@ const Pilotos=(()=>{
    const pts=routes[id][level-1].map(p=>p.slice());
    if(random()<.5)pts.reverse();
    if(random()<.5)pts.forEach(p=>p[0]=720-p[0]);
+   pts.push(pts[0].slice());
    const [x,y]=pts[0];
    return {id,level,car,x,y,pts,n:0,t:0,speed:0,angle:Math.atan2(pts[1][1]-y,pts[1][0]-x),won:false,
     steer:null,power:null,aim:null,dx:0,dy:0,stars:[],trail:[],pulse:0,dirty:true};
@@ -108,7 +109,7 @@ const Pilotos=(()=>{
       c.setLineDash(dash);c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';
       c.beginPath();c.moveTo(...points[0]);
       for(let i=1;i<points.length;i++){
-       const [x,y]=points[i-1],[u,v]=points[i],prev=points[i-2]||points[0],next=points[i+1]||points.at(-1);
+       const [x,y]=points[i-1],[u,v]=points[i],prev=points[i-2]||points.at(-2),next=points[i+1]||points[1];
        c.bezierCurveTo(x+(u-prev[0])/6,y+(v-prev[1])/6,u-(next[0]-x)/6,v-(next[1]-y)/6,u,v);
       }
       c.stroke();c.setLineDash([]);
@@ -156,6 +157,15 @@ const Pilotos=(()=>{
      const a=layer.getContext('2d');a.scale(layer.width/720,layer.height/480);terrain(a,g);g.base=layer;
    }
    if(g.base)c.drawImage(g.base,0,0,720,480);else terrain(c,g);
+   if(!g.won){
+     // Luzes móveis levam do último ponto confirmado até o próximo.
+     const a=g.pts[g.n],b=g.pts[g.n+1],p=g.pts[g.n-1]||g.pts.at(-2),q=g.pts[g.n+2]||g.pts[1];
+     for(let i=0;i<3;i++){
+       const u=(g.t*.73+.12*i)%1;
+       const at=k=>a[k]+.5*u*((b[k]-p[k])+u*(2*p[k]-5*a[k]+4*b[k]-q[k]+u*(3*(a[k]-b[k])+q[k]-p[k])));
+       dot(at(0),at(1),4+i,iv);
+     }
+   }
    for(const [i,[x,y]] of g.pts.entries()){
      if(!i)continue;
      const done=i<=g.n,active=i===g.n+1,col=done?mint:active?gold:iv;
@@ -216,7 +226,7 @@ const Pilotos=(()=>{
    if(!g.won){
      const [a,b]=g.pts[g.n+1];c.save();c.translate(360,422);c.rotate(Math.atan2(b-g.y,a-g.x));
      path([[-31,-9],[6,-9],[6,-22],[34,0],[6,22],[6,9],[-31,9]],iv);c.restore();
-   }else text('4 / 4',360,422,29,iv);
+   }else text(total+' / '+total,360,422,29,iv);
  }
  return {create,step,input,stop,draw,paint};
 })();

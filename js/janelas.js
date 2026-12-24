@@ -53,7 +53,7 @@ const Janelas=(()=>{
    c.restore();
  }
  // Vista na altura dos olhos, com modelos das casas vizinhas.
- function view(c,p,t,state,dark,glass=true){
+ function view(c,p,t,state,dark,glass=true,still=false){
    const {seed,side,house,tint}=p;
    const {event,mix:intensity}=state;
    const rain=event==='chuva'?intensity:0,snow=event==='neve'?intensity:0;
@@ -114,7 +114,7 @@ const Janelas=(()=>{
      const f=((t+seed)%17)/10;
      for(let i=0;i<3;i++)flight(c,f*462-i*23-30,43+Math.sin(t*2+i)*5+10*i,t+i,1-i*.1);
    }
-   if(intensity>0)Ceu.draw(c,0,0,320,168,t,state,false);
+   if(!still&&intensity>0)Ceu.draw(c,0,0,320,168,t,state,false);
    if(glass&&rain>0){
      c.save();c.globalAlpha=rain;
      for(let i=0;i<26;i++){
@@ -129,14 +129,23 @@ const Janelas=(()=>{
  function thumbnail(c,p,t,state,dark){
    const key=p.id+p.side+(p.open?'aberta':'');
    let prev=glassViews.get(key);
-   if(!prev||t-prev.t>.24||prev.event!==state.event||Math.abs(prev.dark-dark)>.025||prev.tint!==p.tint){
+   const event=state.mix>.24?state.event:'sol';
+   if(!prev||prev.event!==event||Math.abs(prev.dark-dark)>.08||prev.tint!==p.tint||prev.house!==p.house){
      const image=prev?.image||document.createElement('canvas');
-     if(!prev){image.width=160;image.height=84}
+     if(!prev){image.width=96;image.height=51}
      const g=image.getContext('2d');
-     g.save();g.scale(.5,.5);view(g,p,t,state,dark,!p.open);g.restore();
-     glassViews.set(key,prev={image,t,event:state.event,dark,tint:p.tint});
+     g.save();g.scale(.3,51/168);view(g,p,0,{event,mix:event==='sol'?0:1},dark,false,true);g.restore();
+     glassViews.set(key,prev={image,event,dark,tint:p.tint,house:p.house});
    }
    c.drawImage(prev.image,0,0,320,168);
+   if(event==='neve'||event==='chuva'){
+     c.fillStyle='#f5fcffbc';
+     const rain=event==='chuva';
+     for(let i=0;i<5+16*(state.power??1);i++){
+       const y=(i*79+t*(rain?172:37))%174;
+       c.fillRect(7+(i*59)%296+Math.sin(t+i)*6,y,rain?2:5,rain?14:5);
+     }
+   }
  }
  function draw(c,p,t,state,dark,beam=true){
    c.save();c.translate(p.x,p.y);

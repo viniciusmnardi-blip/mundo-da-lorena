@@ -2,7 +2,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
-const O=vm.runInNewContext(['pilotos','bancada','padaria','cuidados','obra','oficinas29'].map(f=>fs.readFileSync('js/'+f+'.js','utf8')).join('\n')+';Oficinas29',{Familia:{dogs:['una','joe','kurt']}});
+const O=vm.runInNewContext(['pilotos','bancada','padaria','cuidados','obra','missoes','oficinas29'].map(f=>fs.readFileSync('js/'+f+'.js','utf8')).join('\n')+';Oficinas29',{Familia:{dogs:['una','joe','kurt']}});
 for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família • '+O.catalog[id][0]+' aceita toques e gestos e só termina uma vez',()=>{
  for(let variation=0;variation<20;variation++){
    let seed=(variation+1)*54377;
@@ -60,7 +60,23 @@ for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família 
      case 'vestir':tap(supply(g.value));break;
      case 'circuito':for(const k of g.order)tap(supply(k));break;
      case 'banhoPet':for(let step=0;step<3;step++)sweep(O.spots(g));break;
-     case 'luz':tap(from(1));tap(drag?[222,315]:[495,316],[495,316]);tap(supply(g.value));break;
+     case 'luz':{
+       tap(from(1));tap(drag?[222,315]:[495,316],[495,316]);
+       for(const p of g.queue){
+         act([360,407],'start');act([p.x,p.y],'move');
+         for(let j=0;j<6;j++)if(O.step(g,.09)==='win')wins++;
+         act([p.x,p.y],'end');
+       }
+       break;
+     }
+     case 'pulseira':
+       for(let i=g.start;i<10;i++){
+         const a=(i-4.5)*.279;
+         tap(supply(g.sequence[i]),drag?[360+277*Math.sin(a),48+205*Math.cos(a)]:undefined);
+       }break;
+     case 'entregas':
+       for(const k of g.sequence){const p=[134+226*g.houses.indexOf(k),201];tap(drag?[360,386]:p,p)}
+       break;
      case 'carga':
        for(let i=0;i<g.value+2;i++){tap([100+147*(g.manifest?.[i]||0),391],drag?[446,167]:undefined);if(!drag)tap([446,167])}
        tap([641,395]);break;
@@ -127,7 +143,8 @@ test('Cada rota aumenta de extensão com alvos separados e curvas contínuas',()
        assert.ok(y>=60&&y<265&&x>45&&x<680);
        length+=Math.hypot(x-a,y-b);
        if(Math.abs(y-b)>35){if(dy*(y-b)<0)changes++;dy=y-b}
-       for(const [u,v] of pts.slice(0,j))assert.ok(Math.hypot(x-u,y-v)>85);
+       if(j===pts.length-1)assert.deepEqual(pts[j],pts[0]);
+       else for(const [u,v] of pts.slice(0,j))assert.ok(Math.hypot(x-u,y-v)>85);
      }
      assert.ok(changes<=2);assert.ok(length>previous);previous=length;
    }
@@ -177,4 +194,17 @@ test('Obra • juntas alternadas sem buracos e cada ferramenta exige um gesto no
    }
    assert.equal(g.won,true);
  }
+});
+
+test('Lanterna • é preciso segurar, a pausa entre toques não acumula tempo',()=>{
+ const g=O.create('luz',()=>.21,1);
+ for(const [x,y] of [[145+215*g.order.indexOf(1),394],[492,322]]){
+   O.act(g,x,y,'start');O.act(g,x,y,'end');
+ }
+ const {x,y}=g.queue[0];
+ O.act(g,x,y,'start');O.step(g,.1);O.step(g,.1);O.step(g,.1);
+ O.act(g,x,y,'cancel');O.step(g,2);assert.equal(g.progress,0);assert.ok(!g.won);
+ O.act(g,x,y,'start');O.step(g,.1);assert.ok(!g.won);
+ O.step(g,.1);O.step(g,.1);assert.equal(O.step(g,.1),'win');
+ assert.ok(g.won);assert.equal(O.step(g,.1),undefined);
 });

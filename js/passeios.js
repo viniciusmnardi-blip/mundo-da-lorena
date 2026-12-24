@@ -86,5 +86,86 @@ const Passeios=(()=>{
    box(c,x+4.4,y-16,3,2,'#ffd157');
    if(b.paper>0)paper(c,x,y-11,-.19);
  }
- return {create,mailbox};
+ // Relógio da vila em segundos. A posição é reconstituída ao entrar no mapa
+ // e ao recarregar a partida, inclusive no meio do passeio.
+ function outings(street){
+   const a={truck:null,pair:null,closed:false,travel:false,group:street.actors};
+   const le={...Familia.profiles.le,line:'Estamos passeando com o Kurt! Quer brincar?',alpha:1};
+   const deb={...Familia.profiles.debs,dog:{},alpha:1};
+   const group=[deb,le],solo=[deb];
+   const clamp=u=>Math.max(0,Math.min(1,u)),lerp=(x,y,t)=>x+(y-x)*clamp(t);
+   let start=24.5,active=false;
+   a.sync=(s,day,elapsed)=>{
+     const t=day?((s.light&&s.light!=='auto'?elapsed:s.day34-1200)+525)%525:-1;
+     a.time=t;
+     a.truck=null;a.travel=t>=65&&t<138;
+     if(a.travel){
+       const back=t>=102,sec=back?138-t:t-65;
+       // Desce a alameda até a rua larga da fazenda, faz uma entrega e retorna.
+       const y=lerp(20.5,25,sec/3.5),x=lerp(34.5,12.5,(sec-3.5)/13);
+       a.truck={x,y,angle:Vista.angle+(back?Math.PI:0)-(sec<3.5?Math.PI/2:0),moving:sec<16.5};
+     }
+     a.closed=t>=200&&t<276;
+     a.pair=null;a.group=street.actors;
+     if(t>=158&&t<318){
+       if(!active)start=street.actors[0].fx;
+       active=true;
+       const back=t>=238,sec=back?318-t:t-158,leave=sec-42;
+       const together=leave>=4;
+       const dx=lerp(start,69.16,sec/42)-26*clamp((leave-4)/29);
+       const ahead=back===together,rest=leave>=33;
+       deb.fx=dx;deb.fy=16.47;deb.walk=!rest;deb.dir=rest?'down':'side';deb.flip=!ahead;
+       // Os dois ombros ficam lado a lado ao longo da calçada.
+       const dy=together?16.47:lerp(11.5,16.47,leave/4);
+       le.fx=together?dx-1.37:lerp(68.5,67.79,leave/4);le.fy=dy;
+       le.walk=!rest;le.dir=together?deb.dir:back?'up':'down';le.flip=deb.flip;
+       le.alpha=clamp(leave*2.2);
+       Object.assign(deb.dog,{fx:dx+1.05,fy:17.08,walk:!rest,flip:deb.flip});
+       deb.job=rest?'cheirar':'';deb.elapsed=leave-33;
+       a.group=a.closed?group:solo;a.pair=together?le:null;
+     }else active=false;
+   };
+   a.draw=(c,t,add,drawNpc)=>{
+     if(a.truck){
+       const {x,y,angle,moving}=a.truck;
+       add(x*16,y*16,()=>{
+         Volume.shadow(c,x*16,y*16,23,7);
+         Volume.put(c,Familia.prop('pickup',angle),x*16,y*16+(moving?.29*Math.sin(t*17):0));
+         if(moving){
+           for(let i=0;i<3;i++){
+             const k=(t*1.6+i/3)%1;c.globalAlpha=.28*(1-k);c.fillStyle='#fff2c2';
+             c.beginPath();c.arc(x*16+Math.cos(angle)*(17+k*14),y*16-2+Math.sin(angle)*(10+k*7),1+k*2,0,7);c.fill();
+           }
+         }
+       },0,46,44);
+     }
+     if(a.travel)add(34.5*16,20.5*16,()=>note(c,34.5*16,20.5*16,true),1);
+     if(a.closed)add(68.5*16,11.67*16,()=>note(c,68.5*16,11.67*16-12,false),26);
+     if(!active)return;
+     add(deb.fx*16,deb.fy*16,()=>{
+       street.draw(c,deb,t,drawNpc);
+       if(a.pair){
+         const v=Vista.point((le.fx-deb.fx)*16,(le.fy-deb.fy)*16);
+         const x=deb.fx*16,y=deb.fy*16;
+         c.save();c.translate(x+v.x-le.fx*16,y+v.y-le.fy*16);
+         drawNpc(c,le,t);c.restore();
+         const h=10+Math.sin(t*6)*.65;
+         c.lineWidth=2.55;c.strokeStyle='#f6b58f';c.lineCap='round';
+         c.beginPath();c.moveTo(x-4,y-12);c.lineTo(x+v.x/2,y+v.y/2-h);c.lineTo(x+v.x+4,y+v.y-12);c.stroke();
+         c.fillStyle='#ffcfac';c.beginPath();c.arc(x+v.x/2,y+v.y/2-h,1.76,0,7);c.fill();
+       }
+     },1,58,68);
+     if(a.closed&&!a.pair)add(le.fx*16,le.fy*16,()=>{c.globalAlpha=le.alpha;drawNpc(c,le,t)},16);
+   };
+   return a;
+ }
+ function note(c,x,y,post){
+   c.save();c.translate(x,y);
+   if(post){Volume.shadow(c,0,0,9,2);box(c,-1,-16,2,16,'#864b43')}
+   c.rotate(-.09);
+   box(c,-8,-14,17,13,'#78434b');box(c,-7.5,-14.5,15.7,12,'#fff4ca');
+   for(let j=0;j<3;j++)box(c,-5.6,-11+2.6*j,j===2?6:10,.93,'#995446');
+   box(c,-1.5,-16,3,3,'#ea4779');c.restore();
+ }
+ return {create,mailbox,outings};
 })();

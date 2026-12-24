@@ -1,7 +1,7 @@
 // Banho e higiene. Todas as coordenadas, inclusive a trajetória da água, usam
 // a mesma área lógica de 720 × 480 que o controle por toque.
 const Cuidados=(()=>{
- const pets={una:['Una',.91,'#ee578e'],joe:['Joe',.96,'#259dd4'],kurt:['Kurt',1.04,'#28496a']};
+ const pets={otto:['Otto',1,'#1289a4'],aila:['Aila',.99,'#e85991'],una:['Una',.91,'#ee578e'],joe:['Joe',.96,'#259dd4'],kurt:['Kurt',1.04,'#28496a']};
  const petOf=n=>n?.id==='debs'?'kurt':Object.hasOwn(pets,n?.ani)?n.ani:Object.hasOwn(pets,n?.id)?n.id:null;
  const tau=2*Math.PI,ice='#fffcf1',navy='#32516a',sky='#39b5ea',green='#158e83';
  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -22,7 +22,7 @@ const Cuidados=(()=>{
  function prompt(g){
    if(g.hands)return ['Abra a torneira.','Pegue o sabonete.','Esfregue o sabão nas mãos.','Passe água nas duas mãos.','Passe a toalha nas gotinhas.','Mãos limpinhas!'][g.n];
    const [name]=pets[g.pet];
-   return ['Passe a esponja nas manchas '+(g.pet==='una'?'da ':'do ')+name+'.',
+   return ['Passe a esponja nas manchas '+(g.pet==='una'||g.pet==='aila'?'da ':'do ')+name+'.',
      'Passe o chuveirinho na espuma.','Passe a toalha onde está molhado.',name+' está de banho tomado!'][g.n];
  }
  // A distância até o segmento cobre também movimentos rápidos entre dois eventos.
@@ -183,8 +183,9 @@ const Cuidados=(()=>{
    function dog(){
      const una=g.pet==='una',kurt=g.pet==='kurt',joe=g.pet==='joe';
      const [name,size,ribbon]=pets[g.pet];
-     const dark=kurt?'#c67836':joe?'#805240':'#d39863',tan=kurt?'#efa84e':joe?'#bf8863':'#f1ce92';
-     const fur=kurt?'#ffc86d':'#fff9e8',shadow=kurt?'#da873e':'#d9b999',honey=kurt?'#ffe399':'#fffdf4';
+     const bully=g.pet==='otto'||g.pet==='aila',otto=g.pet==='otto';
+     const dark=bully?(otto?'#67778b':'#313849'):kurt?'#c67836':joe?'#472629':'#e1ccb7',tan=bully?(otto?'#8998ac':'#585e70'):kurt?'#efa84e':joe?'#603630':'#f4e8d7';
+     const fur=bully?(otto?'#bac5d0':'#535e70'):kurt?'#ffc86d':joe?'#855235':'#fffef8',shadow=bully?dark:kurt?'#da873e':joe?'#562e27':'#e7d9c9',honey=bully?(otto?'#d5dfec':'#8992a4'):kurt?'#ffe399':joe?'#ba8057':'#fffdf4';
      const eye='#452b33';
      const swish=tau*t*(action?3.4:1.75),wag=Math.sin(swish)*(.17+action*.3+happy*.32);
      local(359+shake*Math.sin(37*t)*7,370-happy*15,0,size,()=>{
@@ -200,8 +201,8 @@ const Cuidados=(()=>{
        box(254,166,317,161,73,grad(166,156,honey,fur,shadow));
        dot(507,243,72,fur,78);
        if(joe){dot(438,191,52,'#ae7754',29);dot(539,229,33,'#b58362',48)}
-       if(una)dot(516,199,41,'#edc789',28);
-       for(let j=0;j<7;j++)dot(313+j*32,304+4*Math.cos(j*1.6),24,kurt?'#ecac52':'#f3e7cf',21);
+       if(una)dot(516,199,41,'#f9edde',28);
+       if(!bully&&!joe)for(let j=0;j<7;j++)dot(313+j*32,304+4*Math.cos(j*1.6),24,kurt?'#ecac52':'#f3e7cf',21);
        for(const x of [315,492]){
          box(x-34,259,68,104,27,grad(259,87,fur,honey));
          dot(x-8,353,44,shadow,26);dot(x-9,349,43,honey,24);
@@ -209,6 +210,7 @@ const Cuidados=(()=>{
          for(const j of [-1,1])line(x-16+j*10,357,x-16+j*10,368,3,shadow);
        }
        dot(308,265,65,fur,69);
+       if(bully){dot(296,250,51,'#edf3fa',66);box(225,215,130,28,13,ribbon);dot(297,246,16,'#ffcc5d')}
        if(g.won){
          path([[239,225],[368,224],[286,321]],ribbon);
          for(let i=0;i<5;i++)dot(271+15*i,257,3,ice);
@@ -218,15 +220,22 @@ const Cuidados=(()=>{
        local(234,160,.045*Math.sin(t*3)+shake*Math.sin(35*t)*.18-.055*action,kurt?.93:1,()=>{
          for(const k of [-1,1]){
            local(k*107,-21,k*(.19+wag*.3+.5*happy),1,()=>{
+             if(bully){
+               path([[-25,-54],[-12,-91],[28,-66],[47,-23],[31,-4],[-20,-6]],dark);
+               dot(1,-38,31,tan,30);return;
+             }
              dot(0,29,kurt?44:51,dark,78);
              for(let j=-1;j<=1;j++)dot(j*22,67-Math.abs(j)*8,24,dark,37);
              dot(-5,19,40,joe?'#6b473e':tan,65);
              curve([[-21,-19],[-35,18,-22,62,-15,70]],6,'#fff3');
            });
          }
-         dot(0,8,117,shadow,108);dot(0,-1,117,grad(-100,193,honey,fur,kurt?'#fdb559':'#ffeacf'),105);
+         dot(0,8,117,shadow,108);dot(0,-1,117,grad(-100,193,honey,fur,bully||joe?shadow:kurt?'#fdb559':'#ffeacf'),105);
          for(let j=-2;j<=2;j++)dot(j*34,68-j*j*5,34,fur,33);
-         if(!kurt){
+         if(bully){
+           path([[-23,-99],[14,-101],[10,-59],[-1,-22],[27,39],[-31,39],[-12,-12]],'#f4f7ff');
+           for(const k of [-1,1])dot(57*k,-34,23,tan,9);
+         }else if(!kurt){
            for(const k of [-1,1]){
              dot(65*k,-38,44,tan,47);
              if(joe)dot(62*k,-6,40,'#976241',42);
@@ -253,7 +262,7 @@ const Cuidados=(()=>{
          }
          dot(-8,63,39,eye,33);dot(-8,79+3*Math.sin(swish),22,'#ed6c87',20);
          line(-8,68,-8,80,3,'#c5436b');
-         for(const k of [-1,1]){dot(k*23-8,46,39,'#f4d3ad',31);dot(k*23-8,41,39,honey,30)}
+         for(const k of [-1,1]){dot(k*23-8,46,39,'#f4d3ad',31);dot(k*23-8,41,39,bully||joe?ice:honey,30)}
          dot(-9,32,24,eye,16);dot(-16,27,9,'#a37b71',5);
          for(let i=0;i<6;i++)dot(-50+i%3*9+(i>2?67:0),42+i%2*8,2.7,'#bc855f');
        });

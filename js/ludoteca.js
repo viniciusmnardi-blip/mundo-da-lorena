@@ -4,14 +4,15 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
  const deck=new Map(),skins=new Map(),trips=[];
  // A capa é uma partida demonstrativa sem tocar no sorteio do jogador.
  const demos={};
- function cover(id){
-   if(!skins.has(id)){
+ function cover(id,level=1){
+   const key=id+level;
+   if(!skins.has(key)){
      const cv=document.createElement('canvas');cv.width=760;cv.height=390;
-     demos[id](cv);
+     demos[id](cv,level);
      if(skins.size>=3)skins.delete(skins.keys().next().value);
-     skins.set(id,'<img class="cena18 capa21" alt="" src="'+(cv.toDataURL?.()||'')+'">');
+     skins.set(key,'<img class="cena18 capa21" alt="" src="'+(cv.toDataURL?.()||'')+'">');
    }
-   return skins.get(id);
+   return skins.get(key);
  }
  function drawBag(key,list){
    if(!deck.get(key)?.length)deck.set(key,shuffle(list));
@@ -31,11 +32,12 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
     const g=session(),area=body();
     area.innerHTML='<button class="say" id="sayLine"></button><section class="mini21"><div class="stage21"></div><div class="picks21"></div></section>';
     const stage=area.querySelector('.stage21'),panel=area.querySelector('.picks21');
+    if(id==='trilha')area.querySelector('.mini21').classList?.add('robot35');
     const active=()=>session()===g&&!g.lock&&!paused()&&area.isConnected;
     const art=document.createElement('canvas');art.width=1140;art.height=585;art.setAttribute('aria-hidden','true');stage.appendChild(art);
     play(art,g,area,panel,active,false);
   }};
-  demos[id]=art=>play(art,null,null,null,()=>false,true);
+  demos[id]=(art,level=1)=>play(art,{level},null,null,()=>false,true);
   function play(art,g,area,panel,active,demo){
     const c=art.getContext('2d');if(!demo)c.scale(1.5,1.5);
     const controls=[];
@@ -122,7 +124,7 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
       }
       paint(0);requestAnimationFrame(glide);
     }
-    build({level,animate,c,base,rect,toy,label,hint,miss,win,button,choose,panel,board,demo});
+    build({level,animate,art,active,controls,c,base,rect,toy,label,hint,miss,win,button,choose,panel,board,demo});
   }
  }
  game('torre','TORRE','Monte do maior para o menor.','torre',({level,animate,base,rect,hint,miss,win,button,choose,demo,toy})=>{
@@ -173,14 +175,14 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
     }
    },'<div class="lote21">'+('<img alt="" src="'+url(fruit)+'">').repeat(j)+'</div><b>'+j+'</b>');
  });
- game('trilha','ROBÔ','Use as setas para chegar ao presente.','robo',({level,animate,base,toy,rect,hint,miss,win,button,choose,board})=>{
+ game('trilha','ROBÔ','Mova a alavanca azul ou toque na casa ao lado do robô.','robo',({level,animate,c,art,active,controls,demo,base,toy,rect,hint,miss,win,button,choose,board})=>{
    // As pedras nunca separam o começo e o fim.
    const [start,end,rocks]=level===1?choose([[6,2,[4,8]],[8,0,[5,1]],[0,8,[3,4]],[2,6,[1,7]],[3,5,[4,8]],[7,1,[4,5]]]):
      [null,null,[8,6,[7,4]],[12,3,[4,5,9,10]],[12,0,[4,5,6,10]],[20,0,[5,6,7,8,16,17,18,19]]][level];
    const width=level<=2?3:level===5?5:4;
    const size=width*width,step=366/width;
-   const left=380-(width-1)*step/2,top=195-(width-1)*step/2;
-   let pos=start;
+   const left=267-(width-1)*step/2,top=195-(width-1)*step/2;
+   let pos=start,leverX=0,leverY=0;
    function draw(u=1,from=pos){
     base('#b9bfff','#7fcbbd');
     for(let j=0;j<size;j++){
@@ -196,13 +198,49 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
     const y=top+step*(Math.floor(from/width)*(1-u)+Math.floor(pos/width)*u);
     rect(x-step*.28,y+step*.23,step*.56,step*.12,9,'#523d5633');
     toy('robo',x,y-3-29*Math.sin(Math.PI*u),step*.78);
-    toy('tree1',98,204,166,239);toy('tree2',668,173,145,255);toy('flor',637,315,66);
+    toy('tree1',31,161,113,194);toy('flor',42,297,66);
+    const disc=(x,y,r,k)=>rect(x-r,y-r,2*r,2*r,r,k);
+    disc(602,204,131,'#343e61');disc(602,193,130,'#6a6e98');disc(602,193,112,'#393757');
+    for(let i=0;i<4;i++){
+      c.save();c.translate(602,193);c.rotate(Math.PI*i/2);
+      c.lineWidth=10;c.lineCap=c.lineJoin='round';c.strokeStyle='#fff8d9';c.beginPath();
+      c.moveTo(78,-14);c.lineTo(92,0);c.lineTo(78,14);c.stroke();c.restore();
+    }
+    disc(602+leverX,201+leverY,53,'#1c3653');disc(602+leverX,193+leverY,52,'#21a8cf');
+    disc(602+leverX,186+leverY,45,'#69e7f0');disc(587+leverX,167+leverY,12,'#d7ffff');
    }
-   draw();hint('Guie o robô até o presente.');
+   draw();hint('Mova a alavanca ou toque na casa vizinha.');
+   if(!demo){
+     const tap=art.onpointerdown,up=art.onpointerup,cancel=art.onpointercancel;
+     let finger=null,dir=-1,repeat;
+     const point=e=>{const r=art.getBoundingClientRect();return [(e.clientX-r.left)*760/r.width-602,(e.clientY-r.top)*390/r.height-193]};
+     const pulse=()=>{if(finger===null||dir<0||!active()||document.hidden)return;
+       controls[dir].onclick();repeat=setTimeout(pulse,425)};
+     const steer=e=>{
+       if(e.pointerId!==finger)return;
+       const [x,y]=point(e),r=Math.hypot(x,y),s=54/Math.max(54,r);
+       leverX=x*s;leverY=y*s;
+       const next=r<21?-1:Math.abs(x)>Math.abs(y)?x<0?0:3:y<0?1:2;
+       if(next===dir)return;
+       dir=next;clearTimeout(repeat);if(dir>=0)pulse();else draw();
+     };
+     art.onpointerdown=e=>{
+       if(!active()||finger!==null||e.isPrimary===false)return;
+       if(Math.hypot(...point(e))>147)return tap(e);
+       e.preventDefault();finger=e.pointerId;art.setPointerCapture?.(finger);steer(e);
+     };
+     art.onpointermove=steer;
+     const release=(e,fn)=>{
+       if(finger!==e.pointerId)return fn(e);
+       clearTimeout(repeat);finger=null;dir=-1;leverX=leverY=0;draw();
+     };
+     art.onpointerup=e=>release(e,up);
+     art.onlostpointercapture=art.onpointercancel=e=>release(e,cancel);
+   }
    board((x,y,dx,dy)=>{
      if(Math.hypot(dx,dy)>48)return Math.abs(dx)>Math.abs(dy)?dx<0?0:3:dy<0?1:2;
      const i=Math.round((x-left)/step),j=Math.round((y-top)/step);
-     if(i<0||i>=width||j<0||j>=width)return -1;
+     if(i<0||i>=width||j<0||j>=width||Math.abs(i-pos%width)+Math.abs(j-Math.floor(pos/width))!==1)return -1;
      return [-1,-width,width,1].indexOf(j*width+i-pos);
    });
    for(const [d,arrow,text] of [[-1,'←','Esquerda'],[-width,'↑','Cima'],[width,'↓','Baixo'],[1,'→','Direita']]){

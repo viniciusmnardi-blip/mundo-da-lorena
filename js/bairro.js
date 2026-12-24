@@ -15,7 +15,7 @@ const Bairro=(()=>{
  }));
  const of=Object.fromEntries(homes.flatMap(h=>h.ids.map(id=>[id,h])));
  const palace={id:'castelo',x:28,y:12,name:'Castelo'};
- for(const id of ['ro','vini','joe','una'])of[id]=palace;
+ for(const id of ['ro','vini','joe','una','otto','aila'])of[id]=palace;
  of.kurt=of.debs;
  const wrap=v=>(v%3600+3600)%3600;
  function advance(s,seconds){
@@ -67,7 +67,8 @@ const Bairro=(()=>{
    const members=Object.keys(of).filter(id=>id!=='kurt'),routes=new Map();
    const walkers=[],away=new Set(),sleep=new Set(),entrances=new Set();
    const stores=new Map(Object.entries(Familia.stores).map(([shop,[id]])=>[id,shop]));
-   const work=id=>!away.has(id==='kurt'?'debs':id);
+   const trips=Passeios.outings(street);
+   const work=id=>!away.has(id==='kurt'?'debs':id)&&!(id==='le'&&trips.closed||id==='vitorio'&&trips.travel);
    let stage='';
    function origin(id){
      const store=stores.get(id);
@@ -75,8 +76,9 @@ const Bairro=(()=>{
      const n=residents.find(n=>n.id===id)||street.actors[0];
      return [Math.floor(n.fx),Math.floor(n.fy)];
    }
-   function sync(){
+   function sync(elapsed=0){
      const h=hour(state),key=h>=19||h<6?'sono':h>=18?'volta':h<7?'ida':'dia';
+     trips.sync(state,key==='dia',elapsed);
      if(stage===key&&(key==='dia'||key==='sono'))return;
      const back=key==='volta',walking=back||key==='ida';
      if(stage!==key)routes.clear();
@@ -124,7 +126,7 @@ const Bairro=(()=>{
      }
      if(sleep.has('debs'))sleep.add('kurt');
    }
-   return {sync,work,sleep,walkers,routes,entrances,get stage(){return stage}};
+   return {sync,work,trips,sleep,walkers,routes,entrances,get stage(){return stage}};
  }
  function interior(h,WALLS,FLOORS){
    const props=h.beds.map(b=>['cama',b.x-1,3,2,2,b.id]);

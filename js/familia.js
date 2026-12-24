@@ -14,16 +14,16 @@ const Familia=(()=>{
  person('japa','Tio Japa',0xc2c2bc,'preto','curto',{boy:true,fone:true},['discos','musica','ritmo'],'Vamos tocar juntos na festa?',74,41);
  person('alexandre','Tio Alexandre',0x2e3042,'castanho','curto',{boy:true,pad:true,eye:0x578597},['voo','trilha'],'Olhe o voo do meu drone!',49,43,1.18);
  person('max','Priminho Max',0x262235,'cafe','curto',{boy:true,pad:true,max:true},['pista','formas'],'Vrum, vrum! Vamos brincar?',52,43,.76);
- person('mariana','Tia Mariana',0xfff5e6,'preto','longo',{xadrez:true,crown:'laco',ear:'perola'},['costura','vestir','pintar'],'Vamos costurar um vestido?');
+ person('mariana','Tia Mariana',0xfff5e6,'preto','longo',{xadrez:true,crown:'laco',ear:'perola'},['costura','pulseira','vestir','pintar'],'Vamos costurar um vestido?');
  person('eduarda','Tia Eduarda',0x3e3244,'mel','longo',{acc:'oculos',glass:'clear'},['perfumaria','lavar'],'Temos frascos de muitos tamanhos!');
  person('le','Tia Lê',0x342c3d,'castanho','coque',{ear:'perola'},['rosquinhas','metade'],'Vamos enfeitar rosquinhas?');
  person('debs','Tia Debs',0x383342,'cafe','curto',{dress:'macacao',ear:'perola'},['banhoPet','bichos'],'O Kurt adora passear comigo!');
- person('vitorio','Vovô Vitorio',0xeb487a,'cafe','curto',{boy:true,beard:1.62,acc:'colar'},['carga','ritmo'],'Minha caminhonete está tocando música!',32,22,1.17);
- const dogs=['una','joe','kurt'];
+ person('vitorio','Vovô Vitorio',0xeb487a,'cafe','curto',{boy:true,beard:1.62,acc:'colar'},['carga','entregas','ritmo'],'Minha caminhonete está tocando música!',32,22,1.17);
+ const dogs=['una','joe','kurt','otto','aila'];
  const stores={doceria:['jo','Padaria da Vovó'],casinha:['mariana','Ateliê da Mariana'],bombons:['le','Rosquinhas da Lê'],gelato:['eduarda','Perfumaria da Eduarda'],boutique:['ro','Boutique da Mamãe']};
- const places={vini:[31,15],ro:[25,15],juh:[10,17],vi:[20,23],airton:[40,14],japa:[74,43],alexandre:[49,44],max:[52,44],vitorio:[32,23],una:[26,15],joe:[30,15]};
+ const places={vini:[31,15],ro:[25,15],juh:[10,17],vi:[20,23],airton:[40,14],japa:[74,43],alexandre:[49,44],max:[52,44],vitorio:[32,23],una:[26,15],joe:[30,15],otto:[26,15],aila:[31,15]};
  const residents=Object.values(profiles).filter(n=>n.hx!=null).map(n=>({...n}));
- for(const [id,hx] of [['una',23],['joe',33]])residents.push({id,ani:id,name:id==='una'?'Una':'Joe',hx,hy:15,family:true,games:['banhoPet','bichos'],line:'Vamos cuidar de mim?'});
+ for(const [id,hx] of [['una',23],['joe',33],['otto',26],['aila',31]])residents.push({id,ani:id,name:id[0].toUpperCase()+id.slice(1),hx,hy:15,family:true,games:['banhoPet','bichos'],line:'Vamos cuidar de mim?'});
  const patches=[
   ['obra',23,20,2,1,'vi'],['pickup',34,20,1,1,'vitorio'],['mesaDJ',74,42,1,0,'japa'],
   ['poste',40,12,0,0,'airton'],['aula',8,18,0,0,'juh']
@@ -43,6 +43,7 @@ const Familia=(()=>{
    vi:[-1.31,-.25,.55,10,1], juh:[.55,.19,.42,12,8],
    airton:[.57,.27,.76,11,4], japa:[-.22,.15,.28,7,3],
    alexandre:[.47,.21,.79,8,1], max:[-1.18,-.34,.35,6,4],
+   otto:[.89,.1,.3,7,1], aila:[-.74,.1,.4,6,3],
    vitorio:[-1.13,-.27,.55,9,5], una:[-.96,0,0,7,2], joe:[.7,0,0,9,6],
    jo:[.1,.18,.58,10,7], mariana:[-.61,-.18,.53,8,2],
    eduarda:[.21,.17,.44,11,1], le:[-.87,-.19,.61,9,3],
@@ -64,12 +65,20 @@ const Familia=(()=>{
    if(n.ani)return {body:body*(glance?.4:1),turn:0,lift:0};
    return {body,turn:glance?-turn:turn,lift:glance?(lift>.64?.57:.65):lift};
  }
- function teach(n){if(lesson.step>=0)return;lesson.step=lesson.time=0;n.talk=0}
+ function teach(n,quiet=false){
+   if(lesson.step>=0&&!lesson.quiet)return;
+   lesson.step=lesson.time=0;lesson.quiet=quiet;n.talk=0;
+ }
  function update(n,dt,say,toast){
    if(n.talk>0){n.talk=Math.max(0,n.talk-dt);return}
-   if(n.id!=='juh'||lesson.step<0)return;
+   if(n.id!=='juh')return;
+   if(lesson.step<0){
+     lesson.idle=(lesson.idle||0)+dt;
+     if(lesson.idle<65)return;
+     lesson.idle=0;teach(n,true);
+   }
    const l=lesson,j=l.step;
-   if(!l.time){const line=steps[j][1];toast(line);say(line)}
+   if(!l.time&&!l.quiet){const line=steps[j][1];toast(line);say(line)}
    l.time+=dt;
    const u=Math.min(1,l.time/steps[j][0]);
    n.walk=j===0||j===8;n.dir='side';n.flip=j!==8;
@@ -78,7 +87,7 @@ const Familia=(()=>{
    l.stage=j<2||j>=8?-1:Math.min(3,Math.max(0,j-3));
    if(u>=1){
      l.step++;l.time=0;
-     if(l.step===steps.length){l.step=-1;n.walk=false;n.dir='down';n.flip=false}
+     if(l.step===steps.length){l.step=-1;l.idle=0;n.walk=false;n.dir='down';n.flip=false}
    }
  }
  const colors=[0xf37470,0x71dac9,0xffcd4c,0xa891f4],wood=0xb56844,iv=0xfff0d1,blue=0x466388,ink=0x343245;
@@ -86,7 +95,20 @@ const Familia=(()=>{
    return Volume.get('familia/'+id+'/'+angle,()=>{
     const m=Volume.mesh(angle),{box,post,rod,ball,cone,group}=m;
     if(id==='obra'){
-     box(0,0,0,76,42,2,0xc0aaa2,.7);
+     box(0,0,0,78,46,2,0xc0aaa2,.7);
+     // Paredes em L e tesouras de madeira mostram o volume da obra.
+     for(let j=0;j<7;j++){
+       for(const side of [-1,1])for(let i=0;i<4;i++){
+         if(i===2&&j>=3&&j<6||side===1&&j>i+2)continue;
+         box(33*side,-10+7*i,2+j*4.6,4.4,6.9,4.5,[0xc85438,0xe37946,0xf59462][(i+j)%3],.2);
+       }
+     }
+     for(const side of [-1,1]){
+       box(side*33,11,2,2.8,2.8,34,wood);
+       rod([side*33,11,36],[0,11,52],1.46,wood,6);
+       rod([side*34,-7,35],[side*33,11,36],1.7,wood,6);
+     }
+     rod([0,-7,52],[0,11,52],1.7,0xeeb573,6);
      for(let j=0;j<6;j++)for(let i=0;i<7;i++){
        if(i===3&&j<5||j>=2&&j<5&&(i===1||i===5)||i===6&&j>3)continue;
        box(-29+9.6*i+(j%2)*1.4,-14,2+4.6*j,9.2,5,4.3,[0xcd6141,0xf59862,0xe27954][(i+j)%3],.43);
@@ -153,10 +175,11 @@ const Familia=(()=>{
  function scenery(c,t,add,music,work=()=>true){
    for(const [id,gx,gy] of patches){
      const x=gx*16+8,y=gy*16+8;
+     if(id==='pickup'&&!work('vitorio'))continue;
      add(x,y,()=>{
        const im=prop(id);
        Volume.shadow(c,x,y,im.w*.41,im.w*.112);
-       Volume.put(c,im,x,y);
+       Volume.put(c,im,x,y,id==='obra'?1.31:1);
        if(id==='aula'){
          if(lesson.stage>=0)Volume.put(c,Objetos.plant('cenoura',lesson.stage),x,y,.93);
          if(lesson.step===2)for(let i=0;i<6;i++){c.fillStyle='#64c9fd';c.fillRect(x+4-i,y-13+(t*15+i*2)%9,1.2,1.72)}
@@ -172,10 +195,10 @@ const Familia=(()=>{
          c.fillStyle='#fff0a6';c.globalAlpha=.32+.18*Math.sin(t*3);
          c.beginPath();c.arc(x,y-20,5.8,0,6.3);c.fill();c.globalAlpha=1;
        }
-     },0,54,85);
+     },0,id==='obra'?82:54,id==='obra'?122:85);
    }
    if(work('vi'))for(let i=0;i<2;i++){
-     const x=23.5*16+(i?1:-1)*(23+Math.sin(t*.89+i)*4),y=21.25*16;
+     const x=23.5*16+(i?1:-1)*(23+Math.sin(t*.89+i)*4),y=21.85*16;
      add(x,y,()=>{
        const f=Math.floor(t*3+i)%4+1;
        Volume.shadow(c,x,y,7,2.2);Volume.put(c,Bonecos.person('obra'+i,workers[i],i?1.38:-.86,f,'dj',{turn:i?.24:-.13,lift:i?.59:.32}),x,y);

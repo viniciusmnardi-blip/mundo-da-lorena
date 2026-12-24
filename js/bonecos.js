@@ -281,10 +281,15 @@ const Bonecos=(()=>{
 
  function pet(id,yaw=0,f=0){
   return get('pet'+id+yaw+':'+f,()=>{
-   const m=mesh(yaw),{ball,cone,rod,group}=m,small=id==='una'||id==='joe',dog=small||id==='kurt'||id==='cachorro',fox=id==='raposa',deer=id==='cervo',cat=id==='gato',cow=id==='vaca',uni=id==='unicornio',bunny=id==='coelho',owl=id==='coruja',bird=owl||id==='pato'||id==='galinha',gold=0xff9c32;
-   const c=small?(id==='una'?0xfff4da:0xe3c2a3):dog?0xedb66c:cat||fox?0xee803d:deer||owl?0xaf714e:iv,b=small?(id==='joe'?0x654d4d:0xeac99b):dog?0xd68c47:uni?0xef7cbb:fox||cow?olho:shade(c,-.36);
+   const m=mesh(yaw),{ball,cone,rod,group}=m,small=id==='una'||id==='joe',bully=id==='otto'||id==='aila',dog=small||bully||id==='kurt'||id==='cachorro',fox=id==='raposa',deer=id==='cervo',cat=id==='gato',cow=id==='vaca',uni=id==='unicornio',bunny=id==='coelho',owl=id==='coruja',bird=owl||id==='pato'||id==='galinha',gold=0xff9c32;
+   const c=bully?(id==='otto'?0xb4bbc9:0x505364):small?(id==='una'?0xfffdf6:0x784637):dog?0xedb66c:cat||fox?0xee803d:deer||owl?0xaf714e:iv,b=bully?shade(c,-.22):small?(id==='joe'?0x492f2c:0xf4e8d7):dog?0xd68c47:uni?0xef7cbb:fox||cow?olho:shade(c,-.36);
    group(0,0,0,0,()=>{
-    ball(0,-1.5,5,4.55,6.8,4,c);
+    ball(0,-1.5,5,bully?5.35:4.55,6.8,bully?4.34:4,c);
+    if(bully){
+      for(const k of [-1,1])ball(k*3.6,1,4.4,2.14,3.12,3.4,c);
+      ball(0,2.76,4,2.6,1.7,2.6,iv);
+      ball(0,2.9,6,5.32,1.77,3.8,id==='otto'?0x1289a4:0xe85991);
+    }
     if(dog){
       ball(0,2,6,4.47,2,4.3,id==='joe'?0x26c5ed:id==='una'?0xe83771:iv);
       if(id==='kurt')for(let k of [-1,1])ball(k*2.25,5,4.47,2,.98,1.5,0x352937);
@@ -297,10 +302,18 @@ const Bonecos=(()=>{
       ball(k*2.55,1+(f?-k:k),1.76,1.38,1.59,1.72,bird?gold:b);
     }
     group(0,bird?2.5:4,9+f*.4,0,()=>{
-     ball(0,0,0,5.65,4.73,5.1,c,10,6);
+     ball(0,0,0,bully?6.13:5.65,4.73,bully?4.69:5.1,c,10,6);
+     if(bully){
+       ball(0,4,.7,1.03,.82,2.7,iv);
+       for(const k of [-1,1])ball(k*2.94,2.5,-.94,2.88,2.18,2.37,c);
+     }
      for(const k of [-1,1]){
       if(!bird||owl){
        if(bunny||deer)ball(k*3.14,-.8,5,1.57,1.43,bunny?5.18:2.64,c);
+       else if(bully){
+         ball(k*4.89,.15,2.8,2.21,1.9,1.88,b);
+         ball(k*5.24,1.5,2.08,1.61,1.2,1.55,shade(c,-.17));
+       }
        else if(dog)ball(k*5.17,.9,.4,1.94,2.9,4.52,b);
        else cone(k*3.54,0,2,2.33,.16,4.63,b,6);
        if(bunny)ball(k*3.14,.34,6,.83,.5,3.13,0xffa2ab);
@@ -318,11 +331,15 @@ const Bonecos=(()=>{
          ball(k,1.06,5.09,1.2,1,1.11,id==='una'?0xf55795:0x268bdc);
        }
       }
-     if(dog){ball(0,4.74,-1.47,2.72,1.99,1.85,iv);ball(0,6.5,-.83,1.22,.88,.89,olho)}
+     if(bully){
+       ball(0,5.4,-2.93,1.1,1.05,1.1,0xf78187);
+       for(const k of [-1,1])ball(1.4*k,4.51,-1.53,2.1,1.84,1.65,iv);
+       ball(0,6.01,-.88,1.51,.9,1,olho);
+     }else if(dog){ball(0,4.74,-1.47,2.72,1.99,1.85,iv);ball(0,6.5,-.83,1.22,.88,.89,olho)}
      else ball(0,4.67,-1.3,cow||uni?3:bird?1.93:.91,bird?2:1.13,cow||uni?1.65:.82,bird?gold:cow||uni?0xf597a0:olho);
      if(cow||uni)for(const k of [-1,1])ball(k*1.4,5.6,-1.42,.36,.22,.42,b);
     },1,.44);
-   },cow||uni||deer?1.32:id==='una'?.68:id==='joe'?.8:id==='kurt'?1.15:bird?.79:.88);
+   },cow||uni||deer?1.32:id==='una'?.68:id==='joe'?.8:bully?1.06:id==='kurt'?1.15:bird?.79:.88);
    return m;
   },8);
  }

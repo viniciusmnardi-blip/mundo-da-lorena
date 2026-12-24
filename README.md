@@ -21,6 +21,15 @@ Depois acesse http://localhost:8000. No celular, toque no destino para andar. No
 - `assets/v3/` — artes da etapa 3 em 2× (64 px por tile)
 - `assets/ui/`, `assets/atividades/` — botões e ícones dos minijogos
 
+## Versão 3.5 • Passeios e descobertas
+
+- **Chave de Prata** começa ao tocar em **Jogar**. O volume baixa durante as falas. Em **Menu → Ajustes → Música**, desligue ou religue a faixa. O APK inclui o áudio para uso sem internet.
+- No ciclo de 60 minutos, o Vovô Vitorio sai para fazer entregas e deixa um bilhete. A Tia Debs busca a Tia Lê na loja para passearem de mãos dadas com o Kurt. Toque no bilhete da porta para ouvi-lo. Os passeios se repetem ao longo do dia. A Tia Juh cuida da horta em silêncio ou explica cada etapa se a Lolo pedir.
+- Conheça Otto e Aila perto do castelo. Escolha o cão para dar banho tocando nele. A obra do Tio Vitorinho também cresceu.
+- **Jogos** reúne 50 atividades, com cinco níveis ilustrados. Complete sequências na **Pulseira da Lolo** e combine símbolos na **Entrega do Vovô**. No jogo da **Lanterna**, escolha a pilha de brinquedo, ligue o botão e mantenha a luz apontada para o bichinho pedido. No **Robô**, arraste a alavanca da direita ou toque em uma casa vizinha. Complete uma volta no carrinho ou no drone.
+- Os cômodos usam o jardim desfocado em segundo plano. A neve e a chuva variam de força, mantendo o chão nevado ou molhado. Em tablets, experimente o modo **Leve**.
+- O APK de teste 3.5 usa `br.lorena.mundo.v35` e fica separado do 3.4. No app anterior, abra **Menu → Ajustes → Progresso → Guardar cópia**. Instale o 3.5, escolha **Abrir cópia** no mesmo menu e confira o progresso antes de remover o anterior.
+
 ## Versão 3.4 • Uma hora na vila
 
 - **Tijolo por tijolo** tem cinco níveis. Monte uma fiada por vez, começando embaixo. Use meios tijolos nas pontas, cubra a parede com cimento, alise o reboco e escolha uma tinta. Toque nas marcas ou arraste o dedo. Solte entre as etapas. **Porta e janelas** e **Pintor da vila** ganharam novas animações e pistas visuais.
