@@ -528,38 +528,38 @@ canvas#game,#tcan,.ditem canvas,.bcard canvas,.scard canvas,.opt canvas,.chars c
   <div class="return"></div><button>🔒 Responsáveis</button>
 </dialog>
 <dialog id="parents" aria-label="Área dos responsáveis"></dialog>
-<script src="js/rotina.js?v=36.2"></script>
-<script src="js/bairro.js?v=36"></script>
-<script src="js/progresso.js?v=36"></script>
-<script src="js/volume.js?v=36"></script>
-<script src="js/vilapoly.js?v=36"></script>
-<script src="js/bonecos.js?v=36"></script>
-<script src="js/objetos.js?v=36"></script>
-<script src="js/vale.js?v=36"></script>
-<script src="js/fazenda.js?v=36"></script>
-<script src="js/pilotos.js?v=36"></script>
-<script src="js/bancada.js?v=36"></script>
-<script src="js/padaria.js?v=36"></script>
-<script src="js/cuidados.js?v=36"></script>
-<script src="js/historias.js?v=36"></script>
-<script src="js/obra.js?v=36"></script>
-<script src="js/missoes.js?v=36"></script>
-<script src="js/oficinas29.js?v=36"></script>
-<script src="js/familia.js?v=36"></script>
-<script src="js/vida36.js?v=36"></script>
-<script src="js/passeios.js?v=36"></script>
-<script src="js/arquitetura.js?v=36"></script>
-<script src="js/parque.js?v=36"></script>
-<script src="js/quintais.js?v=36"></script>
-<script src="js/ludoteca.js?v=36"></script>
-<script src="js/paisagem.js?v=36"></script>
-<script src="js/palacio.js?v=36"></script>
-<script src="js/ceu.js?v=36"></script>
-<script src="js/arte.js?v=36"></script>
-<script src="js/vila.js?v=36"></script>
-<script src="js/janelas.js?v=36"></script>
-<script src="js/interiores.js?v=36"></script>
-<link rel="stylesheet" href="js/jogo.css?v=36">
+<script src="js/rotina.js?v=37.2"></script>
+<script src="js/bairro.js?v=37"></script>
+<script src="js/progresso.js?v=37"></script>
+<script src="js/volume.js?v=37"></script>
+<script src="js/vilapoly.js?v=37"></script>
+<script src="js/bonecos.js?v=37"></script>
+<script src="js/objetos.js?v=37"></script>
+<script src="js/vale.js?v=37"></script>
+<script src="js/fazenda.js?v=37"></script>
+<script src="js/pilotos.js?v=37"></script>
+<script src="js/bancada.js?v=37"></script>
+<script src="js/padaria.js?v=37"></script>
+<script src="js/cuidados.js?v=37"></script>
+<script src="js/historias.js?v=37"></script>
+<script src="js/obra.js?v=37"></script>
+<script src="js/missoes.js?v=37"></script>
+<script src="js/oficinas29.js?v=37"></script>
+<script src="js/familia.js?v=37"></script>
+<script src="js/vida36.js?v=37"></script>
+<script src="js/passeios.js?v=37"></script>
+<script src="js/arquitetura.js?v=37"></script>
+<script src="js/parque.js?v=37"></script>
+<script src="js/quintais.js?v=37"></script>
+<script src="js/ludoteca.js?v=37"></script>
+<script src="js/paisagem.js?v=37"></script>
+<script src="js/palacio.js?v=37"></script>
+<script src="js/ceu.js?v=37"></script>
+<script src="js/arte.js?v=37"></script>
+<script src="js/vila.js?v=37"></script>
+<script src="js/janelas.js?v=37"></script>
+<script src="js/interiores.js?v=37"></script>
+<link rel="stylesheet" href="js/jogo.css?v=37">
 <script>
 (()=>{
 'use strict';
@@ -1105,6 +1105,7 @@ function applyLighting(c,lights,t){const dk=darkness();const w=cv.width,h=cv.hei
   }
   c.imageSmoothingEnabled=true;c.drawImage(lightWash,0,0,w,h);c.imageSmoothingEnabled=false;
   if(dk<=.02)return;
+  if(typeof lights==='function')lights=lights();
   // A penumbra não tem detalhe fino. As luminárias continuam no plano nítido.
   const ratio=Math.min(1,540/Math.max(w,h)),lw=Math.ceil(w*ratio),lh=Math.ceil(h*ratio);
   if(lightCv.width!==lw||lightCv.height!==lh){lightCv.width=lw;lightCv.height=lh;}
@@ -1273,7 +1274,7 @@ function addBuilding(id,artFn,w0,h0,tx,baseTy,rows,door,act,label,lp,fs){
     if(id==='castelo'&&Math.abs(xx-dx)===5&&yy===dy-3)continue;
     bk(xx,yy);
   }
-  STATIC.push({base,building:b,x0:x-12,y0:base-h-12,x1:x+w+12,y1:base+12,draw:(c,t)=>VilaPoly.draw(c,b,t,P,darkness()>.4,PAINTS[S.houseColor],snow29(),agenda.entrances.has(b.id))});
+  STATIC.push({base,building:b,x0:x-12,y0:base-h-12,x1:x+w+12,y1:base+12,draw:(c,t)=>VilaPoly.draw(c,b,t,P,darkness()>.4,PAINTS[S.houseColor],snow29(),agenda.entrances.has(b.id),Bairro.hour(S))});
   return b;
 }
 addBuilding('castelo',castleArt,0,0,23,12,9,[28,12],()=>enterCastle(),'LORENA',[88,149],8.5);
@@ -1286,7 +1287,30 @@ addBuilding('casinha',()=>houseArt(S.houseColor),64,64,40,24,4,[42,24],()=>enter
 function updateHouse(){}
 bk(9,6);bk(9,7);
 addBuilding('galinheiro',coopArt,64,56,4,9,3,[6,9],()=>enterShop('galinheiro'));
-{const x=48*TS-2,base=16*TS;for(const[a,b]of[[48,14],[49,14],[48,15],[49,15]])bk(a,b);STATIC.push({base,x0:x,y0:base-32,x1:x+36,y1:base,draw:(c,t)=>{decor21(c,'fonte',x+18,base,36);star5(c,x+18,base-27+Math.sin(t*6),1.65,'#fff9db');}});}
+{
+ const base=16*TS,x=49*TS;
+ for(const a of [48,49])for(const b of [14,15])bk(a,b);
+ STATIC.push({base,x0:x-18,y0:base-40,x1:x+18,y1:base,draw:(c,t)=>{
+   decor21(c,'fonte',x,base,36);
+   // Os jatos sobem quando a Lolo chega à fonte.
+   const near=clamp(4.5-Math.hypot(P.fx-49,P.fy-15),0,1),night=darkness()>.43;
+   c.save();c.translate(x,base-11);c.lineCap='round';
+   for(const sign of [-1,1]){
+     const height=4+near*(7+1.3*Math.sin(t*3.3+sign));
+     for(let j=0;j<2;j++){
+       const u=(t*1.28+j*.5+.18*sign+1)%1;
+       const px=sign*(2+11*u),py=-8+9*u*u-4*height*u*(1-u);
+       c.fillStyle=night?'#ffefa6':'#ecffff';
+       c.beginPath();c.ellipse(px,py,.62,.91,-.36*sign,0,Math.PI*2);c.fill();
+     }
+     const r=(t*1.65+.28*sign+1)%1;
+     c.globalAlpha=1-r;c.lineWidth=.42;c.strokeStyle='#f4ffff';
+     c.beginPath();c.ellipse(sign*12,1,.5+2.1*r,.5+r,0,Math.PI*2);c.stroke();c.globalAlpha=1;
+   }
+   if(near>.5)star5(c,0,-21+Math.sin(t*3),1.25,'#fffbe0');
+   c.restore();
+ }});
+}
 // Os canteiros deixam livre o eixo central da calçada e o acesso a cada vitrine.
 for(const [x,y] of [[59,13],[65,13],[71,13],[77,13],[60,26],[65,26],[71,26],[77,26],[64,38],[71,38]]){
  const base=(y+1)*16,cx=x*16+8;
@@ -1589,7 +1613,7 @@ function findPath(sx,sy,goal,water=swimmable(sx,sy)){
 
 function faceTo(gx,gy){const dx=gx+.5-P.fx,dy=gy+.5-P.fy;if(Math.abs(dx)>Math.abs(dy)){P.dir='side';P.flip=dx<0;}else if(Math.abs(dy)>.05)P.dir=dy<0?'up':'down';}
 function cancelRoute(){
-  if(P.cb)for(const n of [...NPCS,...ANIMALS,...street.actors])if(n.talk>100)n.talk=.25;
+  if(P.cb)for(const n of [...NPCS,...ANIMALS,...street.actors,...agenda.trips.group,...agenda.walkers,...vida36.indoors])if(n.talk>100)n.talk=.25;
   P.path=[];P.cb=null;P.walk=false;markers.length=0;shortPress=null;
 }
 function noRoute(){
@@ -1739,7 +1763,7 @@ function wander(e,dt,isBlocked){
   e.tx=nx;e.ty=ny;}
 function update(dt){TT+=dt;weather=sky.update(dt);vida36.sync(dt,TT,weather);updatePlayer(dt);if(scene==='castle'){const rr=roomAtX(P.fx);if(rr!==S.room){S.room=rr;renderRoomTabs();if(decorOn)renderDecorList();}}
   if(scene==='world'){
-    if(!P.cb)for(const n of street.actors)if(n.talk>100)n.talk=0;
+    if(!P.cb)for(const n of agenda.trips.group)if(n.talk>100)n.talk=0;
     if(agenda.work('debs')&&agenda.trips.group===street.actors)street.update(dt,P);
     for(const n of NPCS){
       if(!agenda.work(n.id)||n.roaming||n.inside||n.ani)continue;
@@ -1829,6 +1853,7 @@ function drawNpc(c,n,t){
     const look=n.cover&&!n.inside?{...n.look,pad:false,rain:['airton','vitorio','alexandre','japa'].includes(n.id),umbrella:n.id==='alexandre'?'duplo':n.id==='airton'?'sol':'mar'}:n.swim?{...n.look,fone:false,traje:'praia'}:n.look;
     const im=n.ani?Bonecos.pet(n.id,angle,f%2):Bonecos.person(n.id,look,angle,f,n.swim?'swim':pose,gaze);
     c.save();c.translate(x,y+1);
+    if(n.ani)Vida36.petMotion(c,n,t);
     if(n.swim){
       const wave=Math.sin(t*4)*.72;
       for(let i=0;i<2;i++){
@@ -1862,11 +1887,20 @@ function drawMarkers(c){
   for(const m of markers){const k=1-m.t/.6;c.globalAlpha=k;const X=m.gx*TS,Y=m.gy*TS;const o=Math.round((1-k)*2);R(c,X+2-o,Y+2-o,12+o*2,1,'#fff');R(c,X+2-o,Y+13+o,12+o*2,1,'#fff');R(c,X+2-o,Y+2-o,1,12+o*2,'#fff');R(c,X+13+o,Y+2-o,1,12+o*2,'#fff');c.globalAlpha=1;}}
 function drawWorld(t){const c=ctx;c.setTransform(1,0,0,1,0,0);c.fillStyle='#a6dd80';c.fillRect(0,0,cv.width,cv.height);beginWorld(c);
   landscape(c,t,camX,camY,VW,VH);
-  applyLighting(c,worldLights(),t);
+  applyLighting(c,worldLights,t);
 }
 // Projeção da vila ao ar livre.
 // Os parâmetros da câmera são locais para não mudar a projeção do toque.
 function snow29(){return weather.event==='neve'&&weather.mix>.24}
+let near37;
+function scenery37(x,y,w,h){
+  if(!near37||near37.w!==w||near37.h!==h||Math.abs(x-near37.x)>80||Math.abs(y-near37.y)>80){
+    const objects=STATIC.filter(o=>inView(o,x-82,y-82,w+164,h+164));
+    const blossom=TREES.filter(o=>o.kind==='cherry'&&o.x*16>x-144&&o.x*16<x+w+144&&o.y*16>y-144&&o.y*16<y+h+240);
+    near37={x,y,w,h,objects,blossom};
+  }
+  return near37;
+}
 function landscape(c,t,l,top,width,height){
   const cx=P.fx*16,cy=P.fy*16;
   const [camX,camY,VW,VH]=Vista.bounds(l,top,width,height,cx,cy);
@@ -1876,15 +1910,26 @@ function landscape(c,t,l,top,width,height){
     if(X<l-reach*1.8||X>l+width+reach||Y<top-reach*.7||Y>top+height+high)return;
     queue.push({x,y,X,Y,z:Y+pad,draw,object});
   }
+  // A câmera só translada o piso já projetado. Água, clima e horta continuam vivos.
+  const focus=Vista.point(cx,cy),ox=cx-focus.x,oy=cy-focus.y;
+  c.save();c.translate(ox,oy);c.imageSmoothingEnabled=true;
+  Interiores.layer(c,1,[width,height,Z,sceneDpr].join('/'),l-ox,top-oy,width,height,Z*sceneDpr,
+   (g,visible,x,y,w,h)=>{
+     g.save();Vista.ground(g,0,0);g.imageSmoothingEnabled=true;
+     drawGround(g,...Vista.bounds(x,y,w,h,0,0));
+     Parque.walkways(g,BUILD.filter(b=>visible(b.x,b.base,b.w,113)));
+     if(visible(46*16,39*16,11*16,7*16))Familia.pista(g);
+     g.restore();
+   });
+  c.restore();
   c.save();Vista.ground(c,cx,cy);
-  c.imageSmoothingEnabled=true;drawGround(c,camX,camY,VW,VH);
-  Parque.walkways(c,BUILD.filter(b=>b.base>camY-113&&b.base<camY+VH+10&&b.x1>=camX&&b.x<=camX+VW));
-  if(camX<57*16&&camX+VW>46*16&&camY<46*16&&camY+VH>39*16)Familia.pista(c);
+  liveGround37(c,camX,camY,VW,VH);
   Ceu.surface(c,camX,camY,VW,VH,weather,(x,y)=>x>=0&&y>=0&&x<MW*16&&y<MH*16&&gAt(Math.floor(x/16),Math.floor(y/16))!=='w');
   drawMarkers(c);drawHover(c);drawPP(c);
   c.restore();
   c.save();c.imageSmoothingEnabled=true;
-  for(const o of STATIC){
+  const nearby=scenery37(camX,camY,VW,VH);
+  for(const o of nearby.objects){
     if(!inView(o,camX,camY,VW,VH))continue;
     const b=o.building;
     if(b?.id==='bombons')b.closed=agenda.trips.closed;
@@ -1921,6 +1966,7 @@ function landscape(c,t,l,top,width,height){
     c.drawImage(s,-s.w/2,py-s.h+(a.water?2+Math.round(Math.sin(t*2+a.fx)):1),s.w,s.h);
     c.restore();
   },a.water?-2:1);
+  VilaPoly.flock(c,t,P,add,darkness()>.55,weather.mix>.32);
   Familia.scenery(c,t,add,S.music,agenda.work,vida36.wet);
   for(const n of agenda.walkers)add(n.fx*16,n.fy*16,()=>{
     if(n.dog)street.draw(c,n,t,drawNpc);
@@ -1956,6 +2002,7 @@ function landscape(c,t,l,top,width,height){
   }
   for(const b of BUTTERFLIES){
     const p=Vista.point((b.cx+Math.cos(t*.4+b.a)*2)*16-cx,(b.cy+Math.sin(t*.55+b.a)*1.5)*16-cy);
+    if(cx+p.x<l-8||cx+p.x>l+width+8||cy+p.y<top||cy+p.y>top+height+24)continue;
     drawBfly(c,cx+p.x,cy+p.y-14+Math.sin(t*2.4+b.a)*2.4,b,t);
   }
   if(FISH){
@@ -1964,8 +2011,7 @@ function landscape(c,t,l,top,width,height){
   }
   c.restore();
   const evening=darkness()>.48;
-  for(const tr of TREES){
-    if(tr.kind!=='cherry')continue;
+  for(const tr of nearby.blossom){
     const p=Vista.point(tr.x*16+8-cx,tr.y*16+12-cy),x=cx+p.x,y=cy+p.y;
     if(x<l-28||x>l+width+28||y<top-10||y>top+height+52)continue;
     for(let j=0;j<4;j++){
@@ -2173,7 +2219,7 @@ function drawInterior(t){
   const theme=castle?rooms.map(r=>S.rooms[r.id].wall+':'+S.rooms[r.id].floor).join('/'):'';
   // Só os registros visuais invalidam os planos. A hitbox e as ações são sempre atuais.
   const key=[castle?'castle':shopId,theme,night>.5,Z,sceneDpr,VW,VH].join(',');
-  const propKey=castle?S.castleItems.map(it=>it.id+it.gx+','+it.gy+':'+(it.rot||0)+':'+!!it.compact).join(';'):'';
+  const propKey=castle?S.castleItems.filter(it=>ITEMS[it.id]?.flat).map(it=>it.id+it.gx+','+it.gy+':'+(it.rot||0)+':'+!!it.compact).join(';'):'';
   const layer=(slot,config,draw)=>Interiores.layer(c,slot,key+config,x0,y0,VW,VH,Z*sceneDpr,draw);
   const surfaceWeather=weather.mix>.24?weather.event:'sol';
   layer(0,propKey+'|'+surfaceWeather+'|'+(night>.4),(g,inView,x,y,width,height)=>{
@@ -2289,7 +2335,7 @@ function hints17(t){
     if(agenda.trips.travel)mark(34.5,20.5,19,1,'BILHETE',5,()=>letter35('vitorio'));
     for(const n of agenda.trips.group)if(n.id==='le'||agenda.work(n.id))mark(n.fx,n.fy,30,1,n.name.toUpperCase(),4,()=>streetTarget(n));
     for(const n of agenda.walkers)if(n.night)mark(n.fx,n.fy,30,1,n.name.toUpperCase(),4,()=>talkTarget(n));
-    for(const n of NPCS)if(agenda.work(n.id)&&!n.inside)mark(n.fx,n.fy,npcTop(n),1,n.name.toUpperCase(),4.6,()=>talkTarget(n),-.6);
+    for(const n of NPCS)if(agenda.work(n.id)&&!n.inside)mark(n.fx,n.fy,n.swim?18:npcTop(n),1,n.name.toUpperCase(),4.6,()=>talkTarget(n),-.6);
     for(const b of BUILD)if(b.door){
       const x=b.door[0]+.5;
       mark(x,b.base/TS-.32,b.id==='castelo'?73:34,0,b.id==='bombons'&&agenda.trips.closed?'BILHETE':b.id==='castelo'?'ENTRAR':SHOPS[b.id]?.n||'ENTRAR',6,()=>({door:b.door,run:b.act}));
@@ -3009,7 +3055,7 @@ $('#btnFloor').onclick=()=>{const R0=curRoom();R0.floor=(R0.floor+1)%FLOORS.leng
 
 /* ===== modal & screens ===== */
 function showModal(html,cls){observation22=null;clearControls();stopFishing();hideToast();const m=$('#modal');m.innerHTML=`<div class="mbox ${cls||''}"><button class="mclose" id="mx" aria-label="Fechar"><span class="icon18" style="background-position:50% 25%"></span></button><div class="inside20">${html}</div></div>`;m.classList.remove('hidden');const t0=Date.now();$('#mx').onclick=()=>{closeModal();SFX.pop();};m.onclick=e=>{if(e.target===m&&Date.now()-t0>450)closeModal();};}
-function closeModal(){observation22=null;stopVoice();$('#modal').classList.add('hidden');$('#modal').innerHTML='';[...NPCS,...street.actors].forEach(n=>{if(n.talk>100)n.talk=1;});}
+function closeModal(){observation22=null;stopVoice();$('#modal').classList.add('hidden');$('#modal').innerHTML='';[...NPCS,...street.actors,...agenda.trips.group,...agenda.walkers,...vida36.indoors].forEach(n=>{if(n.talk>100)n.talk=1;});}
 function bigSprite(src,scale){const c=document.createElement('canvas');c.width=src.width;c.height=src.height;c.getContext('2d').drawImage(src,0,0);const w=src.w||src.width,h=src.h||src.height;c.style.width=w*scale+'px';c.style.height=h*scale+'px';c.style.imageRendering='pixelated';return c;}
 function npcPortrait(n){if(n.look)return bigSprite(princessSprite(n.look,'down',0,n.kid),5);if(ANI_HD[n.ani]&&hd(ANI_HD[n.ani])){const i=document.createElement('img');i.className='npcimg';i.src=ACT(ANI_HD[n.ani]);return i;}return bigSprite(animalSprite(n.ani,0),n.ani==='unicornio'?5:7);}
 function openNpc(n){n.talk=999;n.dir='down';showModal(`<div class="npcbox"><div class="npcpic" id="npcpic"></div><div class="npctxt" id="npct">${n.text}</div><div class="row" id="npcrow"></div></div>`);
@@ -3464,14 +3510,14 @@ function unlocked(id){
   const won=S.levels?.[id];
   return Number.isInteger(won)&&won>0?Math.min(maxLevel,won+1):1;
 }
-function openGame(id,level=unlocked(id),pet=null){
+function openGame(id,level=unlocked(id),pet=null,trip=null){
   const previous=G2;
   level=Number.isInteger(level)?clamp(level,1,unlocked(id)):1;
   const heard=previous?.finished&&previous.id===id?previous.heard:new Set();
   previous?.stopWait?.();
   clearControls();closeModal();if(decorOn)setDecor(false);stopFishing();const def=GAMES[id];const sc=$('#screen');sc.className='screen';
   sc.innerHTML=`<div class="shead"><button class="xbtn" id="gx" aria-label="Sair do jogo"><img src="${UIP('fechar')}" alt=""></button><div class="gtitle">${def.name}</div><div class="prog" id="prog"></div></div><div class="gbody g-${id}" id="gbody"></div>`;
-  $('#gx').onclick=()=>{closeScreen();SFX.pop();};G2={id,level,heard,pet,round:0,total:def.rounds,earned:0,lock:false,used:[]};renderProg();def.next();}
+  $('#gx').onclick=()=>{closeScreen();SFX.pop();};G2={id,level,heard,pet,trip,round:0,total:def.rounds,earned:0,lock:false,used:[]};renderProg();def.next();}
 function closeScreen(){G2?.stopWait?.();const sc=$('#screen');sc.classList.add('hidden');sc.innerHTML='';G2=null;dressCan=null;stopVoice();}
 function renderProg(){const p=$('#prog');if(!p||!G2)return;let h='<b class="level31">NÍVEL '+G2.level+'</b>';for(let i=0;i<G2.total;i++)h+=`<span class="${i<G2.round?'on':''}">🪙</span>`;p.innerHTML=h;}
 const body=()=>$('#gbody');
@@ -3501,20 +3547,27 @@ function finishGame(){
   S.levels[id]=Math.max(S.levels[id]||0,level);
   G2.finished=true;G2.lock=true;const bonus=2;S.stars+=bonus;S.done=S.done||{};S.done[G2.id]=todayKey();const def=GAMES[G2.id];const fresh=earn25(S),reward=def.reward?def.reward():'';
   const gift=fresh.length?'Presente para o castelo! '+ITEMS[fresh[0]].n:'';
-  const extra=[reward,gift].filter(Boolean).join(' • ');save();const tot=G2.earned+bonus;burst(50);SFX.win();
+  const trip=G2.trip,following=trip?nextTrip37(trip):-1;
+  const seal=trip&&following===-1?'★ '+trip.name+' • 3/3':'';
+  const extra=[seal,reward,gift].filter(Boolean).join(' • ');save();const tot=G2.earned+bonus;burst(50);SFX.win();
   const next=level<maxLevel;
   const advance=next?`<div class="wb"><button class="roundbtn more" id="more" aria-label="Subir nível, jogar o nível ${level+1}">↑${level+1}</button><b>SUBIR NÍVEL</b></div>`:'';
   body().innerHTML=`<div class="win"><div class="wbig"><span class="medal32" aria-hidden="true">♥</span></div>
     <h1>${next?'MUITO BEM!':'NÍVEL 5 COMPLETO!'}</h1><div class="wstars">🪙 +${tot}</div>${extra?`<div class="wextra">${extra}</div>`:''}
     <div class="row winrow">
-      <div class="wb"><button class="roundbtn again" id="again" aria-label="Jogar de novo">↻</button><b>DE NOVO</b></div>
+      <div class="wb"><button class="roundbtn again" id="again" aria-label="${trip?following===-1?'Aventuras':'Seguir aventura':'Jogar de novo'}">${trip?following===-1?'★':'→':'↻'}</button><b>${trip?following===-1?'AVENTURAS':'SEGUIR':'DE NOVO'}</b></div>
       ${advance}
       <div class="wb"><button class="roundbtn ok" id="home" aria-label="Voltar ao mundo">✔</button><b>VOLTAR</b></div>
     </div></div>`;
   updateHUD();say(`${def.thanks||'Muito obrigada, Lorena!'} Você ganhou ${tot} ${tot===1?'moeda':'moedas'}! ${gift}`);
   const turn=G2;
-  $('#again').onclick=()=>{if(turn===G2)openGame(id,level,turn.pet)};
-  if(next)$('#more').onclick=()=>{if(turn===G2)openGame(id,level+1,turn.pet)};
+  $('#again').onclick=()=>{
+    if(turn!==G2)return;
+    if(!trip)return openGame(id,level,turn.pet);
+    closeScreen();
+    if(following===-1)tours37();else trip37(trip.i,following);
+  };
+  if(next)$('#more').onclick=()=>{if(turn===G2)openGame(id,level+1,turn.pet,trip)};
   $('#home').onclick=()=>{closeScreen();SFX.pop()};
 }
 function inside(el,x,y,pad){const r=el.getBoundingClientRect();pad=pad||0;return x>r.left-pad&&x<r.right+pad&&y>r.top-pad&&y<r.bottom+pad;}
@@ -4754,7 +4807,7 @@ const miniatura30=id=>{
  return '<span class="cena18 capa21 tab30" style="background-position:'+((j%6)*20)+'% '+(Math.floor(j/6)*100/8)+'%"></span>';
 };
 const capaJogo=(id,level=1,pet=null)=>(Oficinas29.keys.includes(id)||Historias.keys.includes(id))?Oficinas29.cover(id,level,pet):antiga29(id,level);
-function explain(id,n){
+function explain(id,n,trip=null){
  const [name,desc]=G15[id],top=unlocked(id);
  const pet=id==='banhoPet'?(Cuidados.petOf(n)||pick(Familia.dogs)):null;
  let level=top;
@@ -4765,7 +4818,7 @@ function explain(id,n){
    return '<button data-level="'+i+'" aria-label="Nível '+i+(i>top?', bloqueado':'')+'" aria-pressed="'+(i===top)+'" '+(i>top?'disabled':'')+'><span style="background-position:'+(idx%10*100/9)+'% '+(Math.floor(idx/10)*100/25)+'%"></span><b>'+(i>top?'🔒 ':'')+'Nível '+i+'</b></button>';
  }).join('')+'</div>';
  const prompt=()=>desc.replace('de 1 a 4','de 1 a '+(3+level));
- showModal('<div class="mtitle">'+(n?n.name+' · ':'')+name+'</div>'+capaJogo(id,level,pet)+'<div class="brief18"><span id="brief31">'+prompt()+'</span>'+choices+'</div><div class="cfg"><button class="cbtn" id="hear18">OUVIR</button><button class="cbtn green" id="go18">▶ JOGAR</button></div>','intro18');
+ showModal('<div class="mtitle">'+(trip?(trip.at+1)+'/3 · ':n?n.name+' · ':'')+name+'</div>'+capaJogo(id,level,pet)+'<div class="brief18"><span id="brief31">'+prompt()+'</span>'+choices+'</div><div class="cfg"><button class="cbtn" id="hear18">OUVIR</button><button class="cbtn green" id="go18">▶ JOGAR</button></div>','intro18');
  const buttons=$('#modal').querySelectorAll('[data-level]');
  buttons.forEach(b=>b.onclick=()=>{
    level=Number(b.dataset.level);SFX.pop();
@@ -4773,7 +4826,7 @@ function explain(id,n){
    $('#brief31').textContent=prompt();
    $('#modal').querySelector('.capa21').outerHTML=capaJogo(id,level,pet);
  });
- $('#hear18').onclick=()=>say(prompt(),true);$('#go18').onclick=()=>openGame(id,level,pet);
+ $('#hear18').onclick=()=>say(prompt(),true);$('#go18').onclick=()=>openGame(id,level,pet,trip);
 
 }
 function delayInGame(fn,ms){
@@ -4816,17 +4869,68 @@ function openAlbum25(){
  if(next)$('#next25').onclick=()=>explain(next);
  say(line+'. '+(next?'Vamos brincar de '+GAMES[next].name+'? ':'')+'No castelo, toque em decorar para usar os presentes.');
 }
-openGamesMenu=function(){
+// Passeios curtos. Cada selo lê o mesmo progresso do jogo livre e do backup.
+const trails37=[
+ ['A casa nova','tijolos','encaixe','parede'],
+ ['Festa na vila','batedeira','camadas','acucar'],
+ ['Dia no campo','hortinha','frutas','metade'],
+ ['De pet em pet','banhoPet','bichos','visita'],
+ ['Em movimento','garagem','pista','voo'],
+ ['Rádio da Lolo','fios','musica','discos'],
+ ['Chá da tarde','pao','rosquinhas','cha'],
+ ['Ateliê de cores','costura','pulseira','vestir'],
+ ['Cartinhas','correio','silabas','palavras'],
+ ['Construtores','formas','torre','ponte'],
+ ['Noite de estrelas','luz','estrelas','mover'],
+ ['Pequenos cientistas','balanca','sombras','tempo']
+];
+function progress37(i){
+ const [name,...steps]=trails37[i],done=steps.map(id=>!!S.done?.[id]),count=done.filter(Boolean).length;
+ return {name,steps,done,count,next:done.indexOf(false)};
+}
+function tours37(){
+ const cards=trails37.map((a,i)=>{
+   const {name,steps,done,count}=progress37(i);
+   const pictures=steps.map((id,k)=>'<span class="stop37">'+miniatura30(id)+'<i>'+(done[k]?'✓':k+1)+'</i></span>').join('');
+   return '<button class="trip37'+(count===3?' seal37':'')+'" data-trip="'+i+'" aria-label="'+name+', '+count+' de 3">'+
+     '<span class="tripHead37">'+name+'<b>'+(count===3?'★ ': '')+count+'/3</b></span><span class="film37">'+pictures+'</span></button>';
+ }).join('');
+ showModal('<div class="mtitle">AVENTURAS</div><div class="choices25"><button class="surpresa21" id="back37">← JOGOS</button></div><div class="tours37">'+cards+'</div>','wide');
+ $('#back37').onclick=()=>openGamesMenu();
+ $('#modal').querySelectorAll('[data-trip]').forEach(b=>b.onclick=()=>trip37(Number(b.dataset.trip)));
+ say('Escolha uma aventura. São três brincadeiras!');
+}
+function trip37(i,index){
+ const {steps,next,name}=progress37(i);
+ const at=index??Math.max(0,next);
+ explain(steps[at],null,{i,at,name,replay:next===-1});
+}
+function nextTrip37(trip){
+ const {steps,done}=progress37(trip.i);
+ if(trip.replay)return trip.at===steps.length-1?-1:trip.at+1;
+ for(let j=1;j<steps.length;j++){
+   const k=(j+trip.at)%steps.length;
+   if(!done[k])return k;
+ }
+ return -1;
+}
+openGamesMenu=function(onlyNew=false){
+ onlyNew=onlyNew===true;
  const {count,next}=album25(S);
- let h='<div class="mtitle">MINIJOGOS</div><div class="choices25"><button class="surpresa21" id="surpresa21">JOGO SURPRESA</button><button id="album25" aria-label="Meus presentes, '+count+' de '+trilha25.length+' jogos">🎁 '+count+' / '+trilha25.length+'</button></div><div class="g15all">';
+ let h='<div class="mtitle">MINIJOGOS</div><div class="choices25"><button class="surpresa21" id="surpresa21">SURPRESA</button><button class="surpresa21" id="tours37">AVENTURAS</button><button id="album25" aria-label="Meus presentes, '+count+' de '+trilha25.length+' jogos">🎁 '+count+' / '+trilha25.length+'</button>'+(count&&next?'<button class="surpresa21" aria-pressed="'+onlyNew+'" id="new37">'+(onlyNew?'VER TODOS':'FALTAM '+(trilha25.length-count))+'</button>':'')+'</div><div class="g15all">';
  const card=id=>{
    const done=S.done?.[id],mark=done?'<span class="gd passed25" title="Concluído">✓</span>':id===next?'<span class="gd suggested25" title="Sugestão">▶</span>':'';
    return '<button class="gcard" data-g="'+id+'">'+miniatura30(id)+'<span class="gnm">'+GAMES[id].name+'</span>'+mark+'</button>';
  };
 
-  for(const s of [5,3,4,0,1,2]){h+=`<div class="gsecw"><div class="gsec"><span>${G15SEC[s]}</span></div><div class="grid g15">`;for(const id in GAMES)if(G15[id]&&G15[id][2]===s)h+=card(id);h+='</div></div>';}
-  const rest=Object.keys(GAMES).filter(id=>!G15[id]);if(rest.length){h+='<div class="gsecw"><div class="gsec"><span>OUTRAS BRINCADEIRAS</span></div><div class="grid g15">'+rest.map(card).join('')+'</div></div>';}
-  h+='</div>';showModal(h,'wide games15');$('#album25').onclick=openAlbum25;$('#surpresa21').onclick=()=>explain(sorteio21());say('Qual jogo você quer jogar?');
+ for(const s of [5,3,4,0,1,2,-1]){
+   const games=Object.keys(GAMES).filter(id=>(G15[id]?.[2]??-1)===s&&(!onlyNew||!S.done?.[id]));
+   if(games.length)h+='<div class="gsecw"><div class="gsec"><span>'+(G15SEC[s]||'OUTRAS BRINCADEIRAS')+'</span></div><div class="grid g15">'+games.map(card).join('')+'</div></div>';
+ }
+  h+='</div>';showModal(h,'wide games15');$('#album25').onclick=openAlbum25;
+  $('#tours37').onclick=tours37;
+  if(count&&next)$('#new37').onclick=()=>openGamesMenu(!onlyNew);
+  $('#surpresa21').onclick=()=>explain(sorteio21());say('Qual jogo você quer jogar?');
   $('#modal').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>explain(b.dataset.g));};
 {const jb=document.querySelector('#side [data-act=jogos] b');if(jb)jb.textContent='JOGOS';}
 /* --- capa: mostra a arte inteira, logo grande no céu, emendas esfumadas e pétalas caindo --- */
@@ -4979,6 +5083,8 @@ drawGround=(c,camX,camY,VW,VH)=>{
  const left=Math.max(0,Math.floor(camX)-1),top=Math.max(0,Math.floor(camY)-1);
  const width=Math.min(w,Math.ceil(camX+VW)+1)-left,height=Math.min(h,Math.ceil(camY+VH)+1)-top;
  if(width>0&&height>0)c.drawImage(terrain,left*2,top*2,width*2,height*2,left,top,width,height);
+};
+function liveGround37(c,camX,camY,VW,VH){
  Paisagem.waterArt(c,camX,camY,camX+VW,camY+VH,TT);
  for(const key in S.field){
   if(!S.field[key].w)continue;

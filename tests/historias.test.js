@@ -54,3 +54,49 @@ for(const id of H.keys)test('Cena • '+id+' permite concluir e pontua uma únic
   assert.ok(g.won,id+' '+i);drag(360,233);assert.equal(wins,1);
  }
 });
+
+test('Constelações • cada nível desenha uma figura completa, sem exigir novo toque',()=>{
+ const names=new Set();
+ for(let level=1;level<=5;level++){
+   const g=H.create('estrelas',()=>.3,level);
+   names.add(g.figure);
+   const order=g.seq.map((_,i)=>g.points[g.seq.indexOf(i)]);
+   const distances=order.flatMap(([x,y],i)=>order.slice(i+1).map(([X,Y])=>Math.hypot(X-x,Y-y)));
+   assert.ok(Math.min(...distances)>110);
+   assert.equal(H.act(g,...order[1],'start'),'miss');
+   assert.equal(g.n,0);
+   for(const [i,p] of order.entries()){
+     const action=H.act(g,...p,i?'move':'start');
+     assert.equal(action,i<order.length-1?'ok':'win');
+   }
+   assert.ok(H.prompt(g).includes(g.figure));
+   assert.equal(g.marked.size,level+4);
+ }
+ assert.equal(names.size,5);
+});
+
+test('Ursinho • o gesto rápido inclui os pontos intermediários, em ordem',()=>{
+ const g=H.create('mover',()=>.4,5);
+ assert.equal(H.act(g,...g.points[0],'start'),'ok');
+ assert.equal(H.act(g,...g.points[3],'move'),'ok');
+ assert.equal(g.n,4);
+ assert.equal(H.act(g,...g.points[0],'end'),undefined);
+ assert.equal(g.n,4);
+});
+
+test('Alfabetização • dica ao errar e recuperação com dois toques',()=>{
+ for(const id of ['silabas','palavras']){
+   const g=H.create(id,()=>.41,5);
+   const count=g.tiles.length;
+   const x=i=>360+(i-(count-1)/2)*Math.min(218,655/count);
+   const tap=(i,y)=>{H.act(g,x(i),y,'start');return H.act(g,x(i),y,'end')};
+   const first=g.tiles[0],wrong=g.parts.findIndex(part=>part!==first);
+   assert.equal(tap(0,399),'chosen');
+   assert.ok(H.prompt(g).includes(first));
+   assert.equal(tap(wrong,238),'miss');
+   assert.ok(g.errors>0);
+   assert.equal(tap(g.parts.indexOf(first),238),'ok');
+   assert.equal(g.errors,0);
+   assert.equal(g.marked.size,1);
+ }
+});

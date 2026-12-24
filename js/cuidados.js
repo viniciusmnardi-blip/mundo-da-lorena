@@ -79,7 +79,7 @@ const Cuidados=(()=>{
      g.hintAt=g.clock;
    }
  }
- function draw(c,g,cover=false){
+ function draw(c,g,cover=false,backgroundOnly=false){
    const {dot,box,line,path,text,star}=Pilotos.paint(c);
    const t=g.clock,p=phase(g),d=g.drag,hands=g.hands,elapsed=t-g.change;
    const happy=g.won?Math.sin(Math.PI*clamp(elapsed/1.17,0,1)):0;
@@ -254,7 +254,10 @@ const Cuidados=(()=>{
            const ex=52*k-7,blink=t%3.4>3.22||shake>.3||happy>.16;
            if(blink)curve([[ex-16,9],[ex-10,-7,ex+10,-7,ex+16,9]],8,eye);
            else{
-             dot(ex,5,23,ice,26);const X=ex+(tool?5:0);
+             // O olhar acompanha a esponja e a toalha sem deslocar a área de toque.
+             const focus=d||tool;
+             const X=ex+(focus?clamp((focus.x-234)/38,-5,5):0);
+             dot(ex,5,23,ice,26);
              dot(X,4,19,eye,24);dot(X,12,14,'#895233',12);dot(X,3,15,'#302132',18);
              dot(X-6,-5,7,'#fff');dot(X+7,10,3,ice);
            }
@@ -306,7 +309,18 @@ const Cuidados=(()=>{
        dot(10,-9,20,'#ffb521',11);dot(8,-12,12,'#ffda60',6);
      });
    }
-   background();if(hands)sink();else dog();
+   if(backgroundOnly){background();return}
+   // Azulejos, banheira, prateleiras e janela não mudam durante o banho.
+   // Guarde só a camada da partida ativa. As miniaturas não alocam outra tela.
+   if(!cover&&c.canvas&&typeof document!=='undefined'){
+     if(!g.base){
+       const layer=document.createElement('canvas');layer.width=c.canvas.width;layer.height=c.canvas.height;
+       const a=layer.getContext('2d');a.scale(layer.width/720,layer.height/480);
+       draw(a,g,false,true);g.base=layer;
+     }
+     c.drawImage(g.base,0,0,720,480);
+   }else background();
+   if(hands)sink();else dog();
    g.patches.forEach((cluster,j)=>{
      const [X,Y]=g.spots[j];
      const layer=cover?(j%2?1:0):Math.max(0,p);

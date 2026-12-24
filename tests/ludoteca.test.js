@@ -82,3 +82,27 @@ test('Robô • use a alavanca da direita até o presente sem botões externos',
  }
  assert.deepEqual(g.events,['ok']);
 });
+
+test('Ponte • dois arrastos de três tábuas completam os seis espaços',()=>{
+ const g=make();g.play('ponte',5);
+ const board=g.board;
+ board.getBoundingClientRect=()=>({left:20,top:15,width:380,height:195});
+ const event=x=>({pointerId:1,clientX:20+x/2,clientY:116});
+ for(const x of [201,418]){
+   board.onpointerdown(event(x));board.onpointermove(event(x+145));board.onpointerup(event(x+145));
+ }
+ assert.deepEqual(g.events,['ok']);
+});
+
+test('Piquenique • cancelar, ignorar outro dedo e servir os dois lados',()=>{
+ const g=make();g.play('metade',2);
+ const board=g.board;
+ board.getBoundingClientRect=()=>({left:0,top:0,width:760,height:390});
+ const event=(clientX,pointerId=2)=>({pointerId,clientX,clientY:245});
+ board.onpointerdown(event(380));board.onpointermove(event(160));board.onpointercancel(event(160));
+ for(const x of [180,580,580,180]){
+   board.onpointerdown(event(380));board.onpointermove(event(x));
+   board.onpointerup(event(760-x,3));board.onpointerup(event(x));
+ }
+ assert.deepEqual(g.events,['ok']);
+});

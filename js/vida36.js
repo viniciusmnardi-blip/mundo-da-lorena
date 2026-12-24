@@ -1,104 +1,241 @@
-// Os percursos usam o mesmo mapa da Lorena. Um passeio parte e volta pelo
-// mesmo caminho. A pausa no destino é parte do horário, inclusive ao reabrir.
+// O relógio da vila determina os passeios. A posição pode ser reconstituída
+// ao voltar de um minijogo sem simular os quadros que passaram.
 const Vida36=(()=>{
+ const clamp=v=>Math.max(0,Math.min(1,v));
  function along(n,path,d,back=false,rest=false){
    if(path.length<2)return;
-   const i=Math.max(0,Math.min(Math.floor(d),path.length-2)),u=Math.max(0,Math.min(1,d-i));
+   const i=Math.max(0,Math.min(Math.floor(d),path.length-2)),u=clamp(d-i);
    const [x,y]=path[i],[a,b]=path[i+1];
    n.fx=x+(a-x)*u;n.fy=y+(b-y)*u;n.walk=!rest;
    n.dir=x!==a?'side':(b<y)!==back?'up':'down';n.flip=(a<x)!==back;
+   // Cortar só a pontinha de uma curva. Os pés ficam no quadrado livre.
+   if(rest)return;
+   const k=u<.5?i:i+1;
+   if(k<1||k>=path.length-1)return;
+   const [px,py]=path[k-1],[cx,cy]=path[k],[nx,ny]=path[k+1];
+   if(px===nx||py===ny)return;
+   const blend=(u<.5?.5-u:u-.5)**2*.5;
+   n.fx+=(px+nx-2*cx)*blend;n.fy+=(py+ny-2*cy)*blend;
  }
+ const dogs={
+   una:[[7,17],[11,17,'juh']],joe:[[56,16],[40,14,'airton']],
+   otto:[[28,28],[21,22,'vi']],aila:[[42,25],[32,23,'vitorio']]
+ };
+ // Origem, anfitrião, início, fim, destino e, quando houver, turno (0/1).
+ const visits=[
+   ['vini','airton',28,99,41,13],['ro','vi',122,184,21,22],
+   ['vini',null,235,339,31,30,0],['ro','juh',384,465,12,18,0],
+   ['ro',null,239,356,31,30,1],['vini','vi',386,457,21,22,1],
+   ['vitorio','airton',185,242,41,13,0],['vitorio','vi',333,380,21,22,0],
+   ['vi','juh',208,273,12,18,1],['airton','vini',305,368,32,14,1]
+ ];
+ const shelters={vini:[28,12],ro:[28,12],juh:[13,16],max:[51,43],alexandre:[50,43]};
  function create(grid,block,actors,state,agenda){
    const who=Object.fromEntries(actors.map(n=>[n.id,n])),cache=new Map();
-   const dogs={una:[7,17],joe:[56,16],otto:[28,28],aila:[42,25]};
-   const visits=[
-     ['vini','airton',28,99,41,13],['ro','vi',122,184,21,22],
-     ['vini',null,235,339,31,30],['ro','juh',384,465,12,18],
-     ['ro',null,239,356,31,30],['vini','vi',386,457,21,22]
-   ];
+   // Evitar passar por dentro de quem está trabalhando, mesmo se for um atalho.
+   const lanes=new Set(block);
+   for(const n of actors)if(!n.ani)lanes.add(n.hx+','+n.hy);
    function path(n,x,y,water=false){
      const key=[n.id,x,y].join(':');
      if(!cache.has(key)){
-       const a=Bairro.route(grid,block,[n.hx,n.hy],[x,y]);
+       const a=Bairro.route(grid,lanes,[n.hx,n.hy],[x,y]);
        if(water&&a.length)a.push([31.5,31.5],[31.5,32.5],[31.5,33.5],[32.5,33.5],[33.5,33.5],[33.5,34.5]);
        cache.set(key,a);
      }
      return cache.get(key);
    }
-   const indoors=[];
-   let wet=false;
+   // Um passeio longo e uma visita curta para cada cão. Esperas de durações
+   // diferentes evitam que os quatro cães virem ao mesmo tempo.
+   const plans=new Map();
+   function dogWalk(n,elapsed,dt){
+     if(n.talk>0){
+       n.talk=Math.max(0,n.talk-dt);n.walk=false;n.pause=(n.pause||0)+dt;
+       n.happy=true;return;
+     }
+     let plan=plans.get(n);
+     if(!plan){
+       plan=dogs[n.id].map(([x,y,host],i)=>{
+         const way=path(n,x,y),len=way.length-1;
+         return {way,len,host,wait:i?11:8,period:len*2+(i?15:12)};
+       });
+       plans.set(n,plan);
+     }
+     n.roaming=true;n.happy=false;
+     const total=plan[0].period+plan[1].period;
+     // Voltas inteiras entre as sete da manhã e as seis da tarde.
+     // Quem parou para brincar recupera o ritmo aos poucos.
+     const auto=!state.light||state.light==='auto';
+     const speed={una:1.41,joe:1.53,otto:1.44,aila:1.61}[n.id];
+     const pace=auto?total*Math.round(1650*speed/total)/1650:speed;
+     if(n.pause>0)n.pause=Math.max(0,n.pause-dt*Math.max(.14,n.pause/Math.max(.1,1500-elapsed)));
+     const clock=elapsed+150-(n.pause||0);
+     let phase=((clock*pace)%total+total)%total;
+     const second=phase>=plan[0].period;
+     const {way,len,wait,host}=plan[+second];
+     if(second)phase-=plan[0].period;
+     const d=Math.min(phase,2*len+wait-phase);
+     n.sniff=d>len;
+     along(n,way,d,d<phase,d<0||d>len);
+     if(n.sniff&&host&&who[host]){
+       const friend=who[host];
+       if(Math.hypot(friend.fx-n.fx,friend.fy-n.fy)<1.58&&agenda.work(host)){
+         n.happy=true;n.dir=friend.fx===n.fx?friend.fy<n.fy?'up':'down':'side';
+         n.flip=friend.fx<n.fx;
+       }
+     }
+   }
+   const indoors=[],parents=new Map();
+   for(const id of ['vini','ro'])if(who[id])parents.set(id,{...who[id],inside:true,walk:false,cover:true,fx:id==='ro'?16.5:21.5,fy:17.5});
+   const sheltersInUse=new Map();
+   // Em uma mudança gradual, sair da água pela margem e buscar a porta.
+   // Na seleção instantânea pela janela, mostrar o destino imediatamente.
+   function moveToCover(n,into){
+     const home=shelters[n.id],parent=parents.has(n.id);
+     const goal=into?home:[n.hx,n.hy];
+     const origin=parent&&!into?[home[0]+.5,home[1]+.5]:[n.fx,n.fy];
+     const way=[origin];
+     if(n.swim&&into){
+       const end=origin[1]>34?34:Math.floor(origin[1]);
+       way.push([31.5,end+.5],[31.5,30.5]);
+     }
+     const p=way.at(-1);
+     const road=Bairro.route(grid,block,[Math.floor(p[0]),Math.floor(p[1])],goal);
+     if(!road.length)return;
+     for(let i=1;i<road.length;i++)way.push(road[i]);
+     if(way.length===1)way.push(road[0]);
+     if(into){
+       if(n.id==='juh')way[way.length-1]=[13.5,16.04];
+       if(n.id==='max')way[way.length-1]=[51.34,43.22];
+       if(n.id==='alexandre')way[way.length-1]=[50.36,43.64];
+     }
+     // Reamostrar segmentos maiores da parte livre do lago para manter a
+     // velocidade ao sair da água, com a mesma boia até alcançar a areia.
+     const full=[way[0]];
+     for(let i=1;i<way.length;i++){
+       const [x,y]=way[i-1],[u,v]=way[i],count=Math.ceil(Math.hypot(x-u,y-v));
+       for(let k=1;k<=count;k++)full.push([x+(u-x)*k/count,y+(v-y)*k/count]);
+     }
+     if(full.length>1)sheltersInUse.set(n,{full,d:0,into});
+   }
+   function seeking(n,dt){
+     const step=sheltersInUse.get(n);
+     if(!step)return false;
+     step.d+=dt*(parents.has(n.id)?2.2:1.6);
+     if(step.d>=step.full.length-1){sheltersInUse.delete(n);return false}
+     along(n,step.full,step.d);
+     n.roaming=true;n.action='';n.cover=step.into;
+     n.swim=grid[Math.floor(n.fy)]?.[Math.floor(n.fx)]==='w';
+     if(parents.has(n.id)&&Math.hypot(n.fx-28.5,n.fy-12.5)<1.4)agenda.entrances.add('castelo');
+     return true;
+   }
+   // O relógio do visitante para enquanto Lorena se aproxima para conversar.
+   // Recuperar o passo devagar, sem pular da calçada para o destino.
+   const delays=new Map();
+   function visitClock(n,t,dt,end){
+     let delay=delays.get(n)||0;
+     if(n.talk>0){
+       delay+=dt;n.talk=Math.max(0,n.talk-dt);
+     }else if(delay>0)delay=Math.max(0,delay-dt*Math.max(.2,delay/Math.max(.1,end-t)));
+     if(delay)delays.set(n,delay);
+     else if(delays.size)delays.delete(n);
+     return t-delay;
+   }
+   let wet=false,lastTime=null,quietUntil=-Infinity;
    function sync(dt,time,climate){
-     const storm=climate.mix>.15&&['chuva','neve'].includes(climate.event);
+     const storm=climate.mix>.15&&(climate.event==='chuva'||climate.event==='neve');
+     const day=agenda.stage==='dia',elapsed=state.light&&state.light!=='auto'?time:state.day34-1200;
+     const t=(elapsed+525)%525,alternate=Math.floor(elapsed/525)&1;
+     const jump=lastTime===null||Math.abs(elapsed-lastTime)>1;
+     lastTime=elapsed;
+     if(!day||jump){delays.clear();sheltersInUse.clear();quietUntil=-Infinity}
+     if(day)agenda.entrances.delete('castelo');
      if(storm!==wet){
-       wet=agenda.trips.wet=storm;agenda.sync(time);
+       wet=agenda.trips.wet=storm;agenda.sync(time);delays.clear();
+       sheltersInUse.clear();
+       if(day&&!jump&&(storm?climate.mix<.95:climate.mix>0)){
+         for(const n of actors)if(shelters[n.id])moveToCover(n,storm);
+         // Nada de entrar no lago a meio de um mergulho se o céu abriu.
+         quietUntil=elapsed;
+       }
+       if(storm)Object.assign(Familia.lesson,{step:-1,stage:-1,time:0,idle:0});
      }
      indoors.length=0;
-     const day=agenda.stage==='dia';
-     const elapsed=state.light&&state.light!=='auto'?time:state.day34-1200;
-     const t=(elapsed+525)%525;
      for(const n of actors){
-       // Enquanto Lorena se aproxima, o cão espera onde foi chamado.
-       if(n.ani&&day&&n.talk>0){
-         n.talk=Math.max(0,n.talk-dt);n.walk=false;n.pause=(n.pause||0)+dt;continue;
-       }
+       if(n.ani&&day&&agenda.work(n.id)){dogWalk(n,elapsed,dt);continue}
        if(n.roaming||n.cover||n.chat||n.inside){
-         n.roaming=n.cover=n.chat=n.inside=n.swim=false;
+         n.roaming=n.cover=n.chat=n.inside=n.swim=n.happy=n.sniff=false;
          n.fx=n.hx+.5;n.fy=n.hy+.5;n.walk=false;n.dir='down';n.flip=false;
        }
-       if(!day||!agenda.work(n.id))continue;
-       if(dogs[n.id]){
-         const way=path(n,...dogs[n.id]),len=way.length-1;
-         if(len<1)continue;
-         n.roaming=true;
-         const period=2*len+15;
-         const phase=(((elapsed-(n.pause||0))*1.55+7*n.hx+(n.id==='otto'?6:0))%period+period)%period;
-         const d=Math.min(phase,2*len+8-phase);
-         along(n,way,d,d<phase,d<0||d>len||n.talk>0);
-
+       if(!day||n.ani||!agenda.work(n.id))continue;
+       if(seeking(n,dt)||!wet)continue;
+       n.cover=true;n.action='';n.walk=false;
+       if(parents.has(n.id)){
+         n.inside=true;indoors.push(parents.get(n.id));
        }
+       if(n.id==='juh'){n.fx=13.5;n.fy=16.04}
+       if(n.id==='max'){n.fx=51.34;n.fy=43.22}
+       if(n.id==='alexandre'){n.fx=50.36;n.fy=43.64}
      }
-     if(!day)return;
-     if(wet){
-       for(const n of actors)if(!n.ani){
-         n.cover=true;n.action='';n.walk=false;
-         if(n.id==='vini'||n.id==='ro'){
-           n.inside=true;indoors.push({...n,fx:n.id==='ro'?16.5:21.5,fy:17.5});
-         }
-         if(n.id==='juh'){n.fx=13.5;n.fy=16.04}
-         if(n.id==='max'){n.fx=51.34;n.fy=43.22}
-         if(n.id==='alexandre'){n.fx=50.36;n.fy=43.64}
-       }
-       return;
-     }
-     const alternate=Math.floor(elapsed/525)&1;
-     for(const [id,other,start,end,x,y] of visits){
-       if(t<start||t>=end)continue;
-       if(start>200&&alternate!==Number(start===239||start===386))continue;
-       const n=who[id],friend=who[other],way=path(n,x,y,!other),len=way.length-1;
-       if(len<1||friend&&friend.id==='juh'&&Familia.lesson.step>=0)continue;
-       const back=t>(start+end)*.5,d=Math.min(t-start,end-t)*1.56;
+     if(!day||wet)return;
+     for(const [id,other,start,stop,x,y,turn] of visits){
+       const end=(!state.light||state.light==='auto')?Math.min(stop,1500-(elapsed-t)):stop;
+       if(t<start||t>=end||turn!=null&&alternate!==turn||elapsed-t+start<=quietUntil)continue;
+       const n=who[id],friend=who[other];
+       if(!n||!agenda.work(id)||other&&!agenda.work(other)||sheltersInUse.has(n)||sheltersInUse.has(friend))continue;
+       const way=path(n,x,y,!other),len=way.length-1;
+       if(len<1)continue;
+       const local=Math.max(start,visitClock(n,t,dt,end));
+       const back=local>(start+end)*.5,d=Math.min(local-start,end-local)*1.56;
        n.roaming=true;along(n,way,d,back,d>=len);
+       if(n.talk>0)n.walk=false;
        if(!friend&&d>len-5.5){
          n.swim=true;
          if(d>=len){
-           const a=2*Math.PI*(t-start-len/1.56)/(end-start-2*len/1.56);
+           const a=2*Math.PI*(local-start-len/1.56)/(end-start-2*len/1.56);
            n.fx+=1.6*Math.sin(2*a);n.fy+=1.12*(1-Math.cos(2*a));
            n.flip=Math.cos(2*a)<0;n.dir='side';
          }
        }else if(friend&&d>=len){
+         if(n.talk>0||friend.talk>0||friend.id==='juh'&&Familia.lesson.step>=0)continue;
          n.chat=friend.chat=true;n.dir=friend.dir='side';n.flip=friend.fx<n.fx;friend.flip=!n.flip;
        }
      }
    }
    return {sync,indoors,cache,get wet(){return wet}};
  }
+ function heart(c,x,y,r){
+   c.fillStyle='#ee5c82';c.beginPath();c.moveTo(x,y+r);
+   c.bezierCurveTo(x-2*r,y-r*.35,x-r*.5,y-1.6*r,x,y-r*.54);
+   c.bezierCurveTo(x+r*.5,y-1.6*r,x+2*r,y-r*.35,x,y+r);c.fill();
+ }
+ function petMotion(c,n,t){
+   if(n.happy){
+     const phase=(t+n.hx)%2.5;
+     if(phase<1.15){
+       c.save();c.globalAlpha*=Math.sin(phase*2.73);heart(c,2*Math.sin(phase*4),-14-5*phase,2.4);c.restore();
+     }
+     c.translate(0,-Math.abs(Math.sin(t*6))*1.2);
+   }else if(n.sniff)c.rotate((n.flip?-1:1)*(.09+.07*Math.sin(t*5)));
+   else if(n.walk)c.translate(0,-Math.abs(Math.sin(t*9))*.62);
+ }
  function bubble(c,t,n){
-   if((Math.floor(t/2)%2===0)!==n.flip)return;
+   const cycle=Math.floor(t/2);
+   if((cycle%2===0)!==n.flip)return;
    c.save();c.translate(n.flip?3:-3,-33+Math.sin(t*3)*.65);
-   c.fillStyle='#fffdf0';c.beginPath();c.ellipse(0,0,6.5,4,0,0,Math.PI*2);c.fill();
-   c.fillStyle='#b74d77';
-   for(let i=-1;i<=1;i++){c.beginPath();c.arc(i*3,Math.sin(t*6+i)*.52,.94,0,Math.PI*2);c.fill()}
+   const scale=.85+.15*clamp((t%2)*7);c.scale(scale,scale);
+   c.fillStyle='#fffdf0';c.beginPath();c.ellipse(0,0,6.5,4.5,0,0,Math.PI*2);c.fill();
+   c.beginPath();c.moveTo(-2,3);c.lineTo(0,6);c.lineTo(1,3);c.fill();
+   if(cycle%5===1)heart(c,0,0,2.8);
+   else if(cycle%5===3){
+     c.fillStyle='#f79d32';c.beginPath();c.arc(0,0,2.45,0,7);c.fill();
+     for(let i=0;i<6;i++){
+       c.fillStyle='#ffd355';c.beginPath();c.arc(3.2*Math.cos(1.047*i),3.2*Math.sin(1.047*i),.76,0,7);c.fill();
+     }
+   }else{
+     c.fillStyle='#b74d77';
+     for(let i=-1;i<=1;i++){c.beginPath();c.arc(i*3,Math.sin(t*6+i)*.52,.94,0,Math.PI*2);c.fill()}
+   }
    c.restore();
  }
- return {create,along,bubble};
+ return {create,along,bubble,petMotion};
 })();

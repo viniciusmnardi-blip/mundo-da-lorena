@@ -86,9 +86,8 @@ const VilaPoly=(()=>{
    if(id==='autos'){
      m.box(0,y,z-2,10,2,3,col,.6);m.box(0,y,z+.6,6.5,2,3,0x4484a9,.6);
      for(const x of [-3,3])m.rod([x,y,z-2.3],[x,y+2,z-2.3],1.6,wood,9);
-   }else if(id==='escola'){
+   }else if(id==='torre'){
      for(let i=0;i<12;i++)m.ball(5.5*Math.cos(i*pi/6),y,z+5.5*Math.sin(i*pi/6),.46,.46,.46,wood,5,3);
-     m.rod([0,y,z],[0,y,z+4],.55,dark);m.rod([0,y,z],[3,y,z-1],.55,dark);
    }else if(id==='bombons'){
      for(let i=0;i<14;i++){
        const x=3.55*Math.cos(i*pi/7),h=3.55*Math.sin(i*pi/7);
@@ -191,7 +190,7 @@ const VilaPoly=(()=>{
    }
    spire(m,0,-29,19,84,pink,night,true,true);
    for(const side of [-1,1])pane(m,side*11,-12.3,58,5.4,15,night);
-   crest(m,'escola',-8.7,68,0x8e394f);
+   crest(m,'torre',-8.7,68,0x8e394f);
    m.box(0,-9,0,32,24,43,0xffdebc,1.75);
    m.box(0,2,39,35,5,4,ivory,.76);
    roof(m,37,28,43,15,0x9a375d,-9);
@@ -381,7 +380,7 @@ const VilaPoly=(()=>{
    if(house){
      for(const k of [-1,1])ball(k*1.4,2.7,31.3,2,1.07,2,trim);
      m.cone(0,2.7,27.32,.34,3,4,trim,6);
-   }else if(school||music)crest(m,id,-3.5,h+14,trim);
+   }else if(school||music)crest(m,school?'torre':id,-3.5,h+14,trim);
    else if(mush)crest(m,id,17,44,trim);else crest(m,id,5,small?32:36,trim);
    for(const a of [-1,1]){
      const u=a*(small?10.6:12.3);
@@ -457,7 +456,18 @@ const VilaPoly=(()=>{
      return m;
    },id==='castelo'?4:4.5);
  }
- function draw(c,b,t,p,night,tint,snow=false,visitor=false){
+ // Mostrador fixo na malha. Os dois ponteiros acompanham o relógio da vila.
+ function hands(c,x,y,hour,school){
+   const centre=Vista.point(0,school?-1.35:-6.55),axis=Vista.point(1,0);
+   c.save();c.translate(x+centre.x,y+centre.y-(school?49:68)*.8);
+   c.transform(axis.x,axis.y,0,.8,0,0);c.lineCap='round';
+   for(const [angle,len,thick,ink] of [[pi*hour/6,3.2,1.12,'#452544'],[tau*hour,4.6,.75,'#9f2c4c']]){
+     c.beginPath();c.moveTo(0,0);c.lineTo(Math.sin(angle)*len,-Math.cos(angle)*len);
+     c.strokeStyle=ink;c.lineWidth=thick;c.stroke();
+   }
+   c.fillStyle='#e6a842';c.beginPath();c.arc(0,0,.79,0,tau);c.fill();c.restore();
+ }
+ function draw(c,b,t,p,night,tint,snow=false,visitor=false,hour=10.15){
    const [x,y]=b.door,cx=x*16+8,base=y*16,castle=b.id==='castelo';
    const d=Math.hypot(p.fx-x-.5,p.fy-y-.5);
    const dt=Math.max(0,Math.min(.16,t-(b.polyTime??t-.05)));b.polyTime=t;
@@ -471,11 +481,63 @@ const VilaPoly=(()=>{
 
    shadow(c,cx,base-2,im.w*.36,3.2,.16);
    put(c,im,cx,base);
+   if(castle||b.id==='escola')hands(c,cx,base,hour,!castle);
    put(c,get('eixo'+b.id+step,()=>parts(b.id,step),4),cx,base);
    const s=castle?12:7.5;
    // Luz de dentro da casa sobre a soleira.
    if(step&&night){c.fillStyle='rgba(255,218,112,'+step*.027+')';c.beginPath();c.ellipse(cx,base+3,s*1.2,4,0,0,tau);c.fill()}
    c.restore();
  }
- return {styles,blossoms,frame,draw,parts,lot,hit};
+ // Passarinhos da praça. As asas têm três poses compartilhadas pelo bando.
+ function passerine(frame){
+   return get('andorinha37/'+frame,()=>{
+     const m=mesh(-.93),blue=0x36507a,teal=0x479cb6;
+     const eating=frame===1,fly=frame>=2;
+     m.ball(0,0,2,1.68,2.29,1.56,0xffe6b0);
+     m.ball(0,-.55,2.66,1.68,2.04,1.28,teal);
+     const headY=eating?2.46:1.39,headZ=eating?1.42:3.53;
+     m.ball(0,headY,headZ,1.68,1.69,1.72,blue);
+     for(const side of [-1,1]){
+       m.ball(side*1.07,headY+1.04,headZ-.19,.58,.48,.68,ivory);
+       m.ball(side*1.13,headY+1.27,headZ+.14,.35,.32,.38,dark);
+       m.rod([side*.42,-1.3,2],[side*1.12,-3.86,2.69],.49,blue);
+       if(fly){
+         const rise=[-1.1,1.9,5][frame-2];
+         m.group(side*1.29,0,2.65,0,()=>{
+           for(let i=0;i<3;i++)m.rod([0,.48-i*.51,0],[side*(4.7-i*.72),-i-1,rise-.35*i],.61,i===2?ivory:teal);
+         });
+       }else{
+         m.ball(side*1.35,-.36,2.49,.68,1.66,.99,blue);
+         m.ball(side*.67,.44,.27,.39,.68,.28,gold);
+       }
+     }
+     m.rod([0,headY+1.26,headZ-.35],[0,headY+2.55,headZ-(eating?1.28:.49)],.56,gold,6,.06);
+     return m;
+   },4);
+ }
+ const perches=[[24.95,14.86,1],[25.69,15.07,-1],[31.73,13.08,-1],
+                [44.51,14.81,1],[45.18,14.45,1],[52.75,29.4,-1],[66.72,28.11,1],[66,28.43,-1]];
+ function flock(c,t,p,add,night,storm){
+   for(const bird of perches){
+     const [a,b,dir]=bird,dist=(a-p.fx)**2+(b-p.fy)**2;
+     if(dist>450)continue;
+     if(dist<1.86||night||storm)bird.until=t+3.7;
+     const flight=t<(bird.until||0);
+     const delta=Math.min(.08,Math.max(0,t-(bird.time??t)));bird.time=t;
+     bird.away=Math.max(0,Math.min(1,(bird.away??(night||storm?1:0))+(flight?1:-.73)*delta));
+     const r=bird.away;
+     if(r===1)continue;
+     const beat=t*1.12+a,hop=Math.max(0,Math.sin(beat*5.2))*Math.max(0,Math.cos(beat));
+     const x=a*16+Math.cos(beat)*2+dir*39*r,y=b*16-19*r*r;
+     add(x,y,()=>{
+       const frame=r>0?2+[0,1,2,1][Math.floor(beat*15)%4]:Math.sin(beat*2.64)<-.62?1:0;
+       c.save();c.translate(x,y);c.globalAlpha*=Math.min(1,3*(1-r));
+       if(r<.45)shadow(c,0,0,2.94,1.26,.23*(1-r*2));
+       c.scale((r&&!flight?-1:1)*dir,1);
+       put(c,passerine(frame),0,-hop*1.55-r*(49+6*Math.sin(beat)),1.16);
+       c.restore();
+     },r>0?105:0,12,72);
+   }
+ }
+ return {styles,blossoms,frame,draw,parts,lot,hit,flock};
 })();

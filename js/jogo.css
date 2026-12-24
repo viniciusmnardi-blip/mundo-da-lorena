@@ -590,7 +590,7 @@ body #modal .mbox.vale24{width:min(94vw,494px);text-align:center;color:#633951}
 #screen .picks21 button{position:relative}
 #screen .picks21 button img{pointer-events:none}
 
-#modal .tab30.capa21{aspect-ratio:3/2;background-image:url(../assets/ui/catalogo.webp?v=36);background-size:600% 900%;background-repeat:no-repeat}
+#modal .tab30.capa21{aspect-ratio:3/2;background-image:url(../assets/ui/catalogo.webp?v=37);background-size:600% 900%;background-repeat:no-repeat}
 #modal .intro18 .capa21{height:auto;aspect-ratio:auto}
 
 /* Escolha e avanço sem perder o jogo atual. */
@@ -633,7 +633,7 @@ body #modal .mbox.vale24{width:min(94vw,494px);text-align:center;color:#633951}
 #modal .levels31 button{display:block;min-width:0;width:100%;height:auto;padding:2px 2px 4px;border:2px solid #dfa9a7;color:#77334c;background:#fff6e1;border-radius:11px;line-height:1.1;box-shadow:none}
 #modal .levels31 button[aria-pressed=true]{border-color:#008378;color:#135e58;background:#c3ffea;box-shadow:0 2px 0 #347065}
 #modal .levels31 button:disabled{opacity:.78;filter:saturate(.65)}
-#modal .levels31 button span{display:block;width:100%;aspect-ratio:3/2;background:url(../assets/ui/niveis.webp?v=36) no-repeat;background-size:1000% 2600%;border-radius:7px;margin-bottom:4px}
+#modal .levels31 button span{display:block;width:100%;aspect-ratio:3/2;background:url(../assets/ui/niveis.webp?v=37) no-repeat;background-size:1000% 2600%;border-radius:7px;margin-bottom:4px}
 #modal .levels31 b{display:block;font-size:clamp(10px,1.7vmin,14px)}
 @media(max-height:510px) and (orientation:landscape){
  #modal .intro18 .levels31{max-width:min(100%,76vh);margin:6px auto}
@@ -657,3 +657,23 @@ body #modal .mbox.vale24{width:min(94vw,494px);text-align:center;color:#633951}
 #cook36 .have{color:#246352;background:#c5f3df}
 #use29{flex-wrap:wrap;justify-content:center}
 #use29 p{min-width:130px}
+
+/* Passeios em três cenas. A tira inteira é alvo de toque. */
+.choices25{flex-wrap:wrap}
+.choices25 #tours37{background:#207a74;color:#fffefa;border-color:#16695d;box-shadow:0 3px #10564c}
+.tours37{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));gap:14px 10px;padding:4px 3px 12px}
+.trip37{min-width:0;background:#fffdf5;border:2px solid #ead0aa;border-radius:21px;padding:10px;color:#673955;box-shadow:0 4px #e6bb91}
+.tripHead37,.film37{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.tripHead37{font-size:clamp(15px,2.3vw,19px);font-weight:900;margin:0 3px 8px}
+.tripHead37 b{font-size:14px;background:#f7e9ff;border-radius:14px;padding:3px 10px}
+.stop37{position:relative;flex:1;min-width:0}
+.stop37 i{position:absolute;right:0;bottom:0;min-width:22px;background:#32767a;color:white;border:2px solid #fffaed;border-radius:15px;font:bold 13px/18px sans-serif}
+#modal .film37 .tab30{display:block;width:100%;height:auto;border-radius:10px;margin:0}
+.seal37{background:#fff3c1;border-color:#f9c052}
+.seal37 .tripHead37 b{color:#754328;background:#ffda73}
+.trip37:active{transform:translateY(3px);box-shadow:none}
+.choices25 .surpresa21[aria-pressed=true]{background:#693c79;color:white}
+@media(max-width:480px){
+ .choices25{gap:7px}
+ .choices25 #tours37,.choices25 .surpresa21,.choices25 #album25{font-size:12px;padding:0 9px}
+}

@@ -94,35 +94,67 @@ const Passeios=(()=>{
    const deb={...Familia.profiles.debs,dog:{},alpha:1};
    const group=[deb,le],solo=[deb];
    const clamp=u=>Math.max(0,Math.min(1,u)),lerp=(x,y,t)=>x+(y-x)*clamp(t);
-   let start=24.5,active=false;
+   let start=24.5,active=false,last=-1,delay=0;
+   const empty=[],pickup={};
+   function pairClock(now){
+     const dt=now-last;last=now;
+     if(!active||now<0||dt>1||dt<0){delay=0;deb.talk=le.talk=0}
+     else if(deb.talk>0||le.talk>0){
+       delay+=dt;
+       deb.talk=Math.max(0,(deb.talk||0)-dt);
+       le.talk=Math.max(0,(le.talk||0)-dt);
+     }else delay=Math.max(0,delay-.28*dt);
+     return now-delay;
+   }
    a.sync=(s,day,elapsed)=>{
-     const t=day?((s.light&&s.light!=='auto'?elapsed:s.day34-1200)+525)%525:-1;
+     const t=pairClock(day?((s.light&&s.light!=='auto'?elapsed:s.day34-1200)+525)%525:-1);
      a.time=t;
      a.truck=null;a.travel=t>=65&&t<138;
      if(a.travel){
        const back=t>=102,sec=back?138-t:t-65;
        // Desce a alameda até a rua larga da fazenda, faz uma entrega e retorna.
-       const y=lerp(20.5,25,sec/3.5),x=lerp(34.5,12.5,(sec-3.5)/13);
-       a.truck={x,y,angle:Vista.angle+(back?Math.PI:0)-(sec<3.5?Math.PI/2:0),moving:sec<16.5};
+       // Curva arredondada, com a carroceria dentro da rua entre os canteiros.
+       const bend=clamp((sec-2.6)/1.6),brake=clamp((sec-15)/3);
+       const y=20.5+Math.min(2.6,sec)*1.17+1.4*(bend-.5*bend*bend);
+       const x=34.5-1.32*bend*bend-1.29*clamp((sec-4.2)/10.8)*10.8-3.87*(brake-.5*brake*brake);
+       const turn=Math.round((1-bend)*4)*Math.PI/8;
+       a.truck=pickup;pickup.x=x;pickup.y=y;
+       pickup.angle=Vista.angle+(back?Math.PI:0)-turn;
+       pickup.moving=sec<18;
      }
      a.closed=t>=200&&t<276;
-     a.pair=null;a.atShop=t<158||t>=318;a.group=a.path?.length?[]:street.actors;
+     a.pair=null;a.atShop=t<158||t>=318;a.group=a.path?.length?empty:street.actors;
      if(t>=158&&t<318){
        if(!active)start=street.actors[0].fx;
        active=true;
        const back=t>=238,sec=back?318-t:t-158,leave=sec-42;
        const together=leave>=4;
-       const dx=lerp(start,69.16,sec/42)-26*clamp((leave-4)/29);
-       const ahead=back===together,rest=leave>=33;
-       deb.fx=dx;deb.fy=16.47;deb.walk=!rest;deb.dir=rest?'down':'side';deb.flip=!ahead;
-       if(leave<0&&a.path?.length)Vida36.along(deb,a.path,(a.path.length-1)*sec/42,back);
-       // Os dois ombros ficam lado a lado ao longo da calçada.
-       const dy=together?16.47:lerp(11.5,16.47,leave/4);
-       le.fx=together?dx-1.37:lerp(68.5,67.79,leave/4);le.fy=dy;
+       const end=a.path?.at(-1)?.[0]??69.16;
+       const dx=lerp(start,end,sec/42)-26*clamp((leave-4)/29);
+       const ahead=back===together,rest=leave>=33,wait=leave>=0&&!together;
+       deb.fx=dx;deb.fy=16.5;deb.walk=!rest&&!wait;
+       deb.dir=rest?'down':wait?'up':'side';deb.flip=!ahead;
+       deb.alpha=clamp(sec*1.75);
+       const dog=deb.dog;
+       if(leave<0&&a.path?.length){
+         // Kurt segue o mesmo trajeto, sem cortar uma esquina pela parede.
+         const distance=(a.path.length-1)*sec/42;
+         Vida36.along(deb,a.path,distance,back);
+         Vida36.along(dog,a.path,Math.max(0,distance-.97),back);
+         dog.walk=distance>.97;
+       }else{
+         const greet=clamp(leave/2);
+         dog.fx=deb.fx+greet*(1.05+(rest?.29*Math.sin((leave-33)*1.4):0));
+         dog.fy=deb.fy+.97-.36*greet;dog.walk=!rest&&(leave<2||together);
+         dog.flip=deb.flip;
+       }
+       // Enquanto a Lê se aproxima, a Debs espera olhando para a porta.
+       const dy=together?16.5:lerp(11.5,16.5,leave/4);
+       le.fx=together?dx-1.37:lerp(68.5,end-1.37,leave/4);le.fy=dy;
        le.walk=!rest;le.dir=together?deb.dir:back?'up':'down';le.flip=deb.flip;
        le.alpha=clamp(leave*2.2);
-       Object.assign(deb.dog,{fx:deb.fx+(deb.dir==="side"?1.05:.48),fy:deb.fy+.61,walk:!rest,flip:deb.flip});
        deb.job=rest?'cheirar':'';deb.elapsed=leave-33;
+       if(deb.talk>0||le.talk>0)deb.walk=le.walk=dog.walk=false;
        a.group=a.closed?group:solo;a.pair=together?le:null;
      }else active=false;
    };

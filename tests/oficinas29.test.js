@@ -227,3 +227,70 @@ test('Fios • um símbolo errado não liga o painel nem gasta a peça',()=>{
  O.act(g,111,193,'start');assert.equal(O.act(g,608,279,'end'),'ok');
  assert.equal(g.n,1);
 });
+
+test('Circuitos • a seta amplia o alvo e o veículo acompanha as curvas em telas lentas',()=>{
+ for(const id of ['voo','pista'])for(let level=1;level<=5;level++)for(const side of [.12,.84]){
+   const g=O.create(id,()=>side,level);
+   for(const [j,lane] of g.lanes.entries()){
+     assert.equal(g.n,j);
+     P.input(g,317,414,'start',3);
+     P.input(g,317,414,'end',3);
+     assert.equal(g.path.lane,lane);
+     for(let frames=0;frames<95&&g.n===j;frames++){
+       P.step(g,.05);
+       assert.ok(lane.some(([x,y])=>Math.hypot(x-g.x,y-g.y)<20),id+' nível '+level);
+     }
+     assert.equal(g.n,j+1);
+     assert.equal(g.path,null);assert.equal(g.aim,null);
+     assert.ok(g.pulse>0);
+   }
+   assert.equal(g.won,true);
+ }
+});
+
+test('Circuitos • um segundo dedo acelera, cancelar o gesto não deixa um destino ativo',()=>{
+ const g=O.create('voo',()=>.7,3);
+ P.input(g,231,63,'start',9);P.input(g,625,393,'start',8);
+ assert.equal(g.power,8);assert.equal(g.field,9);
+ P.input(g,350,165,'move',9);P.step(g,.05);
+ assert.equal(g.aim[0],350);assert.equal(g.aim[1],165);
+ P.input(g,0,0,'cancel',9);
+ assert.equal(g.field,null);assert.equal(g.aim,null);assert.equal(g.power,8);
+ P.stop(g);assert.equal(g.power,null);assert.equal(g.speed,0);
+});
+
+test('Padaria • mexer a colher adianta a animação sem pular a etapa',()=>{
+ for(const id of ['rosquinhas','pao']){
+   const g=O.create(id,()=>.7,4);
+   assert.equal(g.steps[2],id==='pao'?'fermento':'ovo');
+   g.n=g.steps.indexOf('mexer');
+   O.act(g,360,407,'start');O.act(g,330,191,'move');
+   O.act(g,460,200,'move');O.act(g,294,230,'move');
+   const progress=g.drag.stroke;
+   assert.ok(progress>.5&&progress<1);assert.equal(g.steps[g.n],'mexer');
+   assert.equal(O.act(g,294,230,'end'),'wait');assert.equal(g.startAt,progress);assert.ok(g.duration<1080);
+   g.wait=true;O.resume(g);
+   assert.equal(g.startAt,0);assert.equal(g.steps[g.n],'abrir');
+ }
+});
+
+test('Garagem • uma passada entre dois eventos remove toda a lama no trajeto',()=>{
+ const g=O.create('garagem',()=>.7,5);
+ O.act(g,115,234,'start');O.act(g,606,234,'move');
+ assert.equal(g.found.size,5);assert.equal(g.n,5);
+ for(const k of [0,1,3,4,6])assert.ok(g.found.has(k));
+ O.act(g,0,0,'cancel');O.act(g,311,145,'move');assert.equal(g.n,5);
+ O.act(g,285,146,'start');O.act(g,489,146,'move');
+ assert.equal(g.n,g.dirt.length);assert.equal(g.drag,null);
+ assert.match(O.prompt(g),/rodas/);
+});
+
+test('Obra • a fachada preserva cada tinta quando se troca de rolo',()=>{
+ const g=O.create('tijolos',()=>.4,1);
+ const tap=(x,y)=>{O.act(g,x,y,'start');O.act(g,x,y,'end')};
+ for(const pt of g.wall)tap(...pt);
+ for(let phase=1;phase<3;phase++)for(const pt of g.spots)tap(...pt);
+ for(const [i,pt] of g.spots.entries()){tap(443+i%4*68,407);tap(...pt)}
+ assert.ok(g.won);
+ assert.deepEqual(Array.from(g.colors),[0,1,2,3,0,1,2,3]);
+});

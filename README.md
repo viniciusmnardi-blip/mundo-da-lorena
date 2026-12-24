@@ -21,6 +21,15 @@ Depois acesse http://localhost:8000. No celular, toque no destino para andar. No
 - `assets/v3/` — artes da etapa 3 em 2× (64 px por tile)
 - `assets/ui/`, `assets/atividades/` — botões e ícones dos minijogos
 
+## Versão 3.7 • Aventuras na vila
+
+- **Jogos → Aventuras** abre 12 passeios de três jogos ilustrados. Cada passeio aproveita o progresso já feito, mesmo no modo livre. Depois de uma etapa, use **Seguir** para continuar ou **Subir nível** para uma versão mais difícil. Um passeio completo pode ser repetido. **Faltam** filtra as atividades ainda não concluídas.
+- **Na praça**, chegue perto dos passarinhos e da fonte. Os relógios da escola e da torre acompanham o mapa. As visitas, os passeios dos cachorros, a hora de nadar e a busca por abrigo têm novos trajetos e movimentos.
+- **Nas oficinas**, segure o acelerador para seguir as curvas e use o outro dedo para dirigir. Na obra, a casa conserva as cores da pintura. A garagem reconhece passadas rápidas, a ponte permite arrastar tábuas em sequência e o piquenique permite servir cada amigo.
+- O jogo reutiliza o piso projetado e as posições dos reflexos no rio. Efeitos climáticos, movimento da água, horta e personagens continuam sendo desenhados separadamente. A decoração do castelo mantém a base em memória enquanto se deslocam móveis altos.
+- O navegador mantém a partida da 3.6 na mesma origem e no mesmo perfil. O APK de teste `br.lorena.mundo.v37` fica ao lado da versão anterior. Para continuar no Android, abra **Progresso → Guardar cópia** na versão anterior. Na nova, use **Progresso → Abrir cópia**, confira as moedas e confirme com a senha do responsável. Verifique a partida antes de apagar a versão antiga.
+- Rode `node --test` na raiz. O teste Android também verifica no emulador a obra, o banho, a navegação sem rede e o seletor de cópias.
+
 ## Versão 3.6 • Uma vila viva
 
 - Partida nova em `mundoLorena_v36` e APK de teste `br.lorena.mundo.v36`. A versão anterior permanece separada. Para recomeçar do zero basta abrir a nova versão.

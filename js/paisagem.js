@@ -285,14 +285,25 @@ const Paisagem = (()=>{
     }
     return {paint,chunk};
   }
+  // A posição dos reflexos é estável. Só o brilho e a ondulação mudam.
+  const reflections=[];
+  function waterRow(y){
+    const row=[];
+    for(let x=20;x<42;x++){
+      const id=seed(x,y),X=x+.18+((id>>8)&127)/203,Y=y/2+.12+(id%100)/400;
+      if(water(X,Y)>-.31||bridges.some(([a,b,n,v])=>X>=a&&Y>=b&&X<=a+(v?2:n)&&Y<=b+(v?n:2)))continue;
+      row.push({id,X,Y});
+    }
+    return row;
+  }
   function waterArt(c,x0,y0,x1,y1,t){
+    if(x1<19*16||x0>43*16)return;
     c.save();
-    for(let y=Math.max(0,floor(y0/8)-1);y<y1/8+1;y++){
-      for(let x=Math.max(20,floor(x0/16)-1);x<Math.min(42,x1/16+1);x++){
-        const id=seed(x,y),phase=t*1.65+id%71;
-        const X=x+.18+((id>>8)&127)/203,Y=y/2+.12+(id%100)/400;
-        const d=water(X,Y);
-        if(d>-.31||bridges.some(([a,b,n,vertical])=>X>=a&&Y>=b&&X<=a+(vertical?2:n)&&Y<=b+(vertical?n:2)))continue;
+    const start=(x0-6)/16,end=(x1+6)/16,stop=Math.min(170,y1/8+1);
+    for(let y=Math.max(0,floor(y0/8)-1);y<stop;y++){
+      for(const {id,X,Y} of reflections[y]||(reflections[y]=waterRow(y))){
+        if(X<start||X>end)continue;
+        const phase=t*1.65+id%71;
         const a=Math.round(X*64+Math.sin(phase)*3)*.25,b=Math.round(Y*64+Math.cos(phase)*1.6)*.25;
         const p=(1+Math.sin(phase))*.5;
         c.globalAlpha=.19+p*.6;

@@ -1,7 +1,7 @@
 /* Câmera ortográfica fixa. X para a direita, Y para o jogador, Z para cima.
    As malhas viram imagens RGBA com profundidade por pixel. O mesmo cálculo
    funciona no WebView offline, inclusive sem um contexto WebGL. */
-const Volume=(()=>{
+const Volume=((Math)=>{
  const pi=Math.PI,tau=pi*2,sin=Math.sin,cos=Math.cos;
  const color=s=>typeof s==='number'?s:parseInt(s.replace('#',''),16);
  function mix(a,b,t){
@@ -15,8 +15,8 @@ const Volume=(()=>{
  function unit(a){const l=Math.hypot(...a)||1;return a.map(x=>x/l)}
  function cross([a,b,c],[d,e,f]){return [b*f-c*e,c*d-a*f,a*e-b*d]}
  function mesh(angle=0){
-   const tris=[];
-   let transform=([x,y,z])=>[x*cos(angle)-y*sin(angle),x*sin(angle)+y*cos(angle),z];
+   const tris=[],ca=cos(angle),sa=sin(angle);
+   let transform=([x,y,z])=>[x*ca-y*sa,x*sa+y*ca,z];
    function group(x,y,z,yaw,fn,scale=1,pitch=0,roll=0){
      const parent=transform,ca=cos(yaw),sa=sin(yaw),cp=cos(pitch),sp=sin(pitch),cr=cos(roll),sr=sin(roll);
      transform=([u,v,w])=>{
@@ -26,7 +26,7 @@ const Volume=(()=>{
      fn();transform=parent;
    }
    function face(points,c,light=0){
-     const p=points.map(v=>proj(transform(v))),a=p[0];
+     const p=points.map(v=>proj(transform(v))),a=p[0],col=color(c);
      for(let i=2;i<p.length;i++){
        const b=p[i-1],d=p[i],ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],
          vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2],det=ux*vy-uy*vx;
@@ -36,7 +36,8 @@ const Volume=(()=>{
        nx*=k;ny*=k;nz*=k;
        const z=.6*nz-.8*ny,shine=Math.max(0,-.52*nx-.64*ny+.55*nz);
        let f=.676+.372*shine+.119*z+.113*nz+light;
-       const col=color(c),tone=(n,l)=>Math.min(255,Math.max(0,Math.round(n*f+l*Math.max(0,1-f)+Math.max(0,f-1)*26)));
+       const cool=Math.max(0,1-f),warm=Math.max(0,f-1)*26;
+       const tone=(n,l)=>Math.min(255,Math.max(0,Math.round(n*f+l*cool+warm)));
        tris.push([a,b,d,0xff000000|(tone(col&255,57)<<16)|(tone(col>>8&255,21)<<8)|tone(col>>16,39)]);
      }
    }
@@ -178,7 +179,7 @@ const Volume=(()=>{
    c.restore();
  }
  return {mesh,render,get,put,shadow,shade,css,mix,pi,tau,proj};
-})();
+})(Math);
 
 // A inclinação do terreno é a mesma que a das malhas. Só o chão recebe
 // a matriz plana. Modelos, pessoas e placas são projetados a partir dos pés.

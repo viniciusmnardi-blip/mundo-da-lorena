@@ -20,8 +20,8 @@ const Oficinas29=(()=>{
   pulseira:['Pulseira da Lolo','Complete a pulseira seguindo a ordem das peças.','Ateliê'],
   entregas:['Entrega do Vovô','Combine o símbolo da caixa com o da casa.','Vila'],
   discos:['Na festa','Siga as setas no disco do Tio Japa.','Festa'],
-  voo:['Entrega pelo ar','Complete a volta pelos arcos de 1 a 4 com o controle azul.','Parque'],
-  pista:['Pista do Max','Dê uma volta com o volante azul. Passe pelas bandeiras de 1 a 4.','Parque'],
+  voo:['Entrega pelo ar','Entregue os presentes. Toque nos arcos de 1 a 4 ou use o controle azul.','Parque'],
+  pista:['Pista do Max','Toque nas bandeiras de 1 a 4 ou pilote com o volante azul.','Parque'],
   carga:['Na caminhonete','Arraste as caixas para a caçamba. Confira a quantidade e confirme.','Parque'],
   circuito:['Controle do Papai','Toque nos botões na ordem do desenho.','Casa']
  };
@@ -758,19 +758,19 @@ const Oficinas29=(()=>{
          cv.onpointermove=e=>control(e,'move');
          cv.onpointerup=e=>control(e,'end');
          cv.onlostpointercapture=cv.onpointercancel=e=>{
-           if(e.pointerId===g.steer||e.pointerId===g.power)Pilotos.input(g,0,0,'cancel',e.pointerId);
+           if(e.pointerId===g.steer||e.pointerId===g.field||e.pointerId===g.power)Pilotos.input(g,0,0,'cancel',e.pointerId);
          };
          let last=0;
          function tick(now){
            if(current()!==turn||!cv.isConnected||turn.finished||g.won){g.base=null;return}
            if(!active()||document.hidden){Pilotos.stop(g);last=0}
-           else if(!last||now-last>=(g.steer!==null||g.power!==null||g.aim||g.speed>1?1000/60-1:50)){
+           else if(!last||now-last>=(g.steer!==null||g.power!==null||g.aim||g.speed>1?1000/60-1:g.pulse>0?32:83)){
              // Subpassos mantêm o volante estável em telas lentas.
              const dt=last?Math.min(200,now-last)/1000:0,steps=Math.max(1,Math.ceil(dt/.05));
              let r;
              for(let j=0;j<steps&&!g.won;j++)r=Pilotos.step(g,dt/steps)||r;
              last=now;
-             if(!g.car||g.dirty||g.speed>.2||g.pulse>0||r){paint();g.dirty=false}
+             paint();
              if(r==='win'){g.base=null;success('Chegou!',cv);return}
              if(r==='ok'){tone(390+70*g.n,.2,'triangle',.09);hint()}
            }
@@ -892,7 +892,7 @@ const Oficinas29=(()=>{
        if(g.care||g.wall||g.mission){
          let last;
          function bathtime(now){
-           if(turn!==current()||!cv.isConnected)return;
+           if(turn!==current()||!cv.isConnected){if(g.care)g.base=null;return}
            if(paused()||document.hidden){last=null;g.drag=null;pointer=null;if(g.mission)g.progress=0}
            else{
              const busy=g.drag||g.won||g.clock-(g.wall?g.touch:g.touchTime)<.7;
@@ -906,7 +906,7 @@ const Oficinas29=(()=>{
                }else g.clock+=dt;
                if(!frame)paint();
              }
-             if(g.won&&g.clock-(g.wall?g.touch:g.change)>1.25)return;
+             if(g.won&&g.clock-(g.wall?g.touch:g.change)>1.25){if(g.care)g.base=null;return}
            }
            requestAnimationFrame(bathtime);
          }

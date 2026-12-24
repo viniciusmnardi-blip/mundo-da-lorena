@@ -20,7 +20,7 @@ const Obra=(()=>{
      return [126+(j+.5)*468/nx,top+(r+.5)*(320-top)/ny];
    });
    return {id:'tijolos',n:0,phase:0,level,rows,cols,h,w,top,wall,bands,sizes,spots,covered:new Set(),
-     marked:new Set(),value,swipes:[],drag:null,won:false,clock:0,touch:0};
+     marked:new Set(),value,colors:[],swipes:[],drag:null,won:false,clock:0,touch:0};
  }
  function prompt(g){
    if(!g.phase)return g.bands[g.n]===0?'Complete a fileira de baixo.':g.level===5?'Siga os números nos tijolos.':
@@ -58,14 +58,18 @@ const Obra=(()=>{
    const radius=g.level>3?55:66;
    for(const [i,[u,v]] of g.spots.entries()){
      const t=Math.max(0,Math.min(1,((u-px)*dx+(v-py)*dy)/(dist||1)));
-     if(Math.hypot(u-px-t*dx,v-py-t*dy)<radius)g.covered.add(i);
+     if(Math.hypot(u-px-t*dx,v-py-t*dy)<radius){
+       g.covered.add(i);
+       if(g.phase===3)g.colors[i]=g.value;
+     }
    }
    if(g.covered.size>ox||Math.abs(x-360)<278&&y>g.top-30&&y<352&&(dist>6||kind==='start')){
      if(g.swipes.length>=150)g.swipes.shift();
-     g.swipes.push([px,py,x,y]);
+     g.swipes.push([px,py,x,y,g.value]);
    }
    if(g.covered.size===g.spots.length){
-     g.phase++;g.drag=null;g.covered.clear();g.swipes.length=0;
+     g.phase++;g.drag=null;g.covered.clear();
+     if(g.phase<4)g.swipes.length=0;
      if(g.phase===4){g.won=true;return 'win'}
      return 'ok';
    }
@@ -91,7 +95,7 @@ const Obra=(()=>{
    }
    box(0,339,720,141,0,'#f3cb91');
    for(let i=0;i<33;i++)dot(29*i%720,346+109*Math.abs(Math.sin(i)),7,'#d49e7166',3);
-   for(let x of [83,637]){
+   if(!g.won)for(let x of [83,637]){
      box(x-9,top-25,18,345-top,4,'#945240');box(x-7,top-24,9,345-top,3,'#cf9058');
      for(let j=0;j<6;j++)line(x-8,top+j*32,x+7,top+j*32,3,ivory);
    }
@@ -144,11 +148,23 @@ const Obra=(()=>{
      c.save();c.beginPath();c.rect(126,top,468,320-top);c.clip();
      if(base)box(126,top,468,320-top,0,base);
      if(p===2)for(let j=0;j<68;j++)dot(132+j*47%461,top+((j*33)%(320-top)),3,'#58687a47',1.9);
+     // Os pontos guardam sua própria tinta, mesmo depois que o rolo troca
+     // de cor. Trechos da mesma cor compartilham uma única chamada de traço.
+     const colored=p>=3;
+     const areas=g.won?g.spots.keys():g.covered;
+     for(const i of areas)dot(...g.spots[i],69,colored?paints[g.colors[i]??g.value]:col,58);
+     let paint;
+     c.lineCap='round';c.lineWidth=104;
+     for(const [x,y,u,v,color] of g.swipes){
+       const next=colored?paints[color]:col;
+       if(next!==paint){
+         if(paint)c.stroke();
+         c.beginPath();c.strokeStyle=paint=next;
+       }
+       c.moveTo(x,y);c.lineTo(u+.01,v);
+     }
+     if(paint)c.stroke();
      if(!g.won){
-       for(const i of g.covered)dot(...g.spots[i],69,col,58);
-       c.beginPath();
-       for(const [x,y,u,v] of g.swipes){c.moveTo(x,y);c.lineTo(u+.01,v)}
-       c.lineCap='round';c.lineWidth=104;c.strokeStyle=col;c.stroke();
        for(const [j,[x,y]] of g.spots.entries())if(!g.covered.has(j)){
          dot(x,y,14,ivory);dot(x,y,10,mint);dot(x,y,5,ivory);
        }
@@ -183,8 +199,37 @@ const Obra=(()=>{
        }
        c.restore();
      }else{
-       for(let j=0;j<9;j++)star(100+65*j,66+35*Math.sin(j*2+t*6),13+j%3*3,ivory);
-       dot(360,212,62,ivory);dot(360,212,54,mint);path([[329,211],[351,233],[394,187]],ivory,14);
+       // A casa pronta conserva a pintura feita pela criança. A fachada se
+       // encaixa no tamanho da parede (duas, três ou quatro fiadas).
+       const u=Math.min(1,(t-g.touch)/.48),pop=Math.sin(u*Math.PI);
+       const mid=top+(320-top)*.55;
+       box(126,top,468,31,0,'#4b325533');
+       for(const x of [224,496]){
+         box(x-59,mid-54,118,112,19,'#50335a44');
+         box(x-57,mid-59,114,110,17,ivory);
+         box(x-47,mid-50,94,88,9,'#56bddb');
+         path([[x-43,mid+5],[x-43,mid-14],[x-9,mid-47],[x+9,mid-47]],'#b6f0fa');
+         line(x-47,mid-9,x+47,mid-9,7,ivory);line(x,mid-50,x,mid+38,7,ivory);
+         box(x-65,mid+39,130,16,8,'#a25840');box(x-65,mid+35,130,13,6,'#ffc964');
+         for(let k=-2;k<=2;k++){
+           dot(x+k*20,mid+26,12,'#42aa73');dot(x+k*20,mid+20,8,k%2?ivory:'#ee4974');
+           dot(x+k*20,mid+20,3,yellow);
+         }
+       }
+       box(301,mid-76,118,394-mid,25,ivory);
+       box(313,mid-65,94,388-mid,19,'#a84748');box(313,mid-57,94,376-mid,18,'#ce6450');
+       dot(360,mid-24,25,'#ffd273');dot(360,mid-24,18,'#7ed5ec');
+       star(360,mid-24,13,ivory);dot(388,mid+21,9,'#8e4137');dot(387,mid+19,8,yellow);
+       const ridge=top-8-5*pop,eave=ridge+36;
+       path([[93,eave],[138,ridge],[582,ridge],[627,eave]],'#a84857');
+       for(let i=0;i<13;i++){
+         const x=101+i*40,upper=144+i*33;
+         path([[x,eave-1],[upper,ridge+1],[upper+33,ridge+1],[x+40,eave-1]],i%2?'#ef7966':'#f39465');
+         dot(x+20,eave-1,20,'#cc5652',9);
+       }
+       box(299,333,122,16,7,ivory);box(279,349,162,15,7,'#f9ede6');
+       for(let j=0;j<9;j++)star(97+65*j,399+27*Math.sin(j*2+t*6),14+j%3*3,ivory);
+       dot(360,417,49,ivory);dot(360,417,42,mint);path([[336,416],[354,433],[384,400]],ivory,11);
      }
    }
    for(let i=0;i<4;i++){

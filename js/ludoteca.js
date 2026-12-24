@@ -43,6 +43,24 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
     const controls=[];
     let touch=null,origin;
     function board(handle){touch=handle}
+    // Usa um só dedo por vez e limita o redesenho do gesto à cadência da tela.
+    let preview,queued=false;
+    function dragPreview(draw){
+      preview=draw;
+      art.onpointermove=e=>{
+        if(!origin||origin[2]!==e.pointerId||!active())return;
+        const [x,y]=coords(e);
+        origin[3]=x;origin[4]=y;
+        if(queued)return;
+        queued=true;
+        requestAnimationFrame(()=>{
+          queued=false;
+          if(!origin||origin.length<5||!active())return;
+          const [ox,oy,,px,py]=origin;
+          if(Math.hypot(ox-px,oy-py)>8){motion++;draw(px,py,ox,oy)}
+        });
+      };
+    }
     function coords(e){
       const r=art.getBoundingClientRect();
       return [(e.clientX-r.left)*760/r.width,(e.clientY-r.top)*390/r.height];
@@ -51,10 +69,14 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
       if(!active()||origin)return;
       origin=[...coords(e),e.pointerId];art.setPointerCapture?.(e.pointerId);
     };
-    art.onlostpointercapture=art.onpointercancel=e=>{if(origin?.[2]===e.pointerId)origin=null};
+    art.onlostpointercapture=art.onpointercancel=e=>{
+      if(origin?.[2]!==e.pointerId)return;
+      origin=null;if(preview&&active())preview();
+    };
     art.onpointerup=e=>{
       if(!origin||origin[2]!==e.pointerId)return;
       const [u,v]=origin;origin=null;
+      if(preview&&active())preview();
       if(!active()||!touch)return;
       const [x,y]=coords(e),j=touch(x,y,x-u,y-v);
       if(j>=0)controls[j]?.onclick();
@@ -124,7 +146,7 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
       }
       paint(0);requestAnimationFrame(glide);
     }
-    build({level,animate,art,active,controls,c,base,rect,toy,label,hint,miss,win,button,choose,panel,board,demo});
+    build({level,animate,dragPreview,art,active,controls,c,base,rect,toy,label,hint,miss,win,button,choose,panel,board,demo});
   }
  }
  game('torre','TORRE','Monte do maior para o menor.','torre',({level,animate,base,rect,hint,miss,win,button,choose,demo,toy})=>{
@@ -182,22 +204,37 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
    const width=level<=2?3:level===5?5:4;
    const size=width*width,step=366/width;
    const left=267-(width-1)*step/2,top=195-(width-1)*step/2;
-   let pos=start,leverX=0,leverY=0;
+   let pos=start,leverX=0,leverY=0,moving=false;
+   const visited=new Set([start]);
    function draw(u=1,from=pos){
     base('#b9bfff','#7fcbbd');
     for(let j=0;j<size;j++){
       const x=left+j%width*step,y=top+Math.floor(j/width)*step,r=step/2-3;
-      rect(x-r,y-r+5,2*r,2*r,step*.18,'#6b947e');rect(x-r,y-r,2*r,2*r,step*.18,j===pos?'#fff1a0':'#fff9e2');
+      rect(x-r,y-r+5,2*r,2*r,step*.18,'#6b947e');
+      rect(x-r,y-r,2*r,2*r,step*.18,j===pos?'#fff1a0':visited.has(j)?'#b7eede':'#fff9e2');
       const obj=j===end&&pos!==end?'presente':rocks.includes(j)?'pedra':null;
       if(obj)toy(obj,x,y-3,step*.78);else{
-        const valid=Math.abs(j%width-pos%width)+Math.abs(Math.floor(j/width)-Math.floor(pos/width))===1;
-        rect(x-10,y-10,20,20,10,valid?'#43c89e':'#eedbbe');
+        const dx=j%width-pos%width,dy=Math.floor(j/width)-Math.floor(pos/width);
+        if(Math.abs(dx)+Math.abs(dy)===1&&pos!==end){
+          c.save();c.translate(x,y);c.rotate(Math.atan2(dy,dx));
+          c.lineWidth=7;c.lineCap=c.lineJoin='round';c.strokeStyle='#189c85';c.beginPath();
+          c.moveTo(-5,-11);c.lineTo(7,0);c.lineTo(-5,11);c.stroke();c.restore();
+        }else if(j!==pos){
+          for(let k of [-1,1])rect(x+k*7-4,y+k*3-7,8,14,4,visited.has(j)?'#62c9a9':'#ecdabf');
+        }
       }
     }
     const x=left+step*(from%width*(1-u)+pos%width*u);
     const y=top+step*(Math.floor(from/width)*(1-u)+Math.floor(pos/width)*u);
     rect(x-step*.28,y+step*.23,step*.56,step*.12,9,'#523d5633');
     toy('robo',x,y-3-29*Math.sin(Math.PI*u),step*.78);
+    if(pos===end){
+      for(let k=0;k<9;k++){
+        const angle=k*2*Math.PI/9,r=step*(.32+.39*u);
+        rect(x-5+r*Math.cos(angle),y-5+r*Math.sin(angle),10,10,5,k%2?'#fd6491':'#ffb139');
+      }
+      toy('presente',x+step*.18,y+step*.12,step*.45);
+    }
     toy('tree1',31,161,113,194);toy('flor',42,297,66);
     const disc=(x,y,r,k)=>rect(x-r,y-r,2*r,2*r,r,k);
     disc(602,204,131,'#343e61');disc(602,193,130,'#6a6e98');disc(602,193,112,'#393757');
@@ -232,7 +269,7 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
      art.onpointermove=steer;
      const release=(e,fn)=>{
        if(finger!==e.pointerId)return fn(e);
-       clearTimeout(repeat);finger=null;dir=-1;leverX=leverY=0;draw();
+       clearTimeout(repeat);finger=null;dir=-1;leverX=leverY=0;if(!moving)draw();
      };
      art.onpointerup=e=>release(e,up);
      art.onlostpointercapture=art.onpointercancel=e=>release(e,cancel);
@@ -248,32 +285,44 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
        const q=pos+d;
        if(q<0||q>=size||Math.abs(q%width-pos%width)>1)return miss(el,'Esse é o fim da trilha. Tente outra seta.');
        if(rocks.includes(q))return miss(el,'Tem uma pedra. Vamos dar a volta.');
-       const from=pos;pos=q;SFX.pop();animate(u=>draw(u,from),330);
+       const from=pos;pos=q;visited.add(q);SFX.pop();moving=true;
+       animate(u=>{moving=u<1;draw(u,from)},330);
        if(pos===end)win('Chegou ao presente!',el);else hint('Guie o robô até o presente.');
      },'<b class="seta21">'+arrow+'</b>');
    }
  });
- game('ponte','PONTE','Complete o caminho sem deixar buracos.','ponte',({level,animate,base,toy,rect,hint,miss,win,button,choose,board})=>{
+ game('ponte','PONTE','Complete o caminho sem deixar buracos.','ponte',({level,animate,dragPreview,base,toy,rect,label,hint,miss,win,button,board})=>{
    const n=level+1,span=Math.max(5,n),unit=435/span;let falta=n;
-   function draw(u=1,added=0){
+   function draw(u=1,added=0,preview=0){
     base('#ace2f9','#8bd492');rect(162,0,436,390,0,'#40bed7');
     for(let j=0;j<18;j++)rect(175+j*141%346,12+j*131%359,62,5,3,'#c7f9ff');
     for(let side of [27,682]){toy('flor',side,61,67);toy('pedra',side,335,75)}
     for(let k of [119,288])rect(132,k,496,9,5,'#996345');
     for(let x of [138,603])for(let y of [100,262]){rect(x-14,y,29,60,8,'#824937');rect(x-14,y,29,17,7,'#ffc681')}
-    toy('peixe',375,60,87);
+    toy('peixe',212+(n-falta-added+added*u)*288/n,60-12*Math.sin(Math.PI*u),87);
     for(let i=0;i<span;i++){
       const x=165+unit*i;
-      const dy=i>=span-falta-added&&i<span-falta?-96*Math.max(0,1-u*2):0;
-      rect(x,145+dy,unit-5,129,10,i<span-falta?'#b76643':'#2a8daf');
-      rect(x,138+dy,unit-5,121,10,i<span-falta?'#ffbc72':'#92dcef');
-      for(let y of [152,235])rect(x+35,y+dy,11,11,5,'#74474e');
+      const index=i-(span-falta),placed=index<0,selected=index>=0&&index<preview;
+      const dy=placed&&index>=-added?-96*Math.max(0,1-u*2+(index+added)*.12):0;
+      rect(x,145+dy,unit-5,129,10,placed?'#b76643':'#2a8daf');
+      rect(x,138+dy,unit-5,121,10,placed?'#ffbc72':selected?'#ffe68c':'#92dcef');
+      if(placed){
+        for(let y of [152,235])rect(x+unit/2-8,y+dy,11,11,5,'#74474e');
+        for(let j=0;j<3;j++)rect(x+11+j*(unit-26)/3,177+j*8+dy,5,39-j*2,3,'#ef9959');
+      }else label(index+1,x+(unit-5)/2,211,36);
     }
     const across=falta?0:Math.max(0,(u-.36)/.64);
     toy('convidado_coelho',80+546*across,182-44*Math.abs(Math.sin(3*Math.PI*across)),139);toy('cenoura',704,200,66);
    }
-   draw();hint('Complete a ponte com as tábuas.');
-   board((x,y)=>y>126&&y<281&&x>=165+unit*(span-falta)&&x<600?0:-1);
+   draw();hint('Toque no azul ou arraste para pôr até três tábuas.');
+   function planks(x,y,ox,oy){
+     const hole=(x,y)=>x>=165+unit*(span-falta)&&x<600&&y>115&&y<292;
+     if(!hole(ox,oy))return hole(x,y)?1:0;
+     if(y<100||y>311)return 0;
+     return Math.min(3,falta,1+Math.floor(Math.abs(x-ox)/unit+.37));
+   }
+   dragPreview((x,y,ox,oy)=>draw(1,0,planks(x,y,ox,oy)));
+   board((x,y,dx,dy)=>planks(x,y,x-dx,y-dy)-1);
    for(let i of [1,2,3])button(i===1?'1 tábua':i+' tábuas','',el=>{
      if(i>falta)return miss(el,'É comprida demais. Conte os espaços azuis.');
      falta-=i;animate(u=>draw(u,i),falta?380:960);SFX.pop();
@@ -286,7 +335,7 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
    function draw(done,u=1){
      base('#695397','#b36195');rect(171,24,418,340,50,'#fff6df');
      for(let j=0;j<12;j++){const x=j<6?0:603;rect(x+j%6*21,0,33,370,16,j%2?'#d3597e':'#b74770');rect(x+j%6*21,185,33,25,9,'#f9b64b')}
-     const w=311*(1+.14*Math.sin(u*Math.PI));toy(answer,380,191,w,w,!done,(level===5?-.84:.14)+(1-u)*1.8);
+     const w=311*(1+.14*Math.sin(u*Math.PI));toy(answer,380,191,w,w,!done,(level===5?-.84:.14)+Math.round((1-u)*6)*.3);
    }
    draw(false);hint('Qual peça tem esta sombra?');
    for(const fig of options)button(nome(fig),fig,b=>{
@@ -296,47 +345,77 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
  });
  game('visita','ESCONDEU','Veja em qual casinha o bichinho entrou.','casinha',({level,animate,c,base,toy,rect,label,hint,miss,win,button,choose,panel,board})=>{
    const count=level+2,ans=choose(Array.from({length:count},(_,i)=>i)),animal=shuffle(figuras.slice(4,7))[0],homes=shuffle(['boutique','gelato','estufa','doceria','casinha','moveis','floricultura']).slice(0,count);
+   const checked=new Set();
    function draw(show,u=1){
     base();rect(0,301,760,61,20,'#f6d08b');
     for(let j=0;j<count;j++){
      const x=760*(j+.5)/count;
      Objetos.fit(c,VilaPoly.frame(homes[j]),x,150,706/count,220);
-     if(show&&j===ans)toy(animal,x,178+90*u-50*Math.sin(u*Math.PI),Math.min(133,690/count)*(.35+.65*u));else{rect(x-29,253,58,59,21,'#fff9d2');label(j+1,x,298)}
+     const revealing=show&&j===ans;
+     if(!revealing||u<.3){
+       rect(x-29,253,58,59,21,checked.has(j)?'#d9c3a5':'#fff9d2');
+       label(j+1,x,298);
+       if(checked.has(j))rect(x-18,305,36,5,2,'#b07059');
+     }
+     if(revealing&&u>0){
+       toy(animal,x,178+90*u-50*Math.sin(u*Math.PI),Math.min(133,690/count)*(.35+.65*u));
+       rect(x-22,323,44,42,15,'#ffe78c');label(j+1,x,355,32);
+     }
     }
    }
 
    draw(true);hint('Onde está o '+nome(animal)+'? Guarde bem.');
    button('Esconder','',()=>{
-    draw(false);panel.innerHTML='';hint('Em qual casa ele entrou?');board(x=>1+Math.min(count-1,Math.max(0,Math.floor(x*count/760))));
+    animate(u=>draw(u<1,1-u),530);panel.innerHTML='';hint('Em qual casa ele entrou?');board(x=>1+Math.min(count-1,Math.max(0,Math.floor(x*count/760))));
     for(let j=0;j<count;j++)button('Casa '+(j+1),'',b=>{
-     if(j!==ans)return miss(b,'Pense em qual telhado você viu.');
+     if(j!==ans){
+       checked.add(j);b.disabled=true;draw(false);
+       return miss(b,'Essa casa está vazia. Tente outro telhado.');
+     }
      animate(u=>draw(true,u));win('Achou o '+nome(animal)+'!',b);
     },'<b>'+(j+1)+'</b>');
    },'<b>ESCONDER</b>');
  });
- game('metade','PIQUENIQUE','Reparta o lanche igualmente entre os amigos.','biscoito',({level,animate,base,toy,label,hint,miss,win,button,choose,rect,board})=>{
+ game('metade','PIQUENIQUE','Reparta o lanche igualmente entre os amigos.','biscoito',({level,animate,dragPreview,base,toy,label,hint,miss,win,button,rect,board})=>{
    const total=2*level,snack=shuffle(['biscoito','maca','morango'])[0];
    const friends=shuffle(['convidado_coelho','convidado_pato','convidado_gato','convidado_unicornio']).slice(0,2),count=[0,0];
-   function draw(u=1,who=-1){
+   const plate=x=>x<308?0:x>452?1:-1;
+   const left=()=>total-count[0]-count[1];
+   const source=j=>[380+(total>6?j%2*52-26:0),56+57*(total>6?Math.floor(j/2):j)];
+   let dropped;
+   function draw(u=1,who=-1,hand=null,from=source(left())){
     base('#ffe9b5','#ea928c');
     for(let i=0;i<13;i++)rect(i*61,190,30,200,0,'#fff4');
     for(let j=0;j<4;j++)rect(0,190+55*j,760,25,0,'#ffffff55');
     for(let k of [0,1]){
-      const x=k?581:179;
-      toy(friends[k],x,102,165);toy('prato',x,257,246,183);
+      const x=k?581:179,lift=who===k?Math.sin(u*Math.PI):0;
+      toy(friends[k],x,102-14*lift,165);
+      if(hand&&plate(hand[0])===k)rect(x-119,187,238,119,52,'#ffda62');
+      toy('prato',x,257,246,183);
       for(let j=0;j<count[k];j++){
         const q=k===who&&j===count[k]-1?u:1,dx=x+(j-(count[k]-1)/2)*Math.min(59,215/count[k]);
-        toy(snack,380+(dx-380)*q,245+75*(1-q)-118*Math.sin(Math.PI*q),Math.min(58,215/count[k]));
+        toy(snack,from[0]+(dx-from[0])*q,from[1]+(245-from[1])*q-54*Math.sin(Math.PI*q),Math.min(58,215/count[k]));
       }
-      label(count[k],x,361);
+      rect(x-37,306,74,67,22,count[k]===level?'#91efd5':count[k]<count[1-k]?'#ffe472':'#fff8e2');
+      label(count[k],x,356);
     }
-    for(let j=0;j<total-count[0]-count[1];j++)toy(snack,380+(total>6?j%2*49-24:0),55+57*(total>6?Math.floor(j/2):j),55);
+    rect(310,15,140,361,39,'#b9684d');rect(310,10,140,357,39,'#ffe3ac');
+    rect(319,21,122,335,32,'#fff3cf');
+    for(let j=0;j<left()-(hand?1:0);j++)toy(snack,...source(j),55);
+    if(!left())label('=',380,213,80);
+    if(hand)toy(snack,hand[0],hand[1]-27,79);
    }
-   board(x=>x<308?0:x>452?1:-1);draw();hint('Dê a mesma quantidade para cada amigo.');
+   dragPreview((x,y,ox)=>draw(1,-1,x!=null&&plate(ox)===-1?[x,y]:null));
+   board((x,y,dx)=>{
+     dropped=plate(x)!==-1&&plate(x-dx)===-1&&Math.abs(dx)>20?[x,y-27]:null;
+     return plate(x);
+   });
+   draw();hint('Arraste o lanche ou toque nos amigos. Divida por igual.');
    friends.forEach((id,k)=>button('Dar para o '+nome(id),id,b=>{
+    const from=dropped||source(left()-1);dropped=null;
     if(count[k]>count[1-k])return miss(b,'Agora é a vez do outro amigo.');
-    count[k]++;animate(u=>draw(u,k));SFX.pop();
-    if(count[0]+count[1]===total)win('Cada amigo ganhou '+count[0]+'!',b);
+    count[k]++;animate(u=>draw(u,k,null,from));SFX.pop();
+    if(!left())win('Cada amigo ganhou '+count[0]+'!',b);
    }));
  });
  game('ritmo','JARDIM','Colha só as flores iguais ao modelo.','flor',({level,animate,base,toy,label,rect,choose,hint,miss,win,button,panel,demo})=>{

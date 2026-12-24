@@ -70,23 +70,38 @@ const Bairro=(()=>{
    const trips=Passeios.outings(street);
    const debsPath=doors.autos?route(G,block,doors.autos,[69,16]):[];
    trips.path=debsPath;
-   const late=[['airton',42,16,0],['japa',28,16,140],['mariana',55,25,270]];
+   const nightly=[['airton',42,16],['japa',28,16],['mariana',55,25]].map(([id,x,y],i)=>({
+     id,x,y,phase:i*137.5,actor:{...Familia.profiles[id],alpha:1,night:true,action:''}
+   }));
    function stroll(h,time){
-     const clock=state.light==='noite'?time+73:((h+5)%24)*150;
-     for(const [id,x,y,phase] of late){
-       const minute=(clock-phase+400)%400;
-       if(minute>=157||trips.wet||state.light!=='noite'&&(clock<phase||clock-minute+157>1649))continue;
+     if(trips.wet)return;
+     // Quatro ciclos de três passeios nas onze horas da noite. O último
+     // termina na própria porta às seis da manhã, sem saltar para a cama.
+     const manual=state.light==='noite',clock=manual?time+73:((h+5)%24)*150;
+     for(const {id,x,y,phase,actor} of nightly){
+       const minute=(clock-phase+412.5)%412.5;
+       const span=manual?157:Math.min(157,1650-clock+minute);
+       if(minute>=span||!manual&&clock<phase)continue;
        const home=of[id];
        if(!routes.has(id))routes.set(id,route(G,block,[home.x,home.y],[x,y]));
        const way=routes.get(id);
        if(way.length<2)continue;
-       const actor={...Familia.profiles[id],alpha:1,night:true,action:''};
-       const d=Math.min(minute,157-minute)*Math.max(1.45,way.length/74);
-       Vida36.along(actor,way,d,minute>78.5,d>=way.length-1);
-       if(d<1.4)entrances.add(home.id);
+       const d=Math.min(minute,span-minute)*Math.max(1.45,way.length/(span/2-4));
+       Vida36.along(actor,way,d,minute>span/2,d>=way.length-1);
+       actor.threshold=d<1.4;actor.alpha=Math.min(1,d/.7);
+       if(actor.threshold)entrances.add(home.id);
        walkers.push(actor);sleep.delete(id);
      }
    }
+   // Mantém os bonecos dos deslocamentos separados dos que atendem nas
+   // lojas. Só as coordenadas e a pose mudam a cada quadro.
+   const commuters=new Map(members.map(id=>{
+     const p=Familia.profiles[id]||residents.find(n=>n.id===id);
+     const actor={...p,alpha:1,walk:true,action:''};
+     if(p?.look)actor.look={...p.look,pad:false,fone:false};
+     if(id==='debs')actor.dog={id:'kurt',ani:'kurt',family:true,walk:true};
+     return [id,actor];
+   }));
    const work=id=>!away.has(id==='kurt'?'debs':id)&&!(id==='le'&&trips.closed||id==='vitorio'&&trips.travel);
    let stage='';
    function origin(id){
@@ -98,7 +113,16 @@ const Bairro=(()=>{
    function sync(elapsed=0){
      const h=hour(state),key=h>=19||h<6?'sono':h>=18?'volta':h<7?'ida':'dia';
      trips.sync(state,key==='dia'&&!trips.wet,elapsed);
-     if(stage===key&&key==='dia')return;
+     if(key==='dia'){
+       entrances.delete('autos');entrances.delete('bombons');
+       if(!trips.atShop&&Math.min(trips.time-158,318-trips.time)<1.6)entrances.add('autos');
+       if(trips.closed&&Math.min(trips.time-200,276-trips.time)<1.6)entrances.add('bombons');
+       if(stage===key)return;
+     }
+     if(stage===key&&key==='sono'){
+       for(const actor of walkers)sleep.add(actor.id);
+       walkers.length=0;entrances.clear();stroll(h,elapsed);return;
+     }
      const back=key==='volta',walking=back||key==='ida';
      if(stage!==key)routes.clear();
      stage=key;walkers.length=0;away.clear();sleep.clear();entrances.clear();
@@ -116,16 +140,15 @@ const Bairro=(()=>{
          routes.set(id,back?path:path.reverse());
        }
        const path=routes.get(id),along=elapsed*Math.max(1.63,path.length/102);
-       const k=Math.floor(along),u=along-k;
+       const k=Math.floor(along);
        if(k>=path.length-1){
          if(back){away.add(id);sleep.add(id)}
          continue;
        }
        away.add(id);
-       const [x,y]=path[k],[a,b]=path[k+1];
-       const person=Familia.profiles[id]||residents.find(n=>n.id===id);
-       const actor={...person,alpha:1,fx:x+(a-x)*u,fy:y+(b-y)*u,walk:true,action:'',dir:x!==a?'side':b<y?'up':'down',flip:a<x};
-       if(person.look)actor.look={...person.look,pad:false,fone:false};
+       const actor=commuters.get(id);
+       actor.alpha=1;actor.threshold=false;
+       Vida36.along(actor,path,along);
        // A folha da porta se move antes da chegada. Só a última fração
        // do passo desaparece na soleira, com o corpo ainda à frente da fachada.
        const distance=back?path.length-1-along:along;
@@ -139,8 +162,8 @@ const Bairro=(()=>{
        }
        walkers.push(actor);
        if(id==='debs'){
-         const [bx,by]=path[Math.max(0,k-1)];
-         actor.dog={id:'kurt',ani:'kurt',family:true,walk:true,fx:bx+(x-bx)*u,fy:by+(y-by)*u,dir:actor.dir,flip:actor.flip};
+         Vida36.along(actor.dog,path,Math.max(0,along-1));
+         if(along<1)actor.dog.walk=false;
        }
      }
      if(key==='sono')stroll(h,elapsed);

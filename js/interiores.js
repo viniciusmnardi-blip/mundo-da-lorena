@@ -748,7 +748,7 @@ const Interiores=(()=>{
  // A borda cobre as translações pequenas, inclusive com a câmera em diagonal.
  const layers=[];
  function layer(c,i,key,x,y,w,h,scale,draw){
-   const pad=i===0?48:30,k=Math.min(scale,Math.sqrt(1600000/((w+2*pad)*(h+2*pad))));
+   const pad=i===0?48:64,k=Math.min(scale,Math.sqrt(1600000/((w+2*pad)*(h+2*pad))));
    let q=layers[i];
    if(!q||q.key!==key||Math.abs(x-q.x)>=pad-1||Math.abs(y-q.y)>=pad-1){
      const cv=q?.cv||document.createElement('canvas'),u=x-pad,v=y-pad;

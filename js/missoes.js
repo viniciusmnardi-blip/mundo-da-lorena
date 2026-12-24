@@ -67,17 +67,22 @@ const Missoes=(()=>{
    if(kind==='cancel'){g.drag=null;g.progress=0;return}
    if(kind==='start')g.drag={x,y,ox:x,oy:y};
    const d=g.drag;if(!d)return;
+   const px=d.x,py=d.y;
    d.x=x;d.y=y;g.touchTime=g.clock;
    if(g.id==='garagem'&&g.n<g.dirt.length){
-     const i=g.dirt.findIndex(([a,b],k)=>!g.found.has(k)&&Math.hypot(a-x,b-y)<49);
-     if(kind==='end')g.drag=null;
-     if(i!==-1){
-       g.found.add(i);g.splash=i;
-       const r=done(g);
-       if(kind!=='end'&&g.n<g.dirt.length)g.drag=d;
-       return r;
+     // Em telas com poucos eventos de movimento, limpe o caminho inteiro
+     // que a esponja percorreu, sem pular manchas entre dois eventos.
+     const ux=x-px,uy=y-py,len=ux*ux+uy*uy;
+     let r;
+     for(let i=0;i<g.dirt.length;i++){
+       if(g.found.has(i))continue;
+       const [a,b]=g.dirt[i],u=len?clamp(((a-px)*ux+(b-py)*uy)/len):0;
+       if(Math.hypot(a-px-u*ux,b-py-u*uy)>49)continue;
+       g.found.add(i);(g.splashes??=[])[i]=g.clock;
+       r=done(g);
      }
-     return;
+     g.drag=kind==='end'||g.n>=g.dirt.length?null:d;
+     return r;
    }
    if(g.id==='fios'&&kind==='start'&&g.n<g.count-2){
      const i=g.plugs.find(i=>!g.found.has(i)&&Math.hypot(111-x,port(g,i)-y)<49);
@@ -262,7 +267,14 @@ const Missoes=(()=>{
      if(n<g.dirt.length||e<1&&n===g.dirt.length){
        g.dirt.forEach(([x,y],k)=>{
          if(!g.found.has(k))for(let j=0;j<6;j++)dot(x+15*Math.cos(2*j),y+13*Math.sin(2*j),11+j*2,'#ac7047');
-         else if(k===g.splash)for(let j=0;j<7;j++)dot(x+42*e*Math.cos(j),y+39*e*Math.sin(j),13*(1-e),'#edfbff');
+         else if(g.splashes?.[k]!=null){
+           const q=clamp((g.clock-g.splashes[k])/.5);
+           if(q<1)for(let j=0;j<7;j++){
+             const a=x+49*q*Math.cos(j),b=y+40*q*Math.sin(j)-18*q;
+             dot(a,b,13*(1-q),'#edfbff');dot(a-1,b,10*(1-q),'#98e3f6');
+           }
+           else star(x,y,6+2*Math.sin(t*4+k),'#a0e2ee');
+         }
        });
        place(d?.x||355,d?.y||401,1,()=>{box(-57,-25,114,59,16,'#d48732');box(-57,-33,114,55,16,sun);for(let k=0;k<5;k++)dot(k*18-36,8-7*(k%3),6,'#ffe294');for(let k=0;k<4;k++)dot(k*25-35,-26,15,'#fff9')},-.13);
      }else if(!lamp)wheel(d?.x||355,d?.y||408);
