@@ -12,18 +12,18 @@ const Oficinas29=(()=>{
   acucar:['Chuva de açúcar','Deslize a peneira e cubra o bolo de açúcar.','Padaria'],
   rosquinhas:['Rosquinhas','Corte a rosquinha e decore com cobertura e granulado.','Padaria'],
   costura:['Ponto a ponto','Costure o vestido seguindo os números.','Ateliê'],
-  vestir:['Look em dupla','Escolha a saia com a mesma estampa da blusa.','Ateliê'],
+  vestir:['Look em dupla','Escolha uma peça com a mesma estampa da blusa. Toque ou arraste.','Ateliê'],
   perfumaria:['Cada frasco','Guarde os frascos na ordem de altura.','Perfumaria'],
   fios:['Oficina de luz','Ligue as peças iguais no painel de brinquedo. Acenda a luz e encontre sua cor.','Praça'],
   garagem:['Carros da Debs','Lave a lataria, encaixe as rodas e teste os faróis.','Garagem'],
   luz:['Lanterna','Monte a lanterna de brinquedo e segure o facho sobre os bichinhos.','Praça'],
   pulseira:['Pulseira da Lolo','Complete a pulseira seguindo a ordem das peças.','Ateliê'],
   entregas:['Entrega do Vovô','Combine o símbolo da caixa com o da casa.','Vila'],
-  discos:['Na festa','Siga as setas no disco do Tio Japa.','Festa'],
+  discos:['Na festa','Gire o disco no sentido da seta ou toque na seta verde.','Festa'],
   voo:['Entrega pelo ar','Segure o botão vermelho até o arco. Solte e aperte para ir ao próximo.','Parque'],
   pista:['Pista do Max','Segure o botão vermelho até a bandeira. Solte e aperte para continuar.','Parque'],
   carga:['Na caminhonete','Arraste as caixas para a caçamba. Confira a quantidade e confirme.','Parque'],
-  circuito:['Controle do Papai','Toque nos botões na ordem do desenho.','Casa']
+  circuito:['Controle do Papai','Ajude o coelho a chegar em casa. Siga as formas em ordem.','Casa']
  };
  const special=id=>typeof Historias!=='undefined'&&Historias.keys.includes(id);
  const keys=Object.keys(catalog),pink='#ee678c',mint='#32b9a1',aqua='#40a8ec',gold='#ffbd43',ink='#523954',cream='#fff9e6',peach='#ffaa76';
@@ -52,6 +52,8 @@ const Oficinas29=(()=>{
   }
   if(id==='hortinha'){g.water=0;g.wet=new Set()}
   if(swipe.includes(id))g.strokes=[];
+  if(id==='parede')g.patches=[];
+  if(id==='discos')g.turn=0;
   if(id==='batedeira')g.rotation=0;
   // Toques finais sobre a própria obra. Cada símbolo pede uma peça da bandeja.
   const finishers={
@@ -92,7 +94,8 @@ const Oficinas29=(()=>{
 
     discos:g.direction(n)<0?'Gire para a esquerda.':'Gire para a direita.',
     carga:n===v+2?'Pronto! Toque no botão verde.':n>v+2?'Tire uma caixa da caçamba.':g.manifest?'Leve as caixas na ordem das cores.':g.selected>=0?'Toque na caçamba.':'Leve '+(v+2)+' caixas para a caçamba.',
-    circuito:'Toque na sequência de formas.'
+    vestir:'Qual peça tem o mesmo desenho da blusa?',
+    circuito:'Toque nas formas ou leve cada uma ao lugar marcado.'
    };
    return g.points?'Passe pelo ponto '+(n+1)+'.':text[id]||catalog[id][1];
  }
@@ -127,6 +130,7 @@ const Oficinas29=(()=>{
    if(special(g.id))return Historias.act(g,x,y,kind);
    if(g.pts)return Pilotos.input(g,x,y,kind,finger);
    if(g.id==='carga'&&!g.won)return Bancada.cargo(g,x,y,kind);
+   if(kind==='cancel'){g.drag=null;g.selected=-1;return}
    if(g.wait||g.won)return;
    const {id,n,value:v,order}=g;
    const start=kind==='start',up=kind==='end',moving=kind==='move';
@@ -167,12 +171,14 @@ const Oficinas29=(()=>{
      if(start||Math.hypot(x-px,y-py)>2){
        const X=Math.max(-160,Math.min(880,x)),Y=Math.max(-120,Math.min(600,y));
        if(g.strokes.length===270)g.strokes.shift();
-       g.strokes.push([px,py,X,Y]);g.handle={x:X,y:Y};
+       g.strokes.push([px,py,X,Y,v]);g.handle={x:X,y:Y};
      }
      points.forEach((p,i)=>{
        const dx=x-px,dy=y-py;
        const t=Math.max(0,Math.min(1,((p[0]-px)*dx+(p[1]-py)*dy)/(dx*dx+dy*dy||1)));
-       if(hit(px+t*dx,py+t*dy,p,id==='parede'?80-5*g.level:68-4*g.level))g.marked.add(i);
+       if(hit(px+t*dx,py+t*dy,p,id==='parede'?80-5*g.level:68-4*g.level)){
+         g.marked.add(i);if(g.patches)g.patches[i]=v;
+       }
      });
      if(g.marked.size===points.length){
        return finish(g);
@@ -209,16 +215,34 @@ const Oficinas29=(()=>{
      return miss();
    }
    if(id==='discos'){
+     const radius=Math.hypot(x-360,y-241),dir=g.direction(n);
+     // O disco acompanha o contato real, inclusive ao atravessar a emenda de ±π.
+     if(start)d.prevTurn=g.turn;
+     if(radius>43&&radius<220){
+       const a=Math.atan2(y-241,x-360);
+       if(d.last!==null)g.turn+=Math.atan2(Math.sin(a-d.last),Math.cos(a-d.last));
+       d.last=a;
+     }else d.last=null;
      if(!up)return;
-     const dir=g.direction(n);
-     if(dist>36?(!hit(d.ox,d.oy,[360,241],210)||(x-d.ox)*dir<52):!hit(x,y,[360+dir*213,241],97))return miss();
-     g.n++;if(g.n===g.beats)return finish(g);return 'ok';
+     const spun=(g.turn-d.prevTurn)*dir;
+     const swipe=dist>36&&hit(d.ox,d.oy,[360,241],210)&&(x-d.ox)*dir>=52&&(spun>-.6||Math.abs(d.oy-y)<38);
+     const tapArrow=dist<=36&&hit(x,y,[360+dir*213,241],97);
+     if(spun<.62&&!swipe&&!tapArrow)return miss();
+     g.glide=dir*(spun>.62?.42:1.02);g.turn+=g.glide;
+     return advance(g.beats);
    }
-   if((id==='vestir'||id==='circuito')&&up){
-     const k=[0,1,2].find(i=>hit(x,y,supply(i),99));
-     if(k==null)return;
+   if(id==='vestir'||id==='circuito'){
      const want=id==='circuito'?order[n]:v;
-     return k===want?advance(id==='circuito'?order.length:id==='vestir'?1:2):miss();
+     if(start){
+       g.selected=[0,1,2].find(i=>hit(x,y,supply(i),95))??-1;
+       return;
+     }
+     if(!up)return;
+     const k=g.selected;g.selected=-1;
+     if(k<0)return;
+     const target=id==='vestir'?[360,236]:[360+422*((n+.5)/order.length-.5),171];
+     if(dist>48&&!hit(x,y,target,id==='vestir'?125:83))return miss();
+     return k===want?advance(id==='circuito'?order.length:1):miss();
    }
    if(id==='batedeira'&&n>=3){
      const angle=Math.atan2(y-238,x-359);
@@ -349,7 +373,10 @@ const Oficinas29=(()=>{
      box(12,26,696,429,50,'#312747');
      for(const x of [63,657]){
        for(const y of [99,382]){dot(x,y,48,ink);dot(x,y,42,'#191a36');dot(x,y,25,'#77558d');dot(x,y,16,ink)}
-       for(let j=0;j<6;j++)box(x-23,161+j*29,46,17,8,pal[(j+n)%3]);
+       for(let j=0;j<6;j++){
+         const r=14+10*Math.sin(j*1.52+g.turn);
+         box(x-24,161+j*29,48,17,8,'#211b37');box(x-r,161+j*29,r*2,17,8,pal[j%3]);
+       }
      }
    }
    function button(x,y,col=cream,w=162,h=128){
@@ -401,13 +428,21 @@ const Oficinas29=(()=>{
        box(120,105,480,211,1,'#ffefd4');
        c.save();c.beginPath();c.rect(120,105,480,211);c.clip();
        const drawn=cover?[[188,146,476,160],[183,248,261,224]]:g.strokes;
-       c.beginPath();
-       for(const [a,b,x,y] of drawn){c.moveTo(a,b);c.lineTo(x,y+.01)}
-       c.strokeStyle=pal[v];c.lineCap='round';c.lineWidth=w*.86;c.stroke();
+       // Pintar uma região nunca muda a cor das passadas anteriores.
+       c.lineCap='round';c.lineWidth=w*.86;
+       let batch=-1;
+       for(const [a,b,x,y,color=v] of drawn){
+         if(batch!==color){
+           if(batch!==-1)c.stroke();
+           c.beginPath();batch=color;c.strokeStyle=pal[color];
+         }
+         c.moveTo(a,b);c.lineTo(x,y+.01);
+       }
+       if(batch!==-1)c.stroke();
        spots(g).forEach(([x,y],i)=>{
          if(marked.has(i)){
            const r=i===fx?.index?Math.min(1,.47+1.9*fx.u):1;
-           box(x-w*r*.51,y-h*r*.52,w*r*1.02,h*r*1.04,3,pal[v]);
+           box(x-w*r*.51,y-h*r*.52,w*r*1.02,h*r*1.04,3,pal[g.patches[i]??v]);
          }else if(!cover){
            dot(x,y,17,'#e7c99c');dot(x,y,13,cream);dot(x,y,7,pal[v]);
          }
@@ -530,7 +565,23 @@ const Oficinas29=(()=>{
        dot(360,241,186,ink);for(let i=0;i<6;i++)dot(360,241,169-i*11,i%2?'#423856':'#39334b');
        line(499,63,567,63,10,cream);line(566,63,490,148,9,cream);dot(566,63,16,gold);box(474,130,31,37,6,aqua);
        dot(360,241,82,pink);dot(360,241,17,cream);
-       for(const i of [1,2,3]){const a=(d?.x||(n-fall)*57)/76+i*1.64;dot(360+131*Math.cos(a),241+131*Math.sin(a),8,gold)}
+       const spin=g.turn-(d?0:(g.glide||0)*fall**2);
+       c.save();c.translate(360,241);c.rotate(spin);
+       for(const i of [-1,1]){
+         for(let j=0;j<3;j++){
+           c.beginPath();c.arc(0,0,105+23*j,i>0?.4:3.54,i>0?.98:4.12);
+           c.lineWidth=9;c.strokeStyle='#b0d4ee55';c.stroke();
+         }
+         star(0,57*i,16,cream);dot(0,129*i,7,gold);
+       }
+       c.restore();
+       // O aro acompanha o dedo. A ponta fica no sentido pedido até a próxima batida.
+       if(!g.won){
+         const sign=g.direction(n);
+         c.save();c.translate(360,241);c.scale(sign,1);
+         c.strokeStyle='#97f8d0';c.lineWidth=8;c.beginPath();c.arc(0,0,100,-2.29,-.92);c.stroke();
+         path([[44,-66],[81,-65],[69,-100]],'#97f8d0');c.restore();
+       }
        for(let j=0;j<9;j++){const h=33+26*Math.sin(j*3+(n-fall)*2);box(209+j*35,448-h,23,h,7,pal[j%3])}
      for(let j=0;j<g.beats;j++)dot(360+(j-(g.beats-1)/2)*32,29,11,j<n?mint:j===n?gold:cream);
      if(n<g.beats)for(const i of [-1,1]){const on=i===g.direction(n);dot(360+i*213,241,58,on?mint:'#ffffffac');text(i<0?'←':'→',360+i*213,239,74,on?cream:ink)}
@@ -597,29 +648,91 @@ const Oficinas29=(()=>{
      box(30,258,660,25,12,'#9d5743');for(let j=0;j<3;j++){button(141+219*j,176,'#fff6',144,228);
        if(j<n)bottle(j,141+219*j,242+(j===n-1?127*fall:0),1.4);else text(j+1,141+219*j,172,55,ink)}
    }else if(id==='circuito'){
-     for(const x of [121,599]){
-       dot(x,171,93,ink,119);dot(x,153,83,'#655b96',106);
+     // O controle vira uma pequena paisagem. Uma forma correta vale um salto.
+     const count=order.length,gap=422/count;
+     const at=i=>360+gap*(i-(count-1)*.5);
+     const step=cover?Math.min(2,count-1):n,pos=at(0)-gap*(1-step+fall);
+     const hill=['#75b891','#3f9b8c','#d3a34f','#8f96cc','#6f60af'][g.level-1];
+     const sky=['#90daee','#a6e4de','#ffc491','#bdc7ee','#5e639a'][g.level-1];
+     for(const x of [84,636]){
+       dot(x,180,77,ink,128);dot(x,169,70,'#665897',118);
      }
-     box(129,79,462,172,56,'#595782');box(139,67,442,164,54,cream);
-     line(65,153,121,153,19,cream);line(93,125,93,181,19,cream);
-     for(let j=0;j<3;j++)dot(626+j%2*27,120+j*32,13,pal[j]);
-     const gap=413/order.length;
-     order.forEach((j,i)=>{
-       const x=360+gap*(i-(order.length-1)/2);
-       shape(j,x,146,Math.min(38,gap*.4)*(1+(i===n-1?.31*bounce:0)));if(i<n)text('✓',x,145,43,cream);
-       if(i===n)dot(x,203,9,mint);
-     });
+     box(61,22,598,245,66,ink);box(61,16,598,237,65,'#665897');
+     box(117,19,486,225,37,'#393458');box(123,24,474,212,33,sky);
+     c.save();c.beginPath();c.roundRect(123,24,474,212,33);c.clip();
+     dot(523,62,22,'#ffea97');
+     if(g.level===5){dot(531,54,20,sky);for(let j=0;j<8;j++)star(151+j*45,44+j%3*15,5,cream)}
+     for(let j=0;j<5;j++)dot(124+j*140,140,118,hill,50+j%2*31);
+     for(let j=0;j<4;j++){
+       const x=156+j*102+Math.sin(j)*18;
+       dot(x,59+j%2*18,27,'#ffffff8c',8);dot(x,52+j%2*18,14,'#ffffff8c',10);
+     }
+     box(116,122,500,120,0,'#fff2d9');
+     line(125,123,590,123,7,'#64b880');
+     const X=557;
+     box(X-18,91,36,30,3,cream);box(X-5,103,10,18,2,ink);
+     path([[X-26,94],[X,71],[X+26,94]],pink);
+     for(let j=0;j<count;j++){
+       const x=at(j);
+       dot(x,228,8,j<step?'#1da185':'#dbc3b4',4);
+       if(j===step){dot(x,171,Math.min(42,gap*.48),ink);dot(x,171,Math.min(38,gap*.43),cream)}
+       shape(order[j],x,171,Math.min(28,gap*.32));
+       if(j<step)text('✓',x,172,34,ink);
+     }
+     const xx=g.won?543-(543-at(count-2))*fall:Math.max(152,Math.min(554,pos)),yy=105-32*bounce;
+     dot(xx,118,17,'#41255244',5);
+     c.translate(xx,yy);
+     for(const k of [-1,1]){
+       dot(7*k,-18,6,cream,13);dot(7*k,-19,2.7,pink,8);
+     }
+     dot(-15,5,6,cream);dot(0,0,16,cream,15);dot(7,-3,3,ink);dot(-2,4,4,'#ff9eb6');dot(15,2,2,ink);
+     c.restore();
+     line(24,158,99,158,20,ink);line(61,120,61,196,19,ink);
+     for(let j=0;j<3;j++)dot(642+j%2*25,120+j*35,12,pal[j]);
    }else if(id==='vestir'){
+     // No provador a transparência indica onde soltar a peça.
      line(360,48,360,74,9,ink);path([[229,114],[360,69],[491,114],[229,114]],'#ad6547',14);
-     const shirt=(x,y,k)=>{box(x-73,y-34,146,126,27,cream);for(const i of [-1,1])dot(x+i*82,y,39,cream);dot(x,y-35,41,'#ab80d3',17);shape(k,x,y+29,32)};
-     shirt(360,96,v);line(301,171,420,171,10,pal[v]);dot(359,289,134,'#67528344',23);
-     if(g.won||cover||g.decorate)skirt(v,360,236+137*fall);
+     const base=['#ffbacb','#a7e6f9','#ffedb1'][v];
+     const shirt=(x,y,k)=>{
+       for(const side of [-1,1]){
+         dot(x+side*77,y,32,base,34);
+         line(x+85*side,y+31,x+107*side,y+12,8,cream);
+       }
+       box(x-65,y-34,130,126,18,base);dot(x,y-35,34,cream,21);
+       dot(x,y-39,28,'#ab80d3',18);shape(k,x,y+29,26);
+       for(const side of [-1,1])for(let j=0;j<3;j++)dot(x+45*side,y+j*23,4,cream);
+     };
+     shirt(360,96,v);line(301,175,420,175,10,pal[v]);dot(359,293,118,'#67528344',21);
+     const done=g.won||cover||g.decorate;
+     c.save();if(!done)c.globalAlpha=.28;
+     c.translate(360,235+(done?129*fall:0));c.scale(1.21,1.05);outfit(v,0,0);c.restore();
+     if(!done)for(const direction of [-1,1]){
+       const x=360+direction*122;
+       path([[x+17*direction,232],[x-7*direction,232],[x-7*direction,222],[x-27*direction,236],[x-7*direction,250],[x-7*direction,240],[x+17*direction,240]],ink);
+     }
    }
-   function skirt(i,x,y){
-     path([[x-39,y-40],[x+39,y-40],[x+71,y+39],[x,y+51],[x-71,y+39]],'#604575');
-     path([[x-39,y-41],[x+39,y-41],[x+71,y+33],[x,y+43],[x-71,y+33]],'#bca2e3');
-     for(let j of [-2,-1,1,2])line(x+16*j,y-30,x+26*j,y+32,5,'#ddc3ff');
-     line(x-36,y-39,x+36,y-39,14,pal[i]);shape(i,x,y+4,23);
+   function outfit(i,x,y){
+     const k=g.level,base=['#ee8bad','#72c5ed','#ffce54'][i],edge=['#ad486c','#2b84b3','#d88233'][i];
+     c.save();c.translate(x,y);
+     if(k===2||k===4){
+       const h=k===2?17:43;
+       for(const side of [-1,1]){
+         const q=side*25;
+         box(q-24,-32,48,h+34,7,edge);box(q-22,-34,44,h+32,6,base);
+         line(q-19,h-4,q+19,h-4,7,cream);
+         line(q-13,-21,q+10,-12,5,cream);
+       }
+       dot(0,-24,16,cream);shape(i,0,-24,10);
+     }else{
+       const w=k===3?54:69;
+       path([[-42,-39],[42,-39],[w+2,34],[0,49],[-w-2,34]],edge);
+       path([[-41,-40],[41,-40],[w,29],[0,42],[-w,29]],base);
+       for(const j of [-2,-1,1,2])line(15*j,-32,w*j*.43,31,6,'#fff7');
+       for(let j=-3;j<=3;j++)dot(j*w*.28,38-Math.abs(j)*3.4,k===5?10:5,cream);
+       dot(0,1,23,cream);shape(i,0,1,15);
+     }
+     line(-42,-38,42,-38,11,edge);
+     c.restore();
    }
    const choice=(i,x,y)=>{
      const k=piece(g,i);
@@ -627,7 +740,7 @@ const Oficinas29=(()=>{
      if(id==='batedeira')choiceMixer(k,x,y);
      if(id==='camadas')cake(x,y+27,43+17*k,k);
      if(id==='perfumaria')bottle(k,x,y+53);
-     if(id==='vestir')skirt(i,x,y);
+     if(id==='vestir')outfit(i,x,y);
      if(id==='circuito')shape(i,x,y,39);
    };
    function choiceMixer(k,x,y){
@@ -672,7 +785,7 @@ const Oficinas29=(()=>{
        const [x,y]=supply(order.indexOf(n));
        path([[x-18,y-85],[x+18,y-85],[x,y-62]],mint);
      }
-     if(d&&g.selected>=0)choice(g.selected,d.x,d.y-33);
+     if(d&&g.selected>=0&&Math.hypot(d.x-d.ox,d.y-d.oy)>8)choice(g.selected,d.x,d.y-33);
    }
    effects(c,g);
    if(g.wait&&id!=='hortinha'){button(360,83,cream,224,54);text('Aguarde…',360,84,30)}

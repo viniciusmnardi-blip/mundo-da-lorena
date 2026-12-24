@@ -100,3 +100,38 @@ test('Alfabetização • dica ao errar e recuperação com dois toques',()=>{
    assert.equal(g.marked.size,1);
  }
 });
+
+test('Bolhas • tocar, deslizar por várias e acertar a sequência sem tirar o dedo',()=>{
+ for(let level=1;level<=5;level++){
+   const g=H.create('bolhas',()=>.6,level);
+   const order=g.seq.map((_,i)=>g.points[g.seq.indexOf(i)]);
+   assert.equal(H.act(g,...order[1],'start'),'miss');
+   for(const [j,p] of order.entries()){
+     const reply=H.act(g,...p,j===0?'start':'move');
+     assert.equal(reply,j===order.length-1?'win':'ok');
+   }
+   assert.equal(g.marked.size,level+3);
+   assert.equal(H.act(g,...order.at(-1),'end'),undefined);
+ }
+});
+test('Memória • o segundo toque deixa a primeira carta aberta durante a virada',()=>{
+ const g=H.create('memoria',()=>.39,3);
+ const a=0,b=g.cards.indexOf(g.cards[0],1);
+ for(const i of [a,b]){
+   H.act(g,...g.grid.points[i],'start');H.act(g,...g.grid.points[i],'end');
+   assert.equal(g.flip,i);
+ }
+ assert.ok(g.marked.has(a)&&g.marked.has(b));
+ assert.equal(g.n,1);
+});
+test('Sílaba • sem bloco vazio, com palavras de duas, três e quatro sílabas',()=>{
+ const words=new Set();
+ for(let level=1;level<=5;level++)for(let i=0;i<100;i++){
+   const g=H.create('silabas',()=>i/100,level);
+   assert.equal(g.parts.length,level<=2?2:level<5?3:4);
+   assert.ok(g.parts.every(Boolean));
+   assert.equal(g.parts.join(''),g.word);
+   words.add(g.word);
+ }
+ for(const w of ['NINHO','AVIÃO','GALINHA','UNICÓRNIO'])assert.ok(words.has(w),w);
+});

@@ -17,7 +17,7 @@ const Missoes=(()=>{
      g.plugs=Array.from({length:Math.min(5,level+1)},(_,i)=>i);
      g.slots=g.plugs.slice();
      for(let i=g.slots.length-1;i>0;i--){const j=Math.floor(rand()*i);[g.slots[j],g.slots[i]]=[g.slots[i],g.slots[j]]}
-     g.bulb=Math.floor(rand()*g.plugs.length);g.count=g.plugs.length+2;g.pin=-1;
+     g.bulb=Math.floor(rand()*g.plugs.length);g.count=g.plugs.length+2;g.pin=-1;g.reverse=false;
    }else if(id==='garagem'){
      g.dirt=[[235,212],[448,236],[330,145],[545,217],[178,246],[406,142],[334,251]].slice(0,level+2);
      g.tyres=[[218,287],[492,287]];g.count=g.dirt.length+3;
@@ -62,9 +62,16 @@ const Missoes=(()=>{
    return 'ok';
  }
  const port=(g,i)=>236+(i-(g.plugs.length-1)*.5)*86;
+ // Nas duas pontas, a peça é identificada pelo desenho e não pelo número da linha.
+ function contact(g,x,y){
+   if(x>175&&x<543)return;
+   const right=x>=543,row=Math.round((y-236)/86+(g.plugs.length-1)*.5);
+   if(row<0||row>=g.plugs.length||Math.hypot((right?608:111)-x,port(g,row)-y)>50)return;
+   return {id:right?g.slots[row]:row,right};
+ }
  function act(g,x,y,kind){
    if(g.won)return;
-   if(kind==='cancel'){g.drag=null;g.progress=0;return}
+   if(kind==='cancel'){g.drag=null;g.progress=0;if(g.id==='fios')g.pin=-1;return}
    if(kind==='start')g.drag={x,y,ox:x,oy:y};
    const d=g.drag;if(!d)return;
    const px=d.x,py=d.y;
@@ -85,8 +92,11 @@ const Missoes=(()=>{
      return r;
    }
    if(g.id==='fios'&&kind==='start'&&g.n<g.count-2){
-     const i=g.plugs.find(i=>!g.found.has(i)&&Math.hypot(111-x,port(g,i)-y)<49);
-     if(i!=null)g.pin=i;
+     const source=contact(g,x,y);
+     if(!source||g.found.has(source.id))return;
+     if(g.pin<0||source.right===g.reverse){
+       g.pin=source.id;g.reverse=source.right;
+     }
    }
    if(g.id==='luz'&&g.n>=2){
      if(Math.hypot(x-360,y-407)>24)g.dir=Math.min(1.41,Math.max(-1.41,angle(x,y)));
@@ -100,11 +110,11 @@ const Missoes=(()=>{
    const moved=Math.hypot(x-d.ox,y-d.oy)>44;
    if(g.id==='fios'){
      if(g.n===g.count-2)return near(x,y,[360,332],73)?done(g):'miss';
-     if(g.n===g.count-1)return near(x,y,[111,port(g,g.bulb)],53)?done(g):'miss';
-     const j=g.slots.findIndex((_,k)=>near(x,y,[608,port(g,k)],50));
-     if(j<0||g.pin<0)return;
-     if(g.slots[j]!==g.pin)return 'miss';
-     g.found.add(g.pin);g.pin=-1;return done(g);
+     const target=contact(g,x,y);
+     if(g.n===g.count-1)return target?.id===g.bulb?done(g):'miss';
+     if(!target||g.pin<0||target.right===g.reverse)return;
+     if(g.found.has(target.id)||target.id!==g.pin)return 'miss';
+     g.found.add(g.pin);g.lastWire=g.pin;g.pin=-1;return done(g);
    }
    if(g.id==='garagem'){
      if(g.n===g.count-1)return near(x,y,[571,226],69)?done(g):'miss';
@@ -216,17 +226,30 @@ const Missoes=(()=>{
        const connected=g.found.has(i),pick=g.pin===i;
        const y=port(g,i),target=port(g,g.slots.indexOf(i));
        if(connected||pick||cover&&i===0){
-         const a=pick&&d?d.x:608,b=pick&&d?d.y:target;
-         for(const [w,col]of [[21,'#1c2442'],[13,palette[i]]]){
-           c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(111,y);
-           c.bezierCurveTo(346,y,374,b,a,b);c.stroke();
+         const fromRight=pick&&g.reverse;
+         const head=fromRight?608:111,start=fromRight?target:y;
+         const dest=fromRight?111:608,goal=fromRight?y:target;
+         const a=pick?d?.x??head+(fromRight?-51:51):dest,b=pick?d?.y??start:goal;
+         const p=head+(a-head)*.47,q=head+(a-head)*.53;
+         for(const [w,col]of [[20,'#1c2442'],[12,palette[i]]]){
+           c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(head,start);
+           c.bezierCurveTo(p,start,q,b,a,b);c.stroke();
          }
+         // Um ponto percorre o fio recém-conectado na direção da mão.
+         if(connected&&g.lastWire===i&&e<1&&n<=g.plugs.length){
+           const f=g.reverse?1-e:e,r=1-f;
+           const u=r*r*r*head+3*r*r*f*p+3*r*f*f*q+f*f*f*a;
+           const v=r*r*(r+3*f)*start+f*f*(3*r+f)*b;
+           dot(u,v,10,palette[i]);dot(u,v,6,ivory);
+         }
+         if(pick){dot(a,b,14,ink);dot(a,b,9,ivory)}
        }
      }
      for(const i of g.plugs){
-       socket(111,port(g,i),i,g.pin===i?1.12:1);
-       socket(608,port(g,i),g.slots[i]);
-       if(g.found.has(g.slots[i]))star(660,port(g,i),12,sun);
+       const z=g.slots[i],expand=1.08+.05*Math.sin(t*3);
+       socket(111,port(g,i),i,g.pin===i?expand:1);
+       socket(608,port(g,i),z,g.pin===z?expand:1);
+       if(g.found.has(z))star(660,port(g,i),12,sun);
      }
      if(n>=g.count-2||cover){
        const on=n===g.count-1||bright||cover;

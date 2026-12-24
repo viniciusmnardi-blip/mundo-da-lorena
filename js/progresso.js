@@ -64,9 +64,9 @@ const Progresso=(()=>{
    if(Number.isFinite(v.day34)&&v.day34>=0&&v.day34<3600)out.day34=v.day34;
    out.room='trono';out.fishTold=!!v.fishTold;
    const token=k=>typeof k==='string'&&/^[a-zA-Z0-9_:#,.-]{1,64}$/.test(k)&&!(k in Object.prototype)&&k!=='prototype';
-   function dict(obj,valid){
+   function dict(obj,valid,validKey=token){
      check(record(obj));
-     for(const [k,val] of Object.entries(obj))check(token(k)&&valid(k,val));
+     for(const [k,val] of Object.entries(obj))check(validKey(k)&&valid(k,val));
      return obj;
    }
    out.looks={};
@@ -109,11 +109,21 @@ const Progresso=(()=>{
    if(typeof v.inHand==='string'&&has(goods,v.inHand)&&goods[v.inHand][2]>0&&out.bag[v.inHand])out.inHand=v.inHand;
    delete out.held20;
    if(v.held20){check(has(items,v.held20));out.held20=v.held20}
+   out.wings38=list(v.wings38??[],6,i=>nat(i,5));
+   check(new Set(out.wings38).size===out.wings38.length);
+   out.friend38=v.friend38??-1;
+   check(out.friend38===-1||out.wings38.includes(out.friend38));
    out.skyStamps=list(v.skyStamps||[],5,k=>['sol','neve','chuva','brisa','petalas'].includes(k));
    const valley=v.vale||{ready:{},order:0,baked:null};
    const {ready,order,baked}=valley;
    check(nat(order)&&(!baked||(['pao','torta'].includes(baked.kind)&&nat(baked.at))));
-   out.vale={ready:dict(ready,(_,v)=>nat(v)),order,baked};
+   // Colheitas reais usam tipo@x,y. Cópias antigas também podem ter só o nome.
+   const placeKey=k=>{
+     if(token(k))return true;
+     const m=/^([a-z0-9_]{1,30})@(\d{1,2}),(\d{1,2})$/.exec(k);
+     return !!m&&inBounds(+m[2],+m[3],false);
+   };
+   out.vale={ready:dict(ready,(_,v)=>nat(v),placeKey),order,baked};
    return {saved:file.saved,state:out};
  }
  return {create,pack,unpack,limit};

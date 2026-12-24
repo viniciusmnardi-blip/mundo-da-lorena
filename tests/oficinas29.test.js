@@ -326,3 +326,80 @@ test('Piloto assume o controle mesmo se tocar no volante depois do acelerador',(
  P.input(g,625,393,'end',1);
  assert.ok(g.dx>.5);assert.equal(g.steer,2);
 });
+
+test('Controle e ateliê • a peça segue o dedo e só encaixa ao soltar sobre a área indicada',()=>{
+ for(const id of ['vestir','circuito'])for(let level=1;level<=5;level++){
+   const g=O.create(id,()=>.63,level),moves=id==='vestir'?[g.value]:g.order;
+   for(const [j,k] of moves.entries()){
+     const x=141+219*k;
+     O.act(g,x,394,'start');
+     assert.equal(g.selected,k);
+     O.act(g,688,74,'move');
+     assert.equal(O.act(g,688,74,'end'),'miss');assert.equal(g.n,j);
+     O.act(g,x,394,'start');
+     O.act(g,300,100,'cancel');
+     assert.equal(g.selected,-1);assert.equal(g.n,j);
+     O.act(g,x,394,'start');
+     const dest=id==='vestir'?[360,237]:[360+422*((j+.5)/moves.length-.5),172];
+     O.act(g,...dest,'move');
+     assert.ok(['ok','win'].includes(O.act(g,...dest,'end')));
+     assert.equal(g.n,j+1);
+   }
+   assert.ok(g.decorate||g.won);
+ }
+});
+test('Toca-discos • uma volta curta na borda conta uma vez mesmo passando de π a −π',()=>{
+ for(let level=1;level<=5;level++){
+   const g=O.create('discos',()=>.77,level);
+   const point=(a,phase)=>O.act(g,360+135*Math.cos(a),241+135*Math.sin(a),phase);
+   for(let i=0;i<g.beats;i++){
+     const dir=g.direction(i);
+     point(Math.PI+.5*dir,'start');
+     point(Math.PI,'move');
+     assert.equal(point(Math.PI-.5*dir,'end'),'miss');assert.equal(g.n,i);
+     point(Math.PI-.5*dir,'start');point(Math.PI,'move');
+     assert.equal(point(Math.PI+.5*dir,'end'),i===g.beats-1?'win':'ok');
+     assert.equal(g.n,i+1);
+   }
+ }
+});
+test('Pintura • a segunda tinta preserva os trechos da primeira e permite retoques',()=>{
+ const g=O.create('parede',()=>.29,4);
+ const tap=(x,y)=>{O.act(g,x,y,'start');O.act(g,x,y,'end')};
+ const p=O.spots(g);
+ tap(...p[0]);tap(563,404);tap(...p.at(-1));
+ assert.equal(g.patches[0],0);assert.equal(g.patches.at(-1),1);
+ assert.equal(g.strokes[0].at(-1),0);assert.equal(g.strokes.at(-1).at(-1),1);
+ tap(...p[0]);assert.equal(g.patches[0],1);
+});
+test('Fios • arrastar da direita, cancelar, escolher com dois toques e reconhecer a cor em ambas as pontas',()=>{
+ for(let level=1;level<=5;level++){
+   const g=O.create('fios',()=>.79,level);
+   const y=i=>236+86*(i-(g.plugs.length-1)/2);
+   O.act(g,608,y(0),'start');O.act(g,111,y(1),'cancel');
+   assert.equal(g.pin,-1);assert.equal(g.n,0);
+   for(const [j,i] of g.slots.entries()){
+     O.act(g,608,y(j),'start');
+     if(j%2){O.act(g,608,y(j),'end');O.act(g,111,y(i),'start')}
+     assert.equal(O.act(g,111,y(i),'end'),'ok');
+     assert.ok(g.found.has(i));
+   }
+   O.act(g,360,332,'start');assert.equal(O.act(g,360,332,'end'),'ok');
+   const row=y(g.slots.indexOf(g.bulb));
+   O.act(g,608,row,'start');assert.equal(O.act(g,608,row,'end'),'win');
+ }
+});
+test('Rosquinha • o caminho do chocolate e dos confeitos respeita a borda, o furo e o cancelamento',()=>{
+ const g=O.create('rosquinhas',()=>.37,5);
+ for(const k of ['fios','confeitos']){
+   g.n=g.steps.indexOf(k);g.wait=false;
+   O.act(g,360,407,'start');O.act(g,260,197,'move');O.act(g,475,192,'cancel');
+   assert.equal(g.drawing?.[k],undefined);
+   O.act(g,360,407,'start');O.act(g,258,206,'move');O.act(g,460,206,'move');
+   assert.equal(O.act(g,478,220,'end'),'wait');
+   const list=g.drawing[k];
+   assert.ok(list.length>=8&&list.length<=144);
+   assert.ok(list.some(([x])=>x<0)&&list.some(([x])=>x>0));
+   for(const [x,y] of list)assert.ok(Math.hypot(x,y)>=60&&Math.hypot(x,y)<=127);
+ }
+});

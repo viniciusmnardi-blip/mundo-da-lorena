@@ -171,31 +171,79 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
      b.className='stack21';
    }
  });
- game('balanca','BALANÇA','Deixe a mesma quantidade dos dois lados.','balanca',({level,animate,c,base,toy,label,rect,choose,button,hint,miss,win})=>{
+ game('balanca','BALANÇA','Deixe a mesma quantidade dos dois lados.','balanca',({level,animate,dragPreview,board,c,base,toy,label,rect,choose,button,hint,miss,win})=>{
    const [n,a]=level===1?choose([[2,0],[3,1],[3,2]]):[level+2,choose([1,2])],fruit=shuffle(['maca','pera','laranja'])[0];
-   function draw(b,u=1){
-    base('#ffe2ac','#eca474');rect(271,327,218,35,16,'#824956');rect(345,190,70,156,24,'#92475b');
-    for(const x of [39,633])toy('girassolVaso',x+26,277,117);
-    rect(303,42,154,75,28,'#fff6dd');label(b===n?'=':n>b?'>':'<',380,99,60);
-    c.save();c.translate(380,200);c.rotate((Math.sign(a-n)*(1-u)+Math.sign(b-n)*u)*.17+.045*Math.sin(u*2*Math.PI));rect(-257,-12,514,28,12,'#854c48');
-    for(const k of [-1,1]){
-      const x=k*203,q=k<0?n:b;
-      rect(x-124,-34,248,24,12,'#ffe598');
-      for(let i=0;i<q;i++)toy(fruit,x+(i-(q-1)/2)*Math.min(66,233/q),-69,Math.min(72,230/q));
-      label(q,x,69);
-    }
-    c.restore();toy('estrela',380,204,56);
+   const groups=shuffle(Array.from({length:Math.max(3,level+1)},(_,i)=>i+1));
+   const spacing=Math.min(198,731/groups.length),groupX=i=>380+(i-(groups.length-1)/2)*spacing;
+   const find=(x,y)=>y>=272&&y<404?groups.findIndex((_,j)=>Math.abs(groupX(j)-x)<spacing/2):-1;
+   const plate=(x,y)=>x>=434&&y<=268&&y>=0;
+   function lot(x,y,q,w){
+     const cols=Math.min(q,3),gap=Math.min(w/cols,38),h=q>3?15:0;
+     for(let i=0;i<q;i++){
+       const len=Math.min(3,q-3*Math.floor(i/3));
+       toy(fruit,x+((i%3)-(len-1)*.5)*gap,y+(i>=3?-h:h),Math.min(gap,36));
+     }
    }
-   let repor;draw(a);hint('Quantas frutas faltam à direita?');
-   for(let j of shuffle(Array.from({length:Math.max(3,level+1)},(_,i)=>i+1)))button(j===1?'1 fruta':j+' frutas','',b=>{
-    animate(u=>draw(a+j,u));
-    clearTimeout(repor);
-    if(a+j===n)win('Equilíbrio! Os dois lados têm '+n+'.',b);
-    else{
-     miss(b,a+j>n?'Ficou pesado. Escolha um grupo menor.':'Faltou um pouco. Escolha um grupo maior.');
-     repor=setTimeout(()=>draw(a),1300);
+   function draw(b=a,u=1,selected=-1,hand=null){
+    base('#ffe2ac','#eca474');rect(266,234,228,25,12,'#824956');rect(345,145,70,98,17,'#92475b');
+    const angle=(Math.sign(a-n)*(1-u)+Math.sign(b-n)*u)*.175+.026*Math.sin(u*2*Math.PI);
+    const cos=Math.cos(angle),sin=Math.sin(angle);
+    rect(313,14,134,65,21,b===n?'#a5f6cb':'#fff6dd');label(b===n?'=':n>b?'>':'<',380,64,55);
+    c.save();c.translate(380,146);c.rotate(angle);
+    rect(-251,-9,502,20,10,'#854c48');rect(-244,-8,488,4,2,'#efa589');
+    c.restore();
+    for(const k of [-1,1]){
+      const x=380+k*220*cos,y=146+k*220*sin,q=k<0?n:b;
+      rect(x-139,y-13,278,25,14,'#854c48');
+      rect(x-139,y-17,278,20,10,k>0&&hand&&plate(hand.x,hand.y)?'#69dfa8':'#ffe598');
+      for(let i=0;i<q;i++){
+        const start=k===1&&i>=a&&selected>=0;
+        const X=x+(i-(q-1)/2)*Math.min(66,250/q),w=Math.min(65,254/q);
+        const Y=y-16-w*.49;
+        const t=start?u:1,sx=hand?.x??groupX(selected),sy=hand?hand.y-25:321;
+        toy(fruit,sx+(X-sx)*t,sy+(Y-sy)*t-57*Math.sin(t*Math.PI),31+(w-31)*t);
+      }
+      rect(x-36,y+17,72,52,19,'#fff7de');label(q,x,y+56,38);
     }
-   },'<div class="lote21">'+('<img alt="" src="'+url(fruit)+'">').repeat(j)+'</div><b>'+j+'</b>');
+    toy('estrela',380,146,58);
+    groups.forEach((q,i)=>{
+      const x=groupX(i),width=spacing-10;
+      rect(x-width/2,286,width,97,19,'#9c5940');rect(x-width/2,278,width,97,19,'#fff5d3');
+      if(i===selected&&hand)return;
+      lot(x,312,q,width-9);label(q,x,369,25);
+    });
+    if(hand)lot(hand.x,hand.y-25,groups[selected],136);
+   }
+   let dropped;
+   dragPreview((x,y,ox,oy)=>{
+     const i=find(ox,oy);
+     if(i<0)draw();else draw(a,1,i,{x,y});
+   });
+   board((x,y,dx,dy)=>{
+     const i=find(x-dx,y-dy);dropped=null;
+     if(i<0)return -1;
+     if(Math.hypot(dx,dy)>32){
+       if(!plate(x,y))return -1;
+       dropped={x,y};
+     }
+     return i;
+   });
+   draw();hint('Quantas frutas faltam à direita? Toque no grupo.');
+   groups.forEach((j,i)=>button(j===1?'1 fruta':j+' frutas','',b=>{
+    const from=dropped;dropped=null;
+    const amount=a+j,correct=amount===n;
+    if(correct){
+      animate(u=>draw(amount,u,i,from),560);
+      win('Equilíbrio! Os dois lados têm '+n+'.',b);
+    }else{
+      // Volta ao peso inicial dentro do intervalo de tentativa, sem timer atrasado.
+      animate(u=>{
+        const phase=Math.min(1,u*2.8,(1-u)*6);
+        if(!phase)draw();else draw(amount,phase,i,from);
+      },1050);
+      miss(b,amount>n?'Ficou pesado. Escolha um grupo menor.':'Faltou um pouco. Escolha um grupo maior.');
+    }
+   },'<div class="lote21">'+('<img alt="" src="'+url(fruit)+'">').repeat(j)+'</div><b>'+j+'</b>'));
  });
  game('trilha','ROBÔ','Mova a alavanca azul ou toque na casa ao lado do robô.','robo',({level,animate,c,art,active,controls,demo,base,toy,rect,hint,miss,win,button,choose,board})=>{
    // As pedras nunca separam o começo e o fim.
@@ -418,23 +466,72 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
     if(!left())win('Cada amigo ganhou '+count[0]+'!',b);
    }));
  });
- game('ritmo','JARDIM','Colha só as flores iguais ao modelo.','flor',({level,animate,base,toy,label,rect,choose,hint,miss,win,button,panel,demo})=>{
-   const alvo=choose(['flor','girassol','cogumelo']),qty=level+1;
-   let n=0;
-   const others=['flor','girassol','cogumelo','morango','folhinha'].filter(k=>k!==alvo);
-   function draw(u=1){
-    base();toy('tree1',50,162,164);toy('girassol',682,248,133);rect(92,52,232,282,38,'#fff5d5');toy(alvo,208,194,162);toy('cesta',516,207,233);
-    for(let j=0;j<n;j++)toy(alvo,467+48*(j%3),136+50*Math.floor(j/3)-(j===n-1?(1-u)*121:0),70);
-    label(n+' / '+qty,514,349,39);
+ game('ritmo','JARDIM','Colha os itens iguais ao modelo e leve à cesta.','flor',({level,animate,dragPreview,board,base,toy,label,rect,choose,hint,miss,win,button,panel,demo})=>{
+   const garden=['flor','girassol','cogumelo','morango','folhinha'];
+   const names=['flor','girassol','cogumelo','morango','folha'];
+   const target=choose(garden.slice(0,Math.min(5,level+2))),qty=level+1;
+   const others=shuffle(garden.filter(k=>k!==target)).slice(0,Math.min(4,9-qty));
+   const sample=[...Array(qty).fill(target),...others];
+   const list=demo?sample:shuffle(sample),taken=new Set();
+   const rows=Math.ceil(list.length/3),step=324/rows;
+   const at=i=>[231+115*(i%3),26+step*(.5+Math.floor(i/3))];
+   const find=(x,y)=>list.findIndex((_,i)=>{
+     const [a,b]=at(i);return !taken.has(i)&&Math.abs(x-a)<=57&&Math.abs(y-b)<=step/2;
+   });
+   const basket=(x,y)=>x>519&&y>112&&y<346;
+   let dropped;
+   function draw(u=1,last=-1,hand=null,from=null){
+     base('#90dcf5','#80c56b');
+     // Pedido à esquerda, canteiro no meio, cesta à direita.
+     rect(71,230,24,111,12,'#925338');
+     rect(8,72,151,190,31,'#a4623e');rect(14,78,139,174,29,'#fffae8');
+     toy(target,84,168,128);
+     rect(169,22,354,340,38,'#a76348');rect(169,14,354,339,38,'#d89056');
+     for(let j=0;j<list.length;j++){
+       const [x,y]=at(j);
+       rect(x-52,y-step*.45+3,104,step*.9,26,'#875545');
+       rect(x-52,y-step*.45,104,step*.9,26,'#aa714e');
+       for(let i=0;i<5;i++)rect(x-36+(i*29)%67,y-32+i*17,10,5,2,'#75453666');
+       if(taken.has(j)||hand?.i===j){
+         rect(x-20,y-1,40,13,6,'#6f453b');rect(x-5,y-10,10,20,4,'#5eaf63');
+         rect(x-17,y-17,18,11,5,'#93df78');rect(x+1,y-20,17,12,6,'#7ed567');
+       }else toy(list[j],x,y-2,97);
+     }
+     const swing=17*Math.sin(Math.PI*u),n=taken.size;
+     if(hand&&basket(hand.x,hand.y))rect(530,109,219,203,70,'#ffe487');
+     toy('cesta',638,209+swing*.45,211);
+     for(let j=0;j<n;j++){
+       const progress=j===n-1&&last>=0?u:1,x=590+47*(j%3),y=194-42*Math.floor(j/3);
+       const [a,b]=progress<1?from||at(last):[x,y];
+       toy(target,a+(x-a)*progress,b+(y-b)*progress-61*Math.sin(Math.PI*progress),89-25*progress);
+     }
+     rect(560,307,151,59,23,n===qty?'#9beac7':'#fff8dd');label(n+' / '+qty,635,348,38);
+     if(hand)toy(list[hand.i],hand.x,hand.y-24,103);
    }
-   draw();hint('Pegue só o que é igual ao modelo.');
+   // Um toque no canteiro também funciona, inclusive para quem ainda não arrasta.
+   dragPreview((x,y,ox,oy)=>{
+     const i=find(ox,oy);
+     draw(1,-1,i>=0?{i,x,y}:null);
+   });
+   board((x,y,dx,dy)=>{
+     const i=find(x-dx,y-dy);dropped=null;
+     if(i<0)return -1;
+     if(Math.hypot(dx,dy)>41){
+       if(!basket(x,y))return -1;
+       dropped=[x,y-24];
+     }
+     return i;
+   });
+   draw();hint('Toque no que combina ou leve até a cesta.');
    if(!demo)panel.classList.add('flores21');
-   for(const id of shuffle([...Array(qty).fill(alvo),...shuffle(others).slice(0,Math.min(4,9-qty))])){
-    button(id,id,b=>{
-      if(id!==alvo)return miss(b,'Olhe a cor e a forma do modelo.');
-      n++;b.disabled=true;animate(draw);SFX.pop();if(n===qty)win('A cesta ficou linda!',b);
-    });
-   }
+   list.forEach((id,j)=>{
+     button(names[garden.indexOf(id)],id,b=>{
+       const from=dropped;dropped=null;
+       if(id!==target)return miss(b,'Compare com o desenho da placa.');
+       taken.add(j);b.disabled=true;animate(u=>draw(u,j,null,from));SFX.pop();
+       if(taken.size===qty)win('Que colheita linda!',b);
+     });
+   });
  });
  return {cover,surprise,demos};
 }

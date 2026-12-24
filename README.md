@@ -21,6 +21,14 @@ Depois acesse http://localhost:8000. No celular, toque no destino para andar. No
 - `assets/v3/` — artes da etapa 3 em 2× (64 px por tile)
 - `assets/ui/`, `assets/atividades/` — botões e ícones dos minijogos
 
+## Versão 3.8 • As cores da vila
+
+- **Jogos → Aventuras → Borboletas** abre o álbum de seis cores. Escolha uma cor, toque na borboleta e deixe a Lolo chegar perto. Você ganha duas moedas na primeira descoberta de cada cor. Escolha uma das que já encontrou para passear junto ou toque em **Descansar**. O álbum também abre pelo botão de borboleta do mapa.
+- No **Jardim**, leve a colheita para a cesta. Na **Balança**, arraste as frutas para as bandejas. Experimente deslizar por várias bolhas, rodar o disco da festa, costurar e arrastar peças no ateliê. A memória corrige a animação do par errado e o coelho do controle do Papai avança pela fase.
+- A câmera passa a usar coordenadas contínuas. O piso da vila é reaproveitado em coordenadas do mapa antes da projeção. Avisos de tamanho repetidos não apagam a cena nem soltam os controles. A resolução do castelo sobe de forma gradual.
+- A versão de navegador continua a partida da 3.6 ou 3.7 no mesmo perfil. Na versão de teste do Android, use **Ajustes → Progresso → Guardar cópia** no aplicativo anterior e **Abrir cópia** no aplicativo novo. O APK de teste `br.lorena.mundo.v38` pode coexistir com o anterior. A restauração agora aceita os locais de colheita gravados pelo próprio jogo.
+- Os testes verificam a câmera em diferentes direções e velocidades, a manutenção da imagem em mudanças de tamanho, os seis passeios e o progresso do vale. O teste de Android amostra o brilho na praça, no castelo com chuva e depois de girar a tela.
+
 ## Versão 3.7 • Aventuras na vila
 
 - **Jogos → Aventuras** abre 12 passeios de três jogos ilustrados. Cada passeio aproveita o progresso já feito, mesmo no modo livre. Depois de uma etapa, use **Seguir** para continuar ou **Subir nível** para uma versão mais difícil. Um passeio completo pode ser repetido. **Faltam** filtra as atividades ainda não concluídas.

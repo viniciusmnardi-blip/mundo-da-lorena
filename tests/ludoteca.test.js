@@ -106,3 +106,31 @@ test('Piquenique • cancelar, ignorar outro dedo e servir os dois lados',()=>{
  }
  assert.deepEqual(g.events,['ok']);
 });
+
+test('Jardim • o arrasto vai do canteiro à cesta sem contabilizar cancelamentos',()=>{
+ const g=make();g.play('ritmo',1);
+ const board=g.board;
+ board.getBoundingClientRect=()=>({left:0,top:0,width:760,height:390});
+ const event=(x,y,pointerId=1)=>({pointerId,clientX:x,clientY:y});
+ board.onpointerdown(event(231,100));board.onpointermove(event(642,212));
+ board.onpointercancel(event(642,212));assert.equal(g.buttons[0].disabled,undefined);
+ board.onpointerdown(event(231,100));board.onpointerup(event(349,310));
+ assert.equal(g.buttons[0].disabled,undefined);
+ for(const x of [231,346]){
+   board.onpointerdown(event(x,103));board.onpointermove(event(599,191));
+   board.onpointerup(event(644,192,2));board.onpointerup(event(644,192));
+ }
+ assert.deepEqual(g.events,['ok']);
+});
+test('Balança • arrastar o grupo para a bandeja da direita ou usar o toque direto',()=>{
+ for(const tap of [false,true]){
+   const g=make();g.play('balanca',1);
+   const board=g.board;
+   board.getBoundingClientRect=()=>({left:23,top:13,width:380,height:195});
+   const event=(x,y)=>({pointerId:3,clientX:23+x/2,clientY:13+y/2});
+   board.onpointerdown(event(182,305));
+   if(!tap)board.onpointermove(event(600,135));
+   board.onpointerup(tap?event(182,305):event(600,135));
+   assert.deepEqual(g.events,['ok']);
+ }
+});

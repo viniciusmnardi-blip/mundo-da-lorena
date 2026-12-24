@@ -39,7 +39,7 @@ adb shell svc power stayon true
 adb shell svc wifi disable
 adb shell svc data disable
 adb install --no-incremental build/Mundo-da-Lorena-teste.apk
-adb shell am start -W -n br.lorena.mundo.v37/br.lorena.mundo.MainActivity
+adb shell am start -W -n br.lorena.mundo.v38/br.lorena.mundo.MainActivity
 python3 -u - <<'PY'
 import re,subprocess as sp,time,xml.etree.ElementTree as ET
 def adb(*args):
@@ -67,7 +67,7 @@ def find(text,click=False,retry=None):
         for node in root.iter('node'):
             label=node.get('text') or node.get('content-desc') or ''
             if label: labels.append(label[:60])
-            if text.casefold() not in label.casefold() or node.get('package')!='br.lorena.mundo.v37': continue
+            if text.casefold() not in label.casefold() or node.get('package')!='br.lorena.mundo.v38': continue
             print('OK',text,node.get('bounds'))
             if text=='Menu' and any('Cômodos' in t for t in labels):
                 print('Tela no castelo',root[0].get('bounds'))
@@ -75,7 +75,7 @@ def find(text,click=False,retry=None):
             return root
         if retry and attempt in (0,2,5):
             for node in root.iter('node'):
-                if (node.get('package')=='br.lorena.mundo.v37' and
+                if (node.get('package')=='br.lorena.mundo.v38' and
                     retry in (node.get('text') or node.get('content-desc') or '')):
                     print('Repetindo toque em',retry,node.get('bounds'))
                     press(node,attempt==0)
@@ -84,12 +84,29 @@ def find(text,click=False,retry=None):
     print('Janela', [s for s in adb('dumpsys','window').splitlines() if 'mCurrentFocus' in s or 'mFocusedApp' in s][:4])
     sp.run(['adb','logcat','-d','-t','800','AndroidRuntime:E','chromium:W','ActivityManager:W','*:S'])
     raise SystemExit('Controle ausente: '+text)
+# Amostra a tela composta do emulador, inclusive as barras e o WebView.
+# Nenhuma captura sai do teste. Detecta apagamento/tela lisa e saltos globais de brilho.
+def stable(where):
+    import struct
+    means=[]
+    for _ in range(10):
+        raw=sp.check_output(['adb','exec-out','screencap'],timeout=20)
+        w,h,fmt=struct.unpack_from('<III',raw)
+        assert 300<=w<=3000 and 300<=h<=3000 and fmt in (1,2,5), (w,h,fmt)
+        px=memoryview(raw)[-w*h*4:]
+        green=[px[(y*w+x)*4+1] for y in range(h//5,h*4//5,8) for x in range(w//6,w*5//6,8)]
+        means.append(round(sum(green)/len(green),1))
+        assert max(green)-min(green)>35, ('Imagem sem cenário',where,means)
+    assert max(means)-min(means)<32, ('Mudança de brilho em repouso',where,means)
+    print('Quadros estáveis',where,means)
 time.sleep(8)
-print(adb('dumpsys','meminfo','br.lorena.mundo.v37')[:850])
+print(adb('dumpsys','meminfo','br.lorena.mundo.v38')[:850])
 find('JOGAR',True)
 # Pode haver boas-vindas na primeira partida. A atividade principal já está desenhada.
 find('TOQUE ONDE QUER IR')
 find('Vamos brincar',True)
+find('Menu')
+stable('praça')
 find('Menu',True)
 find('AJUSTES',True,retry='Menu')
 find('CONTROLE NA TELA')
@@ -97,6 +114,9 @@ adb('input','keyevent','4')
 find('Menu',True)
 find('JOGOS',True)
 find('AVENTURAS',True,retry='JOGOS')
+find('BORBOLETAS',True,retry='AVENTURAS')
+find('Laranja',retry='BORBOLETAS')
+find('AVENTURAS',True)
 find('A casa nova',True,retry='AVENTURAS')
 find('TIJOLO POR TIJOLO',retry='A casa nova')
 find('JOGAR',True,retry='TIJOLO POR TIJOLO')
@@ -163,8 +183,10 @@ find('Resposta: Chuva',True)
 find('gotinhas',retry='Resposta: Chuva')
 adb('input','keyevent','4')
 find('Cômodos do castelo')
+stable('castelo com chuva')
 adb('wm','size','720x360')
 time.sleep(3)
+stable('castelo após rotação')
 find('Menu',True)
 find('OLHAR O CÉU',True,retry='Menu')
 find('Ouvir a pergunta',retry='OLHAR O CÉU')
@@ -174,8 +196,8 @@ find('Menu')
 # limpar os dados e confirma que uma partida nova lê o álbum anterior.
 adb('wm','size','360x720')
 time.sleep(3)
-adb('am','force-stop','br.lorena.mundo.v37')
-adb('am','start','-W','-n','br.lorena.mundo.v37/br.lorena.mundo.MainActivity')
+adb('am','force-stop','br.lorena.mundo.v38')
+adb('am','start','-W','-n','br.lorena.mundo.v38/br.lorena.mundo.MainActivity')
 time.sleep(6)
 find('JOGAR',True)
 find('Direção')

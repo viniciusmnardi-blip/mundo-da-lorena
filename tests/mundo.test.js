@@ -35,7 +35,7 @@ context.window=context;
 const read=n=>fs.readFileSync(n,'utf8');
 vm.createContext(context);
 for(const f of ['js/vida36.js','js/bairro.js','js/progresso.js','js/volume.js','js/vilapoly.js','js/bonecos.js','js/objetos.js','js/vale.js','js/fazenda.js','js/pilotos.js','js/bancada.js','js/padaria.js','js/cuidados.js','js/historias.js','js/obra.js','js/missoes.js','js/oficinas29.js','js/familia.js','js/passeios.js','js/arquitetura.js','js/parque.js','js/quintais.js','js/ludoteca.js','js/arte.js','js/palacio.js','js/ceu.js','js/janelas.js','js/interiores.js','js/vila.js','js/paisagem.js','js/rotina.js','index.html']){
-  const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={pocket29,trails37,progress37,tours37,trip37,nextTrip37,misturas36,preparar36,track36,vida36,dragTo,cancelDrag,moving:()=>dragPlaced,enterShop,startMusic,stopMusic,soften35,title:v=>{const old=titleOff;if(v!=null)titleOff=v;return old},resetAudio:()=>{song35=null},Bairro,agenda,sampleCastle,pocketTravel29,meet29,shopTalk,zone29,Ceu,fieldAct,Familia,Oficinas29,badTry,session:()=>G2,Progresso,progress,save,defaultState,GOODS,CROPS,SWEETS,ROOMS,DEFLOOK,PAINTS,MW,MH,Interiores,roomParts,roomPick,SHOPS,Vista,Quintais,fw,fh,snapInto,album25,earn25,trilha25,presentes25,openAlbum25,finishGame,REGIONS,street,streetTarget,Passeios,Vale,farmTarget,FENCE,gates23,Parque,swimming,swimmable,petTarget,talkTarget,shore23,useTarget,speed,resize,closeModal,setZoom,openSky22,paintSky22,panes22,w2s,s2w,weather:()=>weather,cam:()=>[camX,camY,VW,VH,scene],brinquedos21,S,ITEMS,openDress,drawDressPreview,openBoutique,modelos19,vestir19,provar19,trajeAtual,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,ANIMALS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,clearControls,tilePixels,goTo,goNear,cancelRoute,fishFromShore,pullFish,stopFishing,updateFish,fieldAct,findFront,treeCovers,recoverHeld,liftItem,dropCarry,numOpts,gameBack,setSide,changing:()=>changingRoom,fish:()=>FISH};routine=Rotina.mount({'):read(f);
+  const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={pocket29,wings38,queueSize38,trails37,progress37,tours37,trip37,nextTrip37,misturas36,preparar36,track36,vida36,dragTo,cancelDrag,moving:()=>dragPlaced,enterShop,startMusic,stopMusic,soften35,title:v=>{const old=titleOff;if(v!=null)titleOff=v;return old},resetAudio:()=>{song35=null},Bairro,agenda,sampleCastle,pocketTravel29,meet29,shopTalk,zone29,Ceu,fieldAct,Familia,Oficinas29,badTry,session:()=>G2,Progresso,progress,save,defaultState,GOODS,CROPS,SWEETS,ROOMS,DEFLOOK,PAINTS,MW,MH,Interiores,roomParts,roomPick,SHOPS,Vista,Quintais,fw,fh,snapInto,album25,earn25,trilha25,presentes25,openAlbum25,finishGame,REGIONS,street,streetTarget,Passeios,Vale,farmTarget,FENCE,gates23,Parque,swimming,swimmable,petTarget,talkTarget,shore23,useTarget,speed,resize,closeModal,setZoom,openSky22,paintSky22,panes22,w2s,s2w,weather:()=>weather,cam:()=>[camX,camY,VW,VH,scene],brinquedos21,S,ITEMS,openDress,drawDressPreview,openBoutique,modelos19,vestir19,provar19,trajeAtual,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,ANIMALS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,clearControls,tilePixels,goTo,goNear,cancelRoute,fishFromShore,pullFish,stopFishing,updateFish,fieldAct,findFront,treeCovers,recoverHeld,liftItem,dropCarry,numOpts,gameBack,setSide,changing:()=>changingRoom,fish:()=>FISH};routine=Rotina.mount({'):read(f);
   vm.runInContext(code,context,{filename:f});
 }
 const {test,__lorena:game}=context;
@@ -1498,4 +1498,97 @@ suite('Passeio da obra • jogar, subir nível, seguir e repetir sem mudar a par
    assert.equal(test.session().trip,null);
    test.finishGame();ids['#again'].onclick();assert.equal(test.session().id,'tijolos');
  }finally{test.closeScreen();test.closeModal();Object.assign(S,old)}
+});
+
+suite('Sem piscar • resize repetido não reescreve nem apaga as superfícies',()=>{
+ const saved=[context.navigator.maxTouchPoints,context.innerWidth,context.innerHeight,S.video29,S.zoom];
+ const writes=[];
+ const screens=['#game','#ui','#fx'].map(id=>ids[id]);
+ try{
+   context.navigator.maxTouchPoints=5;context.innerWidth=1280;context.innerHeight=800;S.video29='auto';
+   test.resize();
+   for(const screen of screens)for(const key of ['width','height']){
+     let val=screen[key];
+     Object.defineProperty(screen,key,{configurable:true,get(){return val},set(v){writes.push([key,v]);val=v}});
+   }
+   for(const place of ['world','castle','shop']){
+     move(place,place==='shop'?4:25,place==='shop'?5:16,'autos');render();writes.length=0;
+     for(let i=0;i<20;i++)test.resize();
+     assert.deepEqual(writes,[],place);
+     context.innerWidth=0;context.innerHeight=0;test.resize();
+     assert.deepEqual(writes,[],place);
+     context.innerWidth=1280;context.innerHeight=800;
+   }
+   for(let i=0;i<10;i++)test.queueSize38();
+   assert.deepEqual(writes,[]);
+ }finally{
+   for(const screen of screens)for(const key of ['width','height']){
+     const v=screen[key];delete screen[key];screen[key]=v;
+   }
+   [context.navigator.maxTouchPoints,context.innerWidth,context.innerHeight,S.video29,S.zoom]=saved;
+   move('world',28,13);test.resize();
+ }
+});
+suite('Câmera • um ponto fixo nunca volta para trás com a Lolo caminhando em linha reta',()=>{
+ const saved=[context.innerWidth,context.innerHeight,S.zoom];
+ try{
+   move('world',28,15);
+   for(const [w,h] of [[1280,800],[360,720]])for(const z of [0,1,4]){
+     context.innerWidth=w;context.innerHeight=h;S.zoom=z;test.resize();
+     for(const speed of [.16,.43,1,2,3])for(const [x,y] of [[1,0],[0,1],[.5,.866],[-.866,.5]]){
+       const d=test.Vista.point(x,y);let prev;
+       for(let j=0;j<120;j++){
+         P.fx=28.5+j*x*speed/60;P.fy=15.5+j*y*speed/60;updateCam();
+         const p=test.w2s(456,248);
+         if(prev)assert.ok((p.x-prev.x)*d.x+(p.y-prev.y)*d.y<=1e-7);
+         prev=p;
+       }
+     }
+   }
+ }finally{[context.innerWidth,context.innerHeight,S.zoom]=saved;move('world',28,13);test.resize()}
+});
+suite('Álbum • seis passeios no mapa, uma recompensa por cor e escolha de companhia',()=>{
+ const old=structuredClone(S),size=[context.innerWidth,context.innerHeight];const wings=test.wings38;
+ Object.assign(S,JSON.parse(fresh28));delete S.vale;
+ try{
+   test.clearControls();test.closeModal();test.closeScreen();test.standUp();test.cancelRoute();
+   context.innerWidth=360;context.innerHeight=720;S.zoom=1;test.resize();
+   move('world',28,13);
+   S.wings38=[];S.friend38=-1;
+   const coins=S.stars;
+   wings.album();assert.equal((ids['#modal'].innerHTML.match(/data-wing=/g)||[]).length,6);
+   for(const b of wings.all){
+     wings.visit(b);runTimer(205);runTimer(80);
+     const [x,y]=wings.position(b,0),[left,top,width,height]=test.cam();
+     const sx=(x-left)*360/width,sy=(y-top)*720/height;
+     assert.ok(sx>22&&sx<338&&sy>66&&sy<660,b.place);
+     handleTap(sx,sy);arrive23();
+     assert.equal(S.friend38,b.i,b.place);
+     assert.ok(S.wings38.includes(b.i),b.place);
+   }
+   assert.equal(S.stars,coins+12);
+   wings.visit(wings.all[5]);assert.equal(S.friend38,-1);
+   wings.visit(wings.all[0]);assert.equal(S.friend38,0);assert.equal(S.stars,coins+12);
+   const restored=test.Progresso.unpack(test.Progresso.pack(S),JSON.parse(fresh28),catalog28).state;
+   assert.deepEqual([...restored.wings38],[0,1,2,3,4,5]);assert.equal(restored.friend38,0);
+   const copy=test.Progresso.pack;
+   const unpack=o=>test.Progresso.unpack(copy(o),S,catalog28).state;
+   const prior=JSON.parse(fresh28);delete prior.wings38;delete prior.friend38;
+   assert.equal(unpack(prior).wings38.length,0);
+   assert.throws(()=>unpack({...prior,wings38:[2,2]}));
+   assert.throws(()=>unpack({...prior,wings38:[4],friend38:3}));
+ }finally{
+   Object.assign(S,old);[context.innerWidth,context.innerHeight]=size;move('world',28,13);test.resize();
+ }
+});
+
+suite('Cópia • a posição de cada colheita do vale volta sem perder o tempo de espera',()=>{
+ const s=JSON.parse(fresh28);
+ const read=()=>test.Progresso.unpack(test.Progresso.pack(s),JSON.parse(fresh28),catalog28).state;
+ for(const p of test.Vale.spots)test.Vale.harvest(s,p.key,60,1234);
+ const back=read();
+ assert.deepEqual({...back.vale.ready},{...s.vale.ready});
+ for(const p of test.Vale.spots)assert.equal(test.Vale.wait(back,p.key,2234),59);
+ s.vale.ready['trigo@99,99']=1;assert.throws(read);
+ delete s.vale.ready['trigo@99,99'];s.vale.ready['@']=1;assert.throws(read);
 });

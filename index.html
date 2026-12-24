@@ -182,7 +182,7 @@ button{font-family:inherit;cursor:pointer;color:inherit;-webkit-user-select:none
 .tname{font-size:clamp(58px,15vw,110px);font-weight:700;line-height:.95;color:#ff6fae;text-shadow:4px 4px 0 #b8306f,0 0 0 #fff}
 #play{width:150px;height:100px;border-radius:22px;border:6px solid #fff;background:var(--verde);font-size:56px;color:#fff;box-shadow:0 8px 0 var(--verdeE),0 16px 30px rgba(0,0,0,.25);animation:pulse 1.4s infinite}
 @keyframes pulse{50%{transform:scale(1.08)}}
-#fade{position:fixed;inset:0;background:#000;z-index:80;opacity:0;pointer-events:none;transition:opacity .25s}
+#fade{position:fixed;inset:0;background:#645071;z-index:80;opacity:0;pointer-events:none;transition:opacity .19s}
 #fade.on{opacity:1}
 .flystar{position:fixed;font-size:40px;z-index:96;pointer-events:none;transition:all .8s cubic-bezier(.5,-0.3,.7,1)}
 #fishUI{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 110px);transform:translateX(-50%);z-index:15;display:flex;gap:12px}
@@ -528,38 +528,38 @@ canvas#game,#tcan,.ditem canvas,.bcard canvas,.scard canvas,.opt canvas,.chars c
   <div class="return"></div><button>🔒 Responsáveis</button>
 </dialog>
 <dialog id="parents" aria-label="Área dos responsáveis"></dialog>
-<script src="js/rotina.js?v=37.2"></script>
-<script src="js/bairro.js?v=37"></script>
-<script src="js/progresso.js?v=37"></script>
-<script src="js/volume.js?v=37"></script>
-<script src="js/vilapoly.js?v=37"></script>
-<script src="js/bonecos.js?v=37"></script>
-<script src="js/objetos.js?v=37"></script>
-<script src="js/vale.js?v=37"></script>
-<script src="js/fazenda.js?v=37"></script>
-<script src="js/pilotos.js?v=37b"></script>
-<script src="js/bancada.js?v=37"></script>
-<script src="js/padaria.js?v=37"></script>
-<script src="js/cuidados.js?v=37"></script>
-<script src="js/historias.js?v=37"></script>
-<script src="js/obra.js?v=37"></script>
-<script src="js/missoes.js?v=37"></script>
-<script src="js/oficinas29.js?v=37b"></script>
-<script src="js/familia.js?v=37"></script>
-<script src="js/vida36.js?v=37"></script>
-<script src="js/passeios.js?v=37"></script>
-<script src="js/arquitetura.js?v=37"></script>
-<script src="js/parque.js?v=37"></script>
-<script src="js/quintais.js?v=37"></script>
-<script src="js/ludoteca.js?v=37"></script>
-<script src="js/paisagem.js?v=37"></script>
-<script src="js/palacio.js?v=37"></script>
-<script src="js/ceu.js?v=37"></script>
-<script src="js/arte.js?v=37"></script>
-<script src="js/vila.js?v=37"></script>
-<script src="js/janelas.js?v=37"></script>
-<script src="js/interiores.js?v=37"></script>
-<link rel="stylesheet" href="js/jogo.css?v=37">
+<script src="js/rotina.js?v=38.2"></script>
+<script src="js/bairro.js?v=38"></script>
+<script src="js/progresso.js?v=38"></script>
+<script src="js/volume.js?v=38"></script>
+<script src="js/vilapoly.js?v=38"></script>
+<script src="js/bonecos.js?v=38"></script>
+<script src="js/objetos.js?v=38"></script>
+<script src="js/vale.js?v=38"></script>
+<script src="js/fazenda.js?v=38"></script>
+<script src="js/pilotos.js?v=38"></script>
+<script src="js/bancada.js?v=38"></script>
+<script src="js/padaria.js?v=38"></script>
+<script src="js/cuidados.js?v=38"></script>
+<script src="js/historias.js?v=38"></script>
+<script src="js/obra.js?v=38"></script>
+<script src="js/missoes.js?v=38"></script>
+<script src="js/oficinas29.js?v=38"></script>
+<script src="js/familia.js?v=38"></script>
+<script src="js/vida36.js?v=38"></script>
+<script src="js/passeios.js?v=38"></script>
+<script src="js/arquitetura.js?v=38"></script>
+<script src="js/parque.js?v=38"></script>
+<script src="js/quintais.js?v=38"></script>
+<script src="js/ludoteca.js?v=38"></script>
+<script src="js/paisagem.js?v=38"></script>
+<script src="js/palacio.js?v=38"></script>
+<script src="js/ceu.js?v=38"></script>
+<script src="js/arte.js?v=38"></script>
+<script src="js/vila.js?v=38"></script>
+<script src="js/janelas.js?v=38"></script>
+<script src="js/interiores.js?v=38"></script>
+<link rel="stylesheet" href="js/jogo.css?v=38">
 <script>
 (()=>{
 'use strict';
@@ -1135,7 +1135,7 @@ function drawPartitions(c){for(const x of[12,25]){const X=x*16;for(let y=2;y<10;
 let dragPlaced=null;
 const progress=Progresso.create(()=>localStorage);
 function defaultState(){return{
-  stars:8,levels:{},char:'lorena',looks:JSON.parse(JSON.stringify(DEFLOOK)),owned:{},
+  stars:8,levels:{},wings38:[],friend38:-1,char:'lorena',looks:JSON.parse(JSON.stringify(DEFLOOK)),owned:{},
   inv:{cerca:2},
   rooms:{
     quarto:{wall:0,floor:0,items:[{id:'cama',gx:2,gy:2},{id:'guardaroupa',gx:4,gy:2},{id:'ursinho',gx:6,gy:2},{id:'estante',gx:8,gy:2},{id:'planta',gx:10,gy:2},{id:'tapete',gx:4,gy:5},{id:'tapete',gx:6,gy:5},{id:'tapete',gx:4,gy:6},{id:'tapete',gx:6,gy:6}]},
@@ -1529,15 +1529,33 @@ const isMat=(x,y)=>MATS().some(m=>m[0]===x&&m[1]===y);
 const cv=$('#game'),ctx=cv.getContext('2d',{alpha:false}),ui=$('#ui'),uctx=ui.getContext('2d'),fxc=$('#fx'),fctx=fxc.getContext('2d');
 let safeTop22=60,safeBottom22=18;
 let W=0,H=0,DPR=1,PIX=2,Z=2,VW=0,VH=0,KX=1,KY=1,scene='world';
-function resize(){if(titleOff){clearControls();sinais.length=0;}W=innerWidth;H=innerHeight;
-  // O CSS e as coordenadas de toque ficam em pixels lógicos. O orçamento
-  // de rasterização vale inclusive para tablets com DPR maior que 2.
+// Alterar width/height apaga o canvas mesmo quando o valor atribuído é igual.
+function size38(canvas,w,h){
+  if(canvas.width===w&&canvas.height===h)return false;
+  if(canvas.width!==w)canvas.width=w;
+  if(canvas.height!==h)canvas.height=h;
+  return true;
+}
+let pendingSize38=false,dirtyWorld38=true;
+function resize(){
+  const w=innerWidth,h=innerHeight;
+  if(!(w>0&&h>0))return;
   const budget=S.video29==='nitido'?2300000:S.video29==='leve'?660000:1060000;
-  DPR=Math.min(2,window.devicePixelRatio||1,Math.sqrt(budget/Math.max(W*H,1)));for(const c of[cv,ui,fxc]){c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);}setPix();updateCam();}
+  const dpr=Math.min(2,window.devicePixelRatio||1,Math.sqrt(budget/(w*h)));
+  if(titleOff&&(w!==W||h!==H||DPR!==dpr)){clearControls();sinais.length=0}
+  W=w;H=h;DPR=dpr;
+  for(const c of [ui,fxc])size38(c,Math.round(W*DPR),Math.round(H*DPR));
+  // O mundo tem resolução própria no castelo. Só sceneResolution dimensiona essa superfície.
+  setPix();updateCam();dirtyWorld38=true;
+}
+function queueSize38(){pendingSize38=true}
+for(const surface of [cv,ui,fxc]){
+  surface.addEventListener('contextrestored',()=>{dirtyWorld38=true});
+}
 let KP=3;const RP=v=>Math.round(v*KP)/KP;const ZOOMS=[16,12.5,10,8,6.5];
 function setPix(){if(scene!=='shop'){const zt=Math.min(W,H)/(16*ZOOMS[S.zoom||0]);KP=Math.max(2,Math.round(zt*DPR));}else{const[w,h]=dims();KP=clamp(Math.floor(Math.min(W/(w*TS+14),(H-120)/(h*TS+26))*DPR),2,12);}
   Z=KP/DPR;PIX=Z;VW=W/Z;VH=H/Z;KX=KY=Z;}
-window.addEventListener('resize',resize);
+window.addEventListener('resize',queueSize38);
 function w2s(wx,wy,lift=0){
   const x=P.fx*16,y=P.fy*16,v=Vista.point(wx-x,wy-y);
   return {x:(v.x+x-camX)*KX,y:(v.y+y-camY-lift)*KY};
@@ -1807,27 +1825,29 @@ function inView(o,camX,camY,VW,VH){return o.x1>camX-8&&o.x0<camX+VW+8&&o.y1>camY
 // A cena do castelo tem mais camadas e usa uma superfície independente.
 let sceneDpr=1;
 const mobile34=()=>navigator.maxTouchPoints>0||/Android/.test(navigator.userAgent||'');
-const budget34={scale:1,elapsed:0,n:0,last:0};
+const budget34={scale:1,elapsed:0,n:0,last:0,fast:0};
 function sceneResolution(){
   const adaptive=scene==='castle'&&S.video29!=='nitido'&&(mobile34()||S.video29==='leve');
   const cap=S.video29==='leve'?335000:560000;
   sceneDpr=adaptive?Math.min(DPR,Math.sqrt(cap/(W*H))*budget34.scale):DPR;
   const w=Math.round(W*sceneDpr),h=Math.round(H*sceneDpr);
-  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  if(size38(cv,w,h))dirtyWorld38=true;
 }
 function sampleCastle(now){
   const b=budget34;
   if(scene!=='castle'||!mobile34()||S.video29==='nitido'){
-    b.last=b.elapsed=b.n=0;return;
+    b.fast=b.last=b.elapsed=b.n=0;return;
   }
   const delta=now-b.last;b.last=now;
   if(delta<5||delta>130)return;
   b.elapsed+=delta;
   if(++b.n<80)return;
   const ms=b.elapsed/b.n;
-  const next=ms>35?Math.max(.76,b.scale-.12):ms<20?Math.min(1,b.scale+.12):b.scale;
+  // Só subir a resolução após três janelas rápidas, para não alternar a cada segundo.
+  b.fast=ms<19?b.fast+1:0;
+  const next=ms>35?Math.max(.76,b.scale-.12):b.fast>=3?Math.min(1,b.scale+.12):b.scale;
   b.elapsed=b.n=0;
-  if(next!==b.scale){b.scale=next;sceneResolution()}
+  if(next!==b.scale){b.fast=0;b.scale=next;sceneResolution()}
 }
 function beginWorld(c){const s=Z*sceneDpr;c.setTransform(s,0,0,s,-camX*s,-camY*s);c.imageSmoothingEnabled=true;c.lineJoin='round';c.lineCap='round';}
 function drawBoxAt(c,b,t){const op=b.opening?TT-b.opening:0;const s=giftArt(b.scope);const hop=Math.round(op?Math.min(1,op/.35)*-3:-Math.abs(Math.sin(t*3+b.gx))*1.5);const sh=op?Math.round(Math.sin(t*60)*1.5):0;
@@ -1901,6 +1921,117 @@ function scenery37(x,y,w,h){
   }
   return near37;
 }
+// Trilha de observação. Só as cores já avistadas entram na cópia da partida.
+const wings38=(()=>{
+ const all=[
+  ['Rosa','Castelo',26,15,28,15,'#f35e98','#a83968'],
+  ['Laranja','Fazenda',10,16,12,17,'#ff943b','#a45439'],
+  ['Azul','Lago',26,30,28,29,'#4fc8f8','#3267ac'],
+  ['Verde','Floresta',12,34,10,33,'#6fe097','#267975'],
+  ['Lilás','Bosque',66,39,68,40,'#b791f4','#654498'],
+  ['Amarela','Pomar',14,60,12,59,'#ffda3b','#a86729']
+ ].map(([color,place,x,y,u,v,bright,deep],i)=>({color,place,x,y,u,v,bright,deep,i}));
+ const seen=b=>S.wings38.includes(b.i);
+ const distance=b=>Math.hypot(P.fx-b.x-.5,P.fy-b.y-.5);
+ function draw(c,b,x,y,r,t){
+   c.save();c.translate(x,y);c.scale(r,r);
+   c.rotate(.19*Math.sin(t*2+b.i));c.lineCap='round';
+   const wing=.74+.26*Math.cos(t*9.2);
+   for(const s of [-1,1]){
+     c.save();c.scale(s,1);
+     c.lineWidth=.56;c.strokeStyle='#473654';
+     c.beginPath();c.moveTo(0,-2);c.quadraticCurveTo(.5,-5,2.25,-5.6);c.stroke();
+     c.scale(wing,1);
+     c.fillStyle=b.deep;
+     c.beginPath();c.moveTo(0,0);c.bezierCurveTo(4,-8,12,-9,7,-1);
+     c.quadraticCurveTo(6,1,5,1);c.bezierCurveTo(10,6,1,9,0,2);c.fill();
+     c.fillStyle=b.bright;
+     c.beginPath();c.moveTo(.3,0);c.bezierCurveTo(4,-6,10,-7,5.6,-.9);
+     c.quadraticCurveTo(4,1,.3,1);c.fill();
+     c.beginPath();c.ellipse(3.36,3,2.34,1.61,.64,0,7);c.fill();
+     c.fillStyle='#fff4c9';
+     for(const [u,v,a] of [[5,-2.75,.99],[3.24,2.77,.79],[2.45,-1,.45]]){
+       c.beginPath();c.arc(u,v,a,0,7);c.fill();
+     }
+     c.restore();
+   }
+   c.fillStyle='#473654';c.beginPath();c.ellipse(0,0,1,3.85,0,0,7);c.fill();
+   c.fillStyle='#fff2c2';c.beginPath();c.arc(-.21,-2.9,.35,0,7);c.fill();c.restore();
+ }
+ function position(b,t){
+   const p=Vista.point((b.x+.5-P.fx)*16,(b.y+.5-P.fy)*16);
+   return [P.fx*16+p.x+3*Math.sin(t*1.6+b.i),P.fy*16+p.y-13+2.4*Math.sin(t*2.3)];
+ }
+ function view(c,t){
+   if(decorOn||FISH)return;
+   for(const b of all){
+     if(seen(b)||distance(b)>16)continue;
+     const [x,y]=position(b,t);
+     if(x<camX-16||y<camY-22||x>camX+VW+16||y>camY+VH+16)continue;
+     c.save();c.translate(x,y);c.strokeStyle='#fff8cc';c.lineWidth=.85;
+     c.beginPath();c.ellipse(0,0,11,10,0,0,7);c.fillStyle='#fffae394';c.fill();c.stroke();
+     star5(c,8,-7,1.95+.42*Math.sin(t*3),'#fff9c2');
+     draw(c,b,0,0,1.14,t);c.restore();
+   }
+   const buddy=all[S.friend38];
+   if(buddy&&seen(buddy)&&!P.pose){
+     draw(c,buddy,P.fx*16+16*Math.cos(.94*t),P.fy*16-37+3*Math.sin(1.7*t),.89,t);
+   }
+ }
+ function observe(b){
+   if(scene!=='world'||seen(b)||distance(b)>1.65)return;
+   faceTo(b.x,b.y);setAct(6);S.wings38.push(b.i);S.friend38=b.i;
+   S.stars+=2;updateHUD();save();SFX.magic();
+   const n=S.wings38.length;
+   toast(b.color.toUpperCase()+'  •  '+n+'/6  •  +2 🪙');
+   say(n===6?'Você encontrou as seis cores!':('A borboleta '+b.color.toLowerCase()+' vai passear com você!'));
+ }
+ function tap(sx,sy){
+   for(const b of all){
+     if(seen(b)||distance(b)>16)continue;
+     const [x,y]=position(b,TT);
+     if(Math.hypot((x-camX)*Z-sx,(y-camY)*Z-sy)>Math.max(25,12*Z))continue;
+     standUp();
+     if(distance(b)<=1.65)observe(b);
+     else goNear(b.x,b.y,()=>observe(b));
+     return true;
+   }
+   return false;
+ }
+ function nearby(){
+   const b=all.find(v=>!seen(v)&&distance(v)<=1.4);
+   return b?{lbl:'OLHAR',self:true,run:()=>observe(b)}:null;
+ }
+ function album(returnToMap=false){
+   const found=S.wings38.length;
+   const cards=all.map(b=>'<button class="wing38" data-wing="'+b.i+'" aria-pressed="'+(b.i===S.friend38)+'"><span id="wingArt'+b.i+'"></span><b>'+b.color+'</b><small>'+(seen(b)?S.friend38===b.i?'Descansar':'Passear junto':b.place)+'</small></button>').join('');
+   showModal('<div class="mtitle">BORBOLETAS • '+found+'/6</div><p class="tip38">'+(found===6?'Escolha uma amiga para passear.':'Escolha uma cor e procure a borboleta na vila.')+'</p><div class="wings38">'+cards+'</div><div class="cfg"><button class="cbtn" id="return38">← '+(returnToMap?'MAPA':'AVENTURAS')+'</button></div>','wide book38');
+   $('#return38').onclick=returnToMap?openMap:tours37;
+   for(const b of all){
+     const canvas=document.createElement('canvas');canvas.width=192;canvas.height=132;
+     draw(canvas.getContext('2d'),b,96,66,9.3,0);$('#wingArt'+b.i).appendChild(canvas);
+   }
+   $('#modal').querySelectorAll('[data-wing]').forEach(btn=>btn.onclick=()=>visit(all[+btn.dataset.wing]));
+   say(found===6?'Escolha uma borboleta para passear.':'Qual cor vamos procurar?');
+ }
+ function visit(b){
+   closeModal();standUp();cancelRoute();
+   if(seen(b)){
+     S.friend38=S.friend38===b.i?-1:b.i;save();
+     toast(S.friend38<0?'Até logo!':'A '+b.color.toLowerCase()+' acompanha você ao ar livre!');
+     return;
+   }
+   const free=([x,y])=>!BLOCK.has(x+','+y)&&G[y][x]!=='w'&&!S.garden.some(o=>ITEMS[o.id]?.b&&occ(o,x,y))
+     &&!S.boxes.some(o=>o.scope==='jardim'&&o.gx===x&&o.gy===y)
+     &&!NPCS.some(n=>agenda.work(n.id)&&!n.inside&&Math.floor(n.fx)===x&&Math.floor(n.fy)===y);
+   const point=[[b.u,b.v],...DIRS.map(([a,d])=>[b.u+a,b.v+d])].find(free);
+   if(!point)return noRoute();
+   if(decorOn)setDecor(false);
+   teleport(...point,[b.x,b.y]);
+   say('Toque na borboleta '+b.color.toLowerCase()+'.');
+ }
+ return {view,tap,nearby,album,all,visit,position};
+})();
 function landscape(c,t,l,top,width,height){
   const cx=P.fx*16,cy=P.fy*16;
   const [camX,camY,VW,VH]=Vista.bounds(l,top,width,height,cx,cy);
@@ -1910,19 +2041,8 @@ function landscape(c,t,l,top,width,height){
     if(X<l-reach*1.8||X>l+width+reach||Y<top-reach*.7||Y>top+height+high)return;
     queue.push({x,y,X,Y,z:Y+pad,draw,object});
   }
-  // A câmera só translada o piso já projetado. Água, clima e horta continuam vivos.
-  const focus=Vista.point(cx,cy),ox=cx-focus.x,oy=cy-focus.y;
-  c.save();c.translate(ox,oy);c.imageSmoothingEnabled=true;
-  Interiores.layer(c,1,[width,height,Z,sceneDpr].join('/'),l-ox,top-oy,width,height,Z*sceneDpr,
-   (g,visible,x,y,w,h)=>{
-     g.save();Vista.ground(g,0,0);g.imageSmoothingEnabled=true;
-     drawGround(g,...Vista.bounds(x,y,w,h,0,0));
-     Parque.walkways(g,BUILD.filter(b=>visible(b.x,b.base,b.w,113)));
-     if(visible(46*16,39*16,11*16,7*16))Familia.pista(g);
-     g.restore();
-   });
-  c.restore();
-  c.save();Vista.ground(c,cx,cy);
+  c.save();Vista.ground(c,cx,cy);c.imageSmoothingEnabled=true;
+  ground38(c,camX,camY,VW,VH);
   liveGround37(c,camX,camY,VW,VH);
   Ceu.surface(c,camX,camY,VW,VH,weather,(x,y)=>x>=0&&y>=0&&x<MW*16&&y<MH*16&&gAt(Math.floor(x/16),Math.floor(y/16))!=='w');
   drawMarkers(c);drawHover(c);drawPP(c);
@@ -2005,6 +2125,7 @@ function landscape(c,t,l,top,width,height){
     if(cx+p.x<l-8||cx+p.x>l+width+8||cy+p.y<top||cy+p.y>top+height+24)continue;
     drawBfly(c,cx+p.x,cy+p.y-14+Math.sin(t*2.4+b.a)*2.4,b,t);
   }
+  wings38.view(c,t);
   if(FISH){
     const v=Vista.point(FISH.x-cx,FISH.y-cy);
     lineP(c,cx+(P.flip?-4:4),cy-12,cx+v.x,cy+v.y+1,'rgba(255,255,255,.8)');
@@ -2586,6 +2707,7 @@ function loop(now){
   const dt=Math.min(P.path.length ? .64 : .16,elapsed);last=now;
   requestAnimationFrame(loop);
   if(document.hidden)return;
+  if(pendingSize38){pendingSize38=false;resize()}
   if(routine?.paused){routine.frame(now);return;}
   if(!titleOff){
     if(now-lastTitle>=1000/30-1){drawTitle();lastTitle=now;}
@@ -2613,8 +2735,8 @@ function loop(now){
     for(let k=0;k<ticks;k++)update(dt/ticks);
     // Durante a observação, prioriza o panorama e os toques. O mundo
     // continua sendo simulado normalmente atrás dos painéis.
-    if($('#modal').classList.contains('hidden')||now-lastBackdrop22>=(observation22?750:250)){
-      sampleCastle(now);render();lastBackdrop22=now;if(S.fps)frames++;
+    if(dirtyWorld38||$('#modal').classList.contains('hidden')||now-lastBackdrop22>=(observation22?750:250)){
+      sampleCastle(now);render();dirtyWorld38=false;lastBackdrop22=now;if(S.fps)frames++;
     }
     if(observation22)paintSky22(now);
     if(S.fps){
@@ -2746,6 +2868,7 @@ function useTarget(t,gx,gy){
 }
 function handleTap(sx,sy){if(changingRoom)return;if(FISH){pullFish();return;}cancelRoute();
   if(!decorOn&&scene==='world'){
+    if(wings38.tap(sx,sy))return;
     // Entre o desenho de um quadro e o toque um morador pode mudar de lugar.
     for(const b of BUILD){
       const [x,y]=b.door;
@@ -2801,6 +2924,9 @@ function plotTarget(x,y){
 function findFront(){
   if(P.pose)return {lbl:'LEVANTAR',run:standUp};
   const px=Math.floor(P.fx),py=Math.floor(P.fy);
+  if(scene==='world'&&!decorOn&&!P.carry){
+    const visitor=wings38.nearby();if(visitor)return visitor;
+  }
   if(scene==='world'&&G[py]?.[px]==='f')return plotTarget(px,py);
   const[gx,gy]=frontTile();let t=targetAt((gx+.5)*TS,(gy+.5)*TS+4,gx,gy,true);if(t){t.gx=gx;t.gy=gy;return t;}
   if(scene==='world'){
@@ -3336,7 +3462,7 @@ function openConfig(){
   <div class="help">Toque nas janelas para ver a vila. Toque no chão ou use as setas para andar. Toque no lago para nadar ou pescar. Toque em um amigo para conversar ou em um bichinho para fazer carinho. Caminhe até a porta para entrar e até o tapete para sair.</div>`,'settings20');
   climateControls22(openConfig);
   $('#modal').querySelectorAll('[data-video]').forEach(el=>el.onclick=()=>{
-    S.video29=el.dataset.video;save();resize();openConfig();
+    S.video29=el.dataset.video;save();queueSize38();openConfig();
   });
   $('#modal .inside20').scrollTop=top;
   $('#togglePad').onclick=()=>{S.pad18=!showCtrl;save();applyCtrl();openConfig();};
@@ -4895,8 +5021,8 @@ function tours37(){
    return '<button class="trip37'+(count===3?' seal37':'')+'" data-trip="'+i+'" aria-label="'+name+', '+count+' de 3">'+
      '<span class="tripHead37">'+name+'<b>'+(count===3?'★ ': '')+count+'/3</b></span><span class="film37">'+pictures+'</span></button>';
  }).join('');
- showModal('<div class="mtitle">AVENTURAS</div><div class="choices25"><button class="surpresa21" id="back37">← JOGOS</button></div><div class="tours37">'+cards+'</div>','wide');
- $('#back37').onclick=()=>openGamesMenu();
+ showModal('<div class="mtitle">AVENTURAS</div><div class="choices25"><button class="surpresa21" id="back37">← JOGOS</button><button class="surpresa21 wingsBtn38" id="look38">BORBOLETAS</button></div><div class="tours37">'+cards+'</div>','wide');
+ $('#back37').onclick=()=>openGamesMenu();$('#look38').onclick=()=>wings38.album();
  $('#modal').querySelectorAll('[data-trip]').forEach(b=>b.onclick=()=>trip37(Number(b.dataset.trip)));
  say('Escolha uma aventura. São três brincadeiras!');
 }
@@ -5084,6 +5210,33 @@ drawGround=(c,camX,camY,VW,VH)=>{
  const width=Math.min(w,Math.ceil(camX+VW)+1)-left,height=Math.min(h,Math.ceil(camY+VH)+1)-top;
  if(width>0&&height>0)c.drawImage(terrain,left*2,top*2,width*2,height*2,left,top,width,height);
 };
+// A área visível desliza sobre o recorte do mapa. A origem é sempre um número
+// inteiro de texels do terreno, independente de zoom, posição ou tamanho da tela.
+let patch38;
+function ground38(c,x,y,w,h){
+ const pad=64,width=Math.ceil(w+2*pad+2),height=Math.ceil(h+2*pad+2);
+ const k=Math.min(2,Math.max(1,Math.floor(Math.sqrt(1800000/(width*height)))));
+ const left=Math.floor(x)-pad,top=Math.floor(y)-pad;
+ if(!patch38||width!==patch38.w||height!==patch38.h||
+    Math.abs(left-patch38.left)>pad-2||Math.abs(top-patch38.top)>pad-2){
+   const tile=patch38?.tile||document.createElement('canvas');
+   const g=tile.getContext('2d',{alpha:false});
+   if(!size38(tile,width*k,height*k))g.setTransform(1,0,0,1,0,0);
+   g.fillStyle='#a6dd80';g.fillRect(0,0,tile.width,tile.height);
+   g.setTransform(k,0,0,k,-left*k,-top*k);
+   g.lineCap=g.lineJoin='round';g.imageSmoothingEnabled=true;
+   drawGround(g,left,top,width,height);
+   Parque.walkways(g,BUILD.filter(b=>b.base>top-114&&b.base<top+height+14&&b.x1>=left-16&&b.x<=left+width+16));
+   if(left<57*16&&left+width>46*16&&top<46*16&&top+height>39*16)Familia.pista(g);
+   if(!patch38)tile.addEventListener('contextrestored',()=>{patch38=null;dirtyWorld38=true});
+   patch38={left,top,w:width,h:height,tile,g};
+ }
+ const a=patch38;
+ if(a.g.isContextLost?.()){
+   drawGround(c,x,y,w,h);Parque.walkways(c,BUILD);Familia.pista(c);return;
+ }
+ c.drawImage(a.tile,a.left,a.top,a.w,a.h);
+}
 function liveGround37(c,camX,camY,VW,VH){
  Paisagem.waterArt(c,camX,camY,camX+VW,camY+VH,TT);
  for(const key in S.field){
@@ -5150,23 +5303,24 @@ const oldCam21=updateCam;
 updateCam=function(){
  if(scene!=='world'){
    const pos=Janelas.camera(P.fx*16,P.fy*16,VW,VH,scene==='shop',safeTop22/Z,safeBottom22/Z,S.zoom||0);
-   camX=RP(pos[0]);camY=RP(pos[1]);
+   camX=pos[0];camY=pos[1];
  }else{
-   camX=RP(P.fx*16-VW*.5);
-   camY=RP(P.fy*16-VH*.5-(decorOn?-50/Z:Math.min(VH*.125,40)));
+   // Manter frações até a projeção evita o vai e volta de um pixel em diagonais.
+   camX=P.fx*16-VW*.5;
+   camY=P.fy*16-VH*.5-(decorOn?-50/Z:Math.min(VH*.125,40));
  }
  // Nem a borda do mapa nem os botões de ação devem cortar a personagem.
  const px=P.fx*16,py=P.fy*16;
  const head=32+Math.min(20,P.jz||0)+(P.carry?17:0);
  const margin=Math.min(VW*.33,Math.max(15,32/Z));
- camX=RP(clamp(camX,px+margin-VW,px-margin));
+ camX=clamp(camX,px+margin-VW,px-margin);
  const top=safeTop22/Z+head;
  const sx=(px-camX)*Z;
  // Uma transição suave evita que a câmera salte ao passar ao lado do controle.
  const u=clamp(Math.max(150-sx,sx-W+175)/55,0,1);
  const pad=showCtrl&&!decorOn?u*u*(3-2*u)*Math.min(H*.36,W<650||H<530?158:201):0;
  const bottom=Math.max(pad,safeBottom22)/Z+7;
- camY=RP(clamp(camY,py+Math.min(VH-top-2,bottom)-VH,py-top));
+ camY=clamp(camY,py+Math.min(VH-top-2,bottom)-VH,py-top);
 };
 const antigoItem21=drawItem,antigoSprite21=itemSprite;
 const item21=id=>id==='vaso'?'vasoSanitario':id==='unicornio'?'convidado_unicornio':id;
@@ -5291,8 +5445,8 @@ drawDressPreview=function(){
 openMap=function(){
  const pos=scene==='world'?P:worldPos;
  const map=Parque.map(pos,BUILD,TREES,STATIC,S.field);
- showModal('<div class="mtitle">MAPA <small id="hora34">'+Bairro.clock(S)+'</small> <button class="cbtn" id="find29">FAMÍLIA</button></div><div class="atlas21"><div id="mapw"></div><div id="viagens21"></div></div>','wide mapa21');
- $('#mapw').appendChild(map);
+ showModal('<div class="mtitle">MAPA <small id="hora34">'+Bairro.clock(S)+'</small> <button class="cbtn" id="find29">FAMÍLIA</button> <button class="cbtn" id="map38" aria-label="Álbum de borboletas">🦋</button></div><div class="atlas21"><div id="mapw"></div><div id="viagens21"></div></div>','wide mapa21');
+ $('#mapw').appendChild(map);$('#map38').onclick=()=>wings38.album(true);
  const go=(x,y)=>{
    const open=(u,v)=>u>=2&&v>=2&&u<MW-2&&v<MH-2&&G[v][u]!=='w'&&!BLOCK.has(u+','+v)
      &&!NPCS.some(n=>agenda.work(n.id)&&(Math.floor(n.fx)===u&&Math.floor(n.fy)===v||n.tx===u&&n.ty===v))

@@ -31,14 +31,29 @@ const Padaria=(()=>{
  const hit=(x,y)=>Math.hypot((x-360)/211,(y-211)/130)<1;
  function option(k,x,y){
    if(y<345||y>478)return -1;
-   if(k==='calda')return x>=81&&x<=639?Math.floor((x-81)/186):-1;
+   if(k==='calda')return x>=81&&x<639?Math.floor((x-81)/186):-1;
    return Math.abs(x-360)<153?0:-1;
+ }
+ // Pontos no plano da rosquinha. O traço segue o dedo, inclusive quando
+ // o tablet agrupa vários movimentos de arrasto em um único evento.
+ function trace(d,x,y){
+   const marks=d.marks??=[],dx=x-d.x,dy=y-d.y;
+   const steps=Math.min(90,Math.ceil(Math.hypot(dx,dy)/7)||1);
+   for(let i=1;i<=steps&&marks.length<144;i++){
+     const a=d.x+dx*i/steps-360,b=(d.y+dy*i/steps-206)/.73;
+     const r=Math.hypot(a,b);
+     if(r<60||r>127)continue;
+     const prev=marks.at(-1);
+     if(!prev||Math.hypot(a-prev[0],b-prev[1])>6)marks.push([a,b]);
+   }
  }
  function act(g,x,y,kind){
    if(g.wait||g.won)return;
    const k=g.steps[g.n];
+   if(kind==='cancel'){g.drag=null;return}
    if(kind==='start'){g.drag={x,y,ox:x,oy:y,pick:option(k,x,y),stroke:0};return}
    const d=g.drag;if(!d)return;
+   if((k==='fios'||k==='confeitos')&&(d.pick>=0||hit(d.ox,d.oy)))trace(d,x,y);
    // O produto reage ao traço antes de soltar. Um toque também completa a
    // etapa para crianças que ainda têm dificuldade em arrastar os utensílios.
    if(hit(x,y)&&hit(d.x,d.y)&&(d.pick>=0||hit(d.ox,d.oy))&&
@@ -55,6 +70,7 @@ const Padaria=(()=>{
      if(g.level===5&&d.pick!==g.orderColor)return 'miss';
      g.flavor=d.pick;
    }
+   if(d.marks?.length)(g.drawing??={})[k]=d.marks;
    if(k==='servir'){g.won=true;return 'win'}
    g.duration=({assar:1500,crescer:1550,calda:1350,cortar:1180,confeitos:1200,mexer:1080})[k]||890;
    g.startAt=d.stroke;
@@ -228,20 +244,34 @@ const Padaria=(()=>{
            if(glaze>.06)arc(0,0,113,-pi/2,Math.min(end,4.56),light[f],7);
            if(active&&glaze<1)tool(k,95*Math.cos(end)+20,95*Math.sin(end)-64,1.7,.28);
          }
-         const lace=done('fios');
-         for(let j=0;j<14*lace;j++){
+         const strokes=step=>(k===step&&d?.marks)||g.drawing?.[step]||[];
+         const lace=done('fios'),creamLine=strokes('fios');
+         if(creamLine.length>=4){
+           for(let i=0;i<creamLine.length;i++){
+             const [x,y]=creamLine[i], [a,b]=creamLine[i-1]||[x,y];
+             if(Math.hypot(x-a,y-b)<=20)line(a,b,x,y,9,iv);else dot(x,y,4.5,iv);
+           }
+         }else for(let j=0;j<14*lace;j++){
            const u=j*tau/14;line(63*Math.cos(u),63*Math.sin(u),128*Math.cos(u+.22),128*Math.sin(u+.22),8,iv);
          }
-         const rain=done('confeitos');
-         if(rain)for(let j=0;j<60;j++){
-           const u=j*2.39996,r=64+j*23%63,x=r*Math.cos(u),y=r*Math.sin(u)-cap((1-rain)*2-j%12/12)*290;
-           line(x,y,x+11*Math.cos(5*u),y+12*Math.sin(5*u),7,[iv,'#ffdf46','#11bab3','#62324b','#fa3f4d'][j%5]);
+         const rain=done('confeitos'),sprinkles=strokes('confeitos');
+         const candy=(x,y,j)=>{
+           const a=j*2.4;
+           line(x,y,x+10*Math.cos(a),y+10*Math.sin(a),6,[iv,'#ffdf46','#11bab3','#62324b','#fa3f4d'][j%5]);
+         };
+         sprinkles.forEach(([x,y],j)=>candy(x+4*Math.sin(j*42),y+5*Math.cos(j*29),j));
+         if(rain&&sprinkles.length<8)for(let j=0;j<60;j++){
+           const u=j*2.39996,r=64+j*23%63;
+           candy(r*Math.cos(u),r*Math.sin(u)-cap((1-rain)*2-j%12/12)*290,j);
          }
          if(done('fruta'))for(let j=0;j<3;j++){const u=j*tau/3;cherry(89*Math.sin(u),88*Math.cos(u)-260*cap(1-t*1.8+j*.32)*(k==='fruta'),19)}
          c.restore();
          if(k==='furar'&&active)tool(k,0,-100+93*w,1.65);
        }
-       if(k==='fios'&&active)tool(k,100*Math.cos(t*tau)+14,65*Math.sin(t*tau)-43,1.3,.25);
+       if(k==='fios'&&active){
+         const tip=g.drawing?.fios?.at(-1);
+         tool(k,(tip?.[0]??100*Math.cos(t*tau))+14,(tip?tip[1]*.73:65*Math.sin(t*tau))-43-41*s,1.3,.25);
+       }
        if(k==='abrir'&&active)tool(k,0,-69+130*w,2.22);
        if(['graos','confeitos'].includes(k)&&active)tool(k,128*Math.cos(3*pi*t),-119,.93,pi+.33*Math.sin(23*t));
        if(served)for(const side of [-1,1])for(const j of [0,1]){
