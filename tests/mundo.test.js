@@ -32,7 +32,7 @@ const context={document,ImageData:Elem,devicePixelRatio:2.75,innerWidth:390,inne
 context.window=context;
 const read=n=>fs.readFileSync(n,'utf8');
 vm.createContext(context);
-for(const f of ['js/progresso.js','js/volume.js','js/vilapoly.js','js/bonecos.js','js/objetos.js','js/vale.js','js/fazenda.js','js/pilotos.js','js/bancada.js','js/padaria.js','js/historias.js','js/oficinas29.js','js/familia.js','js/passeios.js','js/arquitetura.js','js/parque.js','js/quintais.js','js/ludoteca.js','js/arte.js','js/palacio.js','js/ceu.js','js/janelas.js','js/interiores.js','js/vila.js','js/paisagem.js','js/rotina.js','index.html']){
+for(const f of ['js/progresso.js','js/volume.js','js/vilapoly.js','js/bonecos.js','js/objetos.js','js/vale.js','js/fazenda.js','js/pilotos.js','js/bancada.js','js/padaria.js','js/cuidados.js','js/historias.js','js/oficinas29.js','js/familia.js','js/passeios.js','js/arquitetura.js','js/parque.js','js/quintais.js','js/ludoteca.js','js/arte.js','js/palacio.js','js/ceu.js','js/janelas.js','js/interiores.js','js/vila.js','js/paisagem.js','js/rotina.js','index.html']){
   const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={pocket29,pocketTravel29,meet29,shopTalk,zone29,Ceu,fieldAct,Familia,Oficinas29,badTry,session:()=>G2,Progresso,progress,save,defaultState,GOODS,CROPS,SWEETS,ROOMS,DEFLOOK,PAINTS,MW,MH,Interiores,roomParts,roomPick,SHOPS,Vista,Quintais,fw,fh,snapInto,album25,earn25,trilha25,presentes25,openAlbum25,finishGame,REGIONS,street,streetTarget,Passeios,Vale,farmTarget,FENCE,gates23,Parque,swimming,swimmable,petTarget,talkTarget,shore23,useTarget,speed,resize,closeModal,setZoom,openSky22,paintSky22,panes22,w2s,s2w,weather:()=>weather,cam:()=>[camX,camY,VW,VH,scene],brinquedos21,S,ITEMS,openDress,drawDressPreview,openBoutique,modelos19,vestir19,provar19,trajeAtual,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,ANIMALS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,musStep15,clearControls,tilePixels,goTo,goNear,cancelRoute,fishFromShore,pullFish,stopFishing,updateFish,fieldAct,findFront,treeCovers,recoverHeld,liftItem,dropCarry,numOpts,gameBack,setSide,changing:()=>changingRoom,fish:()=>FISH};routine=Rotina.mount({'):read(f);
   vm.runInContext(code,context,{filename:f});
 }
@@ -1203,4 +1203,30 @@ suite('A voz não relê a instrução ao errar, mas avisa quando muda a ação',
    tap(141,278);tap(571,278);
    assert.deepEqual(lines,['Ponha a semente na terra.','Agora regue a semente.','Espere brotar…']);
  }finally{test.closeScreen();context.LorenaVoz=old;S.voice=voice}
+});
+suite('Banho no tablet • segue a Una, ignora o segundo dedo e encerra a animação ao sair',()=>{
+ const C=vm.runInContext('Cuidados',context),create=C.create;
+ let g;
+ C.create=(...args)=>g=create(...args);
+ try{
+   test.openGame('banhoPet',1,'una');
+   const cv=ids['.touch29'],points=S.stars;
+   const tap=(x,y,num=1)=>({pointerId:num,button:0,preventDefault:noop,clientX:30+x*300/720,clientY:240+y*300/480});
+   assert.match(ids['#sayLine'].textContent,/Una/);
+   assert.equal(g.pet,'una');
+   const first=tap(122,110),other=tap(...g.spots[0],2);
+   cv.onpointerdown(first);cv.onpointerdown(other);cv.onpointerup(other);
+   cv.onpointercancel(first);assert.equal(g.marked.size,0);
+   for(const word of [/esponja/,/chuveirinho/,/toalha/]){
+     assert.match(ids['#sayLine'].textContent,word);
+     cv.onpointerdown(tap(...g.spots[0]));
+     for(const p of g.spots.slice(1))cv.onpointermove(tap(...p));
+     cv.onpointerup(tap(...g.spots.at(-1)));
+   }
+   assert.equal(test.session().earned,1);assert.equal(S.stars,points+1);
+   cv.onpointerdown(first);cv.onpointerup(first);assert.equal(S.stars,points+1);
+   const callback=callbacks.findLast(f=>f.name==='bathtime');
+   test.closeScreen();const n=callbacks.length;callback(performance.now());
+   assert.equal(callbacks.length,n);
+ }finally{C.create=create;test.closeScreen()}
 });

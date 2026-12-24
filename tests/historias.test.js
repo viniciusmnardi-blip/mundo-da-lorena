@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const H=vm.runInNewContext(fs.readFileSync('js/historias.js','utf8')+';Historias');
+const H=vm.runInNewContext(fs.readFileSync('js/cuidados.js','utf8')+'\n'+fs.readFileSync('js/historias.js','utf8')+';Historias');
 for(const id of H.keys)test('Cena • '+id+' permite concluir e pontua uma única vez',()=>{
  for(let i=0;i<50;i++){
   let seed=i*9749+317;
@@ -39,7 +39,7 @@ for(const id of H.keys)test('Cena • '+id+' permite concluir e pontua uma únic
    case 'sequencia':each(g.seq.length-4,k=>drag(side(g.a[g.seq[4+k]]),399));break;
    case 'musica':g.seq.forEach(k=>drag(156+204*k,293));break;
    case 'tempo':each(level,()=>drag(side(g.v),399,360,190));break;
-   case 'lavar':drag(360,69);drag(105,382);for(const p of g.dirt)drag(...p);drag(360,69);drag(608,382);break;
+   case 'lavar':drag(360,69);drag(105,382);for(let step=0;step<3;step++)for(const p of g.spots)drag(...p);break;
    case 'cozinhar':{
      const j=Math.floor(i/5)%5;drag(360+(j%3-1)*211+(j>2?105:0),132+222*Math.floor(j/3));
      g.rec.ing.forEach(([,q],k)=>each(q,()=>drag(side(k,g.amount.length),391,360,206)));

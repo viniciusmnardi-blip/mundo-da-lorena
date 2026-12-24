@@ -42,6 +42,7 @@ const RECIPES=[
  ];
  const cookPos=i=>[360+(i%3-1)*211+(i>2?105:0),132+222*Math.floor(i/3)];
  function create(id,random=Math.random,level=1){
+   if(id==='lavar')return Cuidados.create(level);
    const pick=n=>Math.floor(random()*n);
    const mix=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=pick(i+1);[b[i],b[j]]=[b[j],b[i]]}return b};
    const v=pick(3),a=mix(range(3)),b=mix(range(3));
@@ -121,7 +122,6 @@ const RECIPES=[
      while(g.weather.length<level)g.weather.push((g.weather.at(-1)+1+pick(2))%3);
    }
    if(id==='cultivar')g.flowers=[[360,133],[206,282],[547,127],[204,76],[450,280]].slice(0,level);
-   if(id==='lavar')g.dirt=[[257,230],[463,230],[257,168],[463,168],[261,289],[460,289]].slice(0,level+1);
    if(id==='sequencia'){
      const pattern=[[0,1],[0,1,2],[0,0,1],[0,1,2,1],[0,1,1,2]][level-1];
      g.neck=level===1?beads:range(7).map(i=>[69+97*i,104+108*Math.sin(Math.PI*i/6)]);
@@ -131,6 +131,7 @@ const RECIPES=[
    return g;
  }
  function prompt(g){
+   if(g.care)return Cuidados.prompt(g);
    const {id,n,v}=g;
    switch(id){
     case 'frutas':return g.other.length&&n<g.total?'Colha cinco '+['maçãs','laranjas','peras'][v]+'. Já pegou '+n+'.':n===g.total?'Toque na cesta para levar.':'Colha '+g.total+' frutas. Você já pegou '+n+'.';
@@ -151,7 +152,6 @@ const RECIPES=[
     case 'tempo':return ['Que chuva! O que vamos abrir?','Vamos proteger a cabeça do sol?','Está nevando. Que tal aquecer o pescoço?'][v];
     case 'sequencia':return 'Complete o colar. Que cor vem agora?';
     case 'musica':return g.playing?'Escute e veja quais teclas acendem.':'Repita as notas ou toque no triângulo para ouvir.';
-    case 'lavar':return ['Abra a torneira.','Pegue o sabão.','Esfregue as duas mãos.','Enxágue na torneira.','Seque com a toalha.'][n];
     case 'cozinhar':return ({escolha:'Escolha uma receita.',ingredientes:'Coloque na tigela o que falta na receita.',mexer:'Mexa a massa em círculos.',forma:'Use o cortador para fazer biscoitos.',forno:'Leve a massa ao forno de brinquedo.',assando:'Espere o relógio tocar…',enfeite:'Coloque os morangos por cima.',servir:'Toque no lanche para levar.'})[g.phase];
    }
  }
@@ -159,6 +159,7 @@ const RECIPES=[
  const stamp=[[235,250],[360,191],[485,250]];
  const berries=[[264,174],[360,139],[456,174]];
  function act(g,x,y,kind){
+   if(g.care)return Cuidados.act(g,x,y,kind);
    if(g.wait||g.won||g.playing)return;
    const {id,n,v,marked}=g,start=kind==='start',up=kind==='end';
    if(start)g.drag={ox:x,oy:y,x,y,last:null};
@@ -175,19 +176,17 @@ const RECIPES=[
    const hit=(p,r)=>near(x,y,p,r);
    const src=(p,r)=>near(ox,oy,p,r);
    const bottom=(count=3)=>range(count).map(i=>pos(i,count));
-   if(id==='pintar'&&g.selected>=0||id==='lavar'&&n===2){
-     const list=id==='lavar'?g.dirt:petals,old=marked.size;
-     list.forEach((p,i)=>{
-       if(marked.has(i)||!swept(p,id==='lavar'?(g.level===1?96:49):57))return;
-       if(id==='pintar'){
-         if(g.selected!==g.inks[marked.size])return;
-         g.painted[i]=g.selected;
-       }
+   if(id==='pintar'&&g.selected>=0){
+     const old=marked.size;
+     petals.forEach((p,i)=>{
+       if(marked.has(i)||!swept(p,57))return;
+       if(g.selected!==g.inks[marked.size])return;
+       g.painted[i]=g.selected;
        marked.add(i);
      });
      Object.assign(d,{x,y});if(up)g.drag=null;
-     if(marked.size===list.length)return id==='lavar'?(g.n++,ended('ok')):win();
-     if(id==='pintar'&&g.inks[marked.size]!==g.selected){
+     if(marked.size===petals.length)return win();
+     if(g.inks[marked.size]!==g.selected){
        g.v=g.inks[marked.size];g.selected=-1;return ended('ok');
      }
      return marked.size>old?'mark':undefined;
@@ -205,9 +204,14 @@ const RECIPES=[
    if(id==='cozinhar'&&g.phase==='mexer'){
      if(hit([360,246],177)){
        const a=Math.atan2(y-246,x-360);
-       if(d.last!=null&&Math.hypot(x-360,y-246)>30)g.angle+=Math.abs(Math.sin(a-d.last));
-       d.last=a;if(up&&tap)g.angle+=2.2;
+       if(d.last!=null&&Math.hypot(x-360,y-246)>30){
+         const angle=Math.atan2(Math.sin(a-d.last),Math.cos(a-d.last));
+         g.angle+=Math.abs(angle);if(Math.abs(angle)>.035)d.turned=true;
+       }
+       g.spoon=a;
+       d.last=a;if(up&&tap&&!d.turned)g.angle+=2.2;
        if(g.angle>=g.spin){g.phase=g.rec.steps[1];return ended('ok')}
+       if(up&&tap&&!d.turned)return 'stir';
      }
      return;
    }
@@ -305,10 +309,6 @@ const RECIPES=[
      case 'musica':if(hit([360,91],74)){g.n=0;return 'listen'}
        {const k=pick([[156,293],[360,293],[564,293]],104);if(k<0)return;
        g.lit=k;return g.seq[n]===k?next(g.seq.length):miss()}
-     case 'lavar':{
-       if(!src([[360,69],[105,382],null,[360,69],[608,382]][n],96))return miss();
-       return next(5);
-     }
      case 'cozinhar':{
        if(g.phase==='escolha'){
          const j=pick(range(5).map(cookPos),102);if(j<0)return;
@@ -336,6 +336,7 @@ const RECIPES=[
    }
  }
  function draw(c,g,cover){
+   if(g.care)return Cuidados.draw(c,g,cover);
    const {dot,box,line,path,text,star}=Pilotos.paint(c),{id,n,v,marked,drag:d,selected:s}=g;
    const fx=g.fx,t=fx?.u??1,jump=Math.sin(Math.PI*t),u=1-(1-t)**2;
    const last=fx?.add?fx.index:-1,slot=fx?.add?fx.slot:-1;
@@ -491,11 +492,25 @@ const RECIPES=[
     case 'pintar':{
       room('#ffd1cb');token(360,152,479,282,'#a36249');token(360,150,455,265,iv);
       line(360,280,360,153,15,aqua);dot(428,259,38,aqua,13);
-      petals.forEach(([x,y],i)=>{dot(x,y,46,'#deb684');dot(x,y,41,marked.has(i)||cover&&i<3?colors[g.list[g.painted[i]??v]]:'#fff')});
+      petals.forEach(([x,y],i)=>{
+        const on=marked.has(i)||cover&&i<3,col=colors[g.list[g.painted[i]??v]];
+        dot(x,y,46,'#deb684');dot(x,y,41,'#fff');
+        if(on){
+          const r=fx?.index===i?13+28*u:41;
+          dot(x,y,r,col);dot(x-r*.36,y-r*.26,r*.32,'#ffffff3d',r*.58);
+          dot(x-r*.4,y-r*.42,r*.13,'#fff8');
+        }
+      });
       dot(360,151,42,sun);for(const x of [344,376])dot(x,145,5,ink);path([[351,164],[360,170],[369,164]],ink,5);
       token(62,128,84,88,iv);dot(62,128,34,colors[g.list[v]]);
       g.list.forEach((k,i)=>{const x=side(i);box(x-61,364,122,87,21,colors[k]);dot(x,369,64,iv,27);dot(x,368,55,colors[k],21);if(i===s)mark(x,415)});
-      toy('pincel',d?d.x+15:658,d?d.y-28:160,106);break;
+      const target=d||fx||{x:617,y:237};
+      c.save();c.translate(target.x,target.y);c.rotate(.68+.24*jump);
+      line(0,-27,0,-125,17,'#865238');line(-3,-64,-3,-117,5,'#ffc67d');
+      box(-15,-58,30,28,5,'#8eb7c3');box(-11,-56,8,26,3,iv);
+      path([[-15,-30],[15,-30],[10,-6],[0,5],[-11,-3]],'#8a4a32');
+      path([[-14,-21],[12,-14],[10,-5],[0,6],[-11,-3]],colors[g.list[s>=0?s:v]]);
+      c.restore();break;
     }
     case 'memoria':{
       room('#8bb9ee','#80a6e2');g.cards.forEach((k,i)=>{
@@ -642,24 +657,6 @@ const RECIPES=[
       }
       for(let x of [258,462])box(x-34,160,68,104,19,ink);break;
     }
-    case 'lavar':{
-      back('#8fd3ed','#cfe9ea');for(let j=0;j<35;j++)box(104*(j%7),Math.floor(j/7)*99,98,93,7,'#ffffff42');
-      dot(360,286,275,iv,182);dot(360,282,246,'#94dceb',152);dot(360,288,216,'#6fc0df',127);
-      if(n===0||n===3)glowing(360,68,61);
-      toy('torneira',360,71,134);if(n>0&&n<=4)for(let i=0;i<5;i++)line(330+i*15,115,307+i*26,306,12,'#d7fbffaa');
-      for(let k of [-1,1]){
-       const x=360+k*103,skin='#f6ae7e';line(x,306,x+28*k,388,62,skin);
-       for(let i=0;i<4;i++)line(x-44+i*29,232,x-44+i*29,156+Math.abs(i-1)*14,28,skin);
-       line(x,282,x-k*73,221,34,skin);box(x-59,201,117,119,44,skin);
-
-       if(n>=2&&n<4)for(let i=0;i<(n===3||marked.has(k===1?1:0)?17:5);i++)dot(x+46*Math.cos(i*2),219+59*Math.sin(i*4),12+i%5,'#ffffffcb');
-       if(n>=4)star(x,237,32,iv);
-      }
-      if(n<3)g.dirt.forEach(([x,y],j)=>{
-        if(!marked.has(j))for(let i=0;i<4;i++)dot(x+19*Math.cos(i*1.6),y+17*Math.sin(i*1.6),10,'#996041');
-      });
-      if(n===1||n===4)glowing(n===1?105:608,382,66);toy('sabonete',105,382,115);toy('toalhas',608,382,125);break;
-    }
     case 'cozinhar':{
       room('#fdaca1');const {rec,phase}=g;
       const ingredient=(key,x,y,size)=>{toy(key,x,y,size);if(['farinha','sal','acucar','leite'].includes(key))flag(x,y+30,ING[key])};
@@ -677,18 +674,31 @@ const RECIPES=[
          if(i!=null)toy(rec.ing[i][0],fly(fx.ox,360),fly(395,y)-102*jump,88);
        }
        shadow(360,y+113,161);box(215,y,290,112,61,'#b04754');dot(360,y,145,'#ff8383',70);dot(360,y,129,'#f7cf83',56);
-       if(mix)for(let i=0;i<8;i++)dot(360+91*Math.sin(g.angle+4*i),y+41*Math.cos(g.angle+4*i),8,iv);
+       const a=(g.spoon||0)-(fx?.phase==='mexer'?2.2*(1-u):0);
+       if(mix){
+         for(let i=0;i<5;i++){
+           c.beginPath();c.ellipse(360,y,42+17*i,18+8*i,0,a+i*.9,a+i*.9+4.6);
+           c.lineWidth=5;c.strokeStyle=i%2?'#fff0bf':'#d89b52';c.stroke();
+         }
+         for(let i=0;i<8;i++)dot(360+91*Math.sin(a+4*i),y+41*Math.cos(a+4*i),8,iv);
+       }
        else{
          dot(360,y,129,'#ad4146',56);
          const contents=rec.ing.flatMap(([key],j)=>Array(g.amount[j]).fill(key));
          contents.forEach((k,j)=>toy(k,360+(j-(contents.length-1)/2)*42,y+(j%2?10:-8),62));
        }
-       if(mix)toy('colher',360+70*Math.cos(g.angle),y-42+48*Math.sin(g.angle),152);
+       if(mix){
+         c.save();c.translate(360+74*Math.cos(a),y+41*Math.sin(a));c.rotate(.53+.18*Math.cos(a));
+         line(0,0,0,-109,17,'#924d31');line(-3,-20,-3,-109,7,'#e6984e');
+         dot(0,-5,23,'#ae693c',29);dot(0,3,23,'#ffda8d',14);c.restore();
+       }
        else if(d){const j=g.amount.findIndex((_,i)=>near(d.ox,d.oy,pos(i,g.amount.length),81));if(j>=0)toy(rec.ing[j][0],d.x,d.y-34,105)}
       }else if(phase==='forma'){
        dot(360,223,264,'#e49c50',143);dot(360,214,264,'#fcca89',141);
        stamp.forEach(([x,y],i)=>{dot(x,y,58,iv);if(marked.has(i))toy('biscoito',x,y,99);else dot(x,y,51,'#f5b462')});
-       toy('biscoito',360,404,108);
+       const X=d?d.x:fx?.phase==='forma'?fly(fx.x,360):360,Y=d?d.y:fx?.phase==='forma'?fly(fx.y,404):404;
+       dot(X,Y,54,'#5698aa',39);dot(X,Y-11,53,'#a9eff1',39);
+       dot(X,Y-12,44,'#39728d',32);dot(X,Y-8,40,iv,27);
       }else if(phase==='forno'||phase==='assando'){
        const wait=phase==='assando';
        token(489,224,349,352,'#497998');box(344,136,291,222,34,ink);box(361,152,257,184,21,wait?'#d47143':'#322945');

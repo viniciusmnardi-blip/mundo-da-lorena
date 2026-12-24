@@ -21,6 +21,13 @@ Depois acesse http://localhost:8000. No celular, toque no destino para andar. No
 - `assets/v3/` — artes da etapa 3 em 2× (64 px por tile)
 - `assets/ui/`, `assets/atividades/` — botões e ícones dos minijogos
 
+## Versão 3.3 • Hora do banho
+
+- Encontre a Una, o Joe ou o Kurt e escolha **Banho dos cães**. A Tia Debs também dá acesso ao banho do Kurt. Passe a esponja na lama, o chuveirinho na espuma e a toalha nas gotas. Levante o dedo quando a ferramenta mudar. Para brincar com toques curtos, toque nas manchas uma por vez. A dica animada indica onde continuar.
+- Os cinco níveis vão de quatro a oito regiões do pelo. Em **Mãos limpas**, abra a torneira e pegue o sabonete antes de esfregar, enxaguar e secar.
+- A peneira, o rolo, a agulha, a batedeira e o regador reagem aos movimentos. Também há novos gestos e animações na cozinha e na pintura das flores.
+- O APK de teste 3.3 tem o identificador `br.lorena.mundo.v33`. No app anterior, abra **Menu → Ajustes → Progresso → Guardar cópia**. Instale o 3.3 e use **Abrir cópia** no mesmo menu. Confira a partida antes de remover o anterior.
+
 ## Versão 3.2 • Da massa à vitrine
 
 - Na padaria da Vovó Jo e na loja da Tia Lê, toque no utensílio ou leve-o até a massa. O forno é de brincadeira. Cada nível acrescenta uma etapa ou um pedido de sabor.

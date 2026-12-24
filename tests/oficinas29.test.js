@@ -2,7 +2,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
-const O=vm.runInNewContext(['pilotos','bancada','padaria','oficinas29'].map(f=>fs.readFileSync('js/'+f+'.js','utf8')).join('\n')+';Oficinas29',{Familia:{dogs:['una','joe','kurt']}});
+const O=vm.runInNewContext(['pilotos','bancada','padaria','cuidados','oficinas29'].map(f=>fs.readFileSync('js/'+f+'.js','utf8')).join('\n')+';Oficinas29',{Familia:{dogs:['una','joe','kurt']}});
 for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família • '+O.catalog[id][0]+' aceita toques e gestos e só termina uma vez',()=>{
  for(let variation=0;variation<20;variation++){
    let seed=(variation+1)*54377;
@@ -58,7 +58,7 @@ for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família 
        }break;
      case 'vestir':tap(supply(g.value));break;
      case 'circuito':for(const k of g.order)tap(supply(k));break;
-     case 'banhoPet':sweep(O.spots(g));tap([587,175]);break;
+     case 'banhoPet':for(let step=0;step<3;step++)sweep(O.spots(g));break;
      case 'luz':tap(from(1));tap(drag?[222,315]:[495,316],[495,316]);tap(supply(g.value));break;
      case 'carga':
        for(let i=0;i<g.value+2;i++){tap([100+147*(g.manifest?.[i]||0),391],drag?[446,167]:undefined);if(!drag)tap([446,167])}
@@ -142,4 +142,13 @@ test('Padaria • um toque errado não pula o preparo nem troca o sabor do pedid
  }
  assert.equal(touch(548,401),'miss');assert.match(O.prompt(g),/morango/);
  assert.equal(touch(179,401),'wait');assert.equal(g.flavor,0);
+});
+test('Hortinha • uma passada rápida do regador molha a terra toda e inicia a espera',()=>{
+ const g=O.create('hortinha',()=>.2,5);
+ O.act(g,141,278,'start');O.act(g,141,278,'end');
+ O.act(g,33,274,'start');O.act(g,555,256,'move');
+ assert.equal(g.water,0);O.act(g,555,256,'end');
+ O.act(g,600,278,'start');assert.equal(O.act(g,222,259,'move'),'wait');
+ assert.equal(g.water,5);assert.equal(g.n,2);
+ assert.equal(O.act(g,222,259,'end'),undefined);
 });

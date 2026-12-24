@@ -531,10 +531,11 @@ canvas#game,#tcan,.ditem canvas,.bcard canvas,.scard canvas,.opt canvas,.chars c
 <script src="js/vale.js?v=30"></script>
 <script src="js/fazenda.js?v=32"></script>
 <script src="js/pilotos.js?v=32"></script>
-<script src="js/bancada.js?v=32"></script>
+<script src="js/bancada.js?v=33"></script>
 <script src="js/padaria.js?v=32"></script>
-<script src="js/historias.js?v=32"></script>
-<script src="js/oficinas29.js?v=32"></script>
+<script src="js/cuidados.js?v=33"></script>
+<script src="js/historias.js?v=33"></script>
+<script src="js/oficinas29.js?v=33"></script>
 <script src="js/familia.js?v=31"></script>
 <script src="js/passeios.js?v=30"></script>
 <script src="js/arquitetura.js?v=30"></script>
@@ -548,7 +549,7 @@ canvas#game,#tcan,.ditem canvas,.bcard canvas,.scard canvas,.opt canvas,.chars c
 <script src="js/vila.js?v=30"></script>
 <script src="js/janelas.js?v=30"></script>
 <script src="js/interiores.js?v=30"></script>
-<link rel="stylesheet" href="js/jogo.css?v=32">
+<link rel="stylesheet" href="js/jogo.css?v=33">
 <script>
 (()=>{
 'use strict';
@@ -2373,7 +2374,10 @@ function streetTarget(n,dog=false){
       if(!dog)return meet29(n);
       const text=dog?'O Kurt gostou do carinho!':n.line;
       setAct(dog?1:6);say(text);toast(text);SFX.pop();
-      if(dog)addParts(p.fx*16,p.fy*16-9,'💕',2);
+      if(dog){
+        addParts(p.fx*16,p.fy*16-9,'💕',2);
+        meet29({id:'kurt',ani:'kurt',name:'Kurt',fx:p.fx,fy:p.fy,line:'Vamos brincar de banho?',games:['banhoPet','bichos']});
+      }
     }};
 }
 
@@ -3262,14 +3266,14 @@ function unlocked(id){
   const won=S.levels?.[id];
   return Number.isInteger(won)&&won>0?Math.min(maxLevel,won+1):1;
 }
-function openGame(id,level=unlocked(id)){
+function openGame(id,level=unlocked(id),pet=null){
   const previous=G2;
   level=Number.isInteger(level)?clamp(level,1,unlocked(id)):1;
   const heard=previous?.finished&&previous.id===id?previous.heard:new Set();
   previous?.stopWait?.();
   clearControls();closeModal();if(decorOn)setDecor(false);stopFishing();const def=GAMES[id];const sc=$('#screen');sc.className='screen';
   sc.innerHTML=`<div class="shead"><button class="xbtn" id="gx" aria-label="Sair do jogo"><img src="${UIP('fechar')}" alt=""></button><div class="gtitle">${def.name}</div><div class="prog" id="prog"></div></div><div class="gbody g-${id}" id="gbody"></div>`;
-  $('#gx').onclick=()=>{closeScreen();SFX.pop();};G2={id,level,heard,round:0,total:def.rounds,earned:0,lock:false,used:[]};renderProg();def.next();}
+  $('#gx').onclick=()=>{closeScreen();SFX.pop();};G2={id,level,heard,pet,round:0,total:def.rounds,earned:0,lock:false,used:[]};renderProg();def.next();}
 function closeScreen(){G2?.stopWait?.();const sc=$('#screen');sc.classList.add('hidden');sc.innerHTML='';G2=null;dressCan=null;stopVoice();}
 function renderProg(){const p=$('#prog');if(!p||!G2)return;let h='<b class="level31">NÍVEL '+G2.level+'</b>';for(let i=0;i<G2.total;i++)h+=`<span class="${i<G2.round?'on':''}">🪙</span>`;p.innerHTML=h;}
 const body=()=>$('#gbody');
@@ -3311,8 +3315,8 @@ function finishGame(){
     </div></div>`;
   updateHUD();say(`${def.thanks||'Muito obrigada, Lorena!'} Você ganhou ${tot} ${tot===1?'moeda':'moedas'}! ${gift}`);
   const turn=G2;
-  $('#again').onclick=()=>{if(turn===G2)openGame(id,level)};
-  if(next)$('#more').onclick=()=>{if(turn===G2)openGame(id,level+1)};
+  $('#again').onclick=()=>{if(turn===G2)openGame(id,level,turn.pet)};
+  if(next)$('#more').onclick=()=>{if(turn===G2)openGame(id,level+1,turn.pet)};
   $('#home').onclick=()=>{closeScreen();SFX.pop()};
 }
 function inside(el,x,y,pad){const r=el.getBoundingClientRect();pad=pad||0;return x>r.left-pad&&x<r.right+pad&&y>r.top-pad&&y<r.bottom+pad;}
@@ -4516,7 +4520,7 @@ const G15SEC=['NÚMEROS E LETRAS','CORES E FORMAS','CUIDAR E ARRUMAR','APRENDER 
 Object.assign(G15,{
  silabas:['SÍLABAS','Junte os pedaços da palavra.',3],contas:['CONTINHAS','Junte ou retire as frutas e conte.',3],
  guardar:['CADA COISA','Separe os objetos por grupo.',3],cultivar:['MEU JARDIM','Faça a flor crescer para a abelha.',3],
- musica:['MELODIA','Escute e repita a melodia.',3],lavar:['MÃOS LIMPAS','Use água, sabão e toalha.',3],
+ musica:['MELODIA','Escute e repita a melodia.',3],lavar:['MÃOS LIMPAS','Abra a torneira. Esfregue, enxágue e seque as duas mãos.',3],
  sequencia:['COLAR','Complete o colar seguindo as cores.',3],tempo:['OLHE O CÉU','Escolha o que usar lá fora.',3],
  bolhas:['BOLHAS','Estoure as bolhas de 1 a 4.',3]
 });
@@ -4533,22 +4537,23 @@ const miniatura30=id=>{
  if(j<0)return capaJogo(id);
  return '<span class="cena18 capa21 tab30" style="background-position:'+((j%6)*20)+'% '+(Math.floor(j/6)*100/7)+'%"></span>';
 };
-const capaJogo=(id,level=1)=>(Oficinas29.keys.includes(id)||Historias.keys.includes(id))?Oficinas29.cover(id,level):antiga29(id);
+const capaJogo=(id,level=1,pet=null)=>(Oficinas29.keys.includes(id)||Historias.keys.includes(id))?Oficinas29.cover(id,level,pet):antiga29(id);
 function explain(id,n){
  const [name,desc]=G15[id],top=unlocked(id);
+ const pet=id==='banhoPet'?(Cuidados.petOf(n)||pick(Familia.dogs)):null;
  let level=top;
  clearControls();standUp();P.path=[];P.cb=null;
  const choices=top>1?'<div class="levels31">NÍVEL '+Array.from({length:top},(_,i)=>`<button data-level="${i+1}" aria-label="Nível ${i+1}" aria-pressed="${i+1===top}">${i+1}</button>`).join('')+'</div>':'';
  const prompt=()=>desc.replace('de 1 a 4','de 1 a '+(3+level));
- showModal('<div class="mtitle">'+(n?n.name+' · ':'')+name+'</div>'+capaJogo(id,level)+'<div class="brief18"><span id="brief31">'+prompt()+'</span>'+choices+'</div><div class="cfg"><button class="cbtn" id="hear18">OUVIR</button><button class="cbtn green" id="go18">▶ JOGAR</button></div>','intro18');
+ showModal('<div class="mtitle">'+(n?n.name+' · ':'')+name+'</div>'+capaJogo(id,level,pet)+'<div class="brief18"><span id="brief31">'+prompt()+'</span>'+choices+'</div><div class="cfg"><button class="cbtn" id="hear18">OUVIR</button><button class="cbtn green" id="go18">▶ JOGAR</button></div>','intro18');
  const buttons=$('#modal').querySelectorAll('[data-level]');
  buttons.forEach(b=>b.onclick=()=>{
    level=Number(b.dataset.level);SFX.pop();
    buttons.forEach(k=>k.setAttribute('aria-pressed',String(b===k)));
    $('#brief31').textContent=prompt();
-   if(!inventores30[id])$('#modal').querySelector('.capa21').outerHTML=capaJogo(id,level);
+   if(!inventores30[id])$('#modal').querySelector('.capa21').outerHTML=capaJogo(id,level,pet);
  });
- $('#hear18').onclick=()=>say(prompt(),true);$('#go18').onclick=()=>openGame(id,level);
+ $('#hear18').onclick=()=>say(prompt(),true);$('#go18').onclick=()=>openGame(id,level,pet);
 
 }
 function delayInGame(fn,ms){
