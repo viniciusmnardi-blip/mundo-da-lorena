@@ -13,9 +13,9 @@ let src=fs0.readFileSync('tests/mundo.test.js','utf8').split('for(const [cols,w'
 .replace('window.test={pocket29','window.test={catalogo30,inventores30,pocket29');
 function build(test,context){
  const {catalogo30:list,inventores30:demos,Oficinas29:family}=test;
- if(list.length!==52||new Set(list).size!==52)throw Error('Verifique as dimensões do catálogo');
+ if(list.length!==53||new Set(list).size!==53)throw Error('Verifique as dimensões do catálogo');
  const sheet=createCanvas(1728,1728),pen=sheet.getContext('2d');
- const levels=createCanvas(1800,3120),z=levels.getContext('2d');
+ const levels=createCanvas(1800,3240),z=levels.getContext('2d');
  let seed=3001;context.random=()=>((seed=seed*16807%2147483647)/2147483647);
  require('node:vm').runInContext('Math.random=random',context);
  list.forEach((key,i)=>{

@@ -82,6 +82,7 @@ const Oficinas29=(()=>{
      const {title,pattern,at}=g.details;
      return title+' Arraste '+(['o coração','a flor','a estrela'][pattern[at]]||'')+'.';
    }
+   if(g.pts&&g.release!=null)return 'Solte o dedo para continuar.';
    if(id==='voo'||id==='pista')return g.n===g.pts.length-1?'Chegou!':(id==='pista'?'Segure o botão vermelho até a bandeira ':'Segure o botão vermelho até o arco ')+(g.n+1)+'.';
    const text={
     encaixe:g.selected<0?'Arraste a porta ou janela até o lugar dela.':'Solte na abertura igual.',
@@ -896,13 +897,18 @@ const Oficinas29=(()=>{
            e.preventDefault();
            if(kind==='start')cv.setPointerCapture?.(e.pointerId);
            const r=cv.getBoundingClientRect();
+           const releasing=g.release===e.pointerId;
            act(g,(e.clientX-r.left)*720/r.width,(e.clientY-r.top)*480/r.height,kind,e.pointerId);
+           if(releasing&&g.release===null)hint();
          }
          cv.onpointerdown=e=>control(e,'start');
          cv.onpointermove=e=>control(e,'move');
          cv.onpointerup=e=>control(e,'end');
          cv.onlostpointercapture=cv.onpointercancel=e=>{
-           if(e.pointerId===g.steer||e.pointerId===g.field||e.pointerId===g.power)Pilotos.input(g,0,0,'cancel',e.pointerId);
+           if(e.pointerId===g.steer||e.pointerId===g.field||e.pointerId===g.power){
+             Pilotos.input(g,0,0,'cancel',e.pointerId);
+             if(active()&&!g.won)hint();
+           }
          };
          let last=0;
          function tick(now){
@@ -913,6 +919,7 @@ const Oficinas29=(()=>{
              const dt=last?Math.min(200,now-last)/1000:0,steps=Math.max(1,Math.ceil(dt/.05));
              let r;
              for(let j=0;j<steps&&!g.won;j++)r=Pilotos.step(g,dt/steps)||r;
+             if(!last)hint();
              last=now;
              paint();
              if(r==='win'){g.base=null;success('Chegou!',cv);return}

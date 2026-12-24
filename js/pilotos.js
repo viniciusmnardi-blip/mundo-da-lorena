@@ -41,14 +41,16 @@ const Pilotos=(()=>{
    pts.push(pts[0].slice());
    const [x,y]=pts[0];
    return {id,level,car,x,y,pts,n:0,t:0,speed:0,angle:Math.atan2(pts[1][1]-y,pts[1][0]-x),won:false,
-    steer:null,power:null,pedal:false,aim:null,field:null,dx:0,dy:0,lanes:circuit(pts),path:null,trail:[],pulse:0};
+    steer:null,power:null,pedal:false,aim:null,field:null,arrow:false,dx:0,dy:0,lanes:circuit(pts),path:null,trail:[],pulse:0,progress:0,release:null};
  }
  function stop(g){
-   g.aim=g.path=g.field=g.steer=g.power=null;g.pedal=false;g.dx=g.dy=g.speed=0;
+   g.release=g.aim=g.path=g.field=g.steer=g.power=null;g.arrow=g.pedal=false;g.dx=g.dy=g.speed=0;
  }
  function point(g,x,y){
    const end=g.pts[g.n+1];
-   if(dist(x,y,end)>54){
+   // Inclui a ponta da bandeira ao vento no alvo de toque.
+   const flag=g.car&&x>=end[0]&&x<=end[0]+39&&y>=end[1]-53&&y<end[1];
+   if(dist(x,y,end)>54&&!flag){
      g.path=null;g.aim=[clamp(x,41,679),clamp(y,48,275)];return;
    }
    g.aim=end;
@@ -62,17 +64,20 @@ const Pilotos=(()=>{
  function input(g,x,y,kind,finger=1){
    if(g.won)return;
    if(kind==='end'||kind==='cancel'){
-     if(finger===g.steer){g.steer=null;g.dx=g.dy=0}
+     if(finger===g.release)g.release=null;
+     if(finger===g.steer){g.steer=null;g.dx=g.dy=g.speed=0}
      if(finger===g.power){
        g.power=null;
        if(g.pedal){g.pedal=false;g.aim=g.path=null;g.speed=0}
      }
      if(finger===g.field){
-       g.field=null;
+       g.field=null;g.arrow=false;
        g.aim=g.path=null;g.speed=0;
      }
      return;
    }
+   // Evita que o mesmo dedo parado ou escorregando dispare a próxima curva.
+   if(g.release!==null)return;
    if(kind==='start'){
      if(dist(x,y,turbo)<=81&&g.power==null){
        g.power=finger;
@@ -86,12 +91,12 @@ const Pilotos=(()=>{
      if(y<311){g.pedal=false;g.field=finger;point(g,x,y);return}
      // A seta maior oferece uma alternativa ao toque em um alvo pequeno.
      if(y>=377&&y<=465&&Math.abs(x-360)<=108){
-       g.pedal=false;g.field=finger;point(g,...g.pts[g.n+1]);return;
+       g.pedal=false;g.field=finger;g.arrow=true;point(g,...g.pts[g.n+1]);return;
      }
      if(dist(x,y,stick)>98)return;
      g.pedal=false;g.steer=finger;g.aim=g.path=null;
    }
-   if(g.field===finger){if(y<310)point(g,x,y);return}
+   if(g.field===finger){if(!g.arrow&&y<310)point(g,x,y);return}
    if(g.steer!==finger)return;
    const a=x-stick[0],b=y-stick[1],m=Math.hypot(a,b);
    const s=m<8?0:Math.min(1,m/54)/m;
@@ -101,12 +106,18 @@ const Pilotos=(()=>{
  function step(g,dt){
    if(g.won)return;
    dt=clamp(dt,0,.05);g.t+=dt;
+   g.pulse=Math.max(0,g.pulse-dt);
+   while(g.trail.length&&g.t-g.trail[0][3]>.68)g.trail.shift();
+   // Soltar a poucos pixels do arco não pode ativar a tolerância de direção
+   // livre. Sem movimento intencional não há avanço nem crédito de passagem.
+   if(dt===0)return;
+   if(!g.aim&&!g.dx&&!g.dy){g.speed=0;return}
    let x=g.dx,y=g.dy,assist=Infinity;
    // Soltar o pedal ou alcançar a bandeira estaciona o veículo.
    const fast=g.power!==null&&(g.steer!==null||!!g.aim);
    if(g.aim){
      assist=dist(g.x,g.y,g.aim);
-     if(assist<3){g.aim=g.path=null;g.speed=0}
+     if(assist<3){g.aim=g.path=null;g.speed=0;return}
      else {
        let target=g.aim;
        if(g.path){
@@ -132,12 +143,25 @@ const Pilotos=(()=>{
    if(d>.5&&(!g.trail.length||dist(g.x,g.y,g.trail.at(-1))>11)){
      g.trail.push([g.x,g.y,g.angle,g.t]);if(g.trail.length>9)g.trail.shift();
    }
-   while(g.trail.length&&g.t-g.trail[0][3]>.68)g.trail.shift();
-   g.pulse=Math.max(0,g.pulse-dt);
+   if(d===0)return;
    const gate=g.pts[g.n+1];
+   // Mede a posição real na curva, e não a amostra futura para onde o
+   // piloto automático aponta. O indicador não some quando a criança pausa.
+   const lane=g.lanes[g.n];
+   let nearest=Infinity,fraction=0;
+   for(let j=1;j<lane.length;j++){
+     const [a,b]=lane[j-1],dx=lane[j][0]-a,dy=lane[j][1]-b;
+     const v=clamp(((g.x-a)*dx+(g.y-b)*dy)/(dx*dx+dy*dy),0,1);
+     const d2=(g.x-a-v*dx)**2+(g.y-b-v*dy)**2;
+     if(d2<nearest){nearest=d2;fraction=(j-1+v)/(lane.length-1)}
+   }
+   g.progress=Math.min(.97,fraction);
    if(dist(g.x,g.y,gate)<(g.path?8:g.car?42:46)){
-     if(g.path){g.pedal=false;g.aim=g.path=null;g.speed=0}
-     g.n++;g.pulse=.74;
+     if(g.path){
+       g.release=g.pedal?g.power:g.field;
+       g.pedal=false;g.aim=g.path=null;g.speed=0;
+     }
+     g.n++;g.pulse=.74;g.progress=0;
      if(g.n===g.pts.length-1){stop(g);g.won=true;return 'win'}
      return 'ok';
    }
@@ -216,7 +240,7 @@ const Pilotos=(()=>{
        }
      }
      // Leitura do objetivo mesmo sem texto. Balão de observação e caixa de entrega.
-     const x=beach?378:286,y=159;
+     const x=beach?378:g.level===1?262:286,y=159;
      line(x-10,y+5,x-6,y+34,2,ink);line(x+10,y+5,x+6,y+34,2,ink);
      box(x-10,y+30,20,13,3,'#915845');box(x-11,y+27,22,6,2,gold);
      dot(x,y-16,28,red,31);dot(x,y-16,16,iv,31);dot(x,y-16,8,red,31);
@@ -225,12 +249,25 @@ const Pilotos=(()=>{
    }else{
     const road=Math.min(99,462/(points.length-1));
     track(road+9,'#20264441');track(road,night?'#94fff4':iv);track(road-2,night?'#aa7bfd':red,[7,47]);
-    track(road-12,'#514c69');track(road-18,'#706c89');track(4,'#fdf1c6',[14,14]);
+    track(road-12,'#3d415e');track(road-17,'#676784');track(road-30,'#75778e');
+    track(4,'#fdf1c6',[14,14]);
     for(const [x,y] of [[13,21],[216,16],[471,302],[702,284],[707,18],[42,300]]){
       dot(x+5,y+8,26,'#366f5f66',14);dot(x,y,21,fall?'#b4453b':'#28775c');dot(x-6,y-6,16,leaf);dot(x-11,y-13,10,cold?iv:fall?gold:night?'#3ca8a0':'#99d556');
     }
     // As figuras centrais ajudam a reconhecer o nível sem ler o nome.
     const x0=360,y0=cold?161:151;
+    if(g.level===1){
+      // Troféu no gramado central, fora da área que o carro precisa cruzar.
+      dot(x0+2,y0+22,33,'#164e5542',8);
+      for(const side of [-1,1]){
+        const x=x0+19*side;
+        dot(x,y0-4,11,'#c67735');dot(x,y0-5,11,'#fff2af');dot(x,y0-5,6,'#8fd584');
+      }
+      box(x0-5,y0+5,10,13,2,'#db7a29');
+      box(x0-15,y0+15,30,8,3,ink);box(x0-10,y0+14,20,6,2,gold);
+      box(x0-18,y0-17,36,30,14,'#c96623');box(x0-18,y0-18,36,28,14,gold);
+      box(x0-20,y0-20,40,6,3,'#ffef99');star(x0,y0-4,9,iv);
+    }
     if(beach){
       for(let j=0;j<3;j++)line(337+j%2*30,y0+j*9,363+j%2*30,y0+j*9,3,'#fff9');
       path([[x0-27,y0-2],[x0+27,y0-2],[x0+14,y0+9],[x0-14,y0+9]],'#c56043');
@@ -262,14 +299,62 @@ const Pilotos=(()=>{
     for(let i=-1;i<=1;i++)for(let j=-4;j<4;j++)box((i-.5)*tile,j*tile,tile+.4,tile+.4,0,(i+j)%2?ink:iv);
     c.restore();
    }
-   box(-1,309,722,181,24,'#373457');box(-2,315,724,176,22,'#615887');box(190,327,340,148,29,'#4a446c');
+   const panel=c.createLinearGradient(0,315,0,480);
+   panel.addColorStop(0,'#9488bd');panel.addColorStop(.32,'#655b8e');panel.addColorStop(1,'#504574');
+   box(-1,309,722,181,24,'#373457');box(-2,315,724,176,22,panel);box(190,327,340,148,29,'#4a446c');
    box(197,334,326,134,26,'#383454');
-   for(let k=0;k<4;k++)for(const x of [213,476])line(x,361+17*k,x+30,361+17*k,6,'#292844');
+   for(let k=0;k<5;k++)for(const x of [216,484]){
+     line(x,365+17*k,x+20,365+17*k,6,'#655f8d');line(x,363+17*k,x+20,363+17*k,6,'#25243d');
+   }
  }
  function gift(x,y,{box,line}){
    box(x-11,y-8,22,18,3,'#9d4733');box(x-10,y-8,20,15,2,'#ffb23a');
    box(x-12,y-11,24,6,2,'#ffdb74');line(x,y-10,x,y+6,4,red);
    for(const a of [-1,1])line(x,y-10,x+a*6,y-15,4,red);
+ }
+ // A faixa segue a curva amostrada pelo controle. Atrás do veículo,
+ // a parte já percorrida permanece verde mesmo depois de levantar o dedo.
+ function trace(c,g,{path}){
+   const lane=g.lanes[g.n],last=lane.length-1,cut=g.progress*last;
+   const k=Math.floor(cut),v=cut-k,a=lane[k],b=lane[k+1];
+   const px=a[0]+(b[0]-a[0])*v,py=a[1]+(b[1]-a[1])*v,width=g.car?22:15;
+   c.lineCap='round';c.lineJoin='round';
+   c.beginPath();c.moveTo(px,py);
+   for(let i=k+1;i<=last;i++)c.lineTo(lane[i][0],lane[i][1]);
+   c.strokeStyle=g.car?'#40335266':'#346fae96';c.lineWidth=width+5;c.stroke();
+   c.strokeStyle=g.car?'#ffba40':'#ffdf82';c.lineWidth=width;c.stroke();
+   if(cut>0){
+     c.beginPath();c.moveTo(px,py);
+     for(let i=k;i>=0;i--)c.lineTo(lane[i][0],lane[i][1]);
+     c.strokeStyle='#146b70';c.lineWidth=10;c.stroke();
+     c.strokeStyle='#60ecc7';c.lineWidth=6;c.stroke();
+   }
+   // A mão pode cobrir o alvo. A fileira de setas continua indicando o sentido.
+   for(let j=0;j<3;j++){
+     const t=(g.t*.52+j/3)%1;
+     if(t<g.progress+.1||t>.87)continue;
+     const n=Math.floor(t*last),u=t*last-n,[x,y]=lane[n],dx=lane[n+1][0]-x,dy=lane[n+1][1]-y;
+     c.save();c.translate(x+u*dx,y+u*dy);c.rotate(Math.atan2(dy,dx));
+     path([[-4,-6],[3,0],[-4,6]],ink,4);c.restore();
+   }
+ }
+ function gesture(c,{box,path,dot,line},x,y,lift,t){
+   // Ponta do dedo e anéis de contato separados da mão real da criança.
+   const travel=lift?Math.sin(t*5)*4:Math.max(0,Math.sin(t*4))*6;
+   c.save();c.translate(x,y+travel);
+   if(!lift){dot(0,-13,15,'#fff7');dot(0,-13,10,'#ffd365')}
+   for(const edge of [true,false]){
+     const d=edge?2.5:0,col=edge?ink:iv;
+     box(-5-d,-15-d,10+2*d,32+2*d,6,col);
+     box(-5-d,0-d,29+2*d,25+2*d,9,col);
+     line(-12,8,0,20,10+2*d,col);
+   }
+   line(5,4,5,9,2,'#d9b499');line(14,5,14,10,2,'#d9b499');
+   if(lift){
+     line(-34,12,-34,-11,6,iv);
+     path([[-44,-3],[-34,-14],[-24,-3]],iv,6);
+   }
+   c.restore();
  }
  function draw(c,g,cover=false){
    const tools=paint(c),{box,dot,line,path,text,star}=tools;
@@ -279,22 +364,20 @@ const Pilotos=(()=>{
      const a=layer.getContext('2d');a.scale(layer.width/720,layer.height/480);terrain(a,g);g.base=layer;
    }
    if(g.base)c.drawImage(g.base,0,0,720,480);else terrain(c,g);
-   if(!g.won){
-     const lane=g.lanes[g.n];
-     // Faixa luminosa discreta. A mesma curva responde ao toque no número.
-     path(lane,g.car?'#ffbb3249':'#347fc08a',g.car?22:12);
-     for(let i=0;i<3;i++){
-       const u=(g.t*.71+.11*i)%1*24;
-       const j=Math.floor(u),a=lane[j],b=lane[j+1],v=u-j;
-       dot(a[0]+(b[0]-a[0])*v,a[1]+(b[1]-a[1])*v,3+i,iv);
-     }
-   }
+   if(!g.won)trace(c,g,tools);
    if(g.level===4)for(let i=0;i<18;i++){
      dot((i*79+25*Math.sin(g.t+i)+720)%720,(i*113+g.t*39)%301,i%2?3:2,iv);
    }
    for(const [i,[x,y]] of g.pts.entries()){
      if(!i)continue;
      const done=i<=g.n,active=i===g.n+1,col=done?mint:active?gold:iv;
+     // A linha de largada reaparece gradualmente depois da saída.
+     // Assim o veículo não se confunde com o último número do circuito.
+     const opacity=active?1:clamp((Math.hypot(x-g.x,y-g.y)-28)/45,0,1);
+     if(opacity<=0)continue;
+     c.save();c.translate(x,y);c.globalAlpha=opacity;
+     const scale=active?1:done?.68:.8;
+     c.scale(scale,scale);c.translate(-x,-y);
      if(g.car){
        const wave=active?4*Math.sin(g.t*6):0;
        line(x,y,x,y-40,5,ink);path([[x-1,y-46],[x+34,y-46+wave],[x+26,y-35+wave],[x+34,y-24+wave],[x-1,y-24]],col);
@@ -305,11 +388,16 @@ const Pilotos=(()=>{
        }
        if(active)star(x+33,y-31,10,iv);
      }
-     if(active){c.strokeStyle='#fff9';c.lineWidth=4;c.beginPath();c.arc(x,y,47+4*Math.sin(g.t*5),0,tau);c.stroke()}
-     dot(x,y+2,active?28:24,active?iv:ink);
+     if(active){
+       const r=(g.car?35:49)+3*Math.sin(g.t*4);
+       c.strokeStyle='#fffe';c.lineWidth=4;c.beginPath();c.arc(x,y,r,0,tau);c.stroke();
+     }
+     dot(x,y+4,active?29:24,active?'#965132':ink);
+     if(active)dot(x,y,29,iv);
      dot(x,y,active?26:22,done?'#118566':active?gold:'#49476b');
      if(done)path([[x-9,y],[x-1,y+7],[x+11,y-8]],iv,5);
      else text(i,x,y+1,active?33:27,active?ink:iv);
+     c.restore();
    }
    if(g.pulse>0){
      const [x,y]=g.pts[g.n],u=1-g.pulse/.74;
@@ -321,6 +409,14 @@ const Pilotos=(()=>{
      else dot(x,y,4,iv);c.globalAlpha=1;
    });
    const X=g.x,Y=g.y;
+   // Fora da pista, a seta do painel também aparece perto do veículo.
+   if(!g.won&&!g.path&&g.release===null){
+     const [x,y]=g.pts[g.n+1];
+     if(Math.hypot(x-X,y-Y)>125&&!g.lanes[g.n].some(pt=>dist(X,Y,pt)<55)){
+       c.save();c.translate(X,Y);c.rotate(Math.atan2(y-Y,x-X));
+       c.translate(58,0);dot(0,0,16,ink);path([[-4,-8],[5,0],[-4,8]],gold,6);c.restore();
+     }
+   }
    c.save();c.translate(X,Y);dot(4,g.car?5:31,31,'#39446d4f',g.car?19:10);
    if(g.car){
      c.rotate(g.angle);
@@ -367,16 +463,22 @@ const Pilotos=(()=>{
      dot(0,0,23,ink);dot(0,0,18,iv);line(-20,0,20,0,5,ink);line(0,0,0,18,6,ink);dot(0,0,8,red);
      c.restore();
    }
-   else dot(cx,cy,19,'#55b7cc');
-   const down=g.power!==null;
-   dot(625,402,67,ink);dot(625,396,65,'#fa9894');dot(625,down?402:390,60,down?'#bb4c69':red);
-   for(const w of [-12,12])path([[608+w,370],[630+w,391],[608+w,412]],iv,11);
-   // O aro se enche a cada trecho, inclusive se o dedo cobrir o acelerador.
-   if(g.path){
-     const z=g.path.k/(g.path.lane.length-1);
-     c.lineWidth=6;c.strokeStyle='#fbe48d';c.beginPath();
-     c.arc(625,395,71,-pi/2,tau*z-pi/2);c.stroke();
-     box(277,327,166,9,5,'#3b335c');box(277,327,Math.max(9,166*z),9,5,'#51dac5');
+   else {
+     dot(cx,cy,21,'#3198bb');dot(cx,cy-3,18,'#5dbacc');
+     line(cx-9,cy-4,cx+9,cy-4,3,iv);line(cx,cy-13,cx,cy+5,3,iv);
+   }
+   const lift=g.release!==null,down=g.power!==null,py=down?399:389;
+   dot(625,402,67,ink);dot(625,396,65,'#fa9894');
+   dot(625,py+5,60,'#a73456');dot(625,py,60,down?'#c73657':red);
+   c.strokeStyle='#ff9994';c.lineWidth=6;c.beginPath();c.arc(625,py,51,-2.48,-1.45);c.stroke();
+   for(const w of [-12,12])path([[608+w,py-19],[630+w,py+2],[608+w,py+23]],iv,10);
+   if(!g.won){
+     const z=lift?1:g.progress;
+     c.lineWidth=6;c.strokeStyle=z?'#ffe287':'#ffebaf';c.beginPath();
+     c.arc(625,395,72,-pi/2,tau*(z||1)-pi/2);c.stroke();
+     box(261,326,198,9,5,'#2d2846');
+     if(z)box(261,326,Math.max(9,198*z),9,5,'#51dac5');
+     if(!cover&&!lift&&g.steer===null&&!down&&g.field===null&&g.speed===0)gesture(c,tools,654,413,false,g.t);
    }
    const total=g.pts.length-1,spacing=184/total;
    for(let j=0;j<total;j++){
@@ -386,7 +488,11 @@ const Pilotos=(()=>{
      else box(x-9,351,18,20,4,'#6b648c');
    }
    if(!g.won){
-     box(255,384,212,76,36,'#262541');box(255,381,212,74,36,g.path?'#10877f':'#524d7a');
+     box(255,384,212,76,36,'#262541');box(255,381,212,74,36,lift||g.path?'#10877f':'#524d7a');
+     if(lift){
+       gesture(c,tools,330,413,true,g.t);dot(425,419,25,iv);
+       path([[412,419],[422,429],[438,409]],'#12896f',6);return;
+     }
      dot(425,419,25,gold);text(g.n+1,425,421,31,ink);
      const [a,b]=g.pts[g.n+1];c.save();c.translate(317,419);c.rotate(Math.atan2(b-g.y,a-g.x));
      path([[-31,-9],[6,-9],[6,-22],[34,0],[6,22],[6,9],[-31,9]],iv);c.restore();

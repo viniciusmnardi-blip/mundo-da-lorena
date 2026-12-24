@@ -32,7 +32,7 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
     const g=session(),area=body();
     area.innerHTML='<button class="say" id="sayLine"></button><section class="mini21"><div class="stage21"></div><div class="picks21"></div></section>';
     const stage=area.querySelector('.stage21'),panel=area.querySelector('.picks21');
-    if(['trilha','ritmo','balanca','metade'].includes(id))area.querySelector('.mini21').classList?.add('robot35');
+    if(['trilha','ritmo','balanca','metade','vitral'].includes(id))area.querySelector('.mini21').classList?.add('robot35');
     const active=()=>session()===g&&!g.lock&&!paused()&&area.isConnected;
     const art=document.createElement('canvas');art.width=1140;art.height=585;art.setAttribute('aria-hidden','true');stage.appendChild(art);
     play(art,g,area,panel,active,false);
@@ -574,6 +574,200 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
        if(taken.size===qty)win('Que colheita linda!',b);
      });
    });
+ });
+ // Vitral • cada contorno define ao mesmo tempo o molde, a peça e o encaixe.
+ game('vitral','JANELA MÁGICA','Segure a peça, arraste e solte no lugar.','janela',({level,c,art,rect,animate,dragPreview,hint,miss,win,board,demo})=>{
+   const pink=['#ff98cb','#e63582'],sun=['#fff69b','#ff9628'],sky=['#6ce9ff','#2986df'],
+     mint=['#8ff3c6','#0ab2a0'],violet=['#dfbaff','#9957de'],peach=['#ffbf7d','#fb6b59'];
+   // As peças têm o mesmo sentido na bandeja e no vidro. O reflexo nunca
+   // é a única pista — os contornos permitem jogar sem distinguir as cores.
+   const heart=s=>[225,229,225+s*82,174,225+s*104,130,225+s*93,89,225+s*64,71,225+s*29,72,225,100];
+   const wing=(s,upper)=>upper?[225+s*14,186,225+s*120,172,225+s*144,107,225+s*128,79,225+s*92,82,225+s*47,107]:
+     [225+s*14,189,225+s*114,178,225+s*125,217,225+s*109,257,225+s*73,276,225+s*35,251];
+   const scenes=[
+    [[pink,heart(-1)],[peach,heart(1)],[sun,[181,249,269,249,258,299,192,299]]],
+    [[mint,[99,238,218,107,218,238]],[sun,[231,139,336,238,231,238]],
+      [peach,[80,249,367,249,315,296,144,296]],[pink,[230,64,313,89,230,115]]],
+    [[violet,[90,123,159,190,90,258]],[sky,[147,190,232,121,270,191,232,259]],
+      [sun,[236,121,303,130,365,190,303,250,236,259,274,190]],
+      [pink,[166,166,179,89,231,116]],[peach,[189,229,235,264,174,293]]],
+    [[pink,wing(-1,true)],[violet,wing(1,true)],[sky,wing(-1,false)],[mint,wing(1,false)],
+      [sun,[225,113,242,153,237,229,225,265,213,229,208,153]]],
+    [[pink,[165,129,227,56,289,129]],[peach,[179,130,275,130,275,292,179,292]],
+      [violet,[79,180,133,113,187,180]],[sky,[92,182,177,182,177,292,92,292]],
+      [mint,[266,180,321,113,375,180]],[sun,[277,182,362,182,362,292,277,292]]]
+   ];
+   const parts=scenes[level-1].map(([colors,points],i)=>{
+     const xs=points.filter((_,j)=>!(j%2)),ys=points.filter((_,j)=>j%2);
+     const w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys);
+     const x=Math.min(...xs)+w/2,y=Math.min(...ys)+h/2;
+     const vertices=xs.map((a,j)=>[a-x,ys[j]-y]);
+     return {colors,i,x,y,vertices,w,h,zoom:Math.min(99/w,81/h,1.14)};
+   });
+   const tray=demo?parts:shuffle(parts);
+   const rows=Math.ceil(parts.length/2);
+   tray.forEach((p,i)=>{
+     p.tx=(parts.length%2&&i===parts.length-1)?605:i%2?672:538;
+     p.ty=195+(Math.floor(i/2)-(rows-1)*.5)*(rows===2?142:110);
+   });
+   const inside=(p,x,y)=>Math.abs(x-p.tx)<65&&Math.abs(y-p.ty)<(rows===2?64:54);
+   const pick=(x,y)=>parts.find(p=>!p.done&&inside(p,x,y));
+   function fits(p,x,y){
+     // Aceita tanto o interior real do polígono como uma margem para dedos pequenos.
+     const dx=x-p.x,dy=y-p.y,v=p.vertices;
+     if(Math.hypot(dx,dy)<(level<=2?55:43))return true;
+     let within=false;
+     for(let i=0,j=v.length-1;i<v.length;j=i++){
+       const [a,b]=v[i],[u,w]=v[j];
+       if((b>dy)!==(w>dy)&&dx<a+(u-a)*(dy-b)/(w-b))within=!within;
+     }
+     return within;
+   }
+   function line(x,y,u,v,color,width){
+     c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke();
+   }
+   function star(x,y,r,color){
+     c.fillStyle=color;c.beginPath();
+     for(let i=0;i<8;i++){
+       const a=i*Math.PI/4,s=i%2?r*.33:r;c.lineTo(x+s*Math.cos(a),y+s*Math.sin(a));
+     }
+     c.closePath();c.fill();
+   }
+   function gradient(a,b,y,h){
+     const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,a);g.addColorStop(1,b);return g;
+   }
+   function shape(p,x,y,z=1,hole=false,lit=false){
+     c.save();c.translate(x,y);c.scale(z,z);c.lineJoin='round';
+     const {vertices,w,h,colors:[a,b]}=p;
+     c.beginPath();for(const [u,v] of vertices)c.lineTo(u,v);c.closePath();
+     c.lineWidth=(lit?12:6)/z;c.strokeStyle=lit?'#fff890':'#593e68';c.stroke();
+     c.fillStyle=hole?(lit?'#fffdcd':'#fefaff'):gradient(a,b,-h/2,h);c.fill();
+     c.clip();
+     if(hole){
+       c.strokeStyle=lit?'#009777':b;c.lineWidth=9/z;c.setLineDash([10/z,6/z]);c.stroke();
+       c.globalAlpha=.17;c.fillStyle=b;c.fillRect(-w,-h,w*2,h*2);
+     }else{
+       c.strokeStyle='#fff9';c.lineWidth=5/z;c.stroke();
+       line(-w*.37,h*.7,w*.39,-h*.75,'#ffffff47',w*.19);
+       line(-w*.18,h*.7,w*.58,-h*.75,'#ffffff5e',w*.055);
+       const [u,v]=vertices[0];c.fillStyle='#63244a15';c.beginPath();c.moveTo(u,v);
+       c.lineTo(w*.3,h*.55);c.lineTo(-w,h*.55);c.closePath();c.fill();
+     }
+     c.restore();
+   }
+   const stroke='#674664';
+   function landscape(){
+     rect(0,0,760,390,0,gradient('#ffd7cb','#fff2d5',0,390));
+     for(let x=-50;x<760;x+=76)rect(x,0,35,390,0,'#e9909a30');
+     rect(30,16,396,354,[162,162,35,35],'#ad6555');
+     rect(30,8,396,354,[162,162,35,35],'#eb9e58');
+     rect(38,15,380,339,[155,155,31,31],'#ffe28e');
+     rect(49,24,358,317,[148,148,19,19],stroke);
+     c.save();rect(57,32,342,303,[141,141,12,12],gradient('#70caf1','#fff9d7',32,287));c.clip();
+     for(let x=57;x<=399;x+=57)line(x,0,x,335,'#ffffff4a',3);
+     for(let y=88;y<320;y+=61)line(57,y,399,y,'#ffffff4a',3);
+     for(let [x,y] of [[64,127],[302,99]]){
+       rect(x,y,84,21,11,'#ffffffc2');rect(x+20,y-14,39,32,17,'#ffffffc2');
+     }
+     for(let j=0;j<2;j++){
+       c.fillStyle=level===2||level===3?['#67e2eb','#399bd6'][j]:['#b7eb92','#63c49a'][j];
+       c.beginPath();c.ellipse(j?358:102,348,242,80,0,0,7);c.fill();
+     }
+     for(let i=0;i<10;i++)rect(64+i*36,298+i*11%24,15,6,3,'#fffbe7b5');
+     if(level===1)for(const s of [-1,1])line(225+s*60,175,225+s*27,266,stroke,4);
+     if(level===2)rect(220,61,8,207,4,stroke);
+     if(level===3)for(const [x,y,r]of [[346,125,11],[322,88,8],[344,73,5]])rect(x-r,y-r,2*r,2*r,r,'#ffffffe0');
+     if(level===4)for(const s of [-1,1]){
+       line(225,139,225+s*33,81,stroke,5);rect(217+s*33,74,16,16,8,stroke);
+     }
+     c.restore();
+     rect(16,349,424,28,12,'#b46450');rect(12,341,432,25,12,'#efaa5a');rect(18,343,420,7,4,'#fff1b1');
+     rect(460,16,290,363,39,'#b96c50');rect(460,9,290,361,39,'#edac69');rect(466,15,278,345,34,'#fff1cc');
+   }
+   function finish(){
+     if(level===1){
+       for(const x of [209,241])rect(x-4,266,9,19,4,'#be6647');
+     }else if(level===2){
+       for(const x of [175,225,275]){
+         rect(x-12,260,24,24,12,stroke);rect(x-8,263,16,16,8,'#fff8c4');
+       }
+     }else if(level===3){
+       rect(292,165,28,31,14,'#fff');rect(301,168,16,22,8,stroke);rect(308,171,6,7,3,'#fff');
+       rect(288,201,23,10,5,'#ff8892');c.beginPath();c.arc(335,197,11,.2,2.9);c.lineWidth=4;c.strokeStyle=stroke;c.stroke();
+     }else if(level===4){
+       for(const x of [141,309])for(const y of [126,226]){
+         rect(x-16,y-16,32,32,16,'#ffface');rect(x-9,y-9,18,18,9,'#ffbc51');
+       }
+     }else{
+       for(const [x,y] of [[133,208],[321,208],[227,157]]){
+         rect(x-15,y,30,45,[15,15,2,2],stroke);rect(x-11,y+4,22,36,[11,11,1,1],'#fff7b0');
+         line(x,y+4,x,y+44,stroke,3);line(x-15,y+24,x+15,y+24,stroke,3);
+       }
+       rect(198,225,58,69,[29,29,2,2],stroke);rect(203,230,48,63,[25,25,2,2],'#ba4a6c');star(227,258,14,'#ffd765');
+     }
+   }
+   function draw(moving=null,x=0,y=0,z=1,glow=0){
+     c.save();landscape();
+     const ready=parts.every(p=>p.done);
+     for(const p of parts){
+       const here=moving===p;
+       if(!p.done||here)shape(p,p.x,p.y,1,true,here);
+       else shape(p,p.x,p.y);
+       if(demo)continue;
+       rect(p.tx-60,p.ty-49,120,100,20,'#d9986c');
+       rect(p.tx-60,p.ty-53,120,99,20,p.done?'#ace4cd':'#fffdf7');
+       if(p.done){
+         line(p.tx-15,p.ty,p.tx-4,p.ty+11,'#167e76',8);line(p.tx-4,p.ty+11,p.tx+16,p.ty-12,'#167e76',8);
+       }else if(!here)shape(p,p.tx,p.ty,p.zoom);
+     }
+     if(moving)shape(moving,x,y,z,false,fits(moving,x,y));
+     if(ready&&!moving)finish();
+     if(glow>0)for(let i=0;i<7;i++){
+       const a=i*2*Math.PI/7;
+       const dx=ready?225:moving.x,dy=ready?186:moving.y;
+       star(dx+Math.cos(a)*(ready?136:53),dy+Math.sin(a)*(ready?124:41),glow*(ready?19:12),'#fffde1');
+     }
+     c.restore();
+   }
+   if(demo){
+     // O desenho montado na capa serve de modelo para a criança.
+     parts.forEach(p=>p.done=true);
+     draw(null,0,0,1,.88);
+     for(const p of parts){
+       rect(p.tx-60,p.ty-53,120,99,20,'#fffdf7');shape(p,p.tx,p.ty,p.zoom);
+     }
+     return;
+   }
+   art.setAttribute('aria-hidden','false');art.setAttribute('role','img');
+   art.setAttribute('aria-label','Monte o vitral. Arraste as peças da bandeja até os contornos na janela.');
+   dragPreview((x,y,ox,oy)=>{
+     const p=pick(ox,oy);
+     if(p)draw(p,x,y,Math.min(1,p.zoom+.28));else draw();
+   });
+   board((x,y,dx,dy)=>{
+     const p=pick(x-dx,y-dy);
+     if(!p)return -1;
+     if(Math.hypot(dx,dy)<35){
+       animate(t=>{const k=Math.sin(Math.PI*t);if(t===1)draw();else draw(p,p.tx-54*k,p.ty-5*k,p.zoom)},440);
+     }else if(fits(p,x,y)){
+       p.done=true;SFX.pop();
+       const complete=parts.every(q=>q.done);
+       animate(t=>{
+         const u=Math.min(1,t*2);
+         if(t===1)draw();
+         else if(u<1)draw(p,x+(p.x-x)*u,y+(p.y-y)*u,.85+u*.15);
+         else if(complete)draw(null,0,0,1,Math.sin(Math.PI*(t-.5)*2));
+         else draw(p,p.x,p.y,1,Math.sin(Math.PI*(t-.5)*2));
+       },complete?860:390);
+       if(complete)win('Conseguiu!');
+       else hint('Segure a peça, arraste e solte no lugar.');
+     }else{
+       if(x<430)miss(null,'Procure o mesmo contorno.');
+       animate(t=>t===1?draw():draw(p,x+(p.tx-x)*t,y+(p.ty-y)*t,1-(1-p.zoom)*t),410);
+     }
+     return -1;
+   });
+   draw();hint('Segure a peça, arraste e solte no lugar.');
  });
  return {cover,surprise,demos};
 }

@@ -34,6 +34,7 @@ const Interiores=(()=>{
  // Só o jardim imóvel vai para o cache. A margem permite andar sem redesenhar a cada passo.
  const terrain=document.createElement('canvas');
  let crop;
+ terrain.addEventListener?.('contextrestored',()=>{crop=null});
  function garden(c,id,left,top,width,height,scale,neighbours,night,weather={event:'sol',mix:0}){
    const climate=weather.mix>.24?weather.event:'sol',snow=climate==='neve';
    const k=Math.min(scale,1.08,910/(Math.max(width,height)+240)),pad=120;
@@ -744,6 +745,28 @@ const Interiores=(()=>{
    }else return false;
    return true;
  }
+ // A sombra acompanha os móveis, inclusive durante um arrasto. As três
+ // elipses têm sempre o mesmo tamanho para o mesmo modelo e escala. Guarde
+ // apenas o contato com o chão, sem copiar a imagem inteira do móvel.
+ const shadows=new WeakMap();
+ function shadow(c,im,x,y,size){
+   let copies=shadows.get(im);
+   if(!copies)shadows.set(im,copies=new Map());
+   let q=copies.get(size);
+   if(!q){
+     const w=im.w*size*.41,d=Math.min(6,im.w*size*.144);
+     const a=Math.ceil(w*1.16+2),b=Math.ceil(d*1.22+1);
+     const cv=document.createElement('canvas');
+     cv.width=a*8;cv.height=b*8;
+     const g=cv.getContext('2d');g.scale(4,4);
+     Volume.shadow(g,a,b,w,d,.24);
+     if(copies.size>=3)copies.delete(copies.keys().next().value);
+     copies.set(size,q={cv,a,b});
+     cv.addEventListener?.('contextrestored',()=>{if(copies.get(size)===q)copies.delete(size)});
+   }
+   c.drawImage(q.cv,x-q.a,y-q.b,q.a*2,q.b*2);
+   if(im.sun){c.save();c.globalAlpha=.13;Volume.put(c,im.sun,x,y,size);c.restore()}
+ }
  // Uma janela deslizante por plano, compartilhada entre todas as casas.
  // A borda cobre as translações pequenas, inclusive com a câmera em diagonal.
  const layers=[];
@@ -752,6 +775,7 @@ const Interiores=(()=>{
    let q=layers[i];
    if(!q||q.key!==key||Math.abs(x-q.x)>=pad-1||Math.abs(y-q.y)>=pad-1){
      const cv=q?.cv||document.createElement('canvas'),u=x-pad,v=y-pad;
+     if(!q)cv.addEventListener?.('contextrestored',()=>{if(layers[i]?.cv===cv)layers[i]=null});
      const width=Math.ceil((w+2*pad)*k),height=Math.ceil((h+2*pad)*k);
      const resize=cv.width!==width||cv.height!==height;
      if(resize){cv.width=width;cv.height=height}
@@ -769,5 +793,5 @@ const Interiores=(()=>{
        x-(left%1)/k,y-(top%1)/k,(Math.ceil(w*k)+1)/k,(Math.ceil(h*k)+1)/k);
    }else c.drawImage(q.cv,left,top,w*k,h*k,x,y,w,h);
  }
- return {layer,lot,garden,floor,walls,doors,face,plane,color,model,desk,goods,rug};
+ return {layer,lot,garden,shadow,floor,walls,doors,face,plane,color,model,desk,goods,rug};
 })();

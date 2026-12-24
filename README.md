@@ -21,6 +21,15 @@ Depois acesse http://localhost:8000. No celular, toque no destino para andar. No
 - `assets/v3/` — artes da etapa 3 em 2× (64 px por tile)
 - `assets/ui/`, `assets/atividades/` — botões e ícones dos minijogos
 
+## Versão 4.0 • Passeios pela Vila
+
+- Em **Jogos**, escolha Criar, Cozinha, ABC e 123, Cuidar, Pilotar ou Descobrir. São 53 atividades com cinco níveis cada. Voltar da seleção de nível preserva o tema e a posição da lista. Em Todos, o atalho do último jogo abre a escolha de nível.
+- Em **Criar → Janela Mágica**, procure os contornos e arraste as peças para montar um balão, um barco, um peixe, uma borboleta e o castelo. O desenho só se completa ao soltar a última peça no lugar certo.
+- Em **Jogos → Aventuras → Entregas**, siga a trilha até a loja, ouça a pergunta e arraste o presente para a cesta. Também dá para iniciar no mapa, pelo botão de presente. Cada entrega vale duas moedas na primeira volta. Os balões vão para a decoração do castelo. Dá para interromper o passeio e continuar depois.
+- Drone e carrinho têm pistas visuais para acelerar e soltar o controle. Uma tentativa incompleta de estacionar mantém a brincadeira na etapa atual.
+- O salão reaproveita o desenho das sombras e dos vidros. Um recorte local mostra a Lorena quando ela passa atrás das fachadas. A narração em português do Brasil ganhou 16 trechos.
+- O Android de teste usa o pacote `br.lorena.mundo.v40`. No aplicativo anterior, abra **Ajustes → Progresso → Guardar cópia**. Na versão 4.0, selecione **Abrir cópia** na mesma tela. No navegador, mantenha o perfil e os dados locais para continuar a partida.
+
 ## Versão 3.9 • Brincar com as mãos
 
 - A escola e as outras casas ao lado do castelo mantêm as fachadas opacas quando a Lorena passa por trás. Um recorte suave acompanha a personagem. A ordem das construções e dos jardins fica estável ao andar.

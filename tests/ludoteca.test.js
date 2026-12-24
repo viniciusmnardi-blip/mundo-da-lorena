@@ -65,8 +65,8 @@ test('Todos os seis caminhos do robô chegam ao presente e permitem corrigir uma
 test('O sorteio passa por cada jogo antes de repetir',()=>{
  const g=make();
  for(let j=0;j<3;j++){
-  const ids=new Set(Array.from({length:8},()=>g.surprise()));
-  assert.equal(ids.size,8);
+  const ids=new Set(Array.from({length:9},()=>g.surprise()));
+  assert.equal(ids.size,9);
  }
 });
 

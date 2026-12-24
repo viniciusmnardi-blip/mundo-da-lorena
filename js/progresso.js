@@ -109,6 +109,9 @@ const Progresso=(()=>{
    if(typeof v.inHand==='string'&&has(goods,v.inHand)&&goods[v.inHand][2]>0&&out.bag[v.inHand])out.inHand=v.inHand;
    delete out.held20;
    if(v.held20){check(has(items,v.held20));out.held20=v.held20}
+   out.entregas40=v.entregas40??0;check(nat(out.entregas40,3));
+   out.lastGame40=v.lastGame40??null;
+   check(out.lastGame40===null||token(out.lastGame40));
    out.wings38=list(v.wings38??[],6,i=>nat(i,5));
    check(new Set(out.wings38).size===out.wings38.length);
    out.friend38=v.friend38??-1;

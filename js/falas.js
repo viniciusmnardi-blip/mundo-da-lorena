@@ -162,5 +162,21 @@ const Falas39=Object.freeze({
   "nadar": ["familia", 62.277, 2.89, "A água do lago está uma delícia!"],
   "conversa": ["familia", 65.367, 2.81, "Que bom que você veio conversar!"],
   "quero": ["familia", 68.377, 2.31, "Vamos brincar de novo?"],
-  "acabou": ["familia", 70.887, 4.76, "Tudo pronto! Agora é a sua vez."]
+  "acabou": ["familia", 70.887, 4.76, "Tudo pronto! Agora é a sua vez."],
+  "mapa40": ["mapa", 0.167, 3.89, "Vamos entregar três presentes pela vila?"],
+  "flores40": ["mapa", 4.257, 2.98, "Qual presente tem pétalas?"],
+  "cadeira40": ["mapa", 7.437, 3.21, "Onde a Lolo pode se sentar?"],
+  "bolo40": ["mapa", 10.847, 2.97, "Qual é o doce da festa?"],
+  "dicaFlor40": ["mapa", 14.017, 2.1, "Procure as flores."],
+  "dicaCadeira40": ["mapa", 16.317, 2.18, "Procure a cadeira."],
+  "dicaBolo40": ["mapa", 18.697, 2.11, "Procure o bolo."],
+  "mais40": ["mapa", 21.007, 3.72, "Entrega feita! Vamos pra próxima?"],
+  "fim40": ["mapa", 24.927, 4.49, "Você entregou os três presentes! Que alegria!"],
+  "janela40": ["mapa", 29.617, 5.51, "Vamos montar a janela? Leve cada peça até a forma igual."],
+  "balao40": ["mapa", 35.327, 2.9, "Olha só, um balão de coração!"],
+  "barco40": ["mapa", 38.427, 2.39, "Um barquinho no mar!"],
+  "peixe40": ["mapa", 41.017, 2.37, "Que peixinho lindo!"],
+  "borboleta40": ["mapa", 43.587, 3.06, "Uma borboleta colorida!"],
+  "castelo40": ["mapa", 46.847, 3.39, "É o castelo da Lorena!"],
+  "segurar40": ["mapa", 50.437, 3.76, "Segure o botão vermelho. Solte pra parar!"]
 });
