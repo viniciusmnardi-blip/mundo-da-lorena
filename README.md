@@ -2,6 +2,10 @@
 
 Jogo infantil em low poly feito para a Lorena (4 anos), com exploração, decoração, falas e atividades ilustradas para ajudar na leitura.
 
+## Versão 4.1
+
+Acompanhe o Vovô Vitório até a porteira do celeiro, pilote nos novos circuitos e visite a fonte da Vila. [Confira as 155 melhorias](MELHORIAS-4.1.md).
+
 ## Como jogar
 
 Abra o `index.html` por um servidor local (o jogo carrega as imagens da pasta `assets/`):

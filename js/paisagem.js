@@ -291,46 +291,71 @@ const Paisagem = (()=>{
     const row=[];
     for(let x=20;x<42;x++){
       const id=seed(x,y),X=x+.18+((id>>8)&127)/203,Y=y/2+.12+(id%100)/400;
-      if(water(X,Y)>-.31||bridges.some(([a,b,n,v])=>X>=a&&Y>=b&&X<=a+(v?2:n)&&Y<=b+(v?n:2)))continue;
+      if(id%3!==0||water(X,Y)>-.31||bridges.some(([a,b,n,v])=>X>=a&&Y>=b&&X<=a+(v?2:n)&&Y<=b+(v?n:2)))continue;
       row.push({id,X,Y});
     }
     return row;
   }
-  function waterArt(c,x0,y0,x1,y1,t){
-    if(x1<19*16||x0>43*16)return;
+  // Flores ancoradas fora das pontes e do corredor de nado. Só o talo oscila.
+  const lilies=[[23.6,35.4],[30.4,39.9],[39.4,36.4],[38.5,36.8],[37.9,22.4],[37.8,6.7],[33.7,32.1]];
+  function blossom(c,x,y,t,opening){
+    const a=x*16,b=y*16+Math.sin(.9*t+x)*.54;
+    c.save();c.translate(a,b);c.rotate((x%1-.5)*1.5);
+    // Folhas recortadas e sombra abaixo da superfície.
+    for(const [u,v,r] of [[3.5,.7,2.55],[-2.7,2,2.96],[0,-.7,3.2]]){
+      c.beginPath();c.ellipse(u+.34,v+.74,r,r*.82,0,0,Math.PI*2);c.fillStyle='#198c9d';c.fill();
+      c.beginPath();c.moveTo(u,v);c.arc(u,v,r,.4+u,Math.PI*1.94+u);
+      c.fillStyle=u===0?'#a3cf5d':'#64b772';c.fill();
+    }
+    c.scale(.44+.56*opening,1);
+    for(const [i,k] of [[-1,'#dc608b'],[1,'#eb7392'],[0,'#fff1eb']]){
+      c.beginPath();c.ellipse(i*1.36,-1.27-Math.abs(i)*.2,1.2,i?2.36:2.69,i*.84,0,Math.PI*2);
+      c.fillStyle=k;c.fill();
+    }
+    if(opening>.35){
+     c.beginPath();c.arc(0,-.72,.76*opening,0,Math.PI*2);c.fillStyle='#fcb52b';c.fill();
+    }
+    c.restore();
+  }
+  // Um peixinho cruza o fundo do lago de vez em quando. Não é coletável.
+  function shoal(c,t,visibility){
+    const phase=t%32;
+    if(phase>10||visibility<=0)return;
+    const side=Math.floor(t/32)%2?1:-1;
+    const x=31*16+side*(phase-5)*14,y=37*16+Math.cos(phase*1.3)*6;
+    c.save();c.translate(x,y);c.scale(side,1);c.rotate(-.51*Math.sin(phase*1.3));
+    c.globalAlpha=.42*visibility*Math.sin(Math.PI*phase/10);
+    const wag=Math.sin(t*10);
+    c.beginPath();c.ellipse(0,0,4.45,1.86,0,0,Math.PI*2);
+    c.moveTo(-2.78,0);c.lineTo(-6.5,1.99+wag);c.lineTo(-6.5,-1.99+wag);
+    c.fillStyle='#176c8b';c.fill();
+    c.restore();
+  }
+  function waterArt(c,x0,y0,x1,y1,t,dark=0,rain=0){
+    if(x1<19*16||x0>43*16||y0>42*16)return;
     c.save();
-    const start=(x0-6)/16,end=(x1+6)/16,stop=Math.min(170,y1/8+1);
-    for(let y=Math.max(0,floor(y0/8)-1);y<stop;y++){
-      for(const {id,X,Y} of reflections[y]||(reflections[y]=waterRow(y))){
-        if(X<start||X>end)continue;
-        const phase=t*1.65+id%71;
-        const a=Math.round(X*64+Math.sin(phase)*3)*.25,b=Math.round(Y*64+Math.cos(phase)*1.6)*.25;
-        const p=(1+Math.sin(phase))*.5;
-        c.globalAlpha=.19+p*.6;
-        c.fillStyle='#d3fff0';c.fillRect(a-1,b,1+p*1.5,.45);
-        c.fillRect(a+1+p,b-.5,.8,.4);
-        if(id%7===0&&p>.6){
-          c.fillStyle='#ffffff';c.fillRect(a,b-1,.5,2.4);
+    const start=(x0-6)/16,end=(x1+6)/16,stop=Math.min(85,y1/8+1);
+    const clear=1-clamp(rain),day=1-clamp(dark);
+    if(x1>26*16&&x0<36*16&&y1>36*16&&y0<38*16)shoal(c,t,clear*day);
+    if(clear>.15){
+      // Um traço por quadro em vez de repintar cada reflexo separadamente.
+      c.beginPath();
+      for(let y=Math.max(0,floor(y0/8)-1);y<stop;y++){
+        for(const {id,X,Y} of reflections[y]||(reflections[y]=waterRow(y))){
+          if(X<start||X>end)continue;
+          const phase=t*1.34+id%71,s=Math.sin(phase);
+          const a=X*16+s*.73,b=Y*16+Math.cos(phase)*.46;
+          const len=(s+1)*.98;
+          c.moveTo(a-len,b+.4*len);c.quadraticCurveTo(a,b-.36,a+len,b-.53*len);
         }
       }
+      c.strokeStyle=dark>.45?'#e0e6ff':'#c3fcf6';
+      c.lineWidth=.52;c.globalAlpha=clear*(.29+day*.21);c.lineCap='round';c.stroke();
+      c.globalAlpha=1;
     }
-    c.globalAlpha=1;
-    for(const [x,y] of [[23.6,35.4],[24.6,35.9],[30.4,39.9],[39.4,36.4],[38.5,36.8],[37.9,22.4],[37.8,6.7],[33.7,32.1]]){
-      const X=x*16,Y=Math.round(y*64+Math.sin(t+x)*2)*.25;
-      if(X<x0-10||X>x1+10||Y<y0-10||Y>y1+10)continue;
-      for(const [u,v] of [[4,1],[-4,3],[0,0]]){
-        c.fillStyle='#248e9d';c.fillRect(X+u-3,Y+v,6,1.5);
-        c.fillStyle=u===0?'#63b16b':'#439b75';c.fillRect(X+u-3,Y+v-1,6,2);
-        c.fillRect(X+u-2,Y+v-1.5,4,3);
-        c.fillStyle='#a7dc7d';c.fillRect(X+u-2,Y+v-1.5,3,.5);
-      }
-      c.fillStyle='#27687c';c.fillRect(X-2,Y+.5,4,1);
-      c.fillStyle='#d95683';c.fillRect(X-2.5,Y-.5,5,1);c.fillRect(X-3,Y-1.5,6,1);
-      c.fillStyle='#f589a3';c.fillRect(X-2,Y-2,4,1.5);
-      c.fillRect(X-3,Y-2.5,1,1.5);c.fillRect(X+2,Y-2.5,1,1.5);
-      c.fillStyle='#ffe1e5';c.fillRect(X-1.25,Y-3,2.5,2);c.fillRect(X-2,Y-2.5,.8,1);c.fillRect(X+1.5,Y-2.6,.7,1);
-      c.fillStyle='#f6a358';c.fillRect(X-.75,Y-2,1.5,1.5);
-      c.fillStyle='#fff4b8';c.fillRect(X-.5,Y-2.5,1,1);
+    for(const [x,y] of lilies){
+      if(x*16<x0-10||x*16>x1+10||y*16<y0-10||y*16>y1+10)continue;
+      blossom(c,x,y,t,day);
     }
     c.restore();
   }

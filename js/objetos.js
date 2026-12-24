@@ -221,10 +221,21 @@ const Objetos=(()=>{
     post(0,0,0,4,2,cedro);post(0,0,0,1.2,h,mel);post(0,0,h,3.7,1,cedro);
     if(['castical','vela'].includes(id)){post(0,0,h+1,1.78,6,creme);ball(0,0,h+9,1.2,1.1,2.4,ouro)}
     else{cone(0,0,h+1,3.3,4.5,7,0xffdd7c,6);cone(0,0,h+8,6,1,4,uva,6);ball(0,0,h+12,1.2,1.2,1.2,ouro)}
-  }else if(id==='placa'||id==='caixa_correio'){
+  }else if(id==='placa'||id==='placa_esq'){
+    const face=id==='placa'?1:-1;
+    box(0,0,0,2.65,2.65,17.8,cedro,.38);
+    box(0,0,0,3.9,3.35,2.2,0xcf8b58,.28);
+    box(0,0,8.2,17,2.86,9.2,0x965237,.71);
+    box(0,1.41,9.2,15.8,.56,7.26,0xc97a44,.26);
+    box(0,0,17,17.82,3.42,1.14,0xf0bb76,.32);
+    for(const k of k2){
+      rod([4.77*face,1.96,12.85],[2.13*face,1.96,12.85+2.06*k],.87,creme,7);
+      ball(k*6.72,1.76,12.86,.43,.4,.43,ouro,6,4);
+    }
+    rod([-4.69*face,1.96,12.85],[4.77*face,1.96,12.85],.85,creme,7);
+  }else if(id==='caixa_correio'){
     post(0,0,0,1.42,13,cedro);box(0,0,8,15,4,8,mel,1);
-    if(id==='placa'){box(0,2,11,10,1,1.6,creme);for(let k of k2)rod([5,2,12],[2,2,12+2*k],1,creme)}
-    else{box(0,0,14,16,6,3,ros,1);box(0,2,11,9,1,1,uva)}
+    box(0,0,14,16,6,3,ros,1);box(0,2,11,9,1,1,uva);
   }else if(['mesa','bancada','balcao','penteadeira','lavabo','pia','piano'].includes(id)){
     pes(9,4,10);placa(9,22,11,creme);
     if(id!=='mesa')box(0,0,1,21,10,8,id==='piano'?uva:mel,.73);

@@ -74,9 +74,9 @@ const Quintais=(()=>{
        }
        if(pink)box(0,0,0,tall?24:16,7,3,ivory,.58);
        for(let i=-1;i<=1;i++){
-         const x=i*(tall?7:5),h=tall?9+i%2*3:4;
+         const x=i*(tall?7:5),h=tall?9+i%2*3:3.2;
          hedge(x,0,h,tall?6:4.8,2+i);
-         if(pink)for(let j=-1;j<=1;j++){
+         if(pink&&(tall||i!==0))for(let j=-1;j<=1;j+=tall?1:2){
            const u=x+j*1.6,v=2+j%2,z=h+(tall?5:3)+Math.sin(i+j*3)*1.36;
            ball(u,v,z,1.56,1.61,1.5,[0xd72458,0xffebdc,0xff6187][j+1],6,4);
            ball(u,v+1,z+.85,.59,.58,.62,gold,5,3);
@@ -117,7 +117,7 @@ const Quintais=(()=>{
         [15,36],[25,40],[37,42],[43,37],[46,34],[55,33],[66,43],[75,41],[50,42],[19,55],[30,60],[52,62]]){
      if(terrain(x,y)==='g'&&!blocked.has(x+','+y))add(x,y,'muro',false);
    }
-   for(const [x,y,id] of [[19,22,'banco'],[32,27,'banco'],[24,29,'real'],[23,29,'real'],[47,37,'banco'],
+   for(const [x,y,id] of [[32,27,'banco'],[24,29,'real'],[23,29,'real'],[47,37,'banco'],
      [55,36,'cedro'],[13,34,'banco'],[41,42,'banco'],[42,42,'cedro'],[64,43,'cedro'],[77,43,'real'],
      [77,42,'real'],[53,53,'cedro'],[51,54,'banco']])add(x,y,id);
  }
@@ -137,14 +137,14 @@ const Quintais=(()=>{
        for(let r=0;r<9;r++){
          g.fillStyle=i===j?'#e3a534':'#649333';
          g.beginPath();g.roundRect(x+4,y+r*9+5,160,8,4);g.fill();
-         g.fillStyle=i===j?'#ffda51':'#beda43';
+         g.fillStyle=i===j?'#ebca69':'#bbd974';
          g.beginPath();g.roundRect(x+4,y+r*9+4,160,5,3);g.fill();
        }
      }
      for(const y of [0,112,224])for(let x=0;x<384;x+=8){
        g.fillStyle='#c1d261';g.fillRect(x,y-3,6,7);
      }
-     g.fillStyle='#fffbdd38';g.fillRect(0,0,384,224);
+     g.fillStyle='#e5eac255';g.fillRect(0,0,384,224);
    }
    c.save();c.imageSmoothingEnabled=true;
    for(let a=Math.floor(left/384);a*384<left+width;a++)

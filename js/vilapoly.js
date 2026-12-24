@@ -156,6 +156,7 @@ const VilaPoly=(()=>{
    post(z-2,.7,5.2,gold);m.ball(x,y,z+.6,2.1,2.1,2.1,gold);
    if(flag){
      post(z+2,.58,13,gold);
+     if(clock)return; // Bandeira do mastro central desenhada ao vento.
      m.face([[x,y,z+14],[x+9,y-1,z+13],[x+9,y-1,z+6],[x,y,z+7]],berry);
      m.face([[x+9,y-1,z+13],[x+16,y+1,z+14],[x+12,y,z+9],[x+16,y,z+6],[x+9,y-1,z+6]],0xf05381);
      m.ball(x+4,y+.12,z+10.25,1.62,.44,1.62,ivory);
@@ -504,11 +505,24 @@ const VilaPoly=(()=>{
    }
    c.fillStyle='#e6a842';c.beginPath();c.arc(0,0,.79,0,tau);c.fill();c.restore();
  }
+ // O mastro fica na malha, só o tecido ondula no cume.
+ function flag(c,t,cx,base){
+   const mast=Vista.point(0,-29),axis=Vista.point(1,0);
+   const wave=Math.sin(t*1.74)*1.3,tail=Math.sin(t*1.74-1.56)*1.44;
+   c.save();c.translate(cx+mast.x,base+mast.y-(84+2.31*19+1.65+14)*.8);
+   c.transform(axis.x,axis.y,0,.8,0,0);
+   c.beginPath();c.moveTo(.4,0);c.quadraticCurveTo(7,wave*1.7,16,tail);
+   c.lineTo(12,tail+3.9);c.lineTo(16,tail+8);c.quadraticCurveTo(7,8+wave*1.7,.4,8);
+   c.closePath();c.fillStyle='#e5436a';c.fill();
+   c.beginPath();c.arc(4,4+.68*wave+.08*tail,1.62,0,tau);c.fillStyle='#fff2da';c.fill();
+   c.restore();
+ }
  function draw(c,b,t,p,night,tint,snow=false,visitor=false,hour=10.15){
    const [x,y]=b.door,cx=x*16+8,base=y*16,castle=b.id==='castelo';
    const d=Math.hypot(p.fx-x-.5,p.fy-y-.5);
    const dt=Math.max(0,Math.min(.16,t-(b.polyTime??t-.05)));b.polyTime=t;
-   const to=!b.closed&&(visitor||d<1.5);
+   // A saída tem uma pequena folga para a porta não oscilar no limiar.
+   const to=!b.closed&&(visitor||d<(b.swing>0?1.81:1.5));
    b.swing=to?Math.min(1,(b.swing||0)+dt*2.9):Math.max(0,(b.swing||0)-dt*2.2);
    const step=Math.round(b.swing*10);
    const im=frame(b.id,night,b.id==='casinha'?tint:null,snow);
@@ -516,11 +530,16 @@ const VilaPoly=(()=>{
    // A fachada continua opaca. O cenário preserva apenas o trecho em volta da Lolo.
    shadow(c,cx,base-2,im.w*.36,3.2,.16);
    put(c,im,cx,base);
+   if(castle)flag(c,t,cx,base);
    if(castle||b.id==='escola')hands(c,cx,base,hour,!castle);
    put(c,get('eixo'+b.id+step,()=>parts(b.id,step),4),cx,base);
    const s=castle?12:7.5;
-   // Luz de dentro da casa sobre a soleira.
-   if(step&&night){c.fillStyle='rgba(255,218,112,'+step*.027+')';c.beginPath();c.ellipse(cx,base+3,s*1.2,4,0,0,tau);c.fill()}
+   // No escuro a luz segue a direção da soleira, abrindo com as folhas.
+   if(step&&night){
+     Vista.ground(c,cx,base);
+     c.fillStyle='rgba(255,226,151,'+b.swing*.26+')';
+     c.beginPath();c.ellipse(cx,base+4,1.18*s*b.swing,3+5*b.swing,0,0,tau);c.fill();
+   }
    c.restore();
  }
  // Passarinhos da praça. As asas têm três poses compartilhadas pelo bando.
@@ -550,26 +569,30 @@ const VilaPoly=(()=>{
      return m;
    },4);
  }
- const perches=[[24.95,14.86,1],[25.69,15.07,-1],[31.73,13.08,-1],
-                [44.51,14.81,1],[45.18,14.45,1],[52.75,29.4,-1],[66.72,28.11,1],[66,28.43,-1]];
+ // A entrada do castelo fica livre. Os pássaros descansam próximos de
+ // áreas abertas e alternam passeios mesmo se a Lolo ficar parada.
+ const perches=[[19.74,15.03,1],[32.51,26.89,-1],[44.42,14.78,1],
+                [52.75,29.4,-1],[66.72,28.11,1],[54.5,16.85,-1],[14.43,33.65,1]];
  function flock(c,t,p,add,night,storm){
    for(const bird of perches){
      const [a,b,dir]=bird,dist=(a-p.fx)**2+(b-p.fy)**2;
      if(dist>450)continue;
-     if(dist<1.86||night||storm)bird.until=t+3.7;
-     const flight=t<(bird.until||0);
-     const delta=Math.min(.08,Math.max(0,t-(bird.time??t)));bird.time=t;
-     bird.away=Math.max(0,Math.min(1,(bird.away??(night||storm?1:0))+(flight?1:-.73)*delta));
+     const phase=(t+a*7.2+b*3.2)%57;
+     if(dist<2.12)bird.until=t+4.5+(a%1)*3;
+     const flight=night||storm||phase>39||t<(bird.until||0);
+     const delta=Math.min(.09,Math.max(0,t-(bird.time??t)));bird.time=t;
+     bird.away=Math.max(0,Math.min(1,(bird.away??(flight?1:0))+(flight ? .86 : -.65)*delta));
      const r=bird.away;
      if(r===1)continue;
      const beat=t*1.12+a,hop=Math.max(0,Math.sin(beat*5.2))*Math.max(0,Math.cos(beat));
-     const x=a*16+Math.cos(beat)*2+dir*39*r,y=b*16-19*r*r;
+     const spread=r*r*(3-2*r);
+     const x=a*16+Math.cos(beat)*2+dir*39*spread,y=b*16-19*spread;
      add(x,y,()=>{
        const frame=r>0?2+[0,1,2,1][Math.floor(beat*15)%4]:Math.sin(beat*2.64)<-.62?1:0;
        c.save();c.translate(x,y);c.globalAlpha*=Math.min(1,3*(1-r));
        if(r<.45)shadow(c,0,0,2.94,1.26,.23*(1-r*2));
        c.scale((r&&!flight?-1:1)*dir,1);
-       put(c,passerine(frame),0,-hop*1.55-r*(49+6*Math.sin(beat)),1.16);
+       put(c,passerine(frame),0,-hop*1.55*(1-r)-r*(49+6*Math.sin(beat)),1.13);
        c.restore();
      },r>0?105:0,12,72);
    }

@@ -1,6 +1,56 @@
 // Uma maquete única serve de piso e de mapa. As estradas e o lago usam as
 // coordenadas da lógica de caminhada. As juntas das pontes ficam transitáveis.
 const Parque=(()=>{
+ // A base do pedestal, e não a borda da imagem, encosta no centro da rosa.
+ const fountain=Arquitetura.fountain;
+ function fountainModel(){
+   return Volume.get('fonte41',()=>{
+     const m=Volume.mesh(),{post,cone,ball}=m;
+     const stone=0xffe5c9,copper=0xc8806f,gold=0xe2a553,water=0x53cfdd;
+     post(0,0,0,16.2,1.6,copper,24);
+     cone(0,0,1.5,16.2,15.7,1.1,stone,24);
+     post(0,0,2.55,15.6,2.84,0xe4ab94,24);
+     post(0,0,4,15.81,.6,gold,24);
+     cone(0,0,5.26,15.67,16.63,1,stone,24);
+     post(0,0,6.23,16.47,.73,0xffefd6,24);
+     post(0,0,6.97,14.64,.28,0x38a8ba,24);
+     post(0,0,7.27,13.75,.15,water,24);
+     post(0,0,7.42,5,1.2,0x4eb4bc,16);
+     post(0,0,8,4.2,1.33,stone,16);
+     cone(0,0,9.3,3.34,2,5.4,0xedb683,16);
+     post(0,0,13.5,2.65,1,gold,16);
+     cone(0,0,14.45,2.2,7.5,2.6,stone,18);
+     post(0,0,16.97,7.9,1.18,gold,18);
+     post(0,0,18.12,8,.68,0xfff6df,18);
+     post(0,0,18.84,6.99,.28,water,18);
+     post(0,0,19,1.2,2.47,0xe8a151,10);
+     ball(0,0,22.5,2.64,2.64,2.92,0xffc458,8,5);
+     return m;
+   },4);
+ }
+ function drawFountain(c,t,p,night){
+   const {x,y}=fountain;
+   const near=Math.min(1,Math.max(0,(5-Math.hypot(p.fx-x/16,p.fy-y/16))*.5));
+   c.save();c.translate(x,y);
+   Volume.shadow(c,0,0,16.2,9.68,.23);
+   Volume.put(c,fountainModel(),0,0);
+   c.translate(0,-5.95);c.lineCap='round';
+   // Duas bicas, com cada queda terminando exatamente na crista da onda.
+   for(const sign of [-1,1]){
+     const h=1.6+near*(2.9+.68*Math.sin(t*2.1+sign));
+     const x0=sign*7.22,y0=-8.84,x1=sign*12,mid=sign*11.62;
+     c.beginPath();c.moveTo(x0,y0);c.quadraticCurveTo(mid,y0-h,x1,1);
+     c.strokeStyle='#69d0e0';c.lineWidth=1.08;c.stroke();
+     c.strokeStyle=night?'#fff1b8':'#ccffff';c.lineWidth=.45;c.stroke();
+     const u=(t*1.38+.29*sign+1)%1,v=1-u;
+     c.fillStyle=night?'#fff1bd':'#faffff';
+     c.beginPath();c.ellipse(v*v*x0+2*u*v*mid+u*u*x1,v*v*y0+2*u*v*(y0-h)+u*u,.5,.85,-sign*.28,0,Math.PI*2);c.fill();
+     const r=(u+.1)%1;
+     c.globalAlpha=(1-r)*.82;c.lineWidth=.42;c.strokeStyle='#f4ffff';
+     c.beginPath();c.ellipse(x1,1,.54+1.88*r,.39+1.04*r,0,0,Math.PI*2);c.stroke();c.globalAlpha=1;
+   }
+   c.restore();
+ }
  let fundo;
  // Limites das cercas no mapa. O chão e as colisões usam o mesmo cadastro.
  const yards=[[14,20,3,11,16],[46,54,27,32,51],[59,78,28,36,65]];
@@ -30,13 +80,13 @@ const Parque=(()=>{
   rect(0,0,Vale.W,Vale.H,0,grass);
   for(let i=0;i<96;i++)oval(Vale.W*rnd(),Vale.H*rnd(),1+6*rnd(),1+3*rnd(),i%2?'#ccea8a52':'#7ec87e3b');
   facets(0,0,Vale.W,Vale.H,2.18,.034);
-  for(let i=0;i<1700;i++){
+  for(let i=0;i<1100;i++){
    const x=rnd()*Vale.W,y=rnd()*Vale.H;
    for(let j=0;j<3;j++){
     const a=x+j*.13;
     c.beginPath();c.moveTo(a,y);c.lineTo(a-.09+j*.08,y-rnd()*.18-.07);c.lineTo(a+.11,y);fill(i%3?'#73ad625c':'#eafb977b');
    }
-   if(i%12===0){
+   if(i%17===0){
      flower(x,y-.16,.073,i%5?'#fffde3':'#ff979e');
      flower(x+.23,y+.02,.059,i%4?'#fff3b7':'#bd9ef4');
    }
@@ -66,11 +116,12 @@ const Parque=(()=>{
     }
   }
   oval(31,36,11.69,6.34,'#eebe72');oval(31,36,11.55,6.24,'#ffe2a4');
-  for(let i=0;i<200;i++){
+  for(let i=0;i<82;i++){
     const a=rnd()*Math.PI*2;
     oval(31+11*Math.cos(a),36+5.85*Math.sin(a),.16,.08,i%2?'#ebb87e':'#fff5bd');
   }
-  for(const [d,k]of [[.15,'#c69062'],[.07,'#fffbcc'],[0,'#7fe6de'],[-.27,'#50c9db'],[-.7,'#42b0d6']]){
+  // Faixa de areia úmida e água rasa antes do canal mais fundo.
+  for(const [d,k]of [[.32,'#f2c481'],[.15,'#dcad75'],[.07,'#fff5d4'],[0,'#a0ead8'],[-.17,'#74daca'],[-.46,'#52c7d3'],[-.72,'#43b7d6']]){
    c.beginPath();
    c.moveTo(37-d,0);c.lineTo(37-d,30.92-d);
    c.quadraticCurveTo(37-d,32.02,35.7-d,31.46-d);
@@ -78,13 +129,17 @@ const Parque=(()=>{
    c.quadraticCurveTo(39+d,32.7,39+d,31.7);
    c.lineTo(39+d,0);c.closePath();fill(k);
   }
-  c.save();c.clip();facets(20,0,23,42,1.3,.127);
-  for(let i=0;i<430;i++){
+  c.save();c.clip();
+  const deep=c.createRadialGradient(31,36,.9,31,36,7);
+  deep.addColorStop(0,'#327cb670');deep.addColorStop(1,'#3585b700');
+  rect(20,30,22,12,0,deep);
+  facets(20,0,23,42,1.6,.059);
+  for(let i=0;i<124;i++){
     const x=rnd()*22+20,y=rnd()*12+30;
     rect(x,y,.09+rnd()*.46,.037,.018,'#affffe5c');
   }
   c.restore();
-  for(let i=0;i<92;i++){
+  for(let i=0;i<49;i++){
     const a=rnd()*Math.PI*2,x=31+10.8*Math.cos(a),y=36+5.47*Math.sin(a);
     if(x>36&&x<39.6&&y<33||x>27.8&&x<30.2&&y<32)continue;
     oval(x,y,.1+rnd()*.075,.053,i%3?'#fff1bf':'#da9f6f');
@@ -115,6 +170,19 @@ const Parque=(()=>{
     if(Math.sin(a)<-.84)continue;
     flower(68.5+3.51*Math.cos(a),64.3+2.18*Math.sin(a),.079,i%2?'#ffe477':'#fff9d7');
   }
+  // Concordâncias de curva nos encontros de vias ortogonais. Uma curva
+  // interna arredonda a transição entre as duas bordas de cada rua.
+  const joins=[];
+  for(const [l,t,r,b,ry] of Paisagem.edges){
+    for(const [u,v,w,h,rx] of Paisagem.edges){
+      if(b-t<=r-l||w-u<=h-v)continue;
+      for(const [x,sx] of [[l,-1],[r,1]])for(const [y,sy] of [[v,-1],[h,1]]){
+        if(x<u||x>w||y<t||y>b)continue;
+        const radius=Math.min(.89,(sx<0?x-u:w-x)-rx,(sy<0?y-t:b-y)-ry);
+        if(radius>.23)joins.push({x,y,sx,sy,radius});
+      }
+    }
+  }
   for(const [d,k] of [[.1,'#93ba65'],[.04,'#dcaa69'],[0,'#f6cd8a']]){
     c.save();c.strokeStyle=k;c.lineJoin='round';c.lineCap='round';
     for(const [w,line]of Paisagem.trails){
@@ -124,9 +192,16 @@ const Parque=(()=>{
     }
     c.restore();
     for(const [x,y,X,Y,r] of Paisagem.edges)rect(x-d,y-d,X-x+2*d,Y-y+2*d,r,k);
+    for(const {x,y,sx,sy,radius} of joins){
+      const u=x+sx*d,v=y+sy*d;
+      c.beginPath();c.moveTo(u-.075*sx,v-.075*sy);
+      c.lineTo(x+sx*radius,v-.035*sy);
+      c.quadraticCurveTo(u,v,u-.035*sx,y+sy*radius);
+      c.closePath();fill(k);
+    }
   }
   // Jardim individual, caminho até a porta e canteiros de cada família.
-  for(const {x,y} of Bairro.homes){
+  for(const [iHome,{x,y}] of Bairro.homes.entries()){
     rect(x-3.97,71.8,8.96,6.87,.96,'#77b75b');
     rect(x-3.81,72,8.64,6.49,.8,'#b2da70');
     rect(x-.39,y-1,1.78,3.33,.35,'#d8a06c');
@@ -135,7 +210,8 @@ const Parque=(()=>{
     for(const k of [-1,1]){
       const u=x+.5+k*2.55;
       rect(u-1.24,y+.46,2.48,.82,.37,'#49945b');
-      for(let i=0;i<12;i++)flower(u-1.02+i*.19,y+.86+.16*Math.sin(i*5),.109,i%3===0?'#fff4c8':i%2?'#f584ad':'#ffad43');
+      const accent=['#fa9f91','#fff8df','#fbb44d','#b898ef','#fad477','#ff9cc6'][iHome%6];
+      for(let i=0;i<6;i++)flower(u-.95+i*.38,y+.86+.13*Math.sin(i*5),.119,i%3===0?'#fff4c8':accent);
     }
   }
   // Lajes baixas de travessia, sempre fora da água.
@@ -145,15 +221,11 @@ const Parque=(()=>{
       rect(x+a-.19,y-.79,.38,1.48,.115,'#ffedbb');
     }
   }
-  for(let i=0;i<3200;i++){const x=rnd()*81,y=rnd()*69;if(Paisagem.route(x,y)<-.14)oval(x,y,.06+rnd()*.18,.065,i%2?'#ffe5ab':'#eaba79')}
+  for(let i=0;i<1550;i++){const x=rnd()*81,y=rnd()*69;if(Paisagem.route(x,y)<-.14)oval(x,y,.06+rnd()*.18,.065,i%2?'#ffe5ab':'#eaba79')}
   // Ampliar as clareiras onde os caminhos se encontram.
   for(const [x,y,r] of [[18,25,1.82],[45,38.5,1.86],[35,46,2.1],[58,26.5,1.69],[11,33,1.86]]){
     for(const [f,color] of [[1,'#f6cd8a'],[.88,'#ffde9f'],[.74,'#dc9958'],[.695,'#fff0be']])oval(x,y,r*f,r*f,color);
-    for(let j=0;j<8;j++){
-      const a=j*Math.PI/4;
-      oval(x+Math.cos(a)*r*.45,y+Math.sin(a)*r*.45,.099,.099,'#d99c5e');
-    }
-    flower(x,y,.29,'#e49850');
+    flower(x,y,.37,'#e8b47b');
   }
   Arquitetura.streetscape(c);
   rect(4.9,18.9,11.2,6.25,.47,'#88b647');
@@ -166,17 +238,22 @@ const Parque=(()=>{
   }
   for(const [x,y,n,h] of Paisagem.bridges){
    c.save();c.translate(x,y);if(h){c.translate(2,0);c.rotate(Math.PI/2)}
+   // A sombra passa por baixo do tabuleiro. Os batentes ficam fora da faixa de passagem.
+   rect(-.04,.04,n+.11,2.26,.17,'#3f576649');
    rect(-.13,0,n+.26,2,.08,'#915b48');
    for(let i=0;i<n*3+1;i++){
      const x=i/3-.14;
-     rect(x,.06,.302,1.88,.05,i%2?'#d48a4e':'#e6a962');
+     rect(x,.06,.302,1.88,.05,i%2?'#d99456':'#e0a05e');
      rect(x+.014,.1,.042,1.8,.02,'#ffe0a0');
      rect(x+.16,.34+i%4*.16,.031,.71,.015,'#ac653e80');
      for(const v of [.24,1.76])oval(x+.15,v,.045,.042,'#854632');
    }
    for(let j of [.04,1.96]){
      rect(-.1,j-.06,n+.2,.12,.045,'#925436');
-     for(let i=0;i<=n;i++){oval(i,j,.17,.17,'#764530');oval(i,j-.08,.14,.12,'#ffd08c')}
+     for(let i=0;i<=n;i++){
+       if(i!==0&&i!==n&&i%2)continue;
+       oval(i,j,.17,.17,'#764530');oval(i,j-.08,.14,.12,'#ffd08c');
+     }
    }c.restore();
   }
   fundo=el;return el;
@@ -185,7 +262,9 @@ const Parque=(()=>{
  const walkways=Arquitetura.stoops;
  function map(P,build,trees,objects=[],field={}){
    const el=document.createElement('canvas');el.width=Vale.W*13;el.height=Vale.H*13;
-   const c=el.getContext('2d');c.scale(13/16,13/16);c.drawImage(terrain(),0,0,Vale.W*16,Vale.H*16);walkways(c,build);
+   const c=el.getContext('2d');c.scale(13/16,13/16);c.drawImage(terrain(),0,0,Vale.W*16,Vale.H*16);
+   if(typeof Estrada41!=='undefined')Estrada41.road(c);
+   walkways(c,build);
    for(const k in field){
      const [x,y]=k.split(',').map(Number),p=field[k];
      Volume.put(c,Objetos.plant(p.c,p.st),x*16+8,y*16+11,.91);
@@ -203,12 +282,12 @@ const Parque=(()=>{
      Volume.put(c,im,tr.x*16+8,tr.y*16+14,.63);
    }
    for(const p of Vale.spots)Vale.draw(c,p,0,null,true);
-   Volume.put(c,Objetos.model('fonte'),49*16,16*16);
+   Volume.put(c,fountainModel(),fountain.x,fountain.y);
    for(const b of build)VilaPoly.draw(c,{...b,swing:0},b.polyTime||0,{fx:-20,fy:-20},false);
    const x=P.fx*16,y=P.fy*16;
    c.beginPath();c.arc(x,y,26,0,7);c.fillStyle='#9c3156';c.fill();c.strokeStyle='white';c.lineWidth=6;c.stroke();
    Objetos.fit(c,Bonecos.person('lorena',{hairColor:'mel'}),x,y-6,50,56);
    return el;
  }
- return {terrain,map,yards,walkways};
+ return {terrain,map,yards,walkways,fountain,drawFountain};
 })();

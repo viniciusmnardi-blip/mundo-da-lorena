@@ -2,6 +2,7 @@
 // ao voltar de um minijogo sem simular os quadros que passaram.
 const Vida36=(()=>{
  const clamp=v=>Math.max(0,Math.min(1,v));
+ const ease=v=>v*v*(2-v);
  function along(n,path,d,back=false,rest=false){
    if(path.length<2)return;
    const i=Math.max(0,Math.min(Math.floor(d),path.length-2)),u=clamp(d-i);
@@ -19,17 +20,21 @@ const Vida36=(()=>{
  }
  const dogs={
    una:[[7,17],[11,17,'juh']],joe:[[56,16],[40,14,'airton']],
-   otto:[[28,28],[21,22,'vi']],aila:[[42,25],[32,23,'vitorio']]
+   otto:[[28,28],[20,23,'vi']],aila:[[42,25],[32,23,'vitorio']]
  };
  // Origem, anfitrião, início, fim, destino e, quando houver, turno (0/1).
  const visits=[
-   ['vini','airton',28,99,41,13],['ro','vi',122,184,21,22],
-   ['vini',null,235,339,31,30,0],['ro','juh',384,465,12,18,0],
-   ['ro',null,239,356,31,30,1],['vini','vi',386,457,21,22,1],
-   ['vitorio','airton',185,242,41,13,0],['vitorio','vi',333,380,21,22,0],
-   ['vi','juh',208,273,12,18,1],['airton','vini',305,368,32,14,1]
+   // Dois passos entre adultos. O lado oeste da obra deixa os operários livres.
+   ['vini','airton',28,99,42,13],['ro','vi',122,184,18,22],
+   ['vini',null,235,339,31,30,0],['ro','juh',384,465,13,18,0],
+   ['ro',null,239,356,31,30,1],['vini','vi',386,457,18,22,1],
+   ['vitorio','airton',185,242,42,13,0],['vitorio','vi',333,380,18,22,0],
+   ['vi','juh',208,273,13,18,1],['airton','vini',305,368,33,14,1],
+   ['vini','vitorio',396,468,30,22,0],['ro','airton',387,463,42,13,1]
  ];
  const shelters={vini:[28,12],ro:[28,12],juh:[13,16],max:[51,43],alexandre:[50,43]};
+ // Alinhamento da dupla sob o guarda-chuva na projeção da Vila.
+ const under={juh:[13.5,16.04],max:[51.40,43.15],alexandre:[50.32,43.81]};
  function create(grid,block,actors,state,agenda){
    const who=Object.fromEntries(actors.map(n=>[n.id,n])),cache=new Map();
    // Evitar passar por dentro de quem está trabalhando, mesmo se for um atalho.
@@ -50,7 +55,7 @@ const Vida36=(()=>{
    function dogWalk(n,elapsed,dt){
      if(n.talk>0){
        n.talk=Math.max(0,n.talk-dt);n.walk=false;n.pause=(n.pause||0)+dt;
-       n.happy=true;return;
+       n.happy=true;n.sniff=n.resting=false;return;
      }
      let plan=plans.get(n);
      if(!plan){
@@ -75,10 +80,12 @@ const Vida36=(()=>{
      if(second)phase-=plan[0].period;
      const d=Math.min(phase,2*len+wait-phase);
      n.sniff=d>len;
+     // Cães descansam na praça na volta. Parados, olham na direção em que chegaram.
+     n.resting=d<0;
      along(n,way,d,d<phase,d<0||d>len);
      if(n.sniff&&host&&who[host]){
        const friend=who[host];
-       if(Math.hypot(friend.fx-n.fx,friend.fy-n.fy)<1.58&&agenda.work(host)){
+       if(!friend.walk&&!friend.chat&&!friend.cover&&Math.hypot(friend.fx-n.fx,friend.fy-n.fy)<1.58&&agenda.work(host)){
          n.happy=true;n.dir=friend.fx===n.fx?friend.fy<n.fy?'up':'down':'side';
          n.flip=friend.fx<n.fx;
        }
@@ -103,11 +110,7 @@ const Vida36=(()=>{
      if(!road.length)return;
      for(let i=1;i<road.length;i++)way.push(road[i]);
      if(way.length===1)way.push(road[0]);
-     if(into){
-       if(n.id==='juh')way[way.length-1]=[13.5,16.04];
-       if(n.id==='max')way[way.length-1]=[51.34,43.22];
-       if(n.id==='alexandre')way[way.length-1]=[50.36,43.64];
-     }
+     if(into&&under[n.id])way[way.length-1]=under[n.id];
      // Reamostrar segmentos maiores da parte livre do lago para manter a
      // velocidade ao sair da água, com a mesma boia até alcançar a areia.
      const full=[way[0]];
@@ -120,9 +123,10 @@ const Vida36=(()=>{
    function seeking(n,dt){
      const step=sheltersInUse.get(n);
      if(!step)return false;
-     step.d+=dt*(parents.has(n.id)?2.2:1.6);
+     if(n.talk>0)n.talk=Math.max(0,n.talk-dt);
+     else step.d+=dt*(parents.has(n.id)?2.2:1.6);
      if(step.d>=step.full.length-1){sheltersInUse.delete(n);return false}
-     along(n,step.full,step.d);
+     along(n,step.full,step.d,false,n.talk>0);
      n.roaming=true;n.action='';n.cover=step.into;
      n.swim=grid[Math.floor(n.fy)]?.[Math.floor(n.fx)]==='w';
      if(parents.has(n.id)&&Math.hypot(n.fx-28.5,n.fy-12.5)<1.4)agenda.entrances.add('castelo');
@@ -142,7 +146,7 @@ const Vida36=(()=>{
    }
    let wet=false,lastTime=null,quietUntil=-Infinity;
    function sync(dt,time,climate){
-     const storm=climate.mix>.15&&(climate.event==='chuva'||climate.event==='neve');
+     const storm=climate.mix>(wet?.095:.15)&&(climate.event==='chuva'||climate.event==='neve');
      const day=agenda.stage==='dia',elapsed=state.light&&state.light!=='auto'?time:state.day34-1200;
      const t=(elapsed+525)%525,alternate=Math.floor(elapsed/525)&1;
      const jump=lastTime===null||Math.abs(elapsed-lastTime)>1;
@@ -163,7 +167,7 @@ const Vida36=(()=>{
      for(const n of actors){
        if(n.ani&&day&&agenda.work(n.id)){dogWalk(n,elapsed,dt);continue}
        if(n.roaming||n.cover||n.chat||n.inside){
-         n.roaming=n.cover=n.chat=n.inside=n.swim=n.happy=n.sniff=false;
+         n.roaming=n.cover=n.chat=n.inside=n.swim=n.happy=n.sniff=n.resting=false;
          n.fx=n.hx+.5;n.fy=n.hy+.5;n.walk=false;n.dir='down';n.flip=false;
        }
        if(!day||n.ani||!agenda.work(n.id))continue;
@@ -172,9 +176,7 @@ const Vida36=(()=>{
        if(parents.has(n.id)){
          n.inside=true;indoors.push(parents.get(n.id));
        }
-       if(n.id==='juh'){n.fx=13.5;n.fy=16.04}
-       if(n.id==='max'){n.fx=51.34;n.fy=43.22}
-       if(n.id==='alexandre'){n.fx=50.36;n.fy=43.64}
+       if(under[n.id])[n.fx,n.fy]=under[n.id];
      }
      if(!day||wet)return;
      for(const [id,other,start,stop,x,y,turn] of visits){
@@ -185,7 +187,9 @@ const Vida36=(()=>{
        const way=path(n,x,y,!other),len=way.length-1;
        if(len<1)continue;
        const local=Math.max(start,visitClock(n,t,dt,end));
-       const back=local>(start+end)*.5,d=Math.min(local-start,end-local)*1.56;
+       const back=local>(start+end)*.5,remaining=Math.min(local-start,end-local)*1.56;
+       // Meio passo para acelerar ou frear. O banho conserva o relógio da boia.
+       const d=other&&remaining<1?ease(remaining):other&&remaining>len-1&&remaining<len?len-ease(len-remaining):remaining;
        n.roaming=true;along(n,way,d,back,d>=len);
        if(n.talk>0)n.walk=false;
        if(!friend&&d>len-5.5){
@@ -195,8 +199,15 @@ const Vida36=(()=>{
            n.fx+=1.6*Math.sin(2*a);n.fy+=1.12*(1-Math.cos(2*a));
            n.flip=Math.cos(2*a)<0;n.dir='side';
          }
-       }else if(friend&&d>=len){
-         if(n.talk>0||friend.talk>0||friend.id==='juh'&&Familia.lesson.step>=0)continue;
+       }else if(friend){
+         // A projeção desloca para baixo a pessoa à direita. Terminar o
+         // último passo um pouco para o fundo deixa os rostos lado a lado.
+         const sign=x>friend.hx?1:-1,approach=clamp(d-len+1);
+         n.fy-=sign*.36*approach*approach*(3-2*approach);
+         if(d<len||friend.walk||friend.id==='juh'&&Familia.lesson.step>=0)continue;
+         if(n.talk>0||friend.talk>0){
+           n.dir='side';n.flip=sign>0;continue;
+         }
          n.chat=friend.chat=true;n.dir=friend.dir='side';n.flip=friend.fx<n.fx;friend.flip=!n.flip;
        }
      }
@@ -210,19 +221,23 @@ const Vida36=(()=>{
  }
  function petMotion(c,n,t){
    if(n.happy){
-     const phase=(t+n.hx)%2.5;
+     const phase=(t+n.hx)%5.5;
      if(phase<1.15){
        c.save();c.globalAlpha*=Math.sin(phase*2.73);heart(c,2*Math.sin(phase*4),-14-5*phase,2.4);c.restore();
      }
-     c.translate(0,-Math.abs(Math.sin(t*6))*1.2);
-   }else if(n.sniff)c.rotate((n.flip?-1:1)*(.09+.07*Math.sin(t*5)));
+     if(phase<1.35)c.translate(0,-Math.abs(Math.sin(phase*Math.PI*2/1.35))*.92);
+   }else if(n.sniff){
+     const step=(n.hx+t)%3.7;
+     if(step<2.2)c.rotate((n.flip?-1:1)*(.09+.07*Math.sin(step*5))*Math.sin(step*Math.PI/2.2));
+   }else if(n.resting)c.translate(0,Math.sin(t*2+n.hx)*.22);
    else if(n.walk)c.translate(0,-Math.abs(Math.sin(t*9))*.62);
  }
  function bubble(c,t,n){
-   const cycle=Math.floor(t/2);
-   if((cycle%2===0)!==n.flip)return;
-   c.save();c.translate(n.flip?3:-3,-33+Math.sin(t*3)*.65);
-   const scale=.85+.15*clamp((t%2)*7);c.scale(scale,scale);
+   const cycle=Math.floor(t/3.4),u=t%3.4;
+   if((cycle%2===0)!==n.flip||u>1.62)return;
+   c.save();c.translate(n.flip?2:-2,-34+Math.sin(t*3)*.43);
+   c.globalAlpha*=clamp(Math.min(u,1.62-u)*5)*.91;
+   const scale=.75+.13*clamp(u*6);c.scale(scale,scale);
    c.fillStyle='#fffdf0';c.beginPath();c.ellipse(0,0,6.5,4.5,0,0,Math.PI*2);c.fill();
    c.beginPath();c.moveTo(-2,3);c.lineTo(0,6);c.lineTo(1,3);c.fill();
    if(cycle%5===1)heart(c,0,0,2.8);

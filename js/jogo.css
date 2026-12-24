@@ -590,7 +590,7 @@ body #modal .mbox.vale24{width:min(94vw,494px);text-align:center;color:#633951}
 #screen .picks21 button{position:relative}
 #screen .picks21 button img{pointer-events:none}
 
-#modal .tab30.capa21{aspect-ratio:3/2;background-image:url(../assets/ui/catalogo.webp?v=40);background-size:600% 900%;background-repeat:no-repeat}
+#modal .tab30.capa21{aspect-ratio:3/2;background-image:url(../assets/ui/catalogo.webp?v=41);background-size:600% 900%;background-repeat:no-repeat}
 #modal .intro18 .capa21{height:auto;aspect-ratio:auto}
 
 /* Escolha e avanço sem perder o jogo atual. */
@@ -633,7 +633,7 @@ body #modal .mbox.vale24{width:min(94vw,494px);text-align:center;color:#633951}
 #modal .levels31 button{display:block;min-width:0;width:100%;height:auto;padding:2px 2px 4px;border:2px solid #dfa9a7;color:#77334c;background:#fff6e1;border-radius:11px;line-height:1.1;box-shadow:none}
 #modal .levels31 button[aria-pressed=true]{border-color:#008378;color:#135e58;background:#c3ffea;box-shadow:0 2px 0 #347065}
 #modal .levels31 button:disabled{opacity:.78;filter:saturate(.65)}
-#modal .levels31 button span{display:block;width:100%;aspect-ratio:3/2;background:url(../assets/ui/niveis.webp?v=40) no-repeat;background-size:1000% 2700%;border-radius:7px;margin-bottom:4px}
+#modal .levels31 button span{display:block;width:100%;aspect-ratio:3/2;background:url(../assets/ui/niveis.webp?v=41) no-repeat;background-size:1000% 2700%;border-radius:7px;margin-bottom:4px}
 #modal .levels31 b{display:block;font-size:clamp(10px,1.7vmin,14px)}
 @media(max-height:510px) and (orientation:landscape){
  #modal .intro18 .levels31{max-width:min(100%,76vh);margin:6px auto}
@@ -796,3 +796,25 @@ body #modal .mbox.mail40{width:min(550px,96vw)}
  .mail40 .parcel40{padding:2px;flex-direction:row;gap:2px;font-size:14px}
  .mail40 .parcel40 img{width:43%}
 }
+/* Observação da estrada. O botão Voltar continua disponível no Android. */
+body.watch41 :is(#topbar,#side,#controls,#zoomBtns,#shore23,#toast,#move36){display:none!important}
+#ride41{position:fixed;z-index:13;bottom:calc(env(safe-area-inset-bottom) + 18px);left:50%;transform:translateX(-50%);border:3px solid #fff7d8;
+ border-radius:24px;background:#16645e;color:white;font-size:clamp(12px,3vw,18px);line-height:1.18;max-width:94vw;width:max-content;min-height:48px;padding:5px 17px;box-shadow:0 4px 0 #224f48bf}
+#sidePanel:has(#fsBtn:not(.hidden)) #skyBtn22{grid-column:span 2}
+#sidePanel #fsBtn{height:48px;flex-direction:row;gap:3px}
+#sidePanel #fsBtn .icon18{width:22px;height:22px;flex-shrink:0}
+#sidePanel #fsBtn b{font-size:11px;line-height:1}
+#sidePanel #skyBtn22{height:48px}
+#modal .choose41{width:min(515px,95vw)}
+#modal #friends41{grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;padding:5px}
+#friends41 button{padding:8px 3px;color:#61394a;font-size:clamp(15px,3.5vw,20px);line-height:1.12}
+#friends41 button:active{transform:scale(.97)}
+#friends41 canvas{max-width:100%;object-fit:contain}
+#modal .note35 .cfg{flex-wrap:wrap;gap:10px}
+#modal .note35 .cbtn{font-size:16px;min-height:48px;height:auto}
+#modal .family29 #tour41{height:auto;min-height:48px;font-size:16px}
+body #zoomBtns button{width:46px;height:46px}
+body #zoomBtns{gap:6px;left:calc(env(safe-area-inset-left) + 108px)}
+body #zoomBtns button.off{opacity:.8;color:#604c52;background:#eddaca}
+@media(max-width:430px){body #zoomBtns{gap:3px}body #zoomBtns button{width:44px;height:44px}}
+@media(max-height:430px){#sidePanel .sb{height:59px}#sidePanel .sb .icon18{width:32px;height:32px}}

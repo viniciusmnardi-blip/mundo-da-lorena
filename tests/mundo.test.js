@@ -35,7 +35,7 @@ context.window=context;
 const read=n=>fs.readFileSync(n,'utf8');
 vm.createContext(context);
 for(const f of ['js/vida36.js','js/bairro.js','js/vila40.js','js/progresso.js','js/falas.js','js/locucao.js','js/volume.js','js/vilapoly.js','js/bonecos.js','js/objetos.js','js/vale.js','js/fazenda.js','js/pilotos.js','js/bancada.js','js/padaria.js','js/cuidados.js','js/historias.js','js/obra.js','js/missoes.js','js/oficinas29.js','js/familia.js','js/passeios.js','js/arquitetura.js','js/parque.js','js/quintais.js','js/ludoteca.js','js/arte.js','js/palacio.js','js/ceu.js','js/janelas.js','js/interiores.js','js/vila.js','js/paisagem.js','js/rotina.js','index.html']){
-  const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={pocket29,Vila40,encomendas40,openSelection40,STATIC,drawNpc,wings38,queueSize38,trails37,progress37,tours37,trip37,nextTrip37,misturas36,preparar36,track36,vida36,dragTo,cancelDrag,moving:()=>dragPlaced,enterShop,startMusic,stopMusic,soften35,title:v=>{const old=titleOff;if(v!=null)titleOff=v;return old},resetAudio:()=>{song35=null},Bairro,agenda,sampleCastle,pocketTravel29,meet29,shopTalk,zone29,Ceu,fieldAct,Familia,Oficinas29,badTry,session:()=>G2,Progresso,progress,save,defaultState,GOODS,CROPS,SWEETS,ROOMS,DEFLOOK,PAINTS,MW,MH,Interiores,roomParts,roomPick,SHOPS,Vista,Quintais,fw,fh,snapInto,album25,earn25,trilha25,presentes25,openAlbum25,finishGame,REGIONS,street,streetTarget,Passeios,Vale,farmTarget,FENCE,gates23,Parque,swimming,swimmable,petTarget,talkTarget,shore23,useTarget,speed,resize,closeModal,setZoom,openSky22,paintSky22,panes22,w2s,s2w,weather:()=>weather,cam:()=>[camX,camY,VW,VH,scene],brinquedos21,S,ITEMS,openDress,drawDressPreview,openBoutique,modelos19,vestir19,provar19,trajeAtual,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,ANIMALS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,clearControls,tilePixels,goTo,goNear,cancelRoute,fishFromShore,pullFish,stopFishing,updateFish,fieldAct,findFront,treeCovers,recoverHeld,liftItem,dropCarry,numOpts,gameBack,setSide,changing:()=>changingRoom,fish:()=>FISH};routine=Rotina.mount({'):read(f);
+  const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={pocket29,neighbors41,chooseFriend41,Estrada41,follow41,endRide41,watching:()=>watching41,Vila40,encomendas40,openSelection40,STATIC,drawNpc,wings38,queueSize38,trails37,progress37,tours37,trip37,nextTrip37,misturas36,preparar36,track36,vida36,dragTo,cancelDrag,moving:()=>dragPlaced,enterShop,startMusic,stopMusic,soften35,title:v=>{const old=titleOff;if(v!=null)titleOff=v;return old},resetAudio:()=>{song35=null},Bairro,agenda,sampleCastle,pocketTravel29,meet29,shopTalk,zone29,Ceu,fieldAct,Familia,Oficinas29,badTry,session:()=>G2,Progresso,progress,save,defaultState,GOODS,CROPS,SWEETS,ROOMS,DEFLOOK,PAINTS,MW,MH,Interiores,roomParts,roomPick,SHOPS,Vista,Quintais,fw,fh,snapInto,album25,earn25,trilha25,presentes25,openAlbum25,finishGame,REGIONS,street,streetTarget,Passeios,Vale,farmTarget,FENCE,gates23,Parque,swimming,swimmable,petTarget,talkTarget,shore23,useTarget,speed,resize,closeModal,setZoom,openSky22,paintSky22,panes22,w2s,s2w,weather:()=>weather,cam:()=>[camX,camY,VW,VH,scene],brinquedos21,S,ITEMS,openDress,drawDressPreview,openBoutique,modelos19,vestir19,provar19,trajeAtual,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,ANIMALS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,clearControls,tilePixels,goTo,goNear,cancelRoute,fishFromShore,pullFish,stopFishing,updateFish,fieldAct,findFront,treeCovers,recoverHeld,liftItem,dropCarry,numOpts,gameBack,setSide,changing:()=>changingRoom,fish:()=>FISH};routine=Rotina.mount({'):read(f);
   vm.runInContext(code,context,{filename:f});
 }
 const {test,__lorena:game}=context;
@@ -1654,7 +1654,7 @@ suite('Vila • o recorte acompanha só a Lolo e a câmera não reordena prédio
 
 suite('Vila • a fonte e as ondas dos banhistas desenham até o fim no Canvas do navegador',()=>{
  const {drawNpc,STATIC}=test;
- const fountain=STATIC.find(s=>s.base===16*16&&s.x0===49*16-18);
+ const fountain=STATIC.find(s=>s.base===test.Parque.fountain.y&&s.x0===test.Parque.fountain.x-20);
  const swimmer={...NPCS.find(n=>n.id==='vini'),swim:true,cover:false,ani:null};
  assert.ok(swimmer.family);
  // Alguns renderizadores de teste aceitam a omissão do ângulo final. Chrome e WebView lançam TypeError.
@@ -1773,4 +1773,33 @@ suite('Cópia • entregas incompletas e último jogo são restaurados, inclusiv
  const back=restore({...old,entregas40:2,lastGame40:'vitral'});
  assert.equal(back.entregas40,2);assert.equal(back.lastGame40,'vitral');
  for(const n of [-1,.5,4])assert.throws(()=>restore({...old,entregas40:n}));
+});
+
+suite('Viagem • a câmera segue a entrega e volta sem mudar a posição da Lorena',()=>{
+ test.clearControls();test.closeScreen();test.closeModal();move('world',34,22);
+ const light=S.light,agenda=test.agenda,a=agenda.trips,wet=a.wet;
+ S.light='dia';a.wet=false;agenda.sync(0);
+ test.follow41();
+ assert.ok(test.watching());assert.equal(a.hasNote,false);
+ const d=a.dispatch;
+ for(const t of [28,36,45]){
+   agenda.sync(d+t);test.updateCam();render();
+   assert.ok(a.hasNote);assert.equal(a.gate,t===36?0:1);
+   assert.equal(P.fx,34.5);assert.equal(P.fy,22.5);
+ }
+ test.endRide41();assert.equal(test.watching(),false);
+ assert.equal(a.travel,true);agenda.sync(d+73);assert.equal(a.hasNote,false);
+ a.dispatch=null;S.light=light;a.wet=wet;agenda.sync();
+});
+
+suite('Conversa • toque ambíguo permite escolher entre dois retratos',()=>{
+ test.closeModal();move('world',28,18);
+ const people=['vini','ro'].map(id=>NPCS.find(n=>n.id===id));
+ const light=S.light,save=people.map(n=>({...n}));S.light='dia';test.agenda.sync(0);
+ people.forEach((n,i)=>Object.assign(n,{inside:false,fx:28.4+.2*i,fy:17.5}));
+ const p=test.w2s(28.5*16,17.5*16,15),matches=test.neighbors41(p.x,p.y);
+ for(const n of people)assert.ok(matches.some(m=>m.n===n),n.name);
+ test.chooseFriend41(matches);
+ assert.equal(ids['#friends41'].children.length,matches.length);
+ test.closeModal();people.forEach((n,i)=>Object.assign(n,save[i]));S.light=light;test.agenda.sync();
 });

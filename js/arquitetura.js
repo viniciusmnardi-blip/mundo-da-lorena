@@ -34,6 +34,7 @@ const Arquitetura=(()=>{
    }
    return {rect,border,oval,poly,gem,flower,compass};
  }
+ const fountain=Object.freeze({x:49*16,y:15*16});
  const streets=[
    [40,10.9,79,19,[[40,16,2,2],[44,17.6,2,1.5],[57,17.9,2,1.2],[78,16,1.3,2]]],
    [39.97,23.92,55.17,27,[[44,23.85,2,3.27],[51,26,2,1.15]]],
@@ -50,12 +51,12 @@ const Arquitetura=(()=>{
      rect(x-1,y-.55,w+2,h+1.55,rad+1,'#b77568');
      rect(x,y,w,h,rad,royal?'#e5b49e':'#daa892');
      c.clip();
-     const colors=royal?['#f8d6c1','#ffdec5','#fee1cf','#fdd4c2']:['#efc3a6','#f5c6a6','#f3c9ab','#f8d2b5'];
-     for(let j=0;j<h/10;j++)for(let i=-1;i<w/15;i++){
-       const u=x+i*15+j%2*7.5,v=y+j*10;
-       rect(u+.16,v+.07,14.56,9.4,1.07,colors[(i+3*j+71+(i*j%5))&3]);
-       rect(u+1,v+.16,12.5,.53,.22,'#fffce770');
-       if((i+3*j)%11===4)poly('#fff5df4c',u+1,v+1,u+6,v+1,u+.8,v+6);
+     const colors=royal?['#f8d6c1','#ffdec5','#fee1cf','#fdd4c2']:['#f3caaf','#f5ccb1','#f2c7ac','#f7ceb2'];
+     // As lajes mais largas deixam o piso legível mesmo no zoom distante.
+     for(let j=0;j<h/12;j++)for(let i=-1;i<w/19;i++){
+       const u=x+i*19+j%2*9.5,v=y+j*12;
+       rect(u+.16,v+.07,18.62,11.52,1.07,colors[(i+3*j+71+(i*j%5))&3]);
+       rect(u+1,v+.16,16.5,.46,.2,'#fffce757');
      }
      border(x+1.15,y+1.15,w-2.3,h-2.3,rad-1,'#fff0c9',2.7);
      border(x+3.63,y+3.63,w-7.26,h-7.26,rad-3,'#cc8d7e',1);
@@ -77,7 +78,8 @@ const Arquitetura=(()=>{
        }
      }
    }
-   compass(49*16,15*16,36);
+   // O chão já recebe a inclinação da câmera. O círculo precisa nascer redondo.
+   compass(fountain.x,fountain.y,32,1);
    // Jardim de entrada. O eixo do mosaico coincide com a maçaneta dupla.
    c.save();c.translate(28.5*16,12*16);
    paving(-105,-2,210,64,17,true);
@@ -86,19 +88,12 @@ const Arquitetura=(()=>{
    rect(-21.8,0,43.6,64,1,'#d39273');
    for(let j=0;j<6;j++)for(let i=0;i<3;i++)rect(-20.77+i*14,j*10.76,13.65,10.41,.38,(i+j)%2?'#ffead3':'#fff0da');
    for(const s of [-1,1]){
-     for(let j=0;j<7;j++)gem(s*23,5+j*9,.87,1.52,rose);
-     for(let i=0;i<5;i++){
-       const x=s*(31+i*14);gem(x,55.5,1.68,1.32,'#c87e72');gem(x,55,1,.87,cream);
-     }
+     for(let j=0;j<3;j++)gem(s*23,13+j*19,1,1.52,rose);
      {
        const x=s*68-30,v=5;
        rect(x,v+2,60,12,6,'#ba8160');rect(x,v,60,12,6,cream);rect(x+1,v+1,58,9,5,'#588b57');
-       for(let j=0;j<14;j++){
-         const xx=x+4+4*j;
-         oval(xx,v+4,3.6,3.8,j%2?'#6da94e':'#88c45c');
-         oval(xx-.44,v+3,2.46,2.07,'#a7d770');
-         flower(xx,v+3+(j%3),1.43,['#fff8d9','#ed567e','#ffadc7'][j%3]);
-       }
+       // A sebe em relevo vem de Quintais. Evita duas fileiras coincidentes.
+       rect(x+1,v+1,58,5.4,3,'#739f59');
      }
    }
    compass(0,37,21.3,.87);
@@ -479,5 +474,5 @@ const Arquitetura=(()=>{
    }
    c.save();c.translate(0,-176);water(c,t);c.restore();
  }
- return {streetscape,stoops,room,palace,mat,rug,shop,desk,patio,displays,kit,crown};
+ return {fountain,streetscape,stoops,room,palace,mat,rug,shop,desk,patio,displays,kit,crown};
 })();

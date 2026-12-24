@@ -78,16 +78,29 @@ const Bairro=(()=>{
      // Quatro ciclos de três passeios nas onze horas da noite. O último
      // termina na própria porta às seis da manhã, sem saltar para a cama.
      const manual=state.light==='noite',clock=manual?time+73:((h+5)%24)*150;
-     for(const {id,x,y,phase,actor} of nightly){
+     for(const trip of nightly){
+       const {id,x,y,phase,actor}=trip;
+       const dt=clock-trip.last;
+       trip.last=clock;
+       if(!(dt>=0&&dt<=1)){
+         actor.talk=trip.delay=0;
+       }else if(actor.talk>0){
+         actor.talk=Math.max(0,actor.talk-dt);
+         trip.delay+=dt;
+       }else trip.delay=Math.max(0,trip.delay-.25*dt);
        const minute=(clock-phase+412.5)%412.5;
        const span=manual?157:Math.min(157,1650-clock+minute);
-       if(minute>=span||!manual&&clock<phase)continue;
+       if(minute>=span||!manual&&clock<phase){actor.talk=trip.delay=0;continue}
        const home=of[id];
        if(!routes.has(id))routes.set(id,route(G,block,[home.x,home.y],[x,y]));
        const way=routes.get(id);
        if(way.length<2)continue;
-       const d=Math.min(minute,span-minute)*Math.max(1.45,way.length/(span/2-4));
-       Vida36.along(actor,way,d,minute>span/2,d>=way.length-1);
+       // Conservar o lugar até a Lolo alcançar o visitante. Ao se despedir
+       // ele retoma o passeio, recuperando aos poucos o tempo de espera.
+       const local=Math.max(0,minute-trip.delay);
+       const d=Math.min(local,span-local)*Math.max(1.45,way.length/(span/2-4));
+       Vida36.along(actor,way,d,local>span/2,d>=way.length-1);
+       if(actor.talk>0)actor.walk=false;
        actor.threshold=d<1.4;actor.alpha=Math.min(1,d/.7);
        if(actor.threshold)entrances.add(home.id);
        walkers.push(actor);sleep.delete(id);
@@ -162,7 +175,9 @@ const Bairro=(()=>{
        }
        walkers.push(actor);
        if(id==='debs'){
-         Vida36.along(actor.dog,path,Math.max(0,along-1));
+         // Kurt se aproxima da porta antes que a Debs desapareça.
+         const slack=Math.min(1,along,distance);
+         Vida36.along(actor.dog,path,Math.max(0,along-slack));
          if(along<1)actor.dog.walk=false;
        }
      }
