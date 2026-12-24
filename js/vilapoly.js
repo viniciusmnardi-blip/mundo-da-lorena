@@ -8,7 +8,7 @@ const VilaPoly=(()=>{
   cedro:[0x4b8451,0xffca88,0x7a4a41],amora:[0xbb4073,0xffd7bc,0x725892],
   castelo:[0xdd3164,0xffcbac,0x99315d],boutique:[0xe04778,0xffe1d7,0x864578],
   moveis:[0x2375a7,0xffd18f,0x924c34],doceria:[0xd44345,0xffddb0,0xbe3955],
-  floricultura:[0x189c84,0xffedce,0xe47c96],escola:[0x3b779c,0xffce74,0xae4538],
+  autos:[0x227c95,0xfff1d7,0xde5868],floricultura:[0x189c84,0xffedce,0xe47c96],escola:[0x3b779c,0xffce74,0xae4538],
   casinha:[0x9366bf,0xffdfa2,0x357d8e],galinheiro:[0xb74641,0xf2b067,0x814141],
   pomar:[0xe55a4b,0xffda9e,0x779541],bombons:[0x8a4b43,0xffcfb9,0xcd507d],
   estufa:[0x459e8d,0xc4eed9,0x377d72],sucos:[0xf88339,0xffe98b,0x33988b],
@@ -83,7 +83,10 @@ const VilaPoly=(()=>{
    m.rod([0,y-3,z],[0,y+1,z],8.5,shade(col,-.3),14);
    m.rod([0,y+1,z],[0,y+1.8,z],7.2,sign,14);
    y+=2.15;
-   if(id==='escola'){
+   if(id==='autos'){
+     m.box(0,y,z-2,10,2,3,col,.6);m.box(0,y,z+.6,6.5,2,3,0x4484a9,.6);
+     for(const x of [-3,3])m.rod([x,y,z-2.3],[x,y+2,z-2.3],1.6,wood,9);
+   }else if(id==='escola'){
      for(let i=0;i<12;i++)m.ball(5.5*Math.cos(i*pi/6),y,z+5.5*Math.sin(i*pi/6),.46,.46,.46,wood,5,3);
      m.rod([0,y,z],[0,y,z+4],.55,dark);m.rod([0,y,z],[3,y,z-1],.55,dark);
    }else if(id==='bombons'){

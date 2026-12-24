@@ -60,6 +60,18 @@ for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família 
      case 'vestir':tap(supply(g.value));break;
      case 'circuito':for(const k of g.order)tap(supply(k));break;
      case 'banhoPet':for(let step=0;step<3;step++)sweep(O.spots(g));break;
+     case 'fios':{
+       const y=i=>236+(i-(g.plugs.length-1)*.5)*86;
+       for(const i of g.plugs){
+         const a=[111,y(i)],b=[608,y(g.slots.indexOf(i))];
+         if(drag)tap(a,b);else{tap(a);tap(b)}
+       }
+       tap([360,332]);tap([111,y(g.bulb)]);break;
+     }
+     case 'garagem':
+       sweep(g.dirt);
+       for(const p of g.tyres)tap(drag?[355,408]:p,p);
+       tap([571,226]);break;
      case 'luz':{
        tap(from(1));tap(drag?[222,315]:[495,316],[495,316]);
        for(const p of g.queue){
@@ -73,10 +85,10 @@ for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família 
        for(let i=g.start;i<10;i++){
          const a=(i-4.5)*.279;
          tap(supply(g.sequence[i]),drag?[360+277*Math.sin(a),48+205*Math.cos(a)]:undefined);
-       }break;
+       }tap([360,127]);break;
      case 'entregas':
        for(const k of g.sequence){const p=[134+226*g.houses.indexOf(k),201];tap(drag?[360,386]:p,p)}
-       break;
+       tap([401,380]);break;
      case 'carga':
        for(let i=0;i<g.value+2;i++){tap([100+147*(g.manifest?.[i]||0),391],drag?[446,167]:undefined);if(!drag)tap([446,167])}
        tap([641,395]);break;
@@ -207,4 +219,11 @@ test('Lanterna • é preciso segurar, a pausa entre toques não acumula tempo',
  O.act(g,x,y,'start');O.step(g,.1);assert.ok(!g.won);
  O.step(g,.1);O.step(g,.1);assert.equal(O.step(g,.1),'win');
  assert.ok(g.won);assert.equal(O.step(g,.1),undefined);
+});
+test('Fios • um símbolo errado não liga o painel nem gasta a peça',()=>{
+ const g=O.create('fios',()=>.5,1);
+ O.act(g,111,193,'start');assert.equal(O.act(g,608,193,'end'),'miss');
+ assert.equal(g.n,0);assert.equal(g.won,false);
+ O.act(g,111,193,'start');assert.equal(O.act(g,608,279,'end'),'ok');
+ assert.equal(g.n,1);
 });

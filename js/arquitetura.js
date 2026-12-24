@@ -384,7 +384,7 @@ const Arquitetura=(()=>{
    cedro:['livros','planta','#aa5a42'],amora:['rosquinha','flores','#d4507a'],
    boutique:['vestido','presente','#e66995'],doceria:['cupcake','morango','#e34964'],
    moveis:['cadeira','livros','#428ca6'],floricultura:['girassol','regador','#499e67'],
-   galinheiro:['ovo','milho','#ce3927'],escola:['livros','globo','#ef9927'],
+   autos:['robo','trem','#277b97'],galinheiro:['ovo','milho','#ce3927'],escola:['livros','globo','#ef9927'],
    pomar:['maca','laranja','#88ae33'],bombons:['rosquinha','rosquinhaCacau','#b14767'],
    estufa:['flores','planta','#399681'],sucos:['laranja','morango','#fa852c'],
    gelato:['shampoo','creme','#9693ce'],venda:['cesta','maca','#719e53'],

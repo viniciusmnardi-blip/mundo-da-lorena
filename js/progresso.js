@@ -1,11 +1,11 @@
 // O estado da partida nunca contém a senha ou a rotina dos responsáveis.
 const Progresso=(()=>{
- const key='mundoLorena_v3',reserve=key+'.anterior',limit=512*1024;
+ const key='mundoLorena_v36',reserve=key+'.anterior',limit=512*1024;
  const record=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
  const nat=(v,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
  const has=(table,id)=>typeof id==='string'&&Object.hasOwn(table,id);
  const check=ok=>{if(!ok)throw Error('Cópia inválida ou incompatível.')};
- // Manter a chave antiga permite abrir a partida da versão anterior do navegador.
+ // A partida de teste compacta fica separada da edição com duas alas.
  function create(storage){
    let previous=null,failed=false,recovered=false,restoring=false;
    function load(defaults){
@@ -94,10 +94,17 @@ const Progresso=(()=>{
    }
    const piece=(o,castle)=>has(items,o.id)&&inBounds(o.gx,o.gy,castle)&&nat(o.rot??0,3);
    out.castleItems=list(v.castleItems,2142,o=>piece(o,true));
+   // Uma cópia antiga pode trazer móveis da ala desativada.
+   out.castleItems=out.castleItems.filter(it=>{
+     if(it.gy>=13)return true;
+     out.inv[it.id]=(out.inv[it.id]||0)+1;return false;
+   });
    out.garden=list(v.garden,w*h,o=>piece(o,false));
    out.boxes=list(v.boxes,4096,b=>has(items,b.id)&&['casa','jardim'].includes(b.scope)&&
      (b.gx==null||inBounds(b.gx,b.gy,b.scope==='casa')));
-   for(const b of out.boxes)delete b.opening;
+   for(const b of out.boxes){
+     delete b.opening;if(b.scope==='casa'&&b.gy<13)b.gx=b.gy=null;
+   }
    delete out.inHand;
    if(typeof v.inHand==='string'&&has(goods,v.inHand)&&goods[v.inHand][2]>0&&out.bag[v.inHand])out.inHand=v.inHand;
    delete out.held20;

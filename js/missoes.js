@@ -13,7 +13,15 @@ const Missoes=(()=>{
    const order=Array.from({length:3},(_,i)=>(i+offset)%3);
    const g={id,level,order,mission:true,n:0,clock:0,change:-2,touchTime:-3,won:false,drag:null,
      progress:0,dir:0,targets:[],selected:false,found:new Set()};
-   if(id==='luz'){
+   if(id==='fios'){
+     g.plugs=Array.from({length:Math.min(5,level+1)},(_,i)=>i);
+     g.slots=g.plugs.slice();
+     for(let i=g.slots.length-1;i>0;i--){const j=Math.floor(rand()*i);[g.slots[j],g.slots[i]]=[g.slots[i],g.slots[j]]}
+     g.bulb=Math.floor(rand()*g.plugs.length);g.count=g.plugs.length+2;g.pin=-1;
+   }else if(id==='garagem'){
+     g.dirt=[[235,212],[448,236],[330,145],[545,217],[178,246],[406,142],[334,251]].slice(0,level+2);
+     g.tyres=[[218,287],[492,287]];g.count=g.dirt.length+3;
+   }else if(id==='luz'){
      const indexes=[[2,0,4],[1,3,0,4],[0,1,2,3,4],[0,1,2,3,4],[0,1,2,3,4]][level-1];
      g.targets=indexes.map((j,k)=>({x:arc[j][0],y:arc[j][1],type:(k+level-1+offset)%5}));
      g.queue=[...g.targets];
@@ -32,6 +40,9 @@ const Missoes=(()=>{
  }
  function prompt(g){
    if(g.won)return 'Muito bem!';
+   if(g.id==='fios')return g.n<g.count-2?'Junte os fios com o mesmo desenho.':g.n===g.count-2?'Aperte o botão para acender a luz.':'Qual peça tem a cor da luz?';
+   if(g.id==='garagem')return g.n<g.dirt.length?'Passe a esponja na lama.':g.n<g.count-1?'Coloque as duas rodas.':'Toque no farol para testar a luz.';
+   if(g.n===g.count)return g.id==='pulseira'?'Toque no coração para fechar a pulseira.':'Carimbe a carta para avisar o Vovô.';
    if(g.id==='luz'){
      if(g.n===0)return 'Qual é a pilha de brinquedo?';
      if(g.n===1)return 'Deslize o botão até a estrela.';
@@ -47,15 +58,31 @@ const Missoes=(()=>{
  const housePos=i=>[134+226*i,201];
  function done(g){
    g.n++;g.change=g.clock;g.drag=null;g.selected=false;
-   if(g.n===(g.id==='luz'?g.queue.length+2:g.count)){g.won=true;return 'win'}
+   if(g.n===(g.id==='luz'?g.queue.length+2:g.count+Number(['entregas','pulseira'].includes(g.id)))){g.won=true;return 'win'}
    return 'ok';
  }
+ const port=(g,i)=>236+(i-(g.plugs.length-1)*.5)*86;
  function act(g,x,y,kind){
    if(g.won)return;
    if(kind==='cancel'){g.drag=null;g.progress=0;return}
    if(kind==='start')g.drag={x,y,ox:x,oy:y};
    const d=g.drag;if(!d)return;
    d.x=x;d.y=y;g.touchTime=g.clock;
+   if(g.id==='garagem'&&g.n<g.dirt.length){
+     const i=g.dirt.findIndex(([a,b],k)=>!g.found.has(k)&&Math.hypot(a-x,b-y)<49);
+     if(kind==='end')g.drag=null;
+     if(i!==-1){
+       g.found.add(i);g.splash=i;
+       const r=done(g);
+       if(kind!=='end'&&g.n<g.dirt.length)g.drag=d;
+       return r;
+     }
+     return;
+   }
+   if(g.id==='fios'&&kind==='start'&&g.n<g.count-2){
+     const i=g.plugs.find(i=>!g.found.has(i)&&Math.hypot(111-x,port(g,i)-y)<49);
+     if(i!=null)g.pin=i;
+   }
    if(g.id==='luz'&&g.n>=2){
      if(Math.hypot(x-360,y-407)>24)g.dir=Math.min(1.41,Math.max(-1.41,angle(x,y)));
      if(kind==='end'){g.drag=null;g.progress=0}
@@ -66,6 +93,22 @@ const Missoes=(()=>{
    const near=(x,y,p,r)=>Math.hypot(x-p[0],y-p[1])<r;
    const pick=[0,1,2].find(i=>near(d.ox,d.oy,choose(i),87));
    const moved=Math.hypot(x-d.ox,y-d.oy)>44;
+   if(g.id==='fios'){
+     if(g.n===g.count-2)return near(x,y,[360,332],73)?done(g):'miss';
+     if(g.n===g.count-1)return near(x,y,[111,port(g,g.bulb)],53)?done(g):'miss';
+     const j=g.slots.findIndex((_,k)=>near(x,y,[608,port(g,k)],50));
+     if(j<0||g.pin<0)return;
+     if(g.slots[j]!==g.pin)return 'miss';
+     g.found.add(g.pin);g.pin=-1;return done(g);
+   }
+   if(g.id==='garagem'){
+     if(g.n===g.count-1)return near(x,y,[571,226],69)?done(g):'miss';
+     const k=g.tyres.findIndex((p,i)=>near(x,y,p,63)&&!g.found.has('r'+i));
+     if(near(x,y,[355,408],67)){g.selected=true;return 'pick'}
+     if(k===-1||moved&&!near(d.ox,d.oy,[355,408],83))return 'miss';
+     g.found.add('r'+k);g.wheel=k;return done(g);
+   }
+   if(g.n===g.count)return near(x,y,[360,g.id==='pulseira'?127:378],93)?done(g):'miss';
    if(g.id==='luz'){
      if(!g.n){
        if(pick==null)return;
@@ -152,7 +195,78 @@ const Missoes=(()=>{
    function reward(x,y){
      for(let i=0;i<9;i++)star(x+Math.cos(i*.698)*e*77,y+Math.sin(i*.698)*e*67,12*(1-e),ivory);
    }
-   if(g.id==='luz'){
+   if(g.id==='fios'){
+     back('#80e1df','#c2eaf7');
+     box(32,9,656,466,49,'#3c4672');box(32,6,656,459,49,'#526299');
+     box(53,24,614,420,42,'#2d3457');
+     const socket=(x,y,i,r=1)=>place(x,y,r,()=>{
+       dot(0,3,40,'#191c39');dot(0,0,37,ivory);dot(0,0,30,palette[i]);
+       if(i===0)dot(0,0,12,ivory);
+       if(i===1)box(-12,-12,24,24,3,ivory);
+       if(i===2)star(0,0,17,ivory);
+       if(i===3)path([[-15,11],[0,-15],[15,11]],ivory);
+       if(i===4){line(-12,0,12,0,7,ivory);line(0,-12,0,12,7,ivory)}
+     });
+     for(const i of g.plugs){
+       const connected=g.found.has(i),pick=g.pin===i;
+       const y=port(g,i),target=port(g,g.slots.indexOf(i));
+       if(connected||pick||cover&&i===0){
+         const a=pick&&d?d.x:608,b=pick&&d?d.y:target;
+         for(const [w,col]of [[21,'#1c2442'],[13,palette[i]]]){
+           c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(111,y);
+           c.bezierCurveTo(346,y,374,b,a,b);c.stroke();
+         }
+       }
+     }
+     for(const i of g.plugs){
+       socket(111,port(g,i),i,g.pin===i?1.12:1);
+       socket(608,port(g,i),g.slots[i]);
+       if(g.found.has(g.slots[i]))star(660,port(g,i),12,sun);
+     }
+     if(n>=g.count-2||cover){
+       const on=n===g.count-1||bright||cover;
+       box(243,44,234,395,57,'#53679d');box(255,52,210,376,49,'#364477');
+       if(on)dot(360,153,90+4*Math.sin(t*5),palette[g.bulb]+'50');
+       box(326,180,68,60,13,ivory);for(let k=0;k<3;k++)line(325,209+k*10,394,209+k*10,5,ink);
+       dot(360,145,70,on?palette[g.bulb]:'#c9dbec');dot(334,117,16,'#ffffff94');
+       if(on)socket(360,145,g.bulb,.82);
+       dot(360,341,58,ink);dot(360,332,57,on?mint:coral);dot(360,332,33,ivory);dot(360,332,24,on?mint:coral);
+       line(360,292,360,328,16,on?mint:coral);line(360,295,360,328,8,ivory);
+     }
+   }else if(g.id==='garagem'){
+     back('#bceaf9','#ffefd9');
+     for(let j=0;j<6;j++)box(86,28+j*42,548,36,9,'#f7faff');
+     for(const x of [44,630])box(x,10,45,319,12,'#339ca5');
+     box(0,288,720,192,0,'#79b6c9');dot(349,318,270,'#39537456',25);
+     const lamp=n===g.count-1||bright;
+     box(193,83,298,174,71,'#6b89a5');box(200,81,284,169,64,'#ffffff');
+     box(217,100,248,126,51,'#467297');
+     for(const x of [237,375])line(x,151,x+37,114,10,'#8ac9e3');
+     box(331,93,19,97,8,'white');
+     box(113,182,491,116,39,'#4c6991');box(111,175,491,109,35,'#fffdf8');
+     box(111,249,491,30,11,'#cce6ef');box(118,198,33,25,9,coral);
+     for(let x of [265,407])box(x,195,32,9,4,'#39557f');
+     line(340,183,340,266,4,'#b9d8e0');
+     if(lamp)path([[561,219],[718,150],[718,305],[561,230]],bright?'#fff58d':'#ffffff88');
+     dot(571,226,26,ink);dot(571,226,21,bright?'#fffb8e':'#ffc95b');
+     if(lamp)star(571,226,20+Math.sin(t*5)*5,ivory);
+     function wheel(x,y){
+       dot(x,y,52,'#282e4b');dot(x,y,38,'#49536e');dot(x,y,29,'#dce6e9');
+       for(let j=0;j<5;j++)dot(x+18*Math.cos(j*1.257),y+18*Math.sin(j*1.257),5,'#7793ad');
+       dot(x,y,9,blue);
+     }
+     g.tyres.forEach(([x,y],i)=>{
+       dot(x,y,55,'#6d849b');dot(x,y,31,'#cddfe4');
+       if(g.found.has('r'+i)||cover)wheel(x,y);
+     });
+     if(n<g.dirt.length||e<1&&n===g.dirt.length){
+       g.dirt.forEach(([x,y],k)=>{
+         if(!g.found.has(k))for(let j=0;j<6;j++)dot(x+15*Math.cos(2*j),y+13*Math.sin(2*j),11+j*2,'#ac7047');
+         else if(k===g.splash)for(let j=0;j<7;j++)dot(x+42*e*Math.cos(j),y+39*e*Math.sin(j),13*(1-e),'#edfbff');
+       });
+       place(d?.x||355,d?.y||401,1,()=>{box(-57,-25,114,59,16,'#d48732');box(-57,-33,114,55,16,sun);for(let k=0;k<5;k++)dot(k*18-36,8-7*(k%3),6,'#ffe294');for(let k=0;k<4;k++)dot(k*25-35,-26,15,'#fff9')},-.13);
+     }else if(!lamp)wheel(d?.x||355,d?.y||408);
+   }else if(g.id==='luz'){
      back('#272653','#584e95');
      for(let i=0;i<41;i++)star(i*107%721,i*61%282,2+i%5,'#ffffff88');
      if(n<2&&!cover){
@@ -214,7 +328,7 @@ const Missoes=(()=>{
      box(42,18,636,304,57,'#b474a3');box(42,12,636,301,57,ivory);
      dot(360,159,178,'#fbe5da',75);
      const row=Array.from({length:10},(_,i)=>beadPos(i));path(row,'#e19e5b',9);
-     const here=g.start+n;
+     const here=Math.min(10,g.start+n);
      for(const [i,[x,y]] of row.entries()){
        if(i<here){
          const k=g.sequence[i],u=i===here-1?1-e:0,a=choose(k);
@@ -227,7 +341,10 @@ const Missoes=(()=>{
      const i=here-1;if(i>=0)reward(...row[i]);
      for(let j=0;j<3;j++){const [x,y]=choose(j);dot(x,y+9,65,'#ab6bae',58);dot(x,y,65,ivory,58);gem(j,x,y,1.19)}
      if(d){const k=[0,1,2].find(j=>Math.hypot(d.ox-choose(j)[0],d.oy-394)<87);if(k!=null)gem(k,d.x,d.y)}
-     if(bright)star(360,126,39,sun);
+     if(n>=g.count){
+       dot(360,127,58,bright?mint:coral);text('♥',360,126,66,ivory);
+       if(bright)for(let i=0;i<6;i++)star(360+76*Math.cos(i),126+66*Math.sin(i),14,sun);
+     }
    }else{
      back('#81d5f5','#fff8dc');
      for(let j=0;j<7;j++)dot(j*117,265,100,'#6ebc8f',80);
@@ -247,11 +364,14 @@ const Missoes=(()=>{
        box(-67,-40,134,94,7,'#9b5543');box(-67,-44,134,90,7,'#e69e5c');box(-71,-50,142,20,6,'#ffc681');box(-12,-50,24,96,4,'#fff1b0');gem(k,0,4,.85);
      });
      for(let i=0;i<g.count;i++)star(360+(i-(g.count-1)/2)*49,29,19,i<n?sun:'#5086ae');
-     if(n&&e<1){
+     if(n&&n<=g.count&&e<1){
        const k=g.sequence[n-1],[x,y]=housePos(g.houses.indexOf(k));
        parcel(360+(x-360)*e,386+(y-386)*e-59*Math.sin(e*Math.PI),k,1-.84*e);reward(x,y);
      }
-     if(!bright){
+     if(n>=g.count){
+       box(227,319,266,134,15,ivory);line(250,355,352,355,9,'#ddbeaa');line(250,387,341,387,9,'#ddbeaa');
+       dot(401,380,50,bright?mint:coral);star(401,380,33,ivory);
+     }else{
        dot(360,436,96,'#93513f45',14);
        const held=d&&Math.hypot(d.ox-360,d.oy-386)<115;
        parcel(held?d.x:360,held?d.y:384+Math.sin(t*3)*4,g.sequence[n],g.selected?1.12:1);

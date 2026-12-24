@@ -590,7 +590,7 @@ body #modal .mbox.vale24{width:min(94vw,494px);text-align:center;color:#633951}
 #screen .picks21 button{position:relative}
 #screen .picks21 button img{pointer-events:none}
 
-#modal .tab30.capa21{aspect-ratio:3/2;background-image:url(../assets/ui/catalogo.webp?v=35);background-size:600% 900%;background-repeat:no-repeat}
+#modal .tab30.capa21{aspect-ratio:3/2;background-image:url(../assets/ui/catalogo.webp?v=36);background-size:600% 900%;background-repeat:no-repeat}
 #modal .intro18 .capa21{height:auto;aspect-ratio:auto}
 
 /* Escolha e avanço sem perder o jogo atual. */
@@ -633,9 +633,27 @@ body #modal .mbox.vale24{width:min(94vw,494px);text-align:center;color:#633951}
 #modal .levels31 button{display:block;min-width:0;width:100%;height:auto;padding:2px 2px 4px;border:2px solid #dfa9a7;color:#77334c;background:#fff6e1;border-radius:11px;line-height:1.1;box-shadow:none}
 #modal .levels31 button[aria-pressed=true]{border-color:#008378;color:#135e58;background:#c3ffea;box-shadow:0 2px 0 #347065}
 #modal .levels31 button:disabled{opacity:.78;filter:saturate(.65)}
-#modal .levels31 button span{display:block;width:100%;aspect-ratio:3/2;background:url(../assets/ui/niveis.webp?v=35) no-repeat;background-size:1000% 2500%;border-radius:7px;margin-bottom:4px}
+#modal .levels31 button span{display:block;width:100%;aspect-ratio:3/2;background:url(../assets/ui/niveis.webp?v=36) no-repeat;background-size:1000% 2600%;border-radius:7px;margin-bottom:4px}
 #modal .levels31 b{display:block;font-size:clamp(10px,1.7vmin,14px)}
 @media(max-height:510px) and (orientation:landscape){
  #modal .intro18 .levels31{max-width:min(100%,76vh);margin:6px auto}
  #modal .intro18 .levels31 b{font-size:10px}
 }
+#side #bag36{width:clamp(44px,7vmin,56px);height:clamp(44px,7vmin,56px);justify-content:center;background:#fff5dc}
+#side #bag36 .icon18{width:34px;height:34px}
+#move36{position:fixed;bottom:calc(13px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;z-index:24;gap:7px;padding:7px;background:#fff3dc;border-radius:23px;box-shadow:0 3px 0 #b27b5f,0 6px 18px #43192d36}
+#move36 button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:52px;width:clamp(84px,25vw,130px);font-size:26px;line-height:1;font-weight:900;color:white;border:0;border-radius:17px;background:#bb4862;box-shadow:inset 0 -4px #50234637}
+#move36 b{font-size:clamp(13px,2.1vmin,18px)}
+#move36 #rotate36{background:#6a58ab}
+#move36 #apply36{background:#0a806f}
+#move36 #apply36:disabled{background:#977b78;opacity:.6}
+#move36.hidden,.moving36 :is(#controls,#decor,#zoomBtns,#side,#roomTabs){display:none!important}
+
+#cook36{display:grid;gap:12px;margin:10px auto 16px}
+#cook36 button{background:#fff8eb;border:2px solid #edc391;border-radius:18px;padding:12px;font-size:19px;color:#783258}
+#cook36 small{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:9px}
+#cook36 span{border-radius:12px;padding:6px;font-weight:900}
+#cook36 .need{color:#89343c;background:#ffdfdf}
+#cook36 .have{color:#246352;background:#c5f3df}
+#use29{flex-wrap:wrap;justify-content:center}
+#use29 p{min-width:130px}

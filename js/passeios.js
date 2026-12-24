@@ -106,7 +106,7 @@ const Passeios=(()=>{
        a.truck={x,y,angle:Vista.angle+(back?Math.PI:0)-(sec<3.5?Math.PI/2:0),moving:sec<16.5};
      }
      a.closed=t>=200&&t<276;
-     a.pair=null;a.group=street.actors;
+     a.pair=null;a.atShop=t<158||t>=318;a.group=a.path?.length?[]:street.actors;
      if(t>=158&&t<318){
        if(!active)start=street.actors[0].fx;
        active=true;
@@ -115,12 +115,13 @@ const Passeios=(()=>{
        const dx=lerp(start,69.16,sec/42)-26*clamp((leave-4)/29);
        const ahead=back===together,rest=leave>=33;
        deb.fx=dx;deb.fy=16.47;deb.walk=!rest;deb.dir=rest?'down':'side';deb.flip=!ahead;
+       if(leave<0&&a.path?.length)Vida36.along(deb,a.path,(a.path.length-1)*sec/42,back);
        // Os dois ombros ficam lado a lado ao longo da calçada.
        const dy=together?16.47:lerp(11.5,16.47,leave/4);
        le.fx=together?dx-1.37:lerp(68.5,67.79,leave/4);le.fy=dy;
        le.walk=!rest;le.dir=together?deb.dir:back?'up':'down';le.flip=deb.flip;
        le.alpha=clamp(leave*2.2);
-       Object.assign(deb.dog,{fx:dx+1.05,fy:17.08,walk:!rest,flip:deb.flip});
+       Object.assign(deb.dog,{fx:deb.fx+(deb.dir==="side"?1.05:.48),fy:deb.fy+.61,walk:!rest,flip:deb.flip});
        deb.job=rest?'cheirar':'';deb.elapsed=leave-33;
        a.group=a.closed?group:solo;a.pair=together?le:null;
      }else active=false;

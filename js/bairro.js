@@ -68,18 +68,37 @@ const Bairro=(()=>{
    const walkers=[],away=new Set(),sleep=new Set(),entrances=new Set();
    const stores=new Map(Object.entries(Familia.stores).map(([shop,[id]])=>[id,shop]));
    const trips=Passeios.outings(street);
+   const debsPath=doors.autos?route(G,block,doors.autos,[69,16]):[];
+   trips.path=debsPath;
+   const late=[['airton',42,16,0],['japa',28,16,140],['mariana',55,25,270]];
+   function stroll(h,time){
+     const clock=state.light==='noite'?time+73:((h+5)%24)*150;
+     for(const [id,x,y,phase] of late){
+       const minute=(clock-phase+400)%400;
+       if(minute>=157||trips.wet||state.light!=='noite'&&(clock<phase||clock-minute+157>1649))continue;
+       const home=of[id];
+       if(!routes.has(id))routes.set(id,route(G,block,[home.x,home.y],[x,y]));
+       const way=routes.get(id);
+       if(way.length<2)continue;
+       const actor={...Familia.profiles[id],alpha:1,night:true,action:''};
+       const d=Math.min(minute,157-minute)*Math.max(1.45,way.length/74);
+       Vida36.along(actor,way,d,minute>78.5,d>=way.length-1);
+       if(d<1.4)entrances.add(home.id);
+       walkers.push(actor);sleep.delete(id);
+     }
+   }
    const work=id=>!away.has(id==='kurt'?'debs':id)&&!(id==='le'&&trips.closed||id==='vitorio'&&trips.travel);
    let stage='';
    function origin(id){
      const store=stores.get(id);
-     if(store&&id!=='ro')return doors[store];
+     if(store&&id!=='ro'&&doors[store])return doors[store];
      const n=residents.find(n=>n.id===id)||street.actors[0];
      return [Math.floor(n.fx),Math.floor(n.fy)];
    }
    function sync(elapsed=0){
      const h=hour(state),key=h>=19||h<6?'sono':h>=18?'volta':h<7?'ida':'dia';
-     trips.sync(state,key==='dia',elapsed);
-     if(stage===key&&(key==='dia'||key==='sono'))return;
+     trips.sync(state,key==='dia'&&!trips.wet,elapsed);
+     if(stage===key&&key==='dia')return;
      const back=key==='volta',walking=back||key==='ida';
      if(stage!==key)routes.clear();
      stage=key;walkers.length=0;away.clear();sleep.clear();entrances.clear();
@@ -124,6 +143,7 @@ const Bairro=(()=>{
          actor.dog={id:'kurt',ani:'kurt',family:true,walk:true,fx:bx+(x-bx)*u,fy:by+(y-by)*u,dir:actor.dir,flip:actor.flip};
        }
      }
+     if(key==='sono')stroll(h,elapsed);
      if(sleep.has('debs'))sleep.add('kurt');
    }
    return {sync,work,trips,sleep,walkers,routes,entrances,get stage(){return stage}};

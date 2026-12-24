@@ -16,7 +16,7 @@ const Janelas=(()=>{
      }
      return p;
    }
-   const tx=shop?80:center(x,4,192),ty=shop?80:center(y,2,160)+16;
+   const tx=shop?80:center(x,4,192),ty=shop?80:272;
    const follow=[.04,0,.36,.64,.86][zoom]||0;
    const v=Vista.point(tx-x,ty-y);
    return [x+v.x*(1-follow)-w/2,y+v.y*(1-follow)-18-(h+top-bottom)/2];
@@ -54,7 +54,7 @@ const Janelas=(()=>{
  }
  // Vista na altura dos olhos, com modelos das casas vizinhas.
  function view(c,p,t,state,dark,glass=true,still=false){
-   const {seed,side,house,tint}=p;
+   const {seed,side}=p;
    const {event,mix:intensity}=state;
    const rain=event==='chuva'?intensity:0,snow=event==='neve'?intensity:0;
    const evening=clamp(dark/.45,0,1),night=clamp((dark-.45)/.43,0,1);
@@ -92,11 +92,10 @@ const Janelas=(()=>{
    const houseX=side<0?95:225;
    const tree=(x,y,h,i)=>Objetos.fit(c,Objetos.model('tree'+i),x+Math.sin(t*2+x)*(1+intensity),y-h/2,h*.9,h);
    tree(163,115,49,3);tree(307,117,73,2);tree(18,128,74,3);
-   c.save();c.translate(houseX,129);
-   const im=VilaPoly.frame(house,dark>.4,house==='casinha'?tint:null,snow>.24);
-   const k=Math.min(96/im.h,132/im.w);c.scale(k,k);c.translate(-8,0);
-   VilaPoly.draw(c,{id:house,door:[0,0]},t,{fx:-50,fy:50},dark>.4,tint,snow>.24);
-   c.restore();
+   // A janela se abre para o vale. O rio reflete a noite e o tempo atual.
+   dot(c,houseX,126,66,snow>.5?'#d5e9fe':rain>.35?'#78abbe':'#76cee1',9);
+   for(let i=0;i<7;i++)dot(c,houseX+(i*27)%82-42,122+(i*17)%10,4+i%5,night>.5?'#82a9d6':'#fffbea',.86);
+   tree(houseX-28,114,39,4);tree(houseX+18,112,32,7);
    tree(side<0?278:42,150,107,seed%4);
    for(let i=0;i<21;i++){
      const x=(i*113+seed)%322,y=156+(i*7)%15;
@@ -130,12 +129,12 @@ const Janelas=(()=>{
    const key=p.id+p.side+(p.open?'aberta':'');
    let prev=glassViews.get(key);
    const event=state.mix>.24?state.event:'sol';
-   if(!prev||prev.event!==event||Math.abs(prev.dark-dark)>.08||prev.tint!==p.tint||prev.house!==p.house){
+   if(!prev||prev.event!==event||Math.abs(prev.dark-dark)>.08){
      const image=prev?.image||document.createElement('canvas');
      if(!prev){image.width=96;image.height=51}
      const g=image.getContext('2d');
      g.save();g.scale(.3,51/168);view(g,p,0,{event,mix:event==='sol'?0:1},dark,false,true);g.restore();
-     glassViews.set(key,prev={image,event,dark,tint:p.tint,house:p.house});
+     glassViews.set(key,prev={image,event,dark});
    }
    c.drawImage(prev.image,0,0,320,168);
    if(event==='neve'||event==='chuva'){

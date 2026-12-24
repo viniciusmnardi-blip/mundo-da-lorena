@@ -10,17 +10,17 @@ const Familia=(()=>{
  person('juh','Tia Juh',0x563139,'cafe','longo',{acc:'oculos',glass:'clear',dress:'macacao'},['hortinha','cultivar','frutas'],'Vamos plantar uma cenoura juntas?',11,18,1.25);
  person('vi','Tio Vitorinho',0x2a7471,'preto','curto',{boy:true,beard:1.1,glass:'sun'},['tijolos','encaixe','parede'],'Duas pessoas estão me ajudando na obra. Vamos construir?',20,22,1.27);
  person('jo','Vovó Jô',0xffefdd,'cinza','longo',{acc:'colar',neck:'pedra',ear:'perola'},['pao','batedeira','camadas','acucar','cozinhar'],'Hoje tem pão quentinho e bolo!');
- person('airton','Vovô Airton',0x302e38,'prata','curto',{acc:'oculos',boy:true},['luz','sequencia'],'Eu cuido do poste. Vamos acender a lanterna de brinquedo?',40,13);
+ person('airton','Vovô Airton',0x302e38,'prata','curto',{acc:'oculos',boy:true},['fios','luz'],'Eu cuido do poste. Vamos acender a lanterna de brinquedo?',40,13);
  person('japa','Tio Japa',0xc2c2bc,'preto','curto',{boy:true,fone:true},['discos','musica','ritmo'],'Vamos tocar juntos na festa?',74,41);
  person('alexandre','Tio Alexandre',0x2e3042,'castanho','curto',{boy:true,pad:true,eye:0x578597},['voo','trilha'],'Olhe o voo do meu drone!',49,43,1.18);
  person('max','Priminho Max',0x262235,'cafe','curto',{boy:true,pad:true,max:true},['pista','formas'],'Vrum, vrum! Vamos brincar?',52,43,.76);
  person('mariana','Tia Mariana',0xfff5e6,'preto','longo',{xadrez:true,crown:'laco',ear:'perola'},['costura','pulseira','vestir','pintar'],'Vamos costurar um vestido?');
- person('eduarda','Tia Eduarda',0x3e3244,'mel','longo',{acc:'oculos',glass:'clear'},['perfumaria','lavar'],'Temos frascos de muitos tamanhos!');
+ person('eduarda','Tia Du',0x3e3244,'mel','longo',{acc:'oculos',glass:'clear'},['perfumaria','lavar'],'Temos frascos de muitos tamanhos!');
  person('le','Tia Lê',0x342c3d,'castanho','coque',{ear:'perola'},['rosquinhas','metade'],'Vamos enfeitar rosquinhas?');
- person('debs','Tia Debs',0x383342,'cafe','curto',{dress:'macacao',ear:'perola'},['banhoPet','bichos'],'O Kurt adora passear comigo!');
+ person('debs','Tia Debs',0x383342,'cafe','curto',{dress:'macacao',ear:'perola'},['garagem','banhoPet','bichos'],'Vamos deixar os carros brilhando? O Kurt veio ajudar!');
  person('vitorio','Vovô Vitorio',0xeb487a,'cafe','curto',{boy:true,beard:1.62,acc:'colar'},['carga','entregas','ritmo'],'Minha caminhonete está tocando música!',32,22,1.17);
  const dogs=['una','joe','kurt','otto','aila'];
- const stores={doceria:['jo','Padaria da Vovó'],casinha:['mariana','Ateliê da Mariana'],bombons:['le','Rosquinhas da Lê'],gelato:['eduarda','Perfumaria da Eduarda'],boutique:['ro','Boutique da Mamãe']};
+ const stores={autos:['debs','Carros da Tia Debs'],doceria:['jo','Padaria da Vovó'],casinha:['mariana','Ateliê da Mariana'],bombons:['le','Rosquinhas da Lê'],gelato:['eduarda','Perfumaria da Tia Du'],boutique:['ro','Boutique da Mamãe']};
  const places={vini:[31,15],ro:[25,15],juh:[10,17],vi:[20,23],airton:[40,14],japa:[74,43],alexandre:[49,44],max:[52,44],vitorio:[32,23],una:[26,15],joe:[30,15],otto:[26,15],aila:[31,15]};
  const residents=Object.values(profiles).filter(n=>n.hx!=null).map(n=>({...n}));
  for(const [id,hx] of [['una',23],['joe',33],['otto',26],['aila',31]])residents.push({id,ani:id,name:id[0].toUpperCase()+id.slice(1),hx,hy:15,family:true,games:['banhoPet','bichos'],line:'Vamos cuidar de mim?'});
@@ -50,7 +50,7 @@ const Familia=(()=>{
    debs:[.18,-.28,.45,9,4], boutique:[-.32,.22,.52,10,5]
  };
  function gaze(n,t,player){
-   if(n.walk||n.id==='juh'&&lesson.step>=0)return null;
+   if(n.walk||n.chat||n.swim||n.id==='juh'&&lesson.step>=0)return null;
    const pose=poses[n.shop||n.id];if(!pose)return null;
    const [body,turn,lift,period,offset]=pose;
    const dx=player.fx-n.fx,dy=player.fy-n.fy,r2=dx*dx+dy*dy;
@@ -71,7 +71,7 @@ const Familia=(()=>{
  }
  function update(n,dt,say,toast){
    if(n.talk>0){n.talk=Math.max(0,n.talk-dt);return}
-   if(n.id!=='juh')return;
+   if(n.cover||n.id!=='juh')return;
    if(lesson.step<0){
      lesson.idle=(lesson.idle||0)+dt;
      if(lesson.idle<65)return;
@@ -125,8 +125,15 @@ const Familia=(()=>{
      for(let j=0;j<3;j++){post(j*6-5,16,2,2.96,5,iv,12);post(j*6-5,16,6.9,2.55,.7,colors[j],12)}
      for(let j=0;j<2;j++)box(29+j*6,5,1,1.12,2,30,0xffb640);
      for(let j=0;j<7;j++)box(32,5,3+4*j,6,2,1,iv);
-    }else if(id==='pickup'||id==='carro'){
-     const big=id==='pickup',c=big?0xfffaf2:0xe9413b;
+    }else if(id==='tenda36'){
+     for(const i of [-1,1])for(const j of [-1,1])post(i*43,j*23,0,.94,51,iv);
+     for(let i=-4;i<=4;i++){
+       const tint=i%2?0x217c92:0xffd472;
+       box(i*10.5,0,50,10.6,50,2.3,tint,.33);
+       box(i*10.5,24,46,10.6,1.6,4.6,tint,.7);
+     }
+    }else if(id==='pickup'||id==='carro'||id==='sedan'){
+     const big=id==='pickup',c=big||id==='sedan'?0xfffaf2:0xe9413b;
      group(0,0,0,0,()=>{
        box(0,0,3,47,20,8.2,c,1.82);box(-4,0,9,19,19,9,0x5187a8,1.27);
        box(-4,0,17,20.3,20,2,c,.79);
@@ -139,9 +146,9 @@ const Familia=(()=>{
            rod([x,11.5*k,4.8],[x,11.9*k,4.8],2.6,0xbbc2cc,10);
          }
        }
-       box(13,0,11,15,13,.56,ink);box(-23.6,0,5,.95,10,3,ink);
+       if(id==='sedan')box(13,0,10,16,18,3,c,.64);else box(13,0,11,15,13,.56,ink);box(-23.6,0,5,.95,10,3,ink);
        box(22,0,10,2,17,3,c);box(-23.4,0,3,2,20,1.8,0x9394a5);
-     },big?1:.33);
+     },big?1:id==='sedan'?.83:.33);
     }else if(id==='mesaDJ'){
      box(0,0,0,35,11,10,ink,1);box(0,0,10,36,12,1,blue,.36);
      for(const a of [-1,1]){
@@ -172,7 +179,8 @@ const Familia=(()=>{
    for(let i=0;i<3;i++){const u=(t*.53+i/3)%1;c.globalAlpha=1-u*u;c.fillStyle=['#a23c78','#375782','#9143b2'][i];c.fillText(i===1?'♪':'♫',x+Math.cos(i+t)*4,y-u*13)}
    c.restore();
  }
- function scenery(c,t,add,music,work=()=>true){
+ function scenery(c,t,add,music,work=()=>true,wet=false){
+   if(wet&&work('vi'))add(22*16,21*16,()=>Volume.put(c,prop('tenda36'),22*16,21*16),27,92,129);
    for(const [id,gx,gy] of patches){
      const x=gx*16+8,y=gy*16+8;
      if(id==='pickup'&&!work('vitorio'))continue;
@@ -207,7 +215,7 @@ const Familia=(()=>{
      },1);
    }
    const x=(48.32+Math.sin(t*.74)*1.24)*16,y=(42.46+Math.cos(t*.74)*.88)*16;
-   if(work('alexandre'))add(x,y,()=>{
+   if(!wet&&work('alexandre'))add(x,y,()=>{
      const lift=27+2*Math.sin(t*2);Volume.shadow(c,x,y,7,1.9);
      Volume.put(c,prop('drone'),x,y-lift);
      c.save();c.strokeStyle='#36456b99';c.lineWidth=.7;
@@ -217,7 +225,7 @@ const Familia=(()=>{
      }c.restore();
    },46);
    const a=t*.84,b=54*16+Math.sin(a)*27,d=42.36*16+Math.cos(a)*15;
-   if(work('max'))add(b,d,()=>{Volume.shadow(c,b,d,6,2.2);Volume.put(c,prop('carro',Vista.angle+Math.round(Math.atan2(15*Math.sin(a),-27*Math.cos(a))*4)/4),b,d)},1);
+   if(!wet&&work('max'))add(b,d,()=>{Volume.shadow(c,b,d,6,2.2);Volume.put(c,prop('carro',Vista.angle+Math.round(Math.atan2(15*Math.sin(a),-27*Math.cos(a))*4)/4),b,d)},1);
  }
  function pista(c){
    c.save();c.translate(54*16,42.36*16);

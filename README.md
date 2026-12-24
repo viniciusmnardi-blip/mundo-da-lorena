@@ -21,6 +21,19 @@ Depois acesse http://localhost:8000. No celular, toque no destino para andar. No
 - `assets/v3/` — artes da etapa 3 em 2× (64 px por tile)
 - `assets/ui/`, `assets/atividades/` — botões e ícones dos minijogos
 
+## Versão 3.6 • Uma vila viva
+
+- Partida nova em `mundoLorena_v36` e APK de teste `br.lorena.mundo.v36`. A versão anterior permanece separada. Para recomeçar do zero basta abrir a nova versão.
+- No tempo automático há encontros entre familiares, passeios até o lago e caminhadas noturnas. Chuva e neve interrompem a natação. O drone e o carrinho param, a família procura abrigo e os pais vão ao castelo. A Tia Debs vende carros brancos para decorar o jardim e leva o Kurt para passear com a Tia Lê.
+- O castelo tem quarto, salão do trono, cozinha e banheiro. Pelas janelas dá para ver a paisagem e o clima. A natação fica no lago.
+- Para mudar um móvel de lugar, segure, solte e toque no destino. Gire, confirme ou cancele. O armário só mostra o que já foi comprado. A boutique continua vendendo as roupas.
+- Na mochila, abra **Levar** e escolha **Fazer**. A horta começa com 12 de 60 espaços ocupados. Use a colheita para obter sementes, preparar lanches e montar enfeites.
+- A vila tem 52 jogos com cinco níveis. Na oficina do Vovô Airton, combine as cores e formas do painel de brinquedo. Na garagem, limpe a lataria, encaixe os pneus e acenda os faróis.
+- As quatro faixas enviadas pela família tocam conforme o lugar. Pista em Chamas fica reservada à festa do Tio Japa.
+- Rode `node --test` para testar as rotinas. Use `node scripts/catalogo.cjs` com `@napi-rs/canvas` para atualizar as imagens dos jogos.
+
+## Histórico
+
 ## Versão 3.5 • Passeios e descobertas
 
 - **Chave de Prata** começa ao tocar em **Jogar**. O volume baixa durante as falas. Em **Menu → Ajustes → Música**, desligue ou religue a faixa. O APK inclui o áudio para uso sem internet.

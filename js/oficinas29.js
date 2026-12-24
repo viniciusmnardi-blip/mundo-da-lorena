@@ -14,6 +14,8 @@ const Oficinas29=(()=>{
   costura:['Ponto a ponto','Costure o vestido seguindo os números.','Ateliê'],
   vestir:['Look em dupla','Escolha a saia com a mesma estampa da blusa.','Ateliê'],
   perfumaria:['Cada frasco','Guarde os frascos na ordem de altura.','Perfumaria'],
+  fios:['Oficina de luz','Ligue as peças iguais no painel de brinquedo. Acenda a luz e encontre sua cor.','Praça'],
+  garagem:['Carros da Debs','Lave a lataria, encaixe as rodas e teste os faróis.','Garagem'],
   luz:['Lanterna','Monte a lanterna de brinquedo e segure o facho sobre os bichinhos.','Praça'],
   pulseira:['Pulseira da Lolo','Complete a pulseira seguindo a ordem das peças.','Ateliê'],
   entregas:['Entrega do Vovô','Combine o símbolo da caixa com o da casa.','Vila'],
@@ -31,7 +33,7 @@ const Oficinas29=(()=>{
    costura:[[164,341],[302,254],[415,339],[554,253]]
  };
  function create(id,random=Math.random,level=1,pet=null){
-  if(['luz','pulseira','entregas'].includes(id))return Missoes.make(id,random,level);
+  if(['garagem','fios','luz','pulseira','entregas'].includes(id))return Missoes.make(id,random,level);
   if(id==='tijolos')return Obra.create(level,Math.floor(random()*3));
   if(id==='banhoPet')return Cuidados.create(level,pet||Familia.dogs[Math.floor(random()*Familia.dogs.length)]);
   if(Padaria.has(id))return Padaria.create(id,random,level);

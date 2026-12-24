@@ -2,41 +2,26 @@
 const Palacio=(()=>{
   const rooms=[
     ['quarto','QUARTO','🛏️',0,0,0,0],['trono','TRONO','👑',13,0,1,5],
-    ['cozinha','COZINHA','🍰',26,0,3,1],['banho','BANHEIRO','🫧',39,0,4,2],
-    ['biblioteca','BIBLIOTECA','📚',0,11,2,3],['brinquedos','BRINQUEDOS','🧸',13,11,5,4],
-    ['quintal','QUINTAL','🌳',26,11,4,0],['piscina','PISCINA','🛟',39,11,2,2]
+    ['cozinha','COZINHA','🍰',26,0,3,1],['banho','BANHEIRO','🫧',39,0,4,2]
   ].map(([id,n,i,x,y,wall,floor])=>({id,n,i,x,y,wall,floor}));
   const index=Object.fromEntries(rooms.map(r=>[r.id,r]));
-  // A porta principal abre para o sul. A primeira fileira da planta é o fundo.
-  for(const r of rooms)r.y=11-r.y;
-  function room(x,y){return rooms[(y<10.5?4:0)+Math.min(3,Math.max(0,Math.floor((x+.5)/13)))];}
-  function inWater(x,y){return ((x-44.5)/4.4)**2+((y-5.45)/2.55)**2<1;}
-  const passages=[5,13,23,31,44];
-  const openings=[...passages.map(x=>[x+1,11.5]),[12.5,7],[25.5,7],[12.5,18],[25.5,18],[38.5,18]];
+  // Mantemos as coordenadas originais dos quatro cômodos da frente.
+  for(const r of rooms)r.y=11;
+  function room(x){return rooms[Math.min(3,Math.max(0,Math.floor((x+.5)/13)))]}
+  const passages=[],openings=[[12.5,18],[25.5,18],[38.5,18]];
+  const inWater=()=>false,passage=()=>false;
+  const wall=(x,y)=>y<13||y>20||[12,25,38].includes(x)&&![17,18].includes(y);
+  const reserved=(x,y)=>wall(x,y)||((x%13===0||x%13>=11)&&[17,18].includes(y))||
+      x===8&&y===18||((x===18||x===19)&&y>=19);
   function guide(x,y,dx,dy,sp){
-    const nudge=v=>Math.max(-sp*.85,Math.min(sp*.85,v));
     for(const [cx,cy]of openings){
       const u=cx-x,v=cy-y;
-      if(cy===11.5&&Math.abs(u)<1.35&&Math.abs(v)<2.32&&Math.abs(dy)>.7&&(dy*v>0||Math.abs(v)<1.5))return {x:nudge(u),y:0};
-      if(cy!==11.5&&Math.abs(v)<1.35&&Math.abs(u)<1.39&&Math.abs(dx)>.7&&(dx*u>0||Math.abs(u)<.5))return {x:0,y:nudge(v)};
+      if(Math.abs(v)<1.35&&Math.abs(u)<1.39&&Math.abs(dx)>.7&&(dx*u>0||Math.abs(u)<.5))return {x:0,y:Math.max(-sp*.85,Math.min(sp*.85,v))};
     }
     return {x:0,y:0};
   }
-  function passage(x){return passages.some(n=>x===n||x===n+1)}
-  function wall(x,y){
-    if(y>=10&&y<=12)return !passage(x);
-    if(x===12||x===25||x===38&&y>12)return ![6,7,17,18].includes(y);
-    return false;
-  }
-  function reserved(x,y){
-    return wall(x,y)||inWater(x+.5,y+.5)||y<2||y>=10&&y<=12||passage(x)&&(y===9||y===13)||
-      ((x%13===0||x%13>=11)&&[6,7,17,18].includes(y))||
-      x===8&&y===18||((x===18||x===19)&&y>=19);
-  }
-  // O toque no vão continua até o outro lado, sem carregar uma nova cena.
-  function doorway(x,y,px,py){
-    if(passage(x)&&y>=10&&y<=12)return [x,py<10.5?13:9];
-    if((x===12||x===25||x===38&&y>12)&&[6,7,17,18].includes(y))return [px<x+.5?x+1:x-1,y];
+  function doorway(x,y,px){
+    if([12,25,38].includes(x)&&[17,18].includes(y))return [px<x+.5?x+1:x-1,y];
     return null;
   }
   // A geometria de uma peça é mantida. Ao mudar de ala uma peça só
@@ -48,6 +33,9 @@ const Palacio=(()=>{
     for(const obj of [...list,...boxes])obj.gy=shift(obj.gy);
     for(const b of boxes)if(reserved(b.gx,b.gy))b.gx=b.gy=null;
     for(const it of list.slice()){
+      if(it.gy<13){
+        list.splice(list.indexOf(it),1);S.inv[it.id]=(S.inv[it.id]||0)+1;continue;
+      }
       if(!items[it.id])continue;
       const w=fw(it),h=fh(it);
       function free(x,y,check){
@@ -167,30 +155,9 @@ const Palacio=(()=>{
     if(runners[id])stamp(c,'detalhes',runners[id],width/2,103,53,41);
     c.restore();
   }
-  function water(c,t){
-    for(const x of [756,767]){
-      c.fillStyle='#688599';c.fillRect(x,219,3,22);
-      c.fillStyle='#f9ffff';c.fillRect(x+.5,219,1,20);
-      c.fillStyle='#bdedff';c.fillRect(x-1,218,4,2);
-    }
-    for(const y of [226,231,236]){
-      c.fillStyle='#699bac';c.fillRect(758,y,10,2.5);
-      c.fillStyle='#d8ffff';c.fillRect(758,y,10,1);
-    }
-    for(let i=0;i<8;i++){
-      const u=(t*.38+i*.127)%1;
-      c.strokeStyle='rgba(241,255,255,'+(1-u)*.9+')';
-      c.lineWidth=.6;c.beginPath();
-      c.ellipse(668+Math.sin(i*6.9)*9,275-u*24,1+u*1.5,1+u*1.5,0,0,7);c.stroke();
-    }
-  }
   const initial=[
     ['geladeira',26,2],['fogao',29,2],['pia',32,2],['louceiro',34,2],['bancada',35,8],
     ['banheira',40,3],['lavabo',43,2],['toalhas',46,2],['vaso',49,3],['cesto',48,7],['planta',40,8],['tapeteazul',43,5],
-    ['livros',1,13],['livros',3,13],['livros',8,13],['globo',10,14],['poltrona',2,16,1],['piano',7,16],['harpa',10,19],
-    ['fliper',14,13],['casinhaD',16,13],['caixaT',19,14],['tenda',22,14],['cavalete',15,17],['trem',21,19],['pufe',17,18],['ursinho',23,19],
-    ['pergolado',27,15],['jardineira',34,14],['ombrelone',30,17],['espreguicadeira',34,18],['jardineira',27,20],
-    ['boia',39,17],['espreguicadeira',42,20],['espreguicadeira',46,20],['jardineira',48,13]
   ];
   function furnish(S,items,occ){
     furnishings.forEach(([id,n,w],i)=>{items[id]={...items[id],n,w,b:1,s:'casa',p:2+i%4}});
@@ -203,11 +170,8 @@ const Palacio=(()=>{
       if(!busy)S.castleItems.push({id,gx,gy,rot});
       else S.inv[id]=(S.inv[id]||0)+1;
     }
-    for(const id of ['poltrona','pufe','cadeira','jardineira','globo','cavalete','harpa'])S.inv[id]=(S.inv[id]||0)+1;
+    for(const id of ['poltrona','pufe','cadeira','jardineira','globo','cavalete','harpa','livros','piano','caixaT','trem','fliper','tenda','casinhaD'])S.inv[id]=(S.inv[id]||0)+1;
   }
-  function draw(c,getRoom,stamp,t,view){
-    Arquitetura.palace(c,rooms,getRoom,stamp,t,view,water,passages);
-  }
-  return {water,guide,openings,passage,passages,doorway,relocate,details,dressing,decorate,finishRoom,rooms,index,room,wall,reserved,inWater,furnish,furnishings,actions,draw};
+  return {guide,openings,passage,passages,doorway,relocate,details,dressing,decorate,finishRoom,rooms,index,room,wall,reserved,inWater,furnish,furnishings,actions};
 })();
 if(typeof module!=='undefined')module.exports=Palacio;

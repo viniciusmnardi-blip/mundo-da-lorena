@@ -271,9 +271,10 @@ const Bonecos=(()=>{
     if(l.rain){
       const shade29=({sol:0xffab36,mar:0x318acd,arco:0x8f83e1})[l.umbrella]||0xe34280;
       const pal=l.umbrella==='arco'?[0xeb6482,0xffbb43,0x64cb9a,0x46aaeb,0x9275d6]:[shade29,shade(shade29,.37)];
-      rod([5,1,7],[9,-5,31],.46,0x965142);cone(9,-5,28.5,14.1,1.55,5.43,pal,10);
-      post(9,-5,33.72,1,1.3,ouro);
-      for(let j=0;j<10;j++)ball(9+14*Math.cos(j*pi/5),-5+14*Math.sin(j*pi/5),28.54,.57,.57,.57,iv);
+      const radius=l.umbrella==='duplo'?21:14,h=radius>14?7:0;
+      rod([5,1,7],[9,-5,31+h],.46,0x965142);cone(9,-5,28.5+h,radius+.1,1.55,5.43,pal,10);
+      post(9,-5,33.72+h,1,1.3,ouro);
+      for(let j=0;j<10;j++)ball(9+radius*Math.cos(j*pi/5),-5+radius*Math.sin(j*pi/5),28.54+h,.57,.57,.57,iv);
     }
     return m;
   },a==='peca'?11:id==='lorena'?5:4.5);
