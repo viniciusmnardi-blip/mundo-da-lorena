@@ -1274,7 +1274,15 @@ suite('Família • ida e volta sem cruzar água ou construções, cada morador 
      }
      move('world',39,79);render();
      if(!back)continue;
-     S.day34=3225;a.sync();assert.equal(a.walkers.length,0);
+     const home=B.of.juh,path=a.routes.get('juh');
+     const house=BUILD.find(b=>b.id===home.id);
+     S.day34=2700+(path.length-1-.35)/Math.max(1.63,path.length/102);
+     a.sync();assert.ok(a.entrances.has(home.id));
+     const actor=a.walkers.find(n=>n.id==='juh');assert.ok(actor.threshold&&Math.abs(actor.alpha-.5)<.001);
+     move('world',home.x+2,home.y+1);
+     const before=house.swing||0;
+     test.update(.1);render();assert.ok(house.swing>before||house.swing===1);
+     S.day34=3225;a.sync();assert.equal(a.walkers.length,0);assert.equal(a.entrances.size,0);
      assert.equal(a.sleep.size,17);assert.ok(a.sleep.has('kurt'));
      for(const h of B.homes){
        move('shop',4,6,h.id);render();

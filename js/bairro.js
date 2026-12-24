@@ -65,11 +65,12 @@ const Bairro=(()=>{
  }
  function schedule(G,block,residents,street,doors,state,extra){
    const members=Object.keys(of).filter(id=>id!=='kurt'),routes=new Map();
-   const walkers=[],away=new Set(),sleep=new Set();
+   const walkers=[],away=new Set(),sleep=new Set(),entrances=new Set();
+   const stores=new Map(Object.entries(Familia.stores).map(([shop,[id]])=>[id,shop]));
    const work=id=>!away.has(id==='kurt'?'debs':id);
    let stage='';
    function origin(id){
-     const store=Object.keys(Familia.stores).find(k=>Familia.stores[k][0]===id);
+     const store=stores.get(id);
      if(store&&id!=='ro')return doors[store];
      const n=residents.find(n=>n.id===id)||street.actors[0];
      return [Math.floor(n.fx),Math.floor(n.fy)];
@@ -79,7 +80,7 @@ const Bairro=(()=>{
      if(stage===key&&(key==='dia'||key==='sono'))return;
      const back=key==='volta',walking=back||key==='ida';
      if(stage!==key)routes.clear();
-     stage=key;walkers.length=0;away.clear();sleep.clear();
+     stage=key;walkers.length=0;away.clear();sleep.clear();entrances.clear();
      if(key==='dia')return;
      for(const [i,id] of members.entries()){
        const home=of[id];
@@ -104,6 +105,17 @@ const Bairro=(()=>{
        const person=Familia.profiles[id]||residents.find(n=>n.id===id);
        const actor={...person,alpha:1,fx:x+(a-x)*u,fy:y+(b-y)*u,walk:true,action:'',dir:x!==a?'side':b<y?'up':'down',flip:a<x};
        if(person.look)actor.look={...person.look,pad:false,fone:false};
+       // A folha da porta se move antes da chegada. Só a última fração
+       // do passo desaparece na soleira, com o corpo ainda à frente da fachada.
+       const distance=back?path.length-1-along:along;
+       const store=stores.get(id);
+       const fromWork=path.length-1-distance;
+       if(distance<1.45||store&&id!=='ro'&&fromWork<1.45){
+         const homeEnd=distance<1.45;
+         entrances.add(homeEnd?home.id:store);
+         actor.threshold=true;
+         actor.alpha=Math.min(1,(homeEnd?distance:fromWork)/.7);
+       }
        walkers.push(actor);
        if(id==='debs'){
          const [bx,by]=path[Math.max(0,k-1)];
@@ -112,7 +124,7 @@ const Bairro=(()=>{
      }
      if(sleep.has('debs'))sleep.add('kurt');
    }
-   return {sync,work,sleep,walkers,routes,get stage(){return stage}};
+   return {sync,work,sleep,walkers,routes,entrances,get stage(){return stage}};
  }
  function interior(h,WALLS,FLOORS){
    const props=h.beds.map(b=>['cama',b.x-1,3,2,2,b.id]);

@@ -523,10 +523,10 @@ canvas#game,#tcan,.ditem canvas,.bcard canvas,.scard canvas,.opt canvas,.chars c
 </dialog>
 <dialog id="parents" aria-label="Área dos responsáveis"></dialog>
 <script src="js/rotina.js?v=16.2"></script>
-<script src="js/bairro.js?v=34"></script>
+<script src="js/bairro.js?v=34.1"></script>
 <script src="js/progresso.js?v=34"></script>
 <script src="js/volume.js?v=30"></script>
-<script src="js/vilapoly.js?v=34"></script>
+<script src="js/vilapoly.js?v=34.1"></script>
 <script src="js/bonecos.js?v=32"></script>
 <script src="js/objetos.js?v=30"></script>
 <script src="js/vale.js?v=34"></script>
@@ -1263,7 +1263,7 @@ function addBuilding(id,artFn,w0,h0,tx,baseTy,rows,door,act,label,lp,fs){
     if(id==='castelo'&&Math.abs(xx-dx)===5&&yy===dy-3)continue;
     bk(xx,yy);
   }
-  STATIC.push({base,building:b,x0:x-12,y0:base-h-12,x1:x+w+12,y1:base+12,draw:(c,t)=>VilaPoly.draw(c,b,t,P,darkness()>.4,PAINTS[S.houseColor],snow29())});
+  STATIC.push({base,building:b,x0:x-12,y0:base-h-12,x1:x+w+12,y1:base+12,draw:(c,t)=>VilaPoly.draw(c,b,t,P,darkness()>.4,PAINTS[S.houseColor],snow29(),agenda.entrances.has(b.id))});
   return b;
 }
 addBuilding('castelo',castleArt,0,0,23,12,9,[28,12],()=>enterCastle(),'LORENA',[88,149],8.5);
@@ -1898,7 +1898,10 @@ function landscape(c,t,l,top,width,height){
     c.restore();
   },a.water?-2:1);
   Familia.scenery(c,t,add,S.music,agenda.work);
-  for(const n of agenda.walkers)add(n.fx*16,n.fy*16,()=>n.dog?street.draw(c,n,t,drawNpc):drawNpc(c,n,t),1);
+  for(const n of agenda.walkers)add(n.fx*16,n.fy*16,()=>{
+    if(n.dog)street.draw(c,n,t,drawNpc);
+    else{c.globalAlpha*=n.alpha;drawNpc(c,n,t)}
+  },n.threshold?22:1);
   for(const b of street.mail)add(b.x*16,b.y*16,()=>Passeios.mailbox(c,b));
   for(const n of street.actors)if(agenda.work(n.id))add(n.fx*16,n.fy*16,()=>street.draw(c,n,t,drawNpc),1);
   for(const n of NPCS)if(agenda.work(n.id))add(n.fx*16,n.fy*16,()=>drawNpc(c,n,t),1);
