@@ -16,10 +16,13 @@ const Cuidados=(()=>{
      return [x+r*Math.cos(a),y+r*.8*Math.sin(a)];
    }));
    return {id:hands?'lavar':'banhoPet',care:true,hands,level,pet,scale,spots,patches,
-    n:0,clock:0,touchTime:-9,change:-9,drag:null,won:false,marked:new Set(),trail:[],bits:spots.map(()=>0)};
+    n:0,tapAction:null,clock:0,touchTime:-9,change:-9,drag:null,won:false,marked:new Set(),trail:[],bits:spots.map(()=>0)};
  }
  const phase=g=>g.n-(g.hands?2:0);
  function prompt(g){
+   if(g.tapAction==='pause')return 'Feche a torneira para economizar água.';
+   if(g.tapAction==='resume')return 'Abra a torneira para tirar a espuma.';
+   if(g.tapAction==='close')return 'Feche a torneira antes de secar.';
    if(g.hands)return ['Abra a torneira.','Pegue o sabonete.','Esfregue o sabão nas mãos.','Passe água nas duas mãos.','Passe a toalha nas gotinhas.','Mãos limpinhas!'][g.n];
    const [name]=pets[g.pet];
    return ['Passe a esponja nas manchas '+(g.pet==='una'||g.pet==='aila'?'da ':'do ')+name+'.',
@@ -38,10 +41,17 @@ const Cuidados=(()=>{
    const p=phase(g),ax=d.x,ay=d.y;
    d.x=x;d.y=y;
    if(kind==='end')g.drag=null;
+   // Nos últimos níveis a criança controla a água também durante a ensaboada.
+   if(g.tapAction){
+     if(kind!=='end')return;
+     if(Math.hypot(d.ox-360,d.oy-69)>92||Math.hypot(x-360,y-69)>92)return 'miss';
+     g.tapAction=null;g.change=g.clock;return 'ok';
+   }
    if(p<0){
      if(kind!=='end')return;
      const [X,Y]=p===-2?[360,69]:[105,382];
      if(Math.hypot(d.ox-X,d.oy-Y)>97)return 'miss';
+     if(p===-2&&g.level>=4)g.tapAction='pause';
      g.n++;g.change=g.clock;return 'ok';
    }
    // A espuma surge só com movimento. Preserve a origem mesmo nos aparelhos
@@ -81,6 +91,10 @@ const Cuidados=(()=>{
    if(g.marked.size===g.spots.length){
      g.n++;g.change=g.clock;g.drag=null;g.bits.fill(0);g.marked.clear();
      if(p===2){g.won=true;return 'win'}
+     if(g.hands){
+       if(!p&&g.level>=4)g.tapAction='resume';
+       if(p===1&&g.level>=2)g.tapAction='close';
+     }
      return 'ok';
    }
    if(g.marked.size>was)return 'mark';
@@ -312,11 +326,17 @@ const Cuidados=(()=>{
      dot(360,259,265,'#77c4d6',172);dot(360,269,255,'#abe6ee',159);
      dot(360,331,41,'#54869b',24);dot(360,326,35,'#cedeef',20);
      for(const j of [-1,0,1])dot(360+15*j,326,4,navy);
-     if(p===-2){dot(360,67,64,'#ffcb49');dot(360,67,55,ice)}
+     const open=g.tapAction==='pause'||g.tapAction==='close'||p===1&&!g.tapAction||p===-1&&g.level<4;
+     if(p===-2||g.tapAction){
+       dot(360,67,64+4*Math.sin(t*5),'#ffcb49');dot(360,67,55,ice);
+       const x=open?446:274,dir=open?1:-1;
+       line(x-dir*17,38,x+dir*33,38,11,'#158e83');
+       path([[x+dir*18,19],[x+dir*18,57],[x+dir*42,38]],green);
+     }
      box(325,12,70,83,19,'#5496b1');box(329,10,60,76,19,'#b9ebef');
      box(315,58,90,41,17,navy);box(315,55,90,31,15,'#f1fffe');
-     line(360,32,p===-2?416:302,31,20,'#2578a7');dot(p===-2?416:302,31,16,sky);
-     if(p===-1)jets(360,98,187);
+     line(360,32,open?302:416,31,20,'#2578a7');dot(open?302:416,31,16,sky);
+     if(open)jets(360,98,187);
      for(const k of [-1,1])local(360+k*110,242,action*k*.05*Math.sin(t*18),1,()=>{
        const peach='#ffba8c',shade='#d98968';
        line(0,20,k*23,132,79,shade);line(0,14,k*23,131,73,peach);
@@ -331,8 +351,8 @@ const Cuidados=(()=>{
        line(-28,41,22,41,3,'#f6a477');
        box(-24+k*20-25,116,98,40,15,k===1?'#9875ce':'#2ba99a');
      });
-     if(p===-1)dot(105,382,69,'#ffcb49');
-     if(p===2)dot(608,382,69,'#ffcb49');
+     if(p===-1&&!g.tapAction)dot(105,382,69,'#ffcb49');
+     if(p===2&&!g.tapAction)dot(608,382,69,'#ffcb49');
      soap(105,382,.96,-.15);towel(608,382,.92,.12);
    }
    function duck(x,y){
@@ -402,7 +422,7 @@ const Cuidados=(()=>{
        const x=70+j*65+17*Math.sin(11*j+t*4),y=314-j*41%164-122*clamp(elapsed,0,1);
        if(j%2)heart(x,y,.86,'#fb6489');else shine(x,y,22,'#fff9be');
      }
-   }else if(p>=0){
+   }else if(p>=0&&!g.tapAction){
      for(const [x,y,at,k] of g.trail){
        const u=(t-at)/.53;
        if(u>1)continue;

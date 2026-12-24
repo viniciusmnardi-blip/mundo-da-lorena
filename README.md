@@ -2,6 +2,20 @@
 
 Jogo infantil em low poly feito para a Lorena (4 anos), com exploração, decoração, falas e atividades ilustradas para ajudar na leitura.
 
+## Versão 4.3 • Cada um tem sua brincadeira
+
+- São 63 atividades com cinco níveis cada. Em **Aventuras**, há 21 passeios de três jogos, sem repetições. As brincadeiras oferecidas por personagens diferentes são exclusivas. Pelo catálogo e pelos brinquedos do cenário dá para voltar aos mesmos jogos.
+- Em **Visitar a família**, procure a ilustração de cada parente e cão. Ao conversar, toque no retrato para repetir a fala. Há 21 retratos contando a Lorena.
+- Na loja da Tia Debs, toque no hatch laranja para liberar a saída do pátio e no sedã azul para trocar e calibrar pneus. A loja mantém o lava-rápido e os carros antigos que já estiverem no jardim.
+- O Vovô Vitório tem um quebra-cabeça de estradas. A Tia Mariana ensina a usar o tear. O Kurt busca a bola, o Otto defende o gol, a Aila passa pelos obstáculos, o Teslinha procura tesouros e o Joe ganha um lenço personalizado. A Una tem a brincadeira de banho.
+- Em **Cores**, comece pelas tintas puras. Junte o azul e o amarelo, misture na tigela e pinte de verde. Depois experimente o laranja, o roxo e os tons claros. Há também novas etapas no quarto, na horta, no jardim, no preparo de suco, nas formas, nas sílabas, na memória, na organização e na lavagem das mãos.
+- Em **Entrega do Vovô**, depois das caixas, toque no carimbo ou arraste-o até a carta. A pulseira, a lanterna, o painel de luz e o farol receberam indicações de onde tocar. O primeiro quadro da abertura espera pela capa atual.
+- A vila ganhou calçadas, pedras, árvores e vegetação nas margens. Se houver um enfeite salvo onde agora fica a placa da floresta, ele volta ao inventário.
+- As recompensas antigas continuam valendo. Complete os 63 jogos diferentes para ganhar o troféu da vila.
+- O APK de teste tem o pacote separado `br.lorena.mundo.v43`. Use **Menu → Ajustes → Progresso → Guardar cópia** no anterior e **Abrir cópia** no novo. Confira a partida antes de remover a versão antiga.
+
+Para conferir as regras de jogo, execute `node --test` na raiz. Para atualizar as miniaturas, instale `@napi-rs/canvas` e execute `node scripts/catalogo.cjs`.
+
 ## Revisão 4.2.1
 
 - No banho, a Lolo usa um conjunto infantil de duas peças. Arraste a esponja sobre as estrelas de tinta. Os cinco níveis têm de dois a dez respingos no cabelo, nas bochechas e nos brinquedos. Enxágue, seque e penteie para terminar.

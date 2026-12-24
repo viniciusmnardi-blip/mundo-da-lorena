@@ -88,3 +88,15 @@ test('Voz • a abertura original toca sem filtro e o tratamento de outra fala �
    assert.ok(words&&Math.abs(db)<=4&&Math.abs(eq)<=2.8,id);
  }
 });
+test('Guia falado • gestos específicos e misturas a partir do segundo nível',()=>{
+ assert.equal(Locucao39.guide('pintar',1),'pintar');
+ assert.equal(Locucao39.guide('pintar',2),'misturar43');
+ for(const [line,id] of [
+  ['Carimbe a carta para o Vovô. Toque ou arraste o carimbo.','selar43'],
+  ['Toque no coração para fechar a pulseira.','fechar43'],
+  ['Puxe o pente para baixo.','pentetear43'],
+  ['Leve a chave até o parafuso aceso.','garagem43'],
+  ['Toque na caminhonete para partir.','pronto43'],
+  ['Esfregue a areia na estrela.','cavar43']
+ ])assert.equal(Locucao39.key(line),id);
+});

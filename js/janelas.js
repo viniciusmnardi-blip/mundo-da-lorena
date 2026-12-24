@@ -2,11 +2,12 @@
 const Janelas=(()=>{
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  // Medidas da planta já projetada, incluindo o alto da parede e o degrau.
- function scale(w,h,shop,zoom,top,bottom){
-   const k=Math.min((w-12)/(shop?202:246),Math.max(96,h-top-bottom)/(shop?158:181),5.6);
+ function scale(w,h,shop,zoom,top,bottom,id){
+   const showroom=shop&&id==='autos';
+   const k=Math.min((w-12)/(showroom?239:shop?202:246),Math.max(96,h-top-bottom)/(showroom?176:shop?158:181),5.6);
    return k*[.84,1,1.19,1.42,1.68][zoom];
  }
- function camera(x,y,w,h,shop,top,bottom,zoom){
+ function camera(x,y,w,h,shop,top,bottom,zoom,id){
    // Deslizar até a sala vizinha sem trocar o referencial no meio da porta.
    function center(u,n,size){
      let p=size/2;
@@ -16,7 +17,8 @@ const Janelas=(()=>{
      }
      return p;
    }
-   const tx=shop?80:center(x,4,192),ty=shop?80:272;
+   const showroom=shop&&id==='autos';
+   const tx=showroom?96:shop?80:center(x,4,192),ty=showroom?88:shop?80:272;
    const follow=[.04,0,.36,.64,.86][zoom]||0;
    const v=Vista.point(tx-x,ty-y);
    return [x+v.x*(1-follow)-w/2,y+v.y*(1-follow)-18-(h+top-bottom)/2];

@@ -38,6 +38,8 @@ for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família 
      case 'parede':sweep(O.spots(g));break;
      case 'hortinha':
        tap([141,278],[360,275]);tap([599,278],[241,259]);
+       for(const point of [...g.bugs])tap(point,[602,190]);
+       for(const point of [...g.leaves])tap(point,[110,359]);
        tap([358,225],[358,92]);break;
      case 'discos':
        for(const x of Array.from({length:g.beats},(_,j)=>360+213*g.direction(j)))tap([340,240],[x,241]);
@@ -514,5 +516,58 @@ test('Tinta • arrastar do pote até a parede pinta com a cor escolhida no mesm
    O.act(g,u,v,'move');O.act(g,u,v,'end');
    assert.equal((g.wall?g.colors:g.patches)[0],paint);
    assert.ok(!g.won);
+ }
+});
+test('Horta • as joaninhas vão para a folha verde e só as folhas secas viram adubo',()=>{
+ const g=O.create('hortinha',()=>.15,5);g.n=3;
+ const drop=(a,b)=>{O.act(g,...a,'start');return O.act(g,...b,'end')};
+ assert.match(O.prompt(g),/joaninhas/);
+ assert.equal(drop([360,185],[360,101]),'miss');
+ assert.equal(drop(g.bugs[0],g.compost),'miss');assert.equal(g.bugs.length,2);
+ for(const pt of [...g.bugs])assert.equal(drop(pt,g.refuge),'ok');
+ assert.match(O.prompt(g),/adubo/);
+ assert.equal(drop(g.leaves[0],g.refuge),'miss');assert.equal(g.leaves.length,2);
+ O.act(g,...g.leaves[0],'start');O.act(g,0,0,'cancel');
+ O.act(g,...g.compost,'end');assert.equal(g.leaves.length,2);
+ for(const pt of [...g.leaves])assert.equal(drop(pt,g.compost),'ok');
+ assert.match(O.prompt(g),/cenoura/);assert.equal(drop([360,185],[360,101]),'win');
+});
+
+test('Entregas • só depois de levar as caixas o carimbo, a carta e o selo viram alvos',()=>{
+ for(let level=1;level<=5;level++)for(const [from,to] of [
+   [[567,340],[567,340]],[[569,445],[570,444]],[[360,378],[360,378]],
+   [[401,380],[401,380]],[[220,361],[222,368]],
+   [[567,340],[391,376]],[[585,379],[233,337]]
+ ]){
+   const g=O.create('entregas',()=>.31,level);
+   const move=(a,b=a)=>{O.act(g,...a,'start');O.act(g,...b,'move');return O.act(g,...b,'end')};
+   assert.equal(move([567,340]),undefined);assert.equal(g.n,0);
+   for(const k of g.sequence)assert.equal(move([360,386],[134+226*g.houses.indexOf(k),201]),'ok');
+   assert.match(O.prompt(g),/^Carimbe a carta.*carimbo/);
+   assert.equal(g.n,g.count);assert.equal(g.won,false);
+   assert.equal(move([132,182],[391,376]),'miss');
+   assert.equal(move([567,340],[698,210]),'miss');
+   O.act(g,567,340,'start');O.act(g,390,375,'move');O.act(g,0,0,'cancel');
+   assert.equal(O.act(g,390,375,'end'),undefined);
+   assert.equal(g.n,g.count);assert.equal(g.won,false);assert.equal(g.drag,null);
+   assert.equal(move(from,to),'win');assert.equal(g.n,g.count+1);
+   assert.equal(move([401,380]),undefined);assert.equal(g.won,true);
+   assert.equal(O.step(g,.45),undefined);
+ }
+});
+
+test('Pulseira • depois da última peça, o coração e o botão de fechar funcionam uma vez',()=>{
+ for(let level=1;level<=5;level++)for(const end of [[360,127],[360,392]]){
+   const g=O.create('pulseira',()=>.62,level);
+   const move=(a,b=a)=>{O.act(g,...a,'start');return O.act(g,...b,'end')};
+   for(let i=g.start;i<10;i++){
+     const a=(i-4.5)*.279;
+     assert.equal(move([145+215*g.sequence[i],394],[360+277*Math.sin(a),48+205*Math.cos(a)]),'ok');
+   }
+   assert.match(O.prompt(g),/^Toque no coração para fechar/);
+   assert.equal(move([145,394]),'miss');assert.equal(g.won,false);
+   assert.equal(move([55,75],end),'miss');
+   O.act(g,...end,'start');O.act(g,0,0,'cancel');assert.equal(O.act(g,...end,'end'),undefined);
+   assert.equal(g.won,false);assert.equal(move(end),'win');assert.equal(move(end),undefined);
  }
 });

@@ -64,7 +64,7 @@ const Palacio=(()=>{
     ['piano','PIANO',2,'musica'],['harpa','HARPA',1,'musica'],['cavalete','CAVALETE',1,'pintar'],['livros','BIBLIOTECA',2,'palavras'],['globo','GLOBO',1,'tempo'],
     ['trem','TRENZINHO',2,'sequencia'],['casinhaD','CASA DE BONECA',2,'mover'],['pufe','PUFE',1],['caixaT','BRINQUEDOS',2,'arrumar'],['fliper','FLIPERAMA',1,'memoria'],
     ['ombrelone','GUARDA-SOL',2,'tempo'],['espreguicadeira','ESPREGUIÇADEIRA',2],['jardineira','JARDINEIRA',2,'cultivar'],['boia','BOIA',1,'bolhas'],['pergolado','BALANÇO DE FLORES',2],
-    ['poltrona','POLTRONA',1],['barquinho42','BARQUINHO DE BANHO',1,'banho42']
+    ['poltrona','POLTRONA',1],['barquinho42','BARQUINHO DE BANHO',1,'banho42'],['trofeu43','TROFÉU DA VILA',1,'vias43']
   ];
   const actions=Object.fromEntries(furnishings.filter(a=>a[3]).map(([k,,,game])=>[k,game]));
   // ID, nome, largura no chão, tamanho da ilustração, atividade por toque.

@@ -50,8 +50,9 @@ for(const pet of ['una','joe','kurt','teslinha'])test('Banho • '+pet+' precisa
 test('Toques sem deslocamento não retiram manchas e gestos curtos continuam de onde pararam',()=>{
  for(const pet of ['una','joe','kurt','aila','otto','teslinha',null])for(let level=1;level<=5;level++){
    const g=C.create(level,pet);
-   if(!pet)for(const p of [[360,69],[105,382]]){C.act(g,...p,'start');C.act(g,...p,'end')}
+   if(!pet)for(const p of level>=4?[[360,69],[360,69],[105,382]]:[[360,69],[105,382]]){C.act(g,...p,'start');C.act(g,...p,'end')}
    for(let k=0;k<3;k++){
+     if(g.tapAction){C.act(g,360,69,'start');C.act(g,360,69,'end')}
      for(const [x,y] of g.spots){
        C.act(g,x,y,'start');C.act(g,x+3,y+2,'move');C.act(g,x+2,y,'end');
      }
@@ -64,4 +65,17 @@ test('Toques sem deslocamento não retiram manchas e gestos curtos continuam de 
    }
    assert.ok(g.won);
  }
+});
+test('Torneira • pausa a água durante a ensaboada e fecha antes de secar',()=>{
+ const g=C.create(5);
+ const touch=(x,y,X=x,Y=y)=>{C.act(g,x,y,'start');return C.act(g,X,Y,'end')};
+ const faucet=()=>touch(360,69);
+ const rub=()=>{for(const [x,y] of g.spots)touch(x-28,y,x+28,y)};
+ faucet();assert.match(C.prompt(g),/economizar/);
+ assert.equal(touch(105,382),'miss');assert.equal(g.n,1);
+ faucet();touch(105,382);rub();assert.match(C.prompt(g),/tirar a espuma/);
+ rub();assert.equal(g.n,3);assert.equal(g.marked.size,0);
+ faucet();rub();assert.match(C.prompt(g),/antes de secar/);
+ rub();assert.equal(g.won,false);assert.equal(g.n,4);
+ faucet();rub();assert.equal(g.won,true);
 });

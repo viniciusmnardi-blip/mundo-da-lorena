@@ -65,6 +65,41 @@ const Arquitetura=(()=>{
    for(const [l,t,r,b,open]of streets){
      const x=l*16,y=t*16,w=(r-l)*16,h=(b-t)*16;
      paving(x,y,w,h,10,false);
+     // Calçadas de cantaria. As bordas mais largas da praça delimitam
+     // as vitrines. O friso de ladrilhos muda de cor em cada rua.
+     const market=t<12,frieze=market?'#b45f60':t<24?'#56968b':t<26?'#ad706f':t<40?'#74839f':'#ab704c';
+     const band=market?14:6.35,n=Math.round((w-12)/(market?13:9)),step=(w-12)/n;
+     for(const side of [-1,1]){
+       c.save();c.translate(x,side<0?y:y+h);if(side>0)c.scale(1,-1);
+       rect(5,2,w-10,band+1,1.75,'#ca8f75');
+       for(let i=0;i<n;i++){
+         const u=6+i*step;
+         rect(u+.15,2.23,step-.32,band-.27,.64,i%4===2?'#ffe0b6':i%3===1?'#fbd1ab':'#ffe9c9');
+         rect(u+.58,2.31,step-1.17,.75,.28,'#fff6db');
+         if(i%4===1){
+           const a=u+step/2,b=2+band*.5,d=market?3.65:1.7;
+           gem(a,b,d,d,frieze);gem(a,b,d*.54,d*.54,'#ffe2ad');
+         }
+       }
+       rect(6,band+2.51,w-12,.75,.3,'#fff1d1');
+       if(market){
+         rect(8,band+4.04,w-16,.84,.35,frieze);
+         for(let i=0;i<n;i++)gem(6+step*(i+.5),band+4.42,1.59,1.49,i%2?gold:cream);
+       }
+       c.restore();
+     }
+     if(market){
+       // Três pequenos mosaicos repetem o motivo da rosa dos ventos da fonte.
+       for(const center of [57.5,66,74]){
+         const a=center*16,b=15*16;
+         for(const [r,color] of [[14,'#d4957b'],[13.2,cream],[11.7,'#ebb58d'],[10.7,'#ffdfb8']])oval(a,b,r,r,color);
+         c.save();c.translate(a,b);
+         for(let i=0;i<8;i++){
+           c.rotate(Math.PI/4);gem(0,6,1.62,i%2?3:4.38,i%2?'#fff5d9':'#c67569');
+         }
+         oval(0,0,3,3,cream);oval(0,0,1.83,1.83,gold);c.restore();
+       }
+     }
      for(const [i,j,W,H] of open){
        const a=i*16,d=j*16,u=W*16,v=H*16;
        rect(a,d,u,v,2,'#daab89');

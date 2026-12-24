@@ -28,7 +28,8 @@ const Interiores=(()=>{
    });c.restore();
  }
  // O lote e o piso compartilham a cota zero, o eixo da porta e a câmera.
- function lot(castle){
+ function lot(castle,id){
+   if(!castle&&id==='autos')return Autos43.showroom;
    return castle?{w:816,h:336,x:304}:{w:160,h:128,x:80};
  }
  // Só o jardim imóvel vai para o cache. A margem permite andar sem redesenhar a cada passo.
@@ -47,7 +48,7 @@ const Interiores=(()=>{
    const g=terrain.getContext('2d');
    g.setTransform(k,0,0,k,-x0*k,-y0*k);
    const [l,t,dw,dh]=Vista.bounds(x0,y0,sw,sh,0,0);
-   const castle=id==='castelo',{x:X,w:W,h:H}=lot(castle);
+   const castle=id==='castelo',{x:X,w:W,h:H}=lot(castle,id);
    const farm=['galinheiro','venda','pomar','estufa'].includes(id);
    const forest=['arvore','cogumelo'].includes(id);
    const seed=id.charCodeAt(0)+id.length*7;
@@ -159,12 +160,12 @@ const Interiores=(()=>{
    c.drawImage(terrain,x0,y0,terrain.width/k,terrain.height/k);
  }
  function floor(c,rooms,castle,getRoom,flat,t,visible,panes,night){
-   const {w:W,h:H,x:X}=lot(castle);
+   const {w:W,h:H,x:X}=lot(castle,rooms[0]?.id);
    const {rect,poly}=Arquitetura.kit(c);
    plane(c,()=>{
      const edgeY=castle?205:29;rect(-2,edgeY,W+4,H-edgeY,1,'#d59d76');
      for(const r of rooms){
-       const x=r.x*16,y=r.y*16,w=castle?192:160,h=castle?160:128;
+       const x=r.x*16,y=r.y*16,w=castle?192:W,h=castle?160:H;
        if(!visible(x,y,w,h))continue;
        const im=getRoom(r.id),sy=im.height*32/h;
        c.drawImage(im,0,sy,im.width,im.height-sy,x,y+32,w,h-32);
@@ -206,8 +207,8 @@ const Interiores=(()=>{
    if(vertical){gem(0,0,6,7,col);gem(0,0,4.7,5.4,ivory);gem(0,0,2.34,2.7,gold)}
    c.restore();
  }
- function doors(c,castle){
-   const {w:W,h:H,x:X}=lot(castle);
+ function doors(c,castle,id){
+   const {w:W,h:H,x:X}=lot(castle,id);
    const jamb=(x,y,k)=>{
      block(c,x-3.6,y-3.6,7.2,7.2,10,k);
      const p=point(x,y);
@@ -229,12 +230,12 @@ const Interiores=(()=>{
    }
  }
  function walls(c,rooms,castle,getRoom,panes,t,state,dark,py,visible,rear=false){
-   const W=castle?816:160,H=castle?336:128;
+   const {w:W,h:H}=lot(castle,rooms[0]?.id);
    const {rect,border,gem,oval,poly}=Arquitetura.kit(c);
    const back=44;
    for(const r of rooms){
      if((castle&&r.y===0)!==rear)continue;
-     const x=r.x*16,y=r.y*16+32,w=castle?192:160,id=r.id;
+     const x=r.x*16,y=r.y*16+32,w=castle?192:W,id=r.id;
      if(!visible(x,y-44,w,70))continue;
      const im=getRoom(id),h=r.y?back:44;
      let start=x;
@@ -247,7 +248,7 @@ const Interiores=(()=>{
            const off=start-x;
            c.beginPath();c.rect(0,0,len,h);c.clip();
            c.translate(-off,0);
-           c.drawImage(im,0,0,im.width,im.height*31/(castle?160:128),0,0,w,44);
+           c.drawImage(im,0,0,im.width,im.height*31/(castle?160:H),0,0,w,44);
            if(h>36){
              for(const p of panes)if(p.id===id&&p.x>x+off&&p.x<end){
                const X=p.x-x;
@@ -256,9 +257,9 @@ const Interiores=(()=>{
              const a=color(id);
              if(r.label){
                const emblem=Arquitetura.displays[id][0];
-               rect(72,1.5,16,10.8,2.5,timber);rect(72.7,2.2,14.6,9.4,1.9,ivory);
-               Objetos.fit(c,Objetos.model(emblem),80,6.4,12,8.4);
-               VilaPoly.nameplate(c,id,r.label,80,14.8,38.8);
+               rect(w/2-8,1.5,16,10.8,2.5,timber);rect(w/2-7.3,2.2,14.6,9.4,1.9,ivory);
+               Objetos.fit(c,id==='autos'?Autos43.model('hatch',0):Objetos.model(emblem),w/2,6.4,12,8.4);
+               VilaPoly.nameplate(c,id,r.label,w/2,14.8,38.8);
              }else if(id!=='trono'){
                const X=w/2;
                rect(X-14,6,28,21,4,timber);rect(X-13,6.8,26,19.2,3.6,ivory);
@@ -278,7 +279,7 @@ const Interiores=(()=>{
        start=end+32;
      }
      // Retorno da parede à esquerda e pilastras. Sem verga sobre a passagem.
-     const d=castle?64:96,cap=Math.min(h,castle?24:38);
+     const d=castle?64:H-32,cap=Math.min(h,castle?24:38);
      block(c,x-4,y-4,4,d+4,cap,color(id));
      face(c,x,y,cap,()=>{
        rect(0,0,d,cap,0,tint(color(id),.37));
@@ -444,14 +445,15 @@ const Interiores=(()=>{
    const [a,b]=Arquitetura.displays[id];
    for(const k of pair){
      const barn=id==='galinheiro',v=point(barn?k*22:k<0?-20:25,2);
-     const im=Objetos.model(k===-1?a:b,Vista.angle);
+     const im=id==='autos'?Autos43.model(k===-1?'sedan':'hatch',Vista.angle):Objetos.model(k===-1?a:b,Vista.angle);
      Objetos.fit(c,im,x+v.x,y+v.y-(barn?11:15.5)+Math.sin(t*2+k)*.24,barn?13:10,barn?12:10);
    }
  }
  const alias={luminaria:'lanterna',sofa_vitrine:'sofa',vasos:'flores',pilha_caixas:'presente',provador:'guardaroupa',prateleira_sementes:'estante',vitrine_bolos:'louceiro',forno:'fogao'};
  const standard=new Set();
  function model(id,angle){
-   if(id==='sedan'||id==='pickup')return Familia.prop(id,angle);
+   if(id==='sedan'||id==='hatch')return Autos43.model(id,angle);
+   if(id==='pickup')return Familia.prop(id,angle);
    if(standard.has(id))return Objetos.model(alias[id]||id,angle);
    const custom=Volume.get('int27/'+id+'/'+angle,()=>{
      const m=Volume.mesh(angle);

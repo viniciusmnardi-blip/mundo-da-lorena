@@ -87,6 +87,200 @@ const Quintais=(()=>{
    },3.25);
  }
 
+ // A espécie visual é sorteada uma vez por posição, nunca pelo estado do
+ // gerador do mapa. Maçãs e cerejas mantêm o tronco, o lote e a colheita.
+ function species(tr,index){
+   const value=((tr.x*179+tr.y*71+tr.id*13)^tr.x*tr.y*29)>>>0;
+   if(index<=1)return index;
+   if(index===2)return value%3===1?2:value%3===2?'araucaria':'abeto';
+   if(value%9<3)return index;
+   return ['ipe','acacia','bétula','jacaranda','bétula','acacia'][value%9-3];
+ }
+ function tree(tr){
+   const id=tr.style;
+   if(typeof id!=='string')return Objetos.model('tree'+(id??(tr.kind==='pine'?2:tr.kind==='cherry'?1:0)));
+   return get('arvore:'+id,()=>{
+     const m=mesh(Vista.angle),{rod,ball,cone,group}=m;
+     m.sun=m.pick=true;
+     const bark=id==='bétula'?0xffe8b9:0x8b492e;
+     for(let i=0;i<5;i++){
+       const a=i*tau/5;
+       rod([4.5*Math.cos(a),4.5*Math.sin(a),.4],[0,0,5],.8,bark,5,2.28);
+     }
+     if(id==='abeto'){
+       cone(0,0,0,2.45,1.6,26,bark,7);
+       for(let i=0;i<4;i++){
+         const r=12-i*2.03,h=14-i*.75,z=5+7.37*i;
+         const color=shade(0x238878,i*.091);
+         group(0,0,z,i*.52,()=>{
+           cone(0,0,0,r*.73,r,2.75,shade(color,-.16),9);
+           cone(0,0,2.75,r,.18,h,color,9);
+           for(let j=0;j<5;j++){
+             const a=j*tau/5,t=r*.78;
+             cone(Math.cos(a)*t,Math.sin(a)*t,1.4,r*.31,.2,h*.52,shade(color,j%2?.063:-.043),5);
+           }
+         });
+       }
+     }else if(id==='araucaria'){
+       cone(0,0,0,2.22,1.25,32,bark,7);
+       for(let i=0;i<11;i++){
+         const a=i*2.4,r=i<5?11.3:i<9?8:4.5,z=15+1.7*i;
+         const x=Math.cos(a)*r,y=Math.sin(a)*r;
+         rod([0,0,z-3],[x*.7,y*.7,z-2],1.04,bark,5,.69);
+         rod([x*.7,y*.7,z-2],[x,y,z+2],.78,bark,5,.61);
+         ball(x,y,z+3,6.8,6.14,4.37,shade(0x267c49,i*.027),7,4);
+         ball(x+.67,y,z+4.7,5.7,5.1,3.79,shade(0x4c9d48,i*.025),6,4);
+       }
+       ball(0,0,36,6.6,6.49,5.3,0x78ba52,7,4);
+     }else{
+       const birch=id==='bétula',blossom=id==='jacaranda'||id==='ipe';
+       const palette={ipe:0xffb31d,jacaranda:0xac78d4,'bétula':0xb4cd37,acacia:0x6dbc47};
+       const leaf=palette[id],lean=birch?-1.2:1.6;
+       rod([0,0,0],[lean,0,12],2.6,bark,7,1.92);
+       rod([lean,0,11],[0,1,27],2.05,bark,7,.96);
+       if(birch)for(let i=0;i<6;i++){
+         const u=i%2?1:-1;
+         rod([-.9+u*.23,2,3+i*2.9],[u*1.65-1,1.65,3.39+i*2.9],.41,0x815846,5,.21);
+       }
+       for(let i=0;i<7;i++){
+         const a=i*2.4+(birch?1.86:.42),r=i===6?0:(i<4?9.12:6.8)*(birch?.82:1.08);
+         const x=r*Math.cos(a),y=r*Math.sin(a),z=(birch?21:17)+i*(birch?2.75:2.12);
+         const t=birch?.8:1.03,h=birch?8.75:6.81;
+         rod([lean,0,8+i*1.55],[x*.68,y*.68,z-5],1.61,bark,6,1);
+         rod([x*.68,y*.68,z-5],[x,y,z],1.09,bark,6,.74);
+         ball(x,y,z,t*7.8,t*7.43,h,shade(leaf,i*.049-.16),7,4);
+         ball(x-1,y-.49,z+h*.48,t*6,t*6,h*.68,shade(leaf,i*.051+.026),6,4);
+         if(blossom)for(let j=0;j<3;j++){
+           const angle=a+j*1.82;
+           ball(x+5.64*Math.cos(angle),y+5.76*Math.sin(angle),z+(j-1)*2.33,2.86,2.54,2.6,shade(leaf,j*.16),5,3);
+         }
+       }
+     }
+     return m;
+   },3.5);
+ }
+ // Arbustos, seixos e pequenas plantas de beira de estrada compartilham
+ // modelos no mesmo cache dos objetos; não há sorteio ou malha por quadro.
+ function undergrowth(style){
+   return get('orla:'+style,()=>{
+     const m=mesh(Vista.angle),{face,rod,ball,group}=m;
+     m.sun=true;
+     const herb=(x,y,h,r,green)=>{
+       for(let i=0;i<7;i++){
+         const angle=i*tau/7,flank=i%2?1:.68;
+         group(x,y,0,angle,()=>{
+           const base=[0,0,.14],point=[r*flank,0,h*1.17/flank],spine=[r*.46,0,h*.87];
+           for(const k of [-1,1])face([base,[r*.56,k*r*.27,h*.55],point,spine],shade(green,k*.085+i*.019));
+         });
+       }
+     };
+     if(style<3){
+       const stone=[0x9c98a3,0xb79780,0x8293a9][style];
+       ball(-1,-1,2.1,7,5.7,5.25+style*.53,stone,6+style,4);
+       ball(4,2,.97,3.98,3.79,3.45,shade(stone,.17),6,3);
+       ball(-3,4,.89,2.27,1.56,1.48,shade(stone,-.031),5,3);
+       if(style===2)ball(-1,-1,6.5,4.72,4.39,2.39,0x6aa94a,6,4);
+       herb(-5,2,2.8,3.36,0x59aa42);
+     }else if(style<6){
+       const green=[0x409651,0x5b9c30,0x27835f][style-3];
+       for(const [x,y,h,r] of [[0,-1,5,6.21],[-5,1,3,4.57],[4,2,3.5,4.81]]){
+         ball(x,y,h,r,r*.85,r*.97,green,7,4);
+         ball(x-.47,y-.23,h+r*.44,r*.77,r*.69,r*.69,shade(green,.23),6,4);
+       }
+       herb(0,4,2.6,3.61,0x7aad3d);
+       if(style!==4)for(let i=0;i<7;i++){
+         const x=5.9*Math.cos(i),y=1.2+3.14*Math.sin(i),z=7.31+2.89*Math.sin(i*1.94)**2;
+         ball(x,y,z,1.14,1.07,1.21,style===3?0xff6986:0xffdf5e,6,3);
+       }
+     }else{
+       herb(-.6,0,2.14,3.54,style%2?0x539938:0x469d62);
+       herb(3,-2,1.49,2.18,0x9ebb3a);
+       if(style===6||style===9){
+         for(const [x,y,s] of [[-2.8,1,1.47],[3,1.32,2.17],[.38,1.9,1.12]])
+           ball(x,y,.32,s,s*.79,s*.72,style===6?0xb99d81:0x9fa6a1,5,3);
+       }else if(style!==10){
+         const petal=style===7?0xfffaf2:style===8?0xff8c56:0xb687fc;
+         for(let i=0;i<3;i++){
+           const x=-2+i*2.3,y=-.25+i%2*1.47,z=i===1?5.36:3.9;
+           rod([x,y,.25],[x+.51,y,z],.19,0x579436,4);
+           ball(x+.51,y,z,1.14,1,.95,petal,6,3);
+           ball(x+.63,y+.46,z+.66,.58,.58,.49,gold,5,3);
+         }
+       }
+     }
+     return m;
+   },3.5);
+ }
+ function tuft(x,y,style){
+   const X=x*16+8,Y=y*16+10,model=()=>undergrowth(style);
+   return {x0:X-12,x1:X+12,y0:Y-18,y1:Y+6,base:Y,model,draw:c=>put(c,model(),X,Y)};
+ }
+ function shore(style){
+   return get('beira:'+style,()=>{
+     const m=mesh(Vista.angle),{rod,face,group,ball}=m;
+     m.sun=true;
+     for(let j=0;j<3;j++){
+       const x=j*2.85-2.8,y=j%2===0?.9:-1.4;
+       ball(x,y,.18,2.55,1.9,1.27,j===1?0xd4ac7d:0x918778,6,3);
+       const height=6+(style+2*j)%4;
+       group(x,y,0,j*2.23+style,()=>{
+         for(let i=0;i<4;i++){
+           const length=3.17+i%2;
+           group(0,0,0,1.57*i,()=>{
+             face([[0,0,0],[1,-.87,3],[length,0,6+i%2],[1,.81,3]],i===2?0x549842:0x96bc37);
+           });
+         }
+         if(style!==1||j===0){
+           rod([0,0,.2],[1.06,0,height],.25,0x559d54,5);
+           rod([1.03,0,height-.22],[1.47,0,height+2.68],.71,0xb26530,6,.61);
+           ball(1.47,0,height+2.7,.59,.59,.53,0xffd58e,5,3);
+         }
+       });
+     }
+     return m;
+   },3.5);
+ }
+ function shell(){
+   return get('concha:orla',()=>{
+     const m=mesh(-.09),{ball,rod}=m;
+     // Estrias que partem da charneira e abrem em leque.
+     ball(0,0,2.7,4.83,2.63,2.54,0xe49076,8,4);
+     for(let i=-4;i<=4;i++){
+       const a=i*.251,u=Math.sin(a),v=Math.cos(a);
+       const edge=[u*5.57,-v*2.46,1.4+v*4.78],k=i%2?0xffaf91:0xffd5ac;
+       rod([.79*u,2,.22],edge,.24,k,6,.96);
+       ball(...edge,.97,1.09,.91,k,6,3);
+     }
+     ball(.54,1.9,1.03,1.64,1.17,1.25,0xfff2db,7,4);
+     return m;
+   },4);
+ }
+ function borders(objects,blocked,reserved,terrain){
+   const occupied=new Set(objects.map(o=>Math.floor((o.x0+o.x1)/32)+','+Math.floor((o.base-.01)/16)));
+   const path=(x,y)=>terrain(x,y)==='p'||terrain(x,y)==='s';
+   for(let y=3;y<Vale.H-3;y++)for(let x=2;x<Vale.W-2;x++){
+     const key=x+','+y;
+     if(terrain(x,y)!=='g'||blocked.has(key)||reserved.has(key)||occupied.has(key))continue;
+     if(Parque.clearings.some(([u,v,r])=>(x+.5-u)**2+(y+.5-v)**2<(r+.21)**2))continue;
+     if(Paisagem.water(x+.5,y+.5)<.64)continue;
+     const hash=(Math.imul(x,11213)^Math.imul(y,23749)^Math.imul(x*y,8191))>>>0;
+     const edge=path(x+1,y)||path(x-1,y)||path(x,y+1)||path(x,y-1);
+     if(hash%(edge?3:17)!==0||x<17&&y<5)continue;
+     const o=tuft(x,y,6+Math.floor(hash/19)%6);
+     o.herb=[x,y];objects.push(o);
+   }
+   // A margem usa a borda real da água. Sem touceiras na faixa dos
+   // pescadores, na ponta do píer nem nos encaixes das pontes.
+   const reeds=(x,y,i)=>{
+     const X=x*16,Y=y*16,model=()=>shore(i%3);
+     objects.push({x0:X-8,x1:X+8,y0:Y-16,y1:Y+4,base:Y,model,draw:c=>put(c,model(),X,Y)});
+   };
+   for(const [i,y] of [2.35,7.61,9.12,12.45,14.31,19.11,21.87,22.53,26.75,28.86,30.08].entries())
+     reeds(i%3?38.97:37.05,y,i);
+   for(const [i,a] of [.03,.18,.75,.82,1.31,1.56,1.62,2.04,2.97,3.26,3.42,4.02,4.11,5.88,6].entries())
+     reeds(31+10.42*Math.cos(a),36+5.14*Math.sin(a),i);
+
+ }
  function landscape(objects,blocked,reserve,terrain){
    const add=(x,y,id,obstacle=true)=>{
      if(obstacle&&(blocked.has(x+','+y)||terrain(x,y)!=='g'))return;
@@ -113,10 +307,6 @@ const Quintais=(()=>{
      [43,21,'muro'],[40,21,'real'],[46,21,'cedro'],[55,22,'cedro']])add(...args);
    // Desenhar as fileiras como grupos, sem ocupar as faixas de circulação.
    for(const y of [2,3])for(let x=3;x<=12;x++)add(x,y,'trigo',false);
-   for(const [x,y]of [[21,21],[26,22],[30,21],[33,22],[41,29],[41,31],[19,30],[12,36],
-        [15,36],[25,40],[37,42],[43,37],[46,34],[55,33],[66,43],[75,41],[50,42],[19,55],[30,60],[52,62]]){
-     if(terrain(x,y)==='g'&&!blocked.has(x+','+y))add(x,y,'muro',false);
-   }
    for(const [x,y,id] of [[32,27,'banco'],[24,29,'real'],[23,29,'real'],[47,37,'banco'],
      [55,36,'cedro'],[13,34,'banco'],[41,42,'banco'],[42,42,'cedro'],[64,43,'cedro'],[77,43,'real'],
      [77,42,'real'],[53,53,'cedro'],[51,54,'banco']])add(x,y,id);
@@ -152,5 +342,5 @@ const Quintais=(()=>{
        if(a<0||b<0||a*384+384>w||b*224+224>h)c.drawImage(vista,a*384,b*224,384,224);
    c.restore();
  }
- return {landscape,meadows,prop,activities};
+ return {landscape,meadows,prop,activities,tree,species,tuft,borders,shell};
 })();

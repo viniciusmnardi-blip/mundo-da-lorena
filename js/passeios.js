@@ -73,6 +73,13 @@ const Estrada41=(()=>{
    c.strokeStyle='#f6cd8a';c.lineWidth=1.98;
    trace(depot,exit);trace([30.78,25],[[29,25,26,25,23,25]]);
    trace([4.98,27],[[7,27,11,27,13.45,27]]);
+   // Sulcos de rodagem contínuos entre a horta e a porteira.
+   c.save();
+   for(const [w,k] of [[1.07,'#ddab69'],[.99,'#f8d89f'],[.77,'#f6cd8a']]){
+     c.lineWidth=w;c.strokeStyle=k;c.globalAlpha=.79;
+     trace(depot,exit.concat(common));trace(join,home);
+   }
+   c.restore();
    c.fillStyle='#eac183';c.beginPath();c.roundRect(32.42,19.5,4.23,2.3,.79);c.fill();
    for(const sy of [19.68,21.43]){
      c.fillStyle='#ffefc1';c.beginPath();c.roundRect(33,sy,3.12,.105,.05);c.fill();

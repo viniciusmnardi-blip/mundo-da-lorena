@@ -29,7 +29,19 @@ const Objetos=(()=>{
     const placa=(z,w=17,d=9,c=mel)=>box(0,0,z,w,d,1.6,cedro,.46,c);
     const pes=(w,d,h)=>{for(let k of lados)for(let j of lados)post(k*w,j*d,0,1,h,cedro,7)};
     const cabo=(x,z,c)=>{for(let j=0;j<10;j++){const p=j*pi/10,q=p+pi/10;rod([x+3*Math.sin(p),0,z+3*Math.cos(p)],[x+3*Math.sin(q),0,z+3*Math.cos(q)],.83,c)}};
-    if(id==='barquinho42'){
+    if(id==='trofeu43'){
+      post(0,0,0,6.2,2.7,uva,10);
+      post(0,0,2.7,5.7,1,ouro,10);
+      cone(0,0,3.7,3.6,1.35,3,ouro,10);
+      cone(0,0,6.7,1.35,5.6,5.8,ouro,12);
+      post(0,0,12.5,5.9,1.15,0xffdc65,12);
+      post(0,0,13.65,4.9,.2,0xc17e27,12);
+      for(const k of lados){
+        for(const j of lados)rod([k*4,0,10+j*2.4],[k*8,0,11+j*1.4],.8,ouro);
+        post(k*8,0,9.6,.8,2.8,ouro);
+        ball(0,k*4.47,10.64,1.4,.8,1.4,ros);
+      }
+    }else if(id==='barquinho42'){
       cone(0,0,0,4.7,8.2,4,0x467acd,12,.53);
       post(0,0,3.89,8.28,.96,ouro,12,.54);
       post(0,0,4.8,.42,12,cedro);

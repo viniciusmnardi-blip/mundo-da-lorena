@@ -54,6 +54,7 @@ const Parque=(()=>{
  let fundo;
  // Limites das cercas no mapa. O chão e as colisões usam o mesmo cadastro.
  const yards=[[14,20,3,11,16],[46,54,27,32,51],[59,78,28,36,65]];
+ const clearings=[[45,38.5,1.86],[35,46,2.1],[58,26.5,1.69],[11,33,1.86]];
  function terrain(){
   if(fundo)return fundo;
   const el=document.createElement('canvas');el.width=Vale.W*32;el.height=Vale.H*32;
@@ -90,6 +91,28 @@ const Parque=(()=>{
      flower(x,y-.16,.073,i%5?'#fffde3':'#ff979e');
      flower(x+.23,y+.02,.059,i%4?'#fff3b7':'#bd9ef4');
    }
+  }
+  // Pequenos grupos de folhas, trevos e flores. A variação tem semente
+  // própria para preservar o desenho dos outros elementos do terreno.
+  {
+    let state=11443;
+    const next=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
+    const palette=['#fff6d1','#ffe65e','#f4daff','#fffdec','#ffabaa'];
+    for(let i=0;i<1890;i++){
+      const x=next()*Vale.W,y=next()*Vale.H;
+      const shade=next(),scale=.53+next()*.87;
+      const color=shade<.3?'#66a541':shade<.65?'#76b94b':'#b8e768';
+      const bloom=palette[i%palette.length];
+      for(let j=0;j<3+(i%3);j++){
+        const u=x+.48*scale*Math.cos(j*1.57)*next(),v=y+.26*scale*Math.sin(j*1.57);
+        const r=(.072+next()*.086)*scale;
+        c.beginPath();c.ellipse(u,v,r,r*.43,j*2.4,0,7);fill(color+'c8');
+        if(!j||j===3){
+          if(i%6===0)flower(u,v-r*.32,r*.68,bloom);
+          else oval(u-r*.28,v-r*.3,r*.55,r*.28,'#e5f77b95');
+        }
+      }
+    }
   }
   for(const [l,r,t,b,gate] of yards){
     const mid=t+3;
@@ -200,6 +223,97 @@ const Parque=(()=>{
       c.closePath();fill(k);
     }
   }
+  // A pintura é feita uma única vez no atlas. As juntas param nos
+  // cruzamentos e nas pontes, sem transformar a borda em obstáculo.
+  function sidewalks(){
+    let patch=421;
+    const noise=()=>((patch=Math.imul(patch,1664525)+1013904223>>>0)/4294967296);
+    const dry=['#ffe6b0','#f6d597','#ffe2a5','#efc17f'];
+    for(const [x,y,u,v,r] of Paisagem.edges){
+      const along=u-x>v-y,len=along?u-x:v-y,width=along?v-y:u-x;
+      if(len<3)continue;
+      const city=y<21||y>=70||x>42&&y<45,village=city&&width>=1.8;
+      const pavers=city?['#ffe5bf','#ffefcf','#f7d6ae','#ffe2be']:['#f9dba4','#efc48a','#ffe0a8','#efc593'];
+      const count=Math.ceil((len-2*r)/(.74+(village?.13:0))),step=(len-2*r)/count;
+      // Paralelepípedos alternados nas vias da vila. Interromper antes das
+      // esquinas deixa a transição para as faixas de pedestres contínua.
+      if(village){
+        c.save();c.translate(x,y);if(!along)c.transform(0,1,1,0,0,0);
+        const depth=(width-.44)/3;
+        for(let i=0;i<count-1;i++){
+          const a=r+i*step,t=a+.75*step;
+          const free=side=>{
+            const out=side<0?-.15:width+.15;
+            const px=x+(along?t:out),py=y+(along?out:t);
+            return Paisagem.route(px,py)>.02&&!Paisagem.onTrail(px,py)&&Paisagem.water(px,py)>.16;
+          };
+          if(!along&&!free(-1)&&!free(1))continue;
+          if(along&&Paisagem.water(x+t,y+width*.5)<.16)continue;
+          for(let j=0;j<3;j++){
+            const left=a+(j%2)*step*.5,top=.205+j*depth;
+            rect(left,top,step-.008,depth-.012,.065,'#c88e5442');
+            rect(left+.009,top-.006,step-.032,depth-.039,.06,['#ffdb99','#fdd492','#ffd894','#fbd597'][(i*7+j*3+i*j)%4]);
+            rect(left+.072,top+.016,step*.67,.032,.011,'#ffefb57a');
+          }
+        }
+        c.restore();
+      }
+      for(const side of [-1,1]){
+        c.save();c.translate(x,y);if(!along)c.transform(0,1,1,0,0,0);
+        if(side>0){c.translate(0,width);c.scale(1,-1)}
+        for(let i=0;i<count;i++){
+          const a=r+i*step,t=a+.5*step,out=(side>0?width:0)+side*.15;
+          const px=x+(along?t:out),py=y+(along?out:t);
+          if(Paisagem.route(px,py)<.055||Paisagem.onTrail(px,py)||Paisagem.water(px,py)<.28)continue;
+          const tone=pavers[Math.floor(4*noise())];
+          if(village){
+            // Passeio em pedra clara com um meio-fio estreito e abaulado.
+            rect(a-.015,-.31,step+.03,.51,.03,'#916c48ab');
+            rect(a,-.33,step-.023,.46,.052,tone);
+            rect(a+.038,-.32,step-.102,.044,.021,'#fff7d1');
+            rect(a,.129,step-.015,.085,.024,'#f8dfa4');
+          }else{
+            const z=.165+noise()*.065;
+            rect(a,.034,step-.024,z,.053,'#ca995c');
+            rect(a,-.025,step-.024,z,.054,tone);
+          }
+          if(noise()<.25){
+            oval(t,.34,.113,.048,'#cd965e75');
+            oval(t-.18,.38,.045,.044,'#fff4c0ad');
+          }
+        }
+        c.restore();
+      }
+    }
+    // As trilhas do bosque têm seixos soltos. Nas do vale, lajes largas
+    // alternam com terra batida. O veio acompanha as curvas em vez da grade.
+    for(const [width,line] of Paisagem.trails){
+      const vale=line[0][1]>=54,forest=line[0][1]>=29&&line[0][0]<=20;
+      if(!vale&&!forest&&line[0][1]>=20)continue;
+      let t=.28;
+      for(let j=1;j<line.length;j++){
+        const [x,y]=line[j-1],[u,v]=line[j],len=Math.hypot(u-x,v-y);
+        c.save();c.translate(x,y);c.rotate(Math.atan2(v-y,u-x));
+        for(;t<len;t+=.36+noise()*.59){
+          const px=x+(u-x)*t/len,py=y+(v-y)*t/len;
+          if(Paisagem.route(px,py)<.05||Paisagem.water(px,py)<.06)continue;
+          const side=noise()>.5?1:-1;
+          const a=.12+.2*noise(),b=side*(width*.5-.164);
+          oval(t,b+.03,a,.09,'#cb8f547e');
+          oval(t,b,a,.085,dry[Math.floor(4*noise())]);
+          if(noise()<.75)oval(t-.18,-b,.117,.055,'#e4b178');
+          if(vale||forest){
+            const s=.13+noise()*.17,k=(noise()-.5)*.38;
+            oval(t,k+.06,s,s*1.16,'#cf965e85');
+            oval(t,k,s,s*1.14,vale?'#ffe1a6':'#ffd99b');
+            oval(t-.06,k-.13,s*.58,.043,'#ffebbc');
+          }
+        }
+        t-=len;c.restore();
+      }
+    }
+  }
+  sidewalks();
   // Jardim individual, caminho até a porta e canteiros de cada família.
   for(const [iHome,{x,y}] of Bairro.homes.entries()){
     rect(x-3.97,71.8,8.96,6.87,.96,'#77b75b');
@@ -223,7 +337,7 @@ const Parque=(()=>{
   }
   for(let i=0;i<1550;i++){const x=rnd()*81,y=rnd()*69;if(Paisagem.route(x,y)<-.14)oval(x,y,.06+rnd()*.18,.065,i%2?'#ffe5ab':'#eaba79')}
   // Ampliar as clareiras onde os caminhos se encontram.
-  for(const [x,y,r] of [[18,25,1.82],[45,38.5,1.86],[35,46,2.1],[58,26.5,1.69],[11,33,1.86]]){
+  for(const [x,y,r] of clearings){
     for(const [f,color] of [[1,'#f6cd8a'],[.88,'#ffde9f'],[.74,'#dc9958'],[.695,'#fff0be']])oval(x,y,r*f,r*f,color);
     flower(x,y,.37,'#e8b47b');
   }
@@ -278,7 +392,7 @@ const Parque=(()=>{
      }
    }
    for(const tr of trees){
-     const im=Objetos.model(tr.kind==='cherry'?'tree1':tr.kind==='pine'?'tree2':'tree0');
+     const im=Quintais.tree(tr);
      Volume.put(c,im,tr.x*16+8,tr.y*16+14,.63);
    }
    for(const p of Vale.spots)Vale.draw(c,p,0,null,true);
@@ -289,5 +403,5 @@ const Parque=(()=>{
    Objetos.fit(c,Bonecos.person('lorena',{hairColor:'mel'}),x,y-6,50,56);
    return el;
  }
- return {terrain,map,yards,walkways,fountain,drawFountain};
+ return {terrain,map,yards,clearings,walkways,fountain,drawFountain};
 })();

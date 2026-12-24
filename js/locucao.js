@@ -3,10 +3,12 @@
 const Locucao39=(()=>{
  const labels=new Map(Object.keys(Falas39).map(key=>[Falas39[key][3],key]));
  const intro={
-   vitral:'janela40',banho42:'torneira42',arrumar:'organizar',pao:'farinha',
+   vitral:'janela40',banho42:'torneira42',arrumar:'cama43',pao:'farinha',
    batedeira:'farinha',rosquinhas:'farinha',discos:'disco42'
  };
- function guide(id){
+ function guide(id,level=1){
+   if(id==='pintar'&&level>1)return 'misturar43';
+   if(id==='arrumar'&&level===1)return 'ajuda';
    const key=intro[id]||id;
    if(Object.hasOwn(Falas39,key))return key;
  }
@@ -25,7 +27,15 @@ const Locucao39=(()=>{
   [/^Espere aparecer [Pp]uxar/,'espera'],[/^Você pescou /,'legal'],
   [/^Coloque na tigela o que falta/,'cozinha'],[/^Leve o ovo até a tigela/,'ovo'],
   [/^Aperte o botão para acender/,'botao'],[/^Toque no farol/,'farol'],
-  [/^Toque no coração para fechar/,'fecho'],[/^Carimbe a carta/,'carimbo'],
+  [/^Toque no coração para fechar/,'fechar43'],[/^Carimbe a carta/,'selar43'],
+  [/^Puxe o pente para baixo/,'pentetear43'],[/^Esfregue a areia na estrela/,'cavar43'],
+  [/^Toque na caminhonete para partir/,'pronto43'],[/^Gire o pincel na tigela/,'circulos'],
+  [/^Leve a chave até o parafuso/,'garagem43'],[/^Abaixe a bomba até/,'pressao43'],
+  [/^Leve o brinquedo da cama/,'cama43'],[/^Leve o pneu com o mesmo desenho/,'pneus43'],
+  [/^Arraste a bola até o aro/,'busca43'],[/^Deslize a lupa seguindo/,'tesouro43'],
+  [/^Deslize os carros para abrir/,'patio43'],[/^Escolha a cor do lenço do modelo/,'lacos43'],
+  [/^Gire as peças até ligar/,'vias43'],[/^Passe o fio .+ até a seta/,'tear43'],
+  [/^Leve o Otto até a marca/,'gol43'],
   [/^Toque no lanche para levar/,'legal'],
   [/^Oi, Lorena!$/,'volta'],[/^Pronto! Agora é a sua vez\./,'acabou'],
   [/^Passe o regador sobre/,'regar'],[/^Arraste cada tijolo até a fileira acesa/,'cima'],

@@ -7,18 +7,18 @@ const Familia=(()=>{
  }
  person('vini','Papai Vini',0x292939,'castanho','curto',{boy:true,beard:.72,eye:0x447592,fone:true},['circuito','torre','contas'],'Vamos montar um brinquedo?',31,14);
  person('ro','Mamãe Ro',0x865438,'mel','longo',{acc:'colar',dress:'babado'},['vestir','cha','arrumar'],'Vamos combinar as roupas?',25,14);
- person('juh','Tia Juh',0x563139,'cafe','longo',{acc:'oculos',glass:'clear',dress:'macacao'},['hortinha','cultivar','frutas'],'Vamos plantar uma cenoura juntas?',11,18,1.25);
- person('vi','Tio Vitorinho',0x2a7471,'preto','curto',{boy:true,beard:1.1,glass:'sun'},['tijolos','encaixe','parede'],'Duas pessoas estão me ajudando na obra. Vamos construir?',20,22,1.27);
+ person('juh','Tia Juh',0x563139,'cafe','longo',{acc:'oculos',glass:'clear',dress:'macacao'},['hortinha','ritmo'],'Vamos plantar uma cenoura juntas?',11,18,1.25);
+ person('vi','Tio Vitorinho',0x2a7471,'preto','curto',{boy:true,beard:1.1,glass:'sun'},['tijolos','encaixe','parede','ponte'],'Duas pessoas estão me ajudando na obra. Vamos construir?',20,22,1.27);
  person('jo','Vovó Jô',0xffefdd,'cinza','longo',{acc:'colar',neck:'pedra',ear:'perola'},['pao','batedeira','camadas','acucar','cozinhar'],'Hoje tem pão quentinho e bolo!');
  person('airton','Vovô Airton',0x302e38,'prata','curto',{acc:'oculos',boy:true},['fios','luz'],'Eu cuido do poste. Vamos acender a lanterna de brinquedo?',40,13);
- person('japa','Tio Japa',0xc2c2bc,'preto','curto',{boy:true,fone:true},['discos','musica','ritmo'],'Vamos tocar juntos na festa?',74,41);
+ person('japa','Tio Japa',0xc2c2bc,'preto','curto',{boy:true,fone:true},['discos','estrelas'],'Vamos tocar juntos na festa?',74,41);
  person('alexandre','Tio Alexandre',0x2e3042,'castanho','curto',{boy:true,pad:true,eye:0x578597},['voo','trilha'],'Olhe o voo do meu drone!',49,43,1.18);
  person('max','Priminho Max',0x262235,'cafe','curto',{boy:true,pad:true,max:true},['pista','formas'],'Vrum, vrum! Vamos brincar?',52,43,.76);
- person('mariana','Tia Mariana',0xfff5e6,'preto','longo',{xadrez:true,crown:'laco',ear:'perola'},['costura','pulseira','vestir','pintar'],'Vamos costurar um vestido?');
- person('eduarda','Tia Du',0x3e3244,'mel','longo',{acc:'oculos',glass:'clear'},['perfumaria','lavar'],'Temos frascos de muitos tamanhos!');
+ person('mariana','Tia Mariana',0xfff5e6,'preto','longo',{xadrez:true,crown:'laco',ear:'perola'},['costura','pulseira','tear43','pintar'],'Vamos costurar um vestido?');
+ person('eduarda','Tia Du',0x3e3244,'mel','longo',{acc:'oculos',glass:'clear'},['perfumaria','lavar','memoria'],'Temos frascos de muitos tamanhos!');
  person('le','Tia Lê',0x342c3d,'castanho','coque',{ear:'perola'},['rosquinhas','metade'],'Vamos enfeitar rosquinhas?');
- person('debs','Tia Debs',0x383342,'cafe','curto',{dress:'macacao',ear:'perola'},['garagem','banhoPet','bichos'],'Vamos deixar os carros brilhando? O Kurt veio ajudar!');
- person('vitorio','Vovô Vitório',0xeb487a,'cafe','curto',{boy:true,beard:1.62,acc:'colar'},['carga','entregas','ritmo'],'Minha caminhonete está tocando música!',32,22,1.17);
+ person('debs','Tia Debs',0x383342,'cafe','curto',{dress:'macacao',ear:'perola'},['garagem','patio43','pneus43'],'Vamos deixar os carros brilhando? O Kurt veio ajudar!');
+ person('vitorio','Vovô Vitório',0xeb487a,'cafe','curto',{boy:true,beard:1.62,acc:'colar'},['carga','entregas','vias43'],'Minha caminhonete está tocando música!',32,22,1.17);
  const dogs=['una','joe','kurt','otto','aila','teslinha'];
  const stores={autos:['debs','Carros da Tia Debs'],doceria:['jo','Padaria da Vovó Jô'],casinha:['mariana','Ateliê da Tia Mariana'],bombons:['le','Rosquinhas da Tia Lê'],gelato:['eduarda','Perfumaria da Tia Du'],boutique:['ro','Boutique da Mamãe Ro']};
  // A equipe do balcão não entra no mapa da família. Cada loja mantém o
@@ -46,8 +46,9 @@ const Familia=(()=>{
  attendant('gelato','Perfumista',0,0x7671b8,'longo','cafe',{ear:'gota'});
  attendant('boutique','Modista',1,0xb43571,'coque','ruivo',{acc:'colar'});
  const places={vini:[31,15],ro:[25,15],juh:[10,17],vi:[20,23],airton:[40,14],japa:[74,43],alexandre:[49,44],max:[52,44],vitorio:[32,23],una:[26,15],joe:[30,15],otto:[26,15],aila:[31,15],teslinha:[29,15]};
+ const petGames={una:['banhoPet'],joe:['lacos43'],kurt:['busca43'],otto:['gol43'],aila:['agil43'],teslinha:['tesouro43']};
  const residents=Object.values(profiles).filter(n=>n.hx!=null).map(n=>({...n}));
- for(const [id,hx] of [['una',23],['joe',33],['otto',26],['aila',31],['teslinha',29]])residents.push({id,ani:id,name:id[0].toUpperCase()+id.slice(1),hx,hy:15,family:true,games:['banhoPet','bichos'],line:'Vamos cuidar de mim?'});
+ for(const [id,hx] of [['una',23],['joe',33],['otto',26],['aila',31],['teslinha',29]])residents.push({id,ani:id,name:id[0].toUpperCase()+id.slice(1),hx,hy:15,family:true,games:petGames[id],line:'Vamos cuidar de mim?'});
  const patches=[
   ['obra',23,20,2,1,'vi'],['pickup',34,20,1,1,'vitorio'],['mesaDJ',74,42,1,0,'japa'],
   ['poste',40,12,0,0,'airton'],['aula',8,18,0,0,'juh']
@@ -369,5 +370,5 @@ const Familia=(()=>{
    c.fillStyle='#fff9dc';for(const j of [-1,1])c.fillRect(j*4-1,-6,2.3,12);
    c.fillRect(-4,-1,8,2);c.restore();
  }
- return {gesture,gaze,pista,flight,laps,residents,profiles,places,stores,staff,patches,dogs,prop,teach,lesson,update,scenery};
+ return {gesture,gaze,pista,flight,laps,residents,profiles,petGames,places,stores,staff,patches,dogs,prop,teach,lesson,update,scenery};
 })();

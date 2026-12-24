@@ -4,7 +4,7 @@ const Oficinas29=(()=>{
   banhoPet:['Banho dos cães','Passe a esponja, tire a espuma com água e seque com a toalha.','Casa'],
   tijolos:['Tijolo por tijolo','Monte o muro de baixo para cima. Depois passe cimento, reboque e pinte.','Obra'],
   encaixe:['Porta e janelas','Encaixe cada peça na abertura igual.','Obra'],
-  parede:['Pintor da vila','Passe o rolo em toda a parede.','Obra'],
+  parede:['Pintor da vila','Arraste o rolo sobre a parte clara da parede até cobrir tudo.','Obra'],
   hortinha:['Minha cenoura','Semeie, regue e espere até poder colher.','Horta'],
   pao:['Pão da Vovó','Prepare a massa e asse o pão com a Vovó.','Padaria'],
   batedeira:['Batedeira','Leve os ingredientes à tigela. Depois misture.','Padaria'],
@@ -17,8 +17,8 @@ const Oficinas29=(()=>{
   fios:['Oficina de luz','Ligue as peças iguais no painel de brinquedo. Acenda a luz e encontre sua cor.','Praça'],
   garagem:['Carros da Debs','Lave a lataria, encaixe as rodas e teste os faróis.','Garagem'],
   luz:['Lanterna','Monte a lanterna de brinquedo e segure o facho sobre os bichinhos.','Praça'],
-  pulseira:['Pulseira da Lolo','Complete a pulseira seguindo a ordem das peças.','Ateliê'],
-  entregas:['Entrega do Vovô','Combine o símbolo da caixa com o da casa.','Vila'],
+  pulseira:['Pulseira da Lolo','Complete a pulseira na ordem do modelo. Toque no coração para fechar.','Ateliê'],
+  entregas:['Entrega do Vovô','Leve cada caixa à porta com o mesmo desenho. No final, toque no carimbo ao lado da carta.','Vila'],
   discos:['Na festa','Gire o disco no sentido da seta verde.','Festa'],
   voo:['Entrega pelo ar','Segure o botão vermelho até o arco. Solte e aperte para ir ao próximo.','Parque'],
   pista:['Pista do Max','Segure o botão vermelho até a bandeira. Solte e aperte para continuar.','Parque'],
@@ -50,7 +50,12 @@ const Oficinas29=(()=>{
     g.value=Math.min(3,level-1);
     if(level===5)g.manifest=[...order,order[1],order[0]];
   }
-  if(id==='hortinha'){g.water=0;g.wet=new Set()}
+  if(id==='hortinha'){
+    g.water=0;g.wet=new Set();
+    g.leaves=level<3?[]:level===3?[[245,233]]:[[245,233],[474,233]];
+    g.bugs=level===5?[[307,143],[420,133]]:[];
+    g.compost=[110,359];g.refuge=[602,190];
+  }
   if(swipe.includes(id))g.strokes=[];
   if(id==='parede')g.patches=[];
   if(id==='discos')g.turn=0;
@@ -81,6 +86,10 @@ const Oficinas29=(()=>{
    if(g.decorate){
      const {title,pattern,at}=g.details;
      return title+' Arraste '+(['o coração','a flor','a estrela'][pattern[at]]||'')+'.';
+   }
+   if(id==='hortinha'&&n===3){
+     if(g.bugs.length)return 'Leve as joaninhas até a folha verde.';
+     if(g.leaves.length)return 'Ponha as folhas secas na caixa de adubo.';
    }
    if(g.pts&&g.release!=null)return 'Solte o dedo para continuar.';
    if(id==='voo'||id==='pista')return g.n===g.pts.length-1?'Chegou!':(id==='pista'?'Segure o botão vermelho até a bandeira ':'Segure o botão vermelho até o arco ')+(g.n+1)+'.';
@@ -205,6 +214,13 @@ const Oficinas29=(()=>{
      return;
    }
    if(id==='hortinha'){
+     if(n===3&&(g.bugs.length||g.leaves.length)){
+       const bugs=g.bugs.length>0,items=bugs?g.bugs:g.leaves;
+       if(start)d.pick=items.findIndex(pt=>hit(x,y,pt,bugs?54:64));
+       if(!up)return;
+       if(d.pick<0||!hit(x,y,bugs?g.refuge:g.compost,103))return miss();
+       items.splice(d.pick,1);return 'ok';
+     }
      if(start||n===2)return;
      if(n===0&&up){
        if(!hit(d.ox,d.oy,[119,278],98)||!hit(x,y,[360,274],119)||x-d.ox<94)return miss();
@@ -319,10 +335,7 @@ const Oficinas29=(()=>{
        const t=Math.min(1,u*1.45-(j%5)*.1);
        if(t>=0)dot(X+53*Math.cos(j*17),Y-(1-t*t)*(119+21*Math.cos(j)),3+j%4,j%3?cream:'#ffc757');
      }
-   }else if(id==='pintar'){
-     const col=['#f15c7c','#3688df','#ffc144','#3abda8','#845fc5'][g.list[f.v]];
-     for(let j=0;j<11;j++)dot(x+(17+u*47)*Math.cos(j*1.8),y+(17+u*47)*Math.sin(j*1.8),11*(1-u)+2,col);
-   }else if(['parede','acucar','hortinha','batedeira'].includes(id)){
+   }else if(['pintar','parede','acucar','hortinha','batedeira'].includes(id)){
      // Cada ferramenta desenha o próprio efeito.
    }else if(foam){
      for(let i=0;i<12;i++){
@@ -843,7 +856,13 @@ const Oficinas29=(()=>{
      const k=(g.ring?['servir','furar','fios','fruta','calda']:['servir','abrir','graos','recheio','manteiga'])[level-1];
      cover=false;g.n=g.steps.indexOf(k);g.flavor=(level-1)%3;
    }
-   if(id==='hortinha'&&level>1){g.n=1;g.wet.add(0);g.drag={x:386,y:246};cover=false}
+   if(id==='hortinha'&&level>1){
+     if(level>=3)g.n=3;
+     else{g.n=1;g.wet.add(0);g.drag={x:386,y:246}}
+     cover=false;
+   }
+   if(id==='frutas'&&level>1){g.n=g.total;g.phase=level===2?'press':'serve';cover=false}
+   if(id==='guardar'&&level>1)cover=false;
    if(id==='batedeira'){g.n=level-1;g.rotation=level;g.n=Math.min(3,g.n);cover=false}
    if(id==='parede'||id==='acucar'){
      cover=false;spots(g).slice(0,level+1).forEach((_,i)=>g.marked.add(i));
@@ -862,6 +881,17 @@ const Oficinas29=(()=>{
    return skins.get(key);
  }
  function install({GAMES,G15,current,body,setLine,success,retry,SFX,paused,tone}){
+   const help={
+     arrumar:'Arrume a cama com a Mamãe Ro. A cada nível, descubra um cuidado novo para o quarto.',
+     guardar:'Separe frutas, brinquedos e louças. Nos níveis seguintes, puxe a fita do presente.',
+     pintar:'Toque nos potinhos da receita. Misture as tintas na tigela e pinte as pétalas com estrela.',
+     frutas:'Colha as frutas e toque na cesta. Nos próximos níveis, prepare e sirva o suco.',
+     formas:'Encaixe as formas no submarino. Toque nas peças deitadas para girar.',
+     silabas:'Junte os pedacinhos da palavra. Depois, conte as sílabas.',
+     memoria:'Vire as cartas e procure os pares. A cada nível muda a pista.',
+     cultivar:'Plante, regue e leve a abelha de flor em flor até a colmeia.'
+   };
+   for(const [id,line] of Object.entries(help))if(G15[id])G15[id][1]=line;
    for(const id of keys.concat(typeof Historias==='undefined'?[]:Historias.keys)){
      const [name,desc]=catalog[id]||G15[id];
      if(catalog[id])G15[id]=[name.toUpperCase(),desc,5];
@@ -886,7 +916,7 @@ const Oficinas29=(()=>{
          else if(id==='hortinha'&&g.n===1)key='regar'+g.level;
          else if(g.pts||['mover','estrelas','bolhas','correio','costura','discos','memoria','encaixe','camadas','perfumaria'].includes(id))key=id;
          if(id==='frutas'&&g.n<g.total)key='colher'+g.total;
-         if(id==='palavras'||id==='silabas')key='montar'+g.word;
+         if(id==='palavras'||id==='silabas'&&(!g.phase||g.phase==='word'))key='montar'+g.word;
          if(id==='carga'&&g.n<g.value+2)key=g.manifest?'carga por cor':'caçamba'+g.value;
          setLine(msg,msg,key);
        }
@@ -1061,7 +1091,7 @@ const Oficinas29=(()=>{
        cv.onlostpointercapture=cv.onpointercancel=cancel;
        // O tabuleiro de banho já recebe uma pintura por gesto. Entre gestos, limite
        // a animação à dica, à reação do animal e ao fluxo de água.
-       if(g.care||g.wall||g.mission){
+       if(g.care||g.wall||g.mission||id==='pintar'){
          let last;
          function bathtime(now){
            if(turn!==current()||!cv.isConnected){if(g.care)g.base=null;return}
@@ -1078,7 +1108,7 @@ const Oficinas29=(()=>{
                }else g.clock+=dt;
                if(!frame)paint();
              }
-             if(g.won&&g.clock-(g.wall?g.touch:g.change)>1.25){if(g.care)g.base=null;return}
+             if(g.won&&(id==='pintar'||g.clock-(g.wall?g.touch:g.change)>1.25)){if(g.care)g.base=null;return}
            }
            requestAnimationFrame(bathtime);
          }
