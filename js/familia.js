@@ -18,7 +18,7 @@ const Familia=(()=>{
  person('eduarda','Tia Du',0x3e3244,'mel','longo',{acc:'oculos',glass:'clear'},['perfumaria','lavar'],'Temos frascos de muitos tamanhos!');
  person('le','Tia Lê',0x342c3d,'castanho','coque',{ear:'perola'},['rosquinhas','metade'],'Vamos enfeitar rosquinhas?');
  person('debs','Tia Debs',0x383342,'cafe','curto',{dress:'macacao',ear:'perola'},['garagem','banhoPet','bichos'],'Vamos deixar os carros brilhando? O Kurt veio ajudar!');
- person('vitorio','Vovô Vitorio',0xeb487a,'cafe','curto',{boy:true,beard:1.62,acc:'colar'},['carga','entregas','ritmo'],'Minha caminhonete está tocando música!',32,22,1.17);
+ person('vitorio','Vovô Vitório',0xeb487a,'cafe','curto',{boy:true,beard:1.62,acc:'colar'},['carga','entregas','ritmo'],'Minha caminhonete está tocando música!',32,22,1.17);
  const dogs=['una','joe','kurt','otto','aila'];
  const stores={autos:['debs','Carros da Tia Debs'],doceria:['jo','Padaria da Vovó'],casinha:['mariana','Ateliê da Mariana'],bombons:['le','Rosquinhas da Lê'],gelato:['eduarda','Perfumaria da Tia Du'],boutique:['ro','Boutique da Mamãe']};
  const places={vini:[31,15],ro:[25,15],juh:[10,17],vi:[20,23],airton:[40,14],japa:[74,43],alexandre:[49,44],max:[52,44],vitorio:[32,23],una:[26,15],joe:[30,15],otto:[26,15],aila:[31,15]};

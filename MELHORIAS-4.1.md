@@ -171,6 +171,7 @@ Em um dia de sol, encontre o Vovô Vitório na caminhonete e toque em **Ver a vi
 153. A bandeira da torre central ondula suavemente sem exigir que o castelo seja redesenhado.
 154. As portas têm uma margem extra de fechamento para não abrir e fechar em sequência quando a Lolo para no limite.
 155. A luz das portas abertas à noite segue o ângulo da soleira e se alarga com a abertura.
+156. Na câmera de viagem, a folhagem em primeiro plano abre espaço ao redor da caminhonete nas duas curvas da mata.
 
 ## Referências de projeto
 

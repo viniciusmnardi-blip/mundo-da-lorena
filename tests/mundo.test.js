@@ -1782,9 +1782,9 @@ suite('Viagem • a câmera segue a entrega e volta sem mudar a posição da Lor
  test.follow41();
  assert.ok(test.watching());assert.equal(a.hasNote,false);
  const d=a.dispatch;
- for(const t of [28,36,45]){
+ for(const t of [12,15,16,28,36,45,57,58,61]){
    agenda.sync(d+t);test.updateCam();render();
-   assert.ok(a.hasNote);assert.equal(a.gate,t===36?0:1);
+   assert.ok(a.hasNote);assert.equal(a.gate,t===28||t===45?1:0);
    assert.equal(P.fx,34.5);assert.equal(P.fy,22.5);
  }
  test.endRide41();assert.equal(test.watching(),false);

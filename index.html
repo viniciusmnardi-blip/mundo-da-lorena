@@ -2067,8 +2067,8 @@ const wings38=(()=>{
 // da Lolo passa pela máscara. Ler a imagem da cena a cada passagem podia
 // forçar uma sincronização entre o navegador e a GPU no meio do desenho.
 let focus39;
-function keepLolo39(c,q,t,x,y,l,top){
-  const s=Z*sceneDpr,r=Math.ceil(24*s),side=r*2;
+function keepLolo39(c,q,t,x,y,l,top,radius=24){
+  const s=Z*sceneDpr,r=Math.ceil(radius*s),side=r*2;
   if(!focus39||focus39.side!==side){
     const el=document.createElement('canvas');el.width=el.height=side;
     const g=el.getContext('2d'),fade=g.createRadialGradient(r,r,0,r,r,r);
@@ -2173,9 +2173,18 @@ function landscape(c,t,l,top,width,height){
     c.restore();
   }
   VilaPoly.layers(queue);
+  // No passeio, a câmera acompanha o carro, não o ponto de partida.
+  // Só recortamos copas à frente do veículo. O mesmo canvas serve a todas.
+  const truck=watching41&&agenda.trips.truck;
+  const visit=truck&&Vista.point(truck.x*16-cx,truck.y*16-cy);
   const faceY=cy-10-P.jz;
   for(let i=queue.length-1;i>=0;i--){
     const q=queue[i];
+    if(visit){
+      if(q.object?.tree&&q.Y>=cy+visit.y&&q.Y<cy+visit.y+88&&Math.abs(q.X-cx-visit.x)<64)
+        q.covered=true;
+      continue;
+    }
     if(q.draw===hero.draw)break;
     const o=q.object;
     if(!o)continue;
@@ -2190,7 +2199,8 @@ function landscape(c,t,l,top,width,height){
     q.covered=true;
   }
   for(const q of queue){
-    if(q.covered)keepLolo39(c,q,t,cx,faceY,l,top);
+    if(q.covered&&visit)keepLolo39(c,q,t,cx+visit.x,cy+visit.y-9,l,top,40);
+    else if(q.covered)keepLolo39(c,q,t,cx,faceY,l,top);
     else{c.save();c.translate(q.X-q.x,q.Y-q.y);q.draw(c,t);c.restore()}
   }
   if(weather.mix<.28&&!P.mail40&&!watching41&&S.friend38<0&&!decorOn&&darkness()<.55)for(const b of BUTTERFLIES){
