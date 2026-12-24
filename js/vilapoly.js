@@ -448,13 +448,50 @@ const VilaPoly=(()=>{
    const height=-delta.y+delta.x*Math.tan(Vista.angle)*.6;
    return P.fy>=y-.15&&delta.x>-w&&delta.x<w+10&&height>=0&&height<(w>40?82:w<30?43:55);
  }
+ // A ordem entre a fachada e o jardim não depende de onde a câmera está.
+ // Em vez de deslizar o prédio inteiro na fila, situamos cada objeto próximo
+ // em relação ao trecho da fachada em frente a ele. Uma pessoa que passa
+ // perto de uma torre continua na frente dela mesmo longe do eixo da porta.
+ function layers(queue){
+   for(const front of queue){
+     const b=front.object?.building;
+     if(!b)continue;
+     const reach=b.w*.5+6;
+     for(const q of queue){
+       if(q===front||q.object?.building||Math.abs(q.x-front.x)>reach)continue;
+       const dy=q.y-front.y;
+       if(Math.abs(dy)>reach*.58+8)continue;
+       const depth=front.z+1+Vista.point(0,dy).y+q.pad;
+       // Acima da soleira, o telhado deve passar à frente. No passeio
+       // mantemos o personagem e as floreiras por cima da base.
+       q.z=depth>=front.z?Math.max(q.z,depth):Math.min(q.z,depth);
+     }
+   }
+   queue.sort((a,b)=>a.z-b.z);
+ }
  function frame(id,night=false,tint,snow=false){
    return get('casa'+id+night+tint+snow,()=>{
      const m=mesh(Vista.angle);
-     m.sun=true;m.snow=snow;
+     m.sun=true;m.snow=snow;m.pick=true;
      if(id==='castelo')palace(m,night);else if(id==='galinheiro')granary(m,night);else cottage(m,id,night,tint);
      return m;
    },id==='castelo'?4:4.5);
+ }
+ // O retângulo de um telhado inclui bastante céu. Usamos a máscara de um
+ // bit por pixel já calculada pela malha, sem ler a superfície da tela.
+ function covers(im,u,v){
+   if(u < -24||u>im.w+24||v < -24||v>im.h+24)return false;
+   if(!im.hit)return true;
+   for(let y=-20;y<=20;y+=5){
+     const py=y+v;
+     if(py<0||py>=im.h)continue;
+     for(let x=-20;x<=20;x+=5){
+       if(x*x+y*y>500)continue;
+       const px=x+u;
+       if(px>=0&&px<im.w&&im.hit(px,py))return true;
+     }
+   }
+   return false;
  }
  // Mostrador fixo na malha. Os dois ponteiros acompanham o relógio da vila.
  function hands(c,x,y,hour,school){
@@ -476,9 +513,7 @@ const VilaPoly=(()=>{
    const step=Math.round(b.swing*10);
    const im=frame(b.id,night,b.id==='casinha'?tint:null,snow);
    c.save();
-   const delta=Vista.point((p.fx-x-.5)*16,(p.fy-y)*16);
-   if(p.fy<y&&delta.y>-im.h&&delta.x>=-im.ox-4&&delta.x<im.w-im.ox+4)c.globalAlpha=.31;
-
+   // A fachada continua opaca. O cenário preserva apenas o trecho em volta da Lolo.
    shadow(c,cx,base-2,im.w*.36,3.2,.16);
    put(c,im,cx,base);
    if(castle||b.id==='escola')hands(c,cx,base,hour,!castle);
@@ -539,5 +574,5 @@ const VilaPoly=(()=>{
      },r>0?105:0,12,72);
    }
  }
- return {styles,blossoms,frame,draw,parts,lot,hit,flock};
+ return {styles,blossoms,frame,draw,parts,lot,hit,flock,layers,covers};
 })();

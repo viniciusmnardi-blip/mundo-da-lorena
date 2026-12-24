@@ -44,6 +44,16 @@ const Cuidados=(()=>{
      if(Math.hypot(d.ox-X,d.oy-Y)>97)return 'miss';
      g.n++;g.change=g.clock;return 'ok';
    }
+   // A espuma surge só com movimento. Preserve a origem mesmo nos aparelhos
+   // que enviam muitos deslocamentos curtos logo depois de tocar o vidro.
+   if(!d.moving){
+     if(Math.hypot(x-d.ox,y-d.oy)<23){
+       if(kind==='end')g.hintAt=g.clock;
+       else {d.x=d.ox;d.y=d.oy}
+       return;
+     }
+     d.moving=true;
+   }
    const radius=(g.hands?60:68)-4*g.level;
    const was=g.marked.size;
    let changed=false;
@@ -384,7 +394,11 @@ const Cuidados=(()=>{
      let target=d&&d.y<389?d:tool;
      if(guide){
        const [X,Y]=g.spots[Math.max(0,first)];
-       target=cover?{x:X+45,y:Y}:{x:X+31*Math.sin(t*5),y:Y-2};
+       target=cover?{x:X+45,y:Y}:{x:X+42*Math.sin(t*4),y:Y-2};
+       if(!cover){
+         line(X-42,Y+12,X+42,Y+12,9,ice);line(X-42,Y+12,X+42,Y+12,4,green);
+         for(const sign of [-1,1])path([[X+31*sign,Y+3],[X+42*sign,Y+12],[X+31*sign,Y+21]],green,5);
+       }
      }
      if(target){
        const x=clamp(target.x,52,665),y=clamp(target.y,44,373);

@@ -7,7 +7,7 @@ const fs=require('node:fs'),vm=require('node:vm');
 function make(){
  let board;const events=[],buttons=[],noop=()=>{};
  const canvas=new Proxy({createLinearGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]??noop});
- const document={createElement:()=>({isConnected:true,getContext:()=>canvas,setAttribute(k,v){this[k]=v}})};
+ const document={createElement:()=>({style:{},isConnected:true,getBoundingClientRect:()=>({left:0,top:0,width:760,height:390}),getContext:()=>canvas,setAttribute(k,v){this[k]=v}})};
  const picks={set innerHTML(v){buttons.length=0},appendChild:b=>buttons.push(b),classList:{add:noop}};
  const area={isConnected:true,querySelector:s=>s==='.picks21'?picks:{appendChild:a=>board=a}};
  const games={};let paused=false,g;
@@ -16,9 +16,31 @@ function make(){
  vm.runInContext(fs.readFileSync(require.resolve('../js/ludoteca'),'utf8'),ctx);
  const lib=ctx.Ludoteca({GAMES:games,G15:{},body:()=>area,session:()=>g,shuffle:a=>a.slice(),setLine:noop,
   goodRound:()=>{g.lock=true;events.push('ok')},badTry:()=>events.push('erro'),SFX:{pop:noop},paused:()=>paused});
- function play(id,level=1){buttons.length=events.length=0;g={level};games[id].next()}
- const press=i=>buttons[i].onclick();
+ function play(id,level=1){buttons.length=events.length=0;g={id,level};games[id].next()}
+ function press(i){
+   complete(g.id,g.level,i,board,buttons);
+ }
  return {get board(){return board},play,buttons,events,press,surprise:lib.surprise,pause:b=>paused=b,leave:()=>{g=null}};
+}
+// Mesmo gesto nos botões e no quadro como no tablet, em coordenadas lógicas.
+function complete(id,level,i,board,buttons){
+ const drag=(obj,a,b,x,y)=>{
+   const event=(clientX,clientY)=>({clientX,clientY,pointerId:1});
+   obj.onpointerdown(event(a,b));obj.onpointermove(event(x,y));obj.onpointerup(event(x,y));
+ };
+ switch(id){
+   case 'ponte':case 'torre':drag(buttons[i],380,473,id==='ponte'?566:380,192);break;
+   case 'metade':drag(board,380,59,i===0?181:587,247);break;
+   case 'balanca':{
+     const len=Math.max(3,level+1),step=Math.min(198,731/len);
+     drag(board,380+(i-(len-1)/2)*step,320,583,117);break;
+   }
+   case 'ritmo':{
+     const count=Math.min(9,level+5),h=324/Math.ceil(count/3);
+     drag(board,231+i%3*115,26+h*(.5+Math.floor(i/3)),631,211);break;
+   }
+   default:buttons[i].onclick();
+ }
 }
 for(const [id,wrong,steps] of [
  ['torre',0,[2,1,0]],['balanca',1,[0]],['ponte',2,[1]],
@@ -98,7 +120,7 @@ test('Piquenique • cancelar, ignorar outro dedo e servir os dois lados',()=>{
  const g=make();g.play('metade',2);
  const board=g.board;
  board.getBoundingClientRect=()=>({left:0,top:0,width:760,height:390});
- const event=(clientX,pointerId=2)=>({pointerId,clientX,clientY:245});
+ const event=(clientX,pointerId=2)=>({pointerId,clientX,clientY:clientX===380?56:245});
  board.onpointerdown(event(380));board.onpointermove(event(160));board.onpointercancel(event(160));
  for(const x of [180,580,580,180]){
    board.onpointerdown(event(380));board.onpointermove(event(x));
@@ -122,7 +144,7 @@ test('Jardim • o arrasto vai do canteiro à cesta sem contabilizar cancelament
  }
  assert.deepEqual(g.events,['ok']);
 });
-test('Balança • arrastar o grupo para a bandeja da direita ou usar o toque direto',()=>{
+test('Balança • um toque mostra o gesto, só o arrasto até a bandeja conclui',()=>{
  for(const tap of [false,true]){
    const g=make();g.play('balanca',1);
    const board=g.board;
@@ -131,6 +153,18 @@ test('Balança • arrastar o grupo para a bandeja da direita ou usar o toque di
    board.onpointerdown(event(182,305));
    if(!tap)board.onpointermove(event(600,135));
    board.onpointerup(tap?event(182,305):event(600,135));
-   assert.deepEqual(g.events,['ok']);
+   assert.deepEqual(g.events,tap?[]:['ok']);
+ }
+});
+
+test('Torre, ponte, balança, jardim e piquenique não aceitam atalhos de clique',()=>{
+ for(const id of ['torre','ponte','balanca','ritmo','metade']){
+   const g=make();g.play(id);
+   for(const b of g.buttons)b.onclick();
+   for(const [x,y] of [[231,100],[346,100],[566,190],[180,245],[580,245],[180,320]]){
+     const event={pointerId:1,clientX:x,clientY:y};
+     g.board.onpointerdown(event);g.board.onpointerup(event);
+   }
+   assert.deepEqual(g.events,[],id);
  }
 });

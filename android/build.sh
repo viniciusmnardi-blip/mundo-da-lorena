@@ -15,7 +15,7 @@ cp docs/sprites/final/10-icones/sol.png "$work/res/drawable-nodpi/"
 # no projeto e empacotar apenas o que é usado pela versão offline.
 mkdir -p "$work/web/assets"
 cp -r js estilo.css "$work/web/"
-cp -r assets/{v2,v3,v4,v5,v6,ui} "$work/web/assets/"
+cp -r assets/{v2,v3,v4,v5,v6,ui,sons} "$work/web/assets/"
 rm -rf "$work/web"/assets/{v2,v3}/{personagens,retratos,dialogo,predios}
 rm -f "$work/web"/js/{oficinas,brincar}.js
 sed '/fonts.googleapis.com/d' index.html > "$work/web/index.html"

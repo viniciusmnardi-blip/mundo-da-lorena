@@ -21,6 +21,14 @@ Depois acesse http://localhost:8000. No celular, toque no destino para andar. No
 - `assets/v3/` — artes da etapa 3 em 2× (64 px por tile)
 - `assets/ui/`, `assets/atividades/` — botões e ícones dos minijogos
 
+## Versão 3.9 • Brincar com as mãos
+
+- A escola e as outras casas ao lado do castelo mantêm as fachadas opacas quando a Lorena passa por trás. Um recorte suave acompanha a personagem. A ordem das construções e dos jardins fica estável ao andar.
+- A vila, o lago e a horta, o castelo e a festa do Tio Japa têm quatro trilhas instrumentais originais. Os MP3 em `assets/sons/` substituem as gravações com canto. A narração em português do Brasil vem no aplicativo. A voz instalada no aparelho ainda lê frases variáveis, como uma conta ou uma letra sorteada. Toque na frase no alto de cada brincadeira para ouvir a pista novamente.
+- Na obra, arraste cada tijolo desde a bandeja, depois espalhe cimento, alise o reboco e pinte. Na padaria, mova os ingredientes, misture e faça os cortes e a cobertura com o dedo. No banho, percorra o pelo com a esponja, a água e a toalha. Na horta, arraste a semente e regue antes de colher.
+- No carrinho e no drone, segure o botão vermelho até o próximo marco. Solte para parar. Com o robô, puxe a alavanca ou deslize o dedo pelo caminho. As perguntas, escolhas e botões continuam respondendo ao toque.
+- No navegador, abra a versão nova no mesmo perfil. No Android, a versão de teste `br.lorena.mundo.v39` instala ao lado das anteriores. Use Ajustes → Progresso → Guardar cópia no antigo e Abrir cópia no novo.
+
 ## Versão 3.8 • As cores da vila
 
 - **Jogos → Aventuras → Borboletas** abre o álbum de seis cores. Escolha uma cor, toque na borboleta e deixe a Lolo chegar perto. Você ganha duas moedas na primeira descoberta de cada cor. Escolha uma das que já encontrou para passear junto ou toque em **Descansar**. O álbum também abre pelo botão de borboleta do mapa.

@@ -590,7 +590,7 @@ body #modal .mbox.vale24{width:min(94vw,494px);text-align:center;color:#633951}
 #screen .picks21 button{position:relative}
 #screen .picks21 button img{pointer-events:none}
 
-#modal .tab30.capa21{aspect-ratio:3/2;background-image:url(../assets/ui/catalogo.webp?v=38);background-size:600% 900%;background-repeat:no-repeat}
+#modal .tab30.capa21{aspect-ratio:3/2;background-image:url(../assets/ui/catalogo.webp?v=39);background-size:600% 900%;background-repeat:no-repeat}
 #modal .intro18 .capa21{height:auto;aspect-ratio:auto}
 
 /* Escolha e avanço sem perder o jogo atual. */
@@ -633,7 +633,7 @@ body #modal .mbox.vale24{width:min(94vw,494px);text-align:center;color:#633951}
 #modal .levels31 button{display:block;min-width:0;width:100%;height:auto;padding:2px 2px 4px;border:2px solid #dfa9a7;color:#77334c;background:#fff6e1;border-radius:11px;line-height:1.1;box-shadow:none}
 #modal .levels31 button[aria-pressed=true]{border-color:#008378;color:#135e58;background:#c3ffea;box-shadow:0 2px 0 #347065}
 #modal .levels31 button:disabled{opacity:.78;filter:saturate(.65)}
-#modal .levels31 button span{display:block;width:100%;aspect-ratio:3/2;background:url(../assets/ui/niveis.webp?v=38) no-repeat;background-size:1000% 2600%;border-radius:7px;margin-bottom:4px}
+#modal .levels31 button span{display:block;width:100%;aspect-ratio:3/2;background:url(../assets/ui/niveis.webp?v=39) no-repeat;background-size:1000% 2600%;border-radius:7px;margin-bottom:4px}
 #modal .levels31 b{display:block;font-size:clamp(10px,1.7vmin,14px)}
 @media(max-height:510px) and (orientation:landscape){
  #modal .intro18 .levels31{max-width:min(100%,76vh);margin:6px auto}

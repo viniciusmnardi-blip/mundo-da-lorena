@@ -3,7 +3,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
 const O=vm.runInNewContext(['pilotos','bancada','padaria','cuidados','obra','missoes','oficinas29'].map(f=>fs.readFileSync('js/'+f+'.js','utf8')).join('\n')+';Oficinas29',{Familia:{dogs:['una','joe','kurt']}});
-for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família • '+O.catalog[id][0]+' aceita toques e gestos e só termina uma vez',()=>{
+for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família • '+O.catalog[id][0]+' exige o gesto de cada etapa e só termina uma vez',()=>{
  for(let variation=0;variation<20;variation++){
    let seed=(variation+1)*54377;
    const level=1+variation%5,g=O.create(id,()=>((seed=seed*16807%2147483647)/2147483647),level);
@@ -21,59 +21,67 @@ for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família 
    }
    const tap=(p,q=p)=>{act(p,'start');if(p!==q)act(q,'move');act(q,'end')};
    const sweep=points=>{
-     if(!drag){for(const p of points)tap(p);return}
+     if(!drag&&points===g.spots&&!g.wall){for(const [x,y] of points)tap([x-24,y],[x+24,y]);return}
      act(points[0],'start');for(const p of points.slice(1))act(p,'move');act(points.at(-1),'end');
    };
    const supply=i=>[141+219*i,394],from=k=>supply(g.order.indexOf(k));
    if(g.points)sweep(g.points);
    else switch(id){
      case 'tijolos':
-       for(const p of g.wall)tap(drag?[360,405]:p,p);
+       for(const p of g.wall)tap([360,405],p);
        for(let i=1;i<4;i++){assert.equal(g.phase,i);sweep(g.spots)}
        break;
      case 'encaixe':
        for(const [k,p] of [[0,[196,202]],[1,[357,245]],[2,[518,202]]]){
-         if(drag)tap(from(k),p);else{tap(from(k));tap(p)}
+         tap(from(k),p);
        }break;
      case 'parede':sweep(O.spots(g));break;
      case 'hortinha':
-       for(const x of [141,...Array(level).fill(571)])tap([x,278],drag?[360,296]:undefined);
-       tap([358,225],drag?[358,31]:undefined);break;
+       tap([141,278],[360,275]);tap([599,278],[241,259]);
+       tap([358,225],[358,92]);break;
      case 'discos':
-       for(const x of Array.from({length:g.beats},(_,j)=>360+213*g.direction(j)))tap(drag?[340,240]:[x,241],[x,241]);
+       for(const x of Array.from({length:g.beats},(_,j)=>360+213*g.direction(j)))tap([340,240],[x,241]);
        break;
      case 'batedeira':case 'perfumaria':case 'camadas':
        for(let n=0;n<3;n++){
          const k=id==='camadas'?2-n:n;
-         tap(from(k),drag?(id==='perfumaria'?[141+219*k,188]:[360,190]):undefined);
+         tap(from(k),id==='perfumaria'?[141+219*k,188]:[360,190]);
        }
        if(id==='batedeira'){
-         if(drag)sweep(Array.from({length:66},(_,i)=>[359+84*Math.cos(i/4),238+84*Math.sin(i/4)]));
-         else for(let i=0;i<Math.ceil(g.spin/2.12);i++)tap([360,238]);
+         sweep(Array.from({length:66},(_,i)=>[359+84*Math.cos(i/4),238+84*Math.sin(i/4)]));
        }break;
      case 'acucar':sweep(O.spots(g));break;
      case 'pao':case 'rosquinhas':
        for(const step of g.steps){
          const p=[step==='calda'?174+g.orderColor*186:360,407];
-         tap(p,drag?[358,187]:p);
+         if(step==='mexer')sweep(Array.from({length:24},(_,i)=>[360+92*Math.cos(i*.3),187+60*Math.sin(i*.3)]));
+         else if(step==='cortar')for(const x of [306,414])tap([x,134],[x,265]);
+         else if(step==='abrir')tap(p,[360,130]);
+         else if(['manteiga','graos'].includes(step))tap([217,204],[505,204]);
+         else if(['fios','calda','confeitos'].includes(step)){
+           sweep([p,...Array.from({length:17},(_,j)=>[360+95*Math.cos(j*Math.PI/8),206+69*Math.sin(j*Math.PI/8)])]);
+         }else if(step==='fruta')for(const j of [0,1,2])tap(p,[360+89*Math.sin(j*2.0944),206+64*Math.cos(j*2.0944)]);
+         else if(step==='crescer'||step==='assar')tap(p);
+         else if(step==='servir')tap([360,205],p);
+         else tap(p,[358,187]);
        }break;
-     case 'vestir':tap(supply(g.value));break;
-     case 'circuito':for(const k of g.order)tap(supply(k));break;
+     case 'vestir':tap(supply(g.value),[360,237]);break;
+     case 'circuito':for(const [j,k] of g.order.entries())tap(supply(k),[360+422*((j+.5)/g.order.length-.5),172]);break;
      case 'banhoPet':for(let step=0;step<3;step++)sweep(O.spots(g));break;
      case 'fios':{
        const y=i=>236+(i-(g.plugs.length-1)*.5)*86;
        for(const i of g.plugs){
          const a=[111,y(i)],b=[608,y(g.slots.indexOf(i))];
-         if(drag)tap(a,b);else{tap(a);tap(b)}
+         if(drag)tap(a,b);else tap(b,a)
        }
        tap([360,332]);tap([111,y(g.bulb)]);break;
      }
      case 'garagem':
        sweep(g.dirt);
-       for(const p of g.tyres)tap(drag?[355,408]:p,p);
+       for(const p of g.tyres)tap([355,408],p);
        tap([571,226]);break;
      case 'luz':{
-       tap(from(1));tap(drag?[222,315]:[495,316],[495,316]);
+       tap(from(1),[357,162]);tap([222,315],[495,316]);
        for(const p of g.queue){
          act([360,407],'start');act([p.x,p.y],'move');
          for(let j=0;j<6;j++)if(O.step(g,.09)==='win')wins++;
@@ -84,19 +92,19 @@ for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família 
      case 'pulseira':
        for(let i=g.start;i<10;i++){
          const a=(i-4.5)*.279;
-         tap(supply(g.sequence[i]),drag?[360+277*Math.sin(a),48+205*Math.cos(a)]:undefined);
+         tap(supply(g.sequence[i]),[360+277*Math.sin(a),48+205*Math.cos(a)]);
        }tap([360,127]);break;
      case 'entregas':
-       for(const k of g.sequence){const p=[134+226*g.houses.indexOf(k),201];tap(drag?[360,386]:p,p)}
+       for(const k of g.sequence){const p=[134+226*g.houses.indexOf(k),201];tap([360,386],p)}
        tap([401,380]);break;
      case 'carga':
-       for(let i=0;i<g.value+2;i++){tap([100+147*(g.manifest?.[i]||0),391],drag?[446,167]:undefined);if(!drag)tap([446,167])}
+       for(let i=0;i<g.value+2;i++){tap([100+147*(g.manifest?.[i]||0),391],[446,167])}
        tap([641,395]);break;
      default:assert.fail(id);
    }
    if(g.details){
      assert.equal(g.decorate,true);
-     for(const [i,k] of g.details.pattern.entries())tap(supply(k),drag?g.details.points[i]:undefined);
+     for(const [i,k] of g.details.pattern.entries())tap(supply(k),g.details.points[i]);
    }
    assert.equal(g.won,true,id+' nível '+level);assert.equal(wins,1,id);
    tap([360,238]);assert.equal(wins,1);
@@ -112,7 +120,7 @@ for(const id of ['voo','pista'])for(const assisted of [true,false]){
    if(!assisted)O.act(g,103,393,'start',5);
    for(let k=1;k<g.pts.length;k++){
     const [x,y]=g.pts[k],start=[g.x,g.y];
-    if(assisted){O.act(g,x,y,'start',5);O.act(g,x,y,'end',5)}
+    if(assisted)O.act(g,x,y,'start',5);
     else O.act(g,625,393,'start',6);
     assert.deepEqual([g.x,g.y],start);
     for(;g.n<k&&frames<1600;frames++){
@@ -123,6 +131,7 @@ for(const id of ['voo','pista'])for(const assisted of [true,false]){
      }
      if(P.step(g,1/60)==='win')wins++;
     }
+    if(assisted)O.act(g,x,y,'end',5);
     assert.equal(g.n,k,id+' '+m);
    }
    assert.equal(wins,1);assert.ok(g.won);assert.equal(P.step(g,.04),undefined);
@@ -140,7 +149,7 @@ test('Caçamba • cabine não conta, permite remover e recusa uma entrega incom
  function drag(x,y,X=x,Y=y){O.act(g,x,y,'start');return O.act(g,X,Y,'end')}
  assert.equal(drag(100,391,122,164),'miss');assert.equal(g.n,0);
  drag(247,391,437,132);assert.equal(g.n,1);drag(524,395);assert.equal(g.n,0);
- drag(394,391);drag(360,138);assert.equal(g.boxes[0],2);
+ drag(394,391);drag(360,138);assert.equal(g.n,0);drag(394,391,360,138);assert.equal(g.boxes[0],2);
  assert.equal(drag(641,395),'miss');drag(344,148);assert.equal(g.n,0);
 });
 
@@ -167,15 +176,21 @@ test('Padaria • um toque errado não pula o preparo nem troca o sabor do pedid
  const touch=(x,y)=>{O.act(g,x,y,'start');return O.act(g,x,y,'end')};
  assert.equal(touch(12,45),'miss');assert.equal(g.n,0);
  for(let j=0;j<g.steps.indexOf('calda');j++){
-   assert.equal(touch(360,403),'wait');g.wait=true;
-   assert.equal(touch(360,403),undefined);assert.equal(g.n,j);O.resume(g);
+   g.n=j;
+   if(g.steps[j]==='assar')continue;
+   assert.equal(touch(360,403),'miss');assert.equal(g.n,j);
  }
+ g.n=g.steps.indexOf('calda');
  assert.equal(touch(548,401),'miss');assert.match(O.prompt(g),/morango/);
- assert.equal(touch(179,401),'wait');assert.equal(g.flavor,0);
+ assert.equal(touch(179,401),'miss');
+ O.act(g,179,401,'start');O.act(g,265,206,'move');O.act(g,360,137,'move');
+ assert.equal(O.act(g,455,206,'end'),'mark');
+ assert.equal(g.steps[g.n],'calda');
+ O.act(g,455,206,'start');assert.equal(O.act(g,360,275,'end'),'wait');assert.equal(g.flavor,0);
 });
 test('Hortinha • uma passada rápida do regador molha a terra toda e inicia a espera',()=>{
  const g=O.create('hortinha',()=>.2,5);
- O.act(g,141,278,'start');O.act(g,141,278,'end');
+ O.act(g,141,278,'start');O.act(g,360,275,'end');
  O.act(g,33,274,'start');O.act(g,555,256,'move');
  assert.equal(g.water,0);O.act(g,555,256,'end');
  O.act(g,600,278,'start');assert.equal(O.act(g,222,259,'move'),'wait');
@@ -186,14 +201,14 @@ test('Hortinha • uma passada rápida do regador molha a terra toda e inicia a 
 test('Obra • juntas alternadas sem buracos e cada ferramenta exige um gesto novo',()=>{
  for(let level=1;level<=5;level++){
    const g=O.create('tijolos',()=>.4,level);
-   const tap=q=>{O.act(g,...q,'start');return O.act(g,...q,'end')};
+   const tap=q=>{const r=O.act(g,...q,'start');return O.act(g,...q,'end')??r};
    assert.equal(tap(g.wall.at(-1)),'miss');assert.equal(g.n,0);
    for(let row=0;row<g.rows;row++){
      let edge=126;
      for(const [i,p] of g.wall.entries())if(g.bands[i]===row){
        assert.ok(Math.abs(p[0]-g.sizes[i]/2-edge)<1e-6);
        assert.equal(g.sizes[i],row%2&&(edge===126||edge+g.sizes[i]>593.99)?g.w/2:g.w);
-       edge+=g.sizes[i];tap(p);
+       edge+=g.sizes[i];O.act(g,360,405,'start');assert.equal(O.act(g,...p,'end'),'ok');
      }
      assert.ok(Math.abs(edge-594)<1e-6);
    }
@@ -210,8 +225,8 @@ test('Obra • juntas alternadas sem buracos e cada ferramenta exige um gesto no
 
 test('Lanterna • é preciso segurar, a pausa entre toques não acumula tempo',()=>{
  const g=O.create('luz',()=>.21,1);
- for(const [x,y] of [[145+215*g.order.indexOf(1),394],[492,322]]){
-   O.act(g,x,y,'start');O.act(g,x,y,'end');
+ for(const [x,y] of [[145+215*g.order.indexOf(1),394],[230,322]]){
+   O.act(g,x,y===322?322:394,'start');O.act(g,...(y===322?[492,322]:[357,162]),'end');
  }
  const {x,y}=g.queue[0];
  O.act(g,x,y,'start');O.step(g,.1);O.step(g,.1);O.step(g,.1);
@@ -234,12 +249,12 @@ test('Circuitos • a seta amplia o alvo e o veículo acompanha as curvas em tel
    for(const [j,lane] of g.lanes.entries()){
      assert.equal(g.n,j);
      P.input(g,317,414,'start',3);
-     P.input(g,317,414,'end',3);
      assert.equal(g.path.lane,lane);
      for(let frames=0;frames<95&&g.n===j;frames++){
        P.step(g,.05);
        assert.ok(lane.some(([x,y])=>Math.hypot(x-g.x,y-g.y)<20),id+' nível '+level);
      }
+     P.input(g,317,414,'end',3);
      assert.equal(g.n,j+1);
      assert.equal(g.path,null);assert.equal(g.aim,null);
      assert.ok(g.pulse>0);
@@ -264,8 +279,8 @@ test('Padaria • mexer a colher adianta a animação sem pular a etapa',()=>{
    const g=O.create(id,()=>.7,4);
    assert.equal(g.steps[2],id==='pao'?'fermento':'ovo');
    g.n=g.steps.indexOf('mexer');
-   O.act(g,360,407,'start');O.act(g,330,191,'move');
-   O.act(g,460,200,'move');O.act(g,294,230,'move');
+   O.act(g,360,407,'start');
+   for(let i=0;i<=24;i++)O.act(g,360+93*Math.cos(i*.27),187+51*Math.sin(i*.27),'move');
    const progress=g.drag.stroke;
    assert.ok(progress>.5&&progress<1);assert.equal(g.steps[g.n],'mexer');
    assert.equal(O.act(g,294,230,'end'),'wait');assert.equal(g.startAt,progress);assert.ok(g.duration<1080);
@@ -282,15 +297,16 @@ test('Garagem • uma passada entre dois eventos remove toda a lama no trajeto',
  O.act(g,0,0,'cancel');O.act(g,311,145,'move');assert.equal(g.n,5);
  O.act(g,285,146,'start');O.act(g,489,146,'move');
  assert.equal(g.n,g.dirt.length);assert.equal(g.drag,null);
- assert.match(O.prompt(g),/rodas/);
+ assert.match(O.prompt(g),/roda/);
 });
 
 test('Obra • a fachada preserva cada tinta quando se troca de rolo',()=>{
  const g=O.create('tijolos',()=>.4,1);
  const tap=(x,y)=>{O.act(g,x,y,'start');O.act(g,x,y,'end')};
- for(const pt of g.wall)tap(...pt);
- for(let phase=1;phase<3;phase++)for(const pt of g.spots)tap(...pt);
- for(const [i,pt] of g.spots.entries()){tap(443+i%4*68,407);tap(...pt)}
+ const swipe=([x,y])=>{O.act(g,x-25,y,'start');O.act(g,x+25,y,'end')};
+ for(const pt of g.wall){O.act(g,360,405,'start');O.act(g,...pt,'end')}
+ for(let phase=1;phase<3;phase++)for(const pt of g.spots)swipe(pt);
+ for(const [i,pt] of g.spots.entries()){tap(443+i%4*68,407);swipe(pt)}
  assert.ok(g.won);
  assert.deepEqual(Array.from(g.colors),[0,1,2,3,0,1,2,3]);
 });
@@ -367,12 +383,13 @@ test('Pintura • a segunda tinta preserva os trechos da primeira e permite reto
  const g=O.create('parede',()=>.29,4);
  const tap=(x,y)=>{O.act(g,x,y,'start');O.act(g,x,y,'end')};
  const p=O.spots(g);
- tap(...p[0]);tap(563,404);tap(...p.at(-1));
+ const swipe=([x,y])=>{O.act(g,x-18,y,'start');O.act(g,x+18,y,'end')};
+ swipe(p[0]);tap(563,404);swipe(p.at(-1));
  assert.equal(g.patches[0],0);assert.equal(g.patches.at(-1),1);
  assert.equal(g.strokes[0].at(-1),0);assert.equal(g.strokes.at(-1).at(-1),1);
- tap(...p[0]);assert.equal(g.patches[0],1);
+ swipe(p[0]);assert.equal(g.patches[0],1);
 });
-test('Fios • arrastar da direita, cancelar, escolher com dois toques e reconhecer a cor em ambas as pontas',()=>{
+test('Fios • arrastar da direita, cancelar, bloquear dois toques e reconhecer a cor em ambas as pontas',()=>{
  for(let level=1;level<=5;level++){
    const g=O.create('fios',()=>.79,level);
    const y=i=>236+86*(i-(g.plugs.length-1)/2);
@@ -380,7 +397,10 @@ test('Fios • arrastar da direita, cancelar, escolher com dois toques e reconhe
    assert.equal(g.pin,-1);assert.equal(g.n,0);
    for(const [j,i] of g.slots.entries()){
      O.act(g,608,y(j),'start');
-     if(j%2){O.act(g,608,y(j),'end');O.act(g,111,y(i),'start')}
+     if(j%2){
+       O.act(g,608,y(j),'end');O.act(g,111,y(i),'start');O.act(g,111,y(i),'end');assert.equal(g.n,j);
+       O.act(g,608,y(j),'start');
+     }
      assert.equal(O.act(g,111,y(i),'end'),'ok');
      assert.ok(g.found.has(i));
    }
@@ -395,11 +415,77 @@ test('Rosquinha • o caminho do chocolate e dos confeitos respeita a borda, o f
    g.n=g.steps.indexOf(k);g.wait=false;
    O.act(g,360,407,'start');O.act(g,260,197,'move');O.act(g,475,192,'cancel');
    assert.equal(g.drawing?.[k],undefined);
-   O.act(g,360,407,'start');O.act(g,258,206,'move');O.act(g,460,206,'move');
+   O.act(g,360,407,'start');O.act(g,258,206,'move');O.act(g,360,137,'move');O.act(g,460,206,'move');O.act(g,360,276,'move');
    assert.equal(O.act(g,478,220,'end'),'wait');
    const list=g.drawing[k];
    assert.ok(list.length>=8&&list.length<=144);
    assert.ok(list.some(([x])=>x<0)&&list.some(([x])=>x>0));
    for(const [x,y] of list)assert.ok(Math.hypot(x,y)>=60&&Math.hypot(x,y)<=127);
  }
+});
+
+test('Tocar a peça ou o alvo sem arrastar não conta como ação, nem com pequenos tremores do dedo',()=>{
+ for(let level=1;level<=5;level++)for(const id of O.keys.filter(k=>!['voo','pista'].includes(k))){
+   const g=O.create(id,()=>.42,level,'una');
+   const pts=[[360,405],[141,394],[579,394],[115,274],[360,230],[605,278],[111,193],[608,279],
+     [360,241],[147,241],[573,241],[100,391],[360,138],[360,386],[571,226],[145,394],[230,322],[357,162],[492,322],
+     ...g.points||[],...g.spots||[],...g.wall||[],...g.dirt||[],...g.tyres||[]];
+   if(id==='acucar'||id==='parede')pts.push(...O.spots(g));
+   for(const [x,y] of pts){
+     O.act(g,x,y,'start');O.act(g,x+2,y-2,'move');
+     const r=O.act(g,x+1,y+1,'end');
+     assert.equal(g.n,0,id+' no nível '+level+' em '+x+','+y);
+     assert.equal(g.won,false,id);
+     assert.notEqual(r,'wait',id);
+     assert.equal(g.marked?.size||g.found?.size||0,0,id);
+   }
+ }
+});
+test('Oficina • cada acabamento vai da bandeja até o desenho antes de encerrar',()=>{
+ for(const id of ['vestir','encaixe','camadas','perfumaria']){
+   const g=O.create(id,()=>.21,5);
+   g.decorate=true;
+   for(const [i,k] of g.details.pattern.entries()){
+     const a=[141+219*k,394],b=g.details.points[i];
+     O.act(g,...a,'start');O.act(g,...a,'end');
+     O.act(g,...b,'start');O.act(g,...b,'end');
+     assert.equal(g.details.at,i);assert.equal(g.won,false);
+     O.act(g,...a,'start');O.act(g,...b,'end');
+     assert.equal(g.details.at,i+1);
+   }
+   assert.equal(g.won,true);
+ }
+});
+test('Pão • um corte por linha, sem perder os anteriores ao cancelar o toque seguinte',()=>{
+ const g=O.create('pao',()=>.35,4);
+ g.n=g.steps.indexOf('cortar');
+ const draw=(x,mode='end')=>{O.act(g,x,139,'start');O.act(g,x,211,'move');return O.act(g,x,267,mode)};
+ assert.equal(draw(414),'mark');assert.equal(g.partial.mask,2);
+ assert.equal(draw(414),'mark');assert.equal(g.partial.mask,2);
+ draw(306,'cancel');assert.equal(g.partial.mask,2);
+ assert.equal(draw(306),'wait');assert.equal(g.partial,null);
+});
+test('Rosquinha • não adianta tocar nos enfeites nem servir antes de levar o doce para o prato',()=>{
+ const g=O.create('rosquinhas',()=>.3,5);
+ g.n=g.steps.indexOf('fruta');
+ for(let j=0;j<3;j++){
+   const p=[360+89*Math.sin(j*2.0944),206+64*Math.cos(j*2.0944)];
+   O.act(g,...p,'start');assert.equal(O.act(g,...p,'end'),'miss');
+   O.act(g,360,405,'start');assert.equal(O.act(g,...p,'end'),j===2?'wait':'mark');
+ }
+ g.wait=true;O.resume(g);
+ O.act(g,360,405,'start');assert.equal(O.act(g,360,405,'end'),'miss');
+ assert.equal(g.won,false);
+ O.act(g,360,214,'start');assert.equal(O.act(g,360,405,'end'),'win');
+});
+test('Horta e batedeira • a cenoura precisa subir e a tigela não gira sozinha',()=>{
+ const g=O.create('hortinha',()=>.46,2);g.n=3;
+ O.act(g,360,185,'start');O.act(g,360,200,'end');assert.ok(!g.won);
+ O.act(g,360,185,'start');O.act(g,360,106,'end');assert.ok(g.won);
+ const h=O.create('batedeira',()=>.3,5);h.n=3;
+ for(let i=0;i<25;i++){
+   O.act(h,360,238,'start');O.act(h,360,238,'end');
+   O.act(h,258,226,'start');O.act(h,441,226,'end');
+ }
+ assert.equal(h.angle,0);assert.equal(h.won,false);
 });

@@ -23,8 +23,8 @@ const Obra=(()=>{
      marked:new Set(),value,colors:[],swipes:[],drag:null,won:false,clock:0,touch:0};
  }
  function prompt(g){
-   if(!g.phase)return g.bands[g.n]===0?'Complete a fileira de baixo.':g.level===5?'Siga os números nos tijolos.':
-     'Encaixe os tijolos na fileira acesa.';
+   if(!g.phase)return g.bands[g.n]===0?'Complete a fileira de baixo. Arraste os tijolos.':g.level===5?'Arraste os tijolos na ordem dos números.':
+     'Arraste cada tijolo até a fileira acesa.';
    return ['','Passe cimento sobre os tijolos.','Alise o reboco com a desempenadeira.','Escolha uma cor e passe o rolo.','Parede pronta!'][g.phase];
  }
  function act(g,x,y,kind){
@@ -35,6 +35,9 @@ const Obra=(()=>{
        const i=paints.findIndex((_,i)=>Math.abs(x-(443+i*68))<34);
        if(i>=0){g.value=i;g.drag=null;return 'pick'}
      }
+     if(!g.phase&&(Math.abs(x-360)>116||y<337||y>478)){
+       g.touch=-4;g.drag=null;return 'miss';
+     }
      g.drag={x,y,ox:x,oy:y};
    }
    const d=g.drag;if(!d)return;
@@ -43,16 +46,24 @@ const Obra=(()=>{
    if(!g.phase){
      if(kind!=='end')return;
      const row=g.bands[g.n],base=320-(row+.5)*g.h;
-     if(Math.hypot(x-360,y-405)<85&&Math.hypot(x-d.ox,y-d.oy)<25){g.touch=-4;return}
+     if(d.oy-y<54){g.touch=-4;return 'miss'}
      if(Math.abs(y-base)>g.h*.62||x<101||x>619)return 'miss';
      const j=g.wall.findIndex(([u],i)=>g.bands[i]===row&&Math.abs(u-x)<=g.sizes[i]/2);
      const i=j<0?g.bands.indexOf(row)+(x<126?0:g.cols-1+row%2):j;
      if(g.marked.has(i))return;
      if(g.level===5&&i!==g.n)return 'miss';
      g.marked.add(i);g.n++;
-     g.snap={i,t:g.clock,from:Math.hypot(d.ox-x,d.oy-y)>24?[x,y]:[360,405]};
+     g.snap={i,t:g.clock,from:[x,y]};
      if(g.n===g.wall.length){g.phase=1;g.touch=g.clock}
      return 'ok';
+   }
+   if(!d.moving){
+     if(Math.hypot(x-d.ox,y-d.oy)<24){
+       if(kind==='end')g.touch=-4;
+       else {d.x=d.ox;d.y=d.oy}
+       return;
+     }
+     d.moving=true;
    }
    const dx=x-px,dy=y-py,ox=g.covered.size,dist=dx*dx+dy*dy;
    const radius=g.level>3?55:66;
@@ -135,8 +146,20 @@ const Obra=(()=>{
        brick(x+(a-x)*fall*fall,y+(b-y)*fall*fall-Math.sin(fall*Math.PI)*30,g.sizes[i],h,i);
      }
      if(!p){
-       const cur=g.level===5?g.n:first;
-       const x=d?.x??360,y=d?.y??404;
+       const hovered=d?g.wall.findIndex(([a,b],i)=>g.bands[i]===band&&!g.marked.has(i)&&
+         Math.abs(d.y-b)<g.h*.62&&Math.abs(d.x-a)<=g.sizes[i]/2):-1;
+       const cur=g.level===5?g.n:hovered>=0?hovered:first;
+       if(d&&hovered===cur){
+         const [u,v]=g.wall[cur];
+         box(u-g.sizes[cur]/2,v-h/2,g.sizes[cur],h,6,'#30be90');
+       }
+       if(!d&&!cover&&t-g.touch>1.8){
+         const [u,v]=g.wall[cur],f=(t*.72)%1;
+         c.save();c.globalAlpha=.32;
+         brick(360+(u-360)*f,405+(v-405)*f-32*Math.sin(f*Math.PI),g.sizes[cur],Math.min(h,67),cur);
+         c.restore();
+       }
+       const x=d?.x??360,y=d?d.y-18:404;
        dot(360,443,94,'#81493144',14);
        brick(x,y,g.sizes[cur],Math.min(h,67),cur);
        if(g.level===5)text(g.n+1,x,y,28,ivory);

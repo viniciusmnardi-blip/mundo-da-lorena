@@ -34,7 +34,7 @@ const context={document,ImageData:Elem,devicePixelRatio:2.75,innerWidth:390,inne
 context.window=context;
 const read=n=>fs.readFileSync(n,'utf8');
 vm.createContext(context);
-for(const f of ['js/vida36.js','js/bairro.js','js/progresso.js','js/volume.js','js/vilapoly.js','js/bonecos.js','js/objetos.js','js/vale.js','js/fazenda.js','js/pilotos.js','js/bancada.js','js/padaria.js','js/cuidados.js','js/historias.js','js/obra.js','js/missoes.js','js/oficinas29.js','js/familia.js','js/passeios.js','js/arquitetura.js','js/parque.js','js/quintais.js','js/ludoteca.js','js/arte.js','js/palacio.js','js/ceu.js','js/janelas.js','js/interiores.js','js/vila.js','js/paisagem.js','js/rotina.js','index.html']){
+for(const f of ['js/vida36.js','js/bairro.js','js/progresso.js','js/falas.js','js/locucao.js','js/volume.js','js/vilapoly.js','js/bonecos.js','js/objetos.js','js/vale.js','js/fazenda.js','js/pilotos.js','js/bancada.js','js/padaria.js','js/cuidados.js','js/historias.js','js/obra.js','js/missoes.js','js/oficinas29.js','js/familia.js','js/passeios.js','js/arquitetura.js','js/parque.js','js/quintais.js','js/ludoteca.js','js/arte.js','js/palacio.js','js/ceu.js','js/janelas.js','js/interiores.js','js/vila.js','js/paisagem.js','js/rotina.js','index.html']){
   const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={pocket29,wings38,queueSize38,trails37,progress37,tours37,trip37,nextTrip37,misturas36,preparar36,track36,vida36,dragTo,cancelDrag,moving:()=>dragPlaced,enterShop,startMusic,stopMusic,soften35,title:v=>{const old=titleOff;if(v!=null)titleOff=v;return old},resetAudio:()=>{song35=null},Bairro,agenda,sampleCastle,pocketTravel29,meet29,shopTalk,zone29,Ceu,fieldAct,Familia,Oficinas29,badTry,session:()=>G2,Progresso,progress,save,defaultState,GOODS,CROPS,SWEETS,ROOMS,DEFLOOK,PAINTS,MW,MH,Interiores,roomParts,roomPick,SHOPS,Vista,Quintais,fw,fh,snapInto,album25,earn25,trilha25,presentes25,openAlbum25,finishGame,REGIONS,street,streetTarget,Passeios,Vale,farmTarget,FENCE,gates23,Parque,swimming,swimmable,petTarget,talkTarget,shore23,useTarget,speed,resize,closeModal,setZoom,openSky22,paintSky22,panes22,w2s,s2w,weather:()=>weather,cam:()=>[camX,camY,VW,VH,scene],brinquedos21,S,ITEMS,openDress,drawDressPreview,openBoutique,modelos19,vestir19,provar19,trajeAtual,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,ANIMALS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,clearControls,tilePixels,goTo,goNear,cancelRoute,fishFromShore,pullFish,stopFishing,updateFish,fieldAct,findFront,treeCovers,recoverHeld,liftItem,dropCarry,numOpts,gameBack,setSide,changing:()=>changingRoom,fish:()=>FISH};routine=Rotina.mount({'):read(f);
   vm.runInContext(code,context,{filename:f});
 }
@@ -970,9 +970,9 @@ suite('Pausa • não deixa dois dedos pontuarem nem reabre uma partida encerrad
  assert.ok(turn.retry);assert.ok(turn.lock);
  cv.onpointerdown(second);cv.onpointerup(second);assert.equal(S.stars,stars);
  const retry=timers.filter(e=>e.ms===1150).at(-2);retry.f();assert.equal(turn.lock,false);
- cv.onpointerdown(second);cv.onpointercancel(second);
+ cv.onpointerdown(tap(360,405,2));cv.onpointercancel(tap(360,405,2));
  for(const [x,y] of [[204,274],[360,274],[516,274],[165,183],[282,183],[438,183],[555,183]]){
-    const e=tap(x,y,4);cv.onpointerdown(e);cv.onpointerup(e);
+    cv.onpointerdown(tap(360,405,4));cv.onpointermove(tap(x,y,4));cv.onpointerup(tap(x,y,4));
  }
  assert.equal(S.stars,stars);
  for(const word of [/cimento/,/reboco/,/rolo/]){
@@ -1102,11 +1102,11 @@ suite('As capas e os 52 jogos têm mapeamento um a um',()=>{
 });
 suite('O relógio da horta segue o tempo visível, com ou sem quadros lentos',()=>{
  test.openGame('hortinha');
- const cv=ids['.touch29'],tap=(x,y)=>{
+ const cv=ids['.touch29'],tap=(x,y,u=x,v=y)=>{
    const e={pointerId:3,button:0,preventDefault:noop,clientX:30+x*300/720,clientY:240+y*300/480};
-   cv.onpointerdown(e);cv.onpointerup(e);
+   cv.onpointerdown(e);const dest={...e,clientX:30+u*300/720,clientY:240+v*300/480};cv.onpointermove(dest);cv.onpointerup(dest);
  };
- tap(120,274);tap(608,277);
+ tap(120,274,360,294);tap(608,277,360,264);
  const turn=test.session(),start=performance.now();
  const tick=t=>{const f=callbacks.pop();assert.equal(f.name,'waitStep');f(start+t)};
  assert.match(ids['#sayLine'].textContent,/Espere/);
@@ -1170,10 +1170,11 @@ suite('Subir nível mantém o jogo, de novo conserva a escolha e a voz não repe
      for(let k=1;k<g.pts.length;k++){
        const [x,y]=g.pts[k];
        const e={pointerId:3,preventDefault:noop,clientX:30+x*300/720,clientY:240+y*300/480};
-       cv.onpointerdown(e);cv.onpointerup(e);
+       cv.onpointerdown(e);
        for(let j=0;j<100&&g.n<k;j++){
          const tick=callbacks.pop();assert.equal(tick.name,'tick');tick(now+=50);
        }
+       cv.onpointerup(e);
        assert.equal(g.n,k);
        if(k===2&&level===1){
          assert.match(ids['#sayLine'].textContent,/arco 3/);
@@ -1189,7 +1190,7 @@ suite('Subir nível mantém o jogo, de novo conserva a escolha e a voz não repe
        test.closeScreen();test.openGame('voo');
      }else if(level<5)ids['#more'].onclick();
    }
-   assert.deepEqual(lines.filter(t=>t.includes('arco')),['Voe até o arco 1.','Voe até o arco 3.','Voe até o arco 1.']);
+   assert.deepEqual(lines.filter(t=>t.includes('arco')),['Segure o botão vermelho até o arco 1.','Segure o botão vermelho até o arco 3.','Segure o botão vermelho até o arco 1.']);
    test.closeScreen();test.openGame('voo',1);test.finishGame();
    assert.equal(S.levels.voo,5);
    ids['#home'].onclick();assert.equal(test.session(),null);
@@ -1202,14 +1203,14 @@ suite('A voz não relê a instrução ao errar, mas avisa quando muda a ação',
  context.LorenaVoz={say:s=>lines.push(s),cancel:noop};S.voice=true;
  try{
    test.openGame('hortinha',1);
-   const cv=ids['.touch29'],tap=(x,y)=>{
+   const cv=ids['.touch29'],tap=(x,y,u=x,v=y)=>{
      const e={pointerId:4,button:0,preventDefault:noop,clientX:30+x*300/720,clientY:240+y*300/480};
-     cv.onpointerdown(e);cv.onpointerup(e);
+     cv.onpointerdown(e);const dest={...e,clientX:30+u*300/720,clientY:240+v*300/480};cv.onpointermove(dest);cv.onpointerup(dest);
    };
    tap(571,278);assert.ok(test.session().retry);
    timers.filter(t=>t.ms===1150).at(-2).f();
-   tap(141,278);tap(571,278);
-   assert.deepEqual(lines,['Ponha a semente na terra.','Agora regue a semente.','Espere brotar…']);
+   tap(141,278,360,294);tap(571,278,360,264);
+   assert.deepEqual(lines,['Arraste a semente até a terra.','Leve o regador até a semente.','Espere brotar.']);
  }finally{test.closeScreen();context.LorenaVoz=old;S.voice=voice}
 });
 suite('Banho no tablet • segue a Una, ignora o segundo dedo e encerra a animação ao sair',()=>{
@@ -1347,7 +1348,7 @@ suite('Música • arquivo incluído, uma reprodução em loop, pausa e volume d
    S.music=true;document.hidden=false;
    test.startMusic();test.startMusic();
    assert.equal(count,1);assert.equal(track.loop,true);
-   assert.equal(track.src,'assets/ui/chave-de-prata.mp3');assert.ok(fs.statSync(track.src).size>0);
+   assert.equal(track.src,'assets/sons/vila.mp3');assert.ok(fs.statSync(track.src).size>0);
    const volume=track.volume;
    test.soften35('Oi Lorena');
    assert.ok(track.volume<volume);timers.at(-1).f();assert.equal(track.volume,volume);
@@ -1393,10 +1394,10 @@ suite('Vila • visitas, lago, garagem e abrigos acompanham o mesmo relógio',()
    at(370);assert.equal(life.indoors.length,0);assert.ok(!NPCS.some(n=>n.cover));
    for(const way of life.cache.values())assert.ok(way.length>1);
    for(const [x,y] of a.trips.path)assert.ok(!game.BLOCK.has(Math.floor(x)+','+Math.floor(y)));
-   move('world',74,42);assert.equal(test.track36(),'pista-em-chamas');
-   move('world',31,31);assert.equal(test.track36(),'rosas-de-ouro-no-jardim');
-   move('castle',19,19);assert.equal(test.track36(),'segredo-de-cristal');
-   move('world',28,14);assert.equal(test.track36(),'chave-de-prata');
+   move('world',74,42);assert.equal(test.track36(),'festa');
+   move('world',31,31);assert.equal(test.track36(),'lago');
+   move('castle',19,19);assert.equal(test.track36(),'castelo');
+   move('world',28,14);assert.equal(test.track36(),'vila');
    S.day34=3300;a.sync();assert.ok(a.walkers.some(n=>n.night&&!a.sleep.has(n.id)));
  }finally{S.light=light;S.day34=day;a.sync();life.sync(.04,0,{event:'sol'});move('world',28,13)}
 });
@@ -1591,4 +1592,58 @@ suite('Cópia • a posição de cada colheita do vale volta sem perder o tempo 
  for(const p of test.Vale.spots)assert.equal(test.Vale.wait(back,p.key,2234),59);
  s.vale.ready['trigo@99,99']=1;assert.throws(read);
  delete s.vale.ready['trigo@99,99'];s.vale.ready['@']=1;assert.throws(read);
+});
+
+suite('Fachadas • ida e volta à direita do castelo não apagam telhados inteiros',()=>{
+ const village=vm.runInContext('VilaPoly',context);
+ for(const id of ['boutique','moveis','doceria','casinha','escola','sucos']){
+   const {door}=BUILD.find(b=>b.id===id),[x,y]=door;
+   const ref={id,door},house=village.frame(id,false,null);
+   const opacity=[];
+   const canvas=Object.create(c);
+   canvas.drawImage=image=>{if(image===house)opacity.push(canvas.globalAlpha)};
+   let t=0;
+   for(const dir of [1,-1])for(let i=-48;i<=48;i++){
+     canvas.globalAlpha=1;
+     village.draw(canvas,ref,t+=1/30,{fx:x+.5+dir*i/8,fy:y-4.5},false,null);
+   }
+   assert.equal(opacity.length,194,id);
+   assert.ok(opacity.every(v=>v===1),id);
+ }
+});
+suite('Vila • o recorte acompanha só a Lolo e a câmera não reordena prédios e jardins',()=>{
+ const village=vm.runInContext('VilaPoly',context);
+ const saved=[context.innerWidth,context.innerHeight,S.zoom,S.light];
+ const layers=village.layers,image=c.drawImage,photo=[],depths=new Map();
+ let repeated=0;
+ try{
+   test.clearControls();test.closeModal();test.closeScreen();test.standUp();test.cancelRoute();
+   context.innerWidth=1280;context.innerHeight=800;S.zoom=1;S.light='dia';test.resize();
+   village.layers=queue=>{
+     layers(queue);
+     for(const q of queue){
+       const o=q.object;
+       if(!o?.building&&!o?.tree&&!o?.model)continue;
+       if(!depths.has(o))depths.set(o,q.z);
+       else{assert.equal(q.z,depths.get(o),o.building?.id||'jardim');repeated++}
+     }
+   };
+   c.drawImage=(im,...args)=>{
+     if(im===ids['#game']&&args.length===8)photo.push(args.slice(0,4));
+   };
+   for(const x of [35,38,41,45,48,49,51,54,51,49,48,45,41,38,35]){
+     move('world',x,20);render();
+   }
+   assert.ok(repeated>50);
+   assert.ok(photo.length>=2);
+   for(const [x,y,w,h] of photo){
+     assert.equal(w,h);
+     assert.ok(w<ids['#game'].width*.24&&h<ids['#game'].height*.36);
+     assert.ok(Math.abs(x+w/2-ids['#game'].width/2)<2);
+   }
+ }finally{
+   c.drawImage=image;village.layers=layers;
+   [context.innerWidth,context.innerHeight,S.zoom,S.light]=saved;
+   move('world',28,13);test.resize();
+ }
 });

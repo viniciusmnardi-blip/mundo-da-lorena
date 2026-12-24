@@ -12,14 +12,14 @@ const Oficinas29=(()=>{
   acucar:['Chuva de açúcar','Deslize a peneira e cubra o bolo de açúcar.','Padaria'],
   rosquinhas:['Rosquinhas','Corte a rosquinha e decore com cobertura e granulado.','Padaria'],
   costura:['Ponto a ponto','Costure o vestido seguindo os números.','Ateliê'],
-  vestir:['Look em dupla','Escolha uma peça com a mesma estampa da blusa. Toque ou arraste.','Ateliê'],
+  vestir:['Look em dupla','Arraste a peça com a mesma estampa da blusa.','Ateliê'],
   perfumaria:['Cada frasco','Guarde os frascos na ordem de altura.','Perfumaria'],
   fios:['Oficina de luz','Ligue as peças iguais no painel de brinquedo. Acenda a luz e encontre sua cor.','Praça'],
   garagem:['Carros da Debs','Lave a lataria, encaixe as rodas e teste os faróis.','Garagem'],
   luz:['Lanterna','Monte a lanterna de brinquedo e segure o facho sobre os bichinhos.','Praça'],
   pulseira:['Pulseira da Lolo','Complete a pulseira seguindo a ordem das peças.','Ateliê'],
   entregas:['Entrega do Vovô','Combine o símbolo da caixa com o da casa.','Vila'],
-  discos:['Na festa','Gire o disco no sentido da seta ou toque na seta verde.','Festa'],
+  discos:['Na festa','Gire o disco no sentido da seta verde.','Festa'],
   voo:['Entrega pelo ar','Segure o botão vermelho até o arco. Solte e aperte para ir ao próximo.','Parque'],
   pista:['Pista do Max','Segure o botão vermelho até a bandeira. Solte e aperte para continuar.','Parque'],
   carga:['Na caminhonete','Arraste as caixas para a caçamba. Confira a quantidade e confirme.','Parque'],
@@ -80,24 +80,24 @@ const Oficinas29=(()=>{
    const {id,value:v,n}=g;
    if(g.decorate){
      const {title,pattern,at}=g.details;
-     return title+' '+(['Coração','Flor','Estrela'][pattern[at]]||'')+'!';
+     return title+' Arraste '+(['o coração','a flor','a estrela'][pattern[at]]||'')+'.';
    }
-   if(id==='voo'||id==='pista')return g.n===g.pts.length-1?'Chegou!':(id==='pista'?'Leve o carro até a bandeira ':'Voe até o arco ')+(g.n+1)+'.';
+   if(id==='voo'||id==='pista')return g.n===g.pts.length-1?'Chegou!':(id==='pista'?'Segure o botão vermelho até a bandeira ':'Segure o botão vermelho até o arco ')+(g.n+1)+'.';
    const text={
-    encaixe:g.selected<0?'Escolha uma peça.':'Toque na abertura igual.',
+    encaixe:g.selected<0?'Arraste a porta ou janela até o lugar dela.':'Solte na abertura igual.',
     parede:'Passe o rolo nas partes claras.',
-    hortinha:['Ponha a semente na terra.',g.level===1?'Agora regue a semente.':'Passe o regador sobre a terra. '+g.water+' de '+g.level+' gotas.','Espere brotar…','Puxe a cenoura!'][n],
-    batedeira:['Coloque a farinha.','Acrescente o ovo.','Agora o leite.','Faça círculos na tigela.'][Math.min(3,n)],
-    camadas:n===0?'Comece pela camada maior.':'Qual é a maior que sobrou?',
+    hortinha:['Arraste a semente até a terra.',g.level===1?'Leve o regador até a semente.':'Passe o regador sobre a terra. '+g.water+' de '+g.level+' gotas.','Espere brotar…','Puxe a cenoura para cima!'][n],
+    batedeira:['Arraste a farinha até a tigela.','Leve o ovo até a tigela.','Arraste o leite até a tigela.','Faça círculos na tigela.'][Math.min(3,n)],
+    camadas:n===0?'Arraste a maior camada para o prato.':'Leve a maior camada que sobrou.',
     acucar:'Espalhe o açúcar por cima do bolo.',
-    perfumaria:n===0?'Comece pelo frasco mais baixo.':'Guarde o menor que sobrou.',
+    perfumaria:n===0?'Arraste o frasco mais baixo até o um.':'Leve o menor frasco para o próximo lugar.',
 
     discos:g.direction(n)<0?'Gire para a esquerda.':'Gire para a direita.',
-    carga:n===v+2?'Pronto! Toque no botão verde.':n>v+2?'Tire uma caixa da caçamba.':g.manifest?'Leve as caixas na ordem das cores.':g.selected>=0?'Toque na caçamba.':'Leve '+(v+2)+' caixas para a caçamba.',
-    vestir:'Qual peça tem o mesmo desenho da blusa?',
-    circuito:'Toque nas formas ou leve cada uma ao lugar marcado.'
+    carga:n===v+2?'Pronto! Toque no botão verde.':n>v+2?'Tire uma caixa da caçamba.':g.manifest?'Leve as caixas na ordem das cores.':g.selected>=0?'Arraste até a caçamba.':'Leve '+(v+2)+' caixas para a caçamba.',
+    vestir:'Arraste a peça que combina com a blusa.',
+    circuito:'Arraste a forma para o círculo do controle.'
    };
-   return g.points?'Passe pelo ponto '+(n+1)+'.':text[id]||catalog[id][1];
+   return g.points?(n?'Puxe a linha até o '+(n+1)+'.':'Ligue os pontos. Comece no um.'):text[id]||catalog[id][1];
  }
  const slots=[[196,202],[357,245],[518,202]];
  const swipe=['parede','acucar'];
@@ -129,25 +129,36 @@ const Oficinas29=(()=>{
    if(Padaria.has(g.id))return Padaria.act(g,x,y,kind,finger);
    if(special(g.id))return Historias.act(g,x,y,kind);
    if(g.pts)return Pilotos.input(g,x,y,kind,finger);
-   if(g.id==='carga'&&!g.won)return Bancada.cargo(g,x,y,kind);
    if(kind==='cancel'){g.drag=null;g.selected=-1;return}
+   if(g.id==='carga'&&!g.won)return Bancada.cargo(g,x,y,kind);
    if(g.wait||g.won)return;
    const {id,n,value:v,order}=g;
-   const start=kind==='start',up=kind==='end',moving=kind==='move';
+   const start=kind==='start',up=kind==='end';
    if(start)g.drag={x,y,ox:x,oy:y,last:null,dist:0,picked:false};
    const d=g.drag;if(!d)return;
    const px=d.x,py=d.y;d.x=x;d.y=y;const dist=Math.hypot(x-d.ox,y-d.oy);
    if(up)g.drag=null;
    function advance(max){g.n++;return g.n>=max?finish(g):'ok'}
-   const miss=()=>{g.drag=null;return 'miss'};
+   const miss=()=>{g.drag=null;g.selected=-1;return 'miss'};
    if(g.decorate){
      if(!up)return;
      const {points,pattern,at}=g.details;
      const tool=supply(pattern[at]),goal=points[at];
-     if(!hit(d.ox,d.oy,tool,94)||dist>35&&!hit(x,y,goal,81))return miss();
+     if(!hit(d.ox,d.oy,tool,94)||dist<49||!hit(x,y,goal,77))return miss();
      return ++g.details.at===points.length?finish(g):'ok';
    }
    if(g.points){
+     // A linha precisa partir do último ponto. Levantar o dedo não desfaz
+     // o que já foi costurado e tocar em cada número não cria pontos.
+     if(start){
+       d.attached=hit(x,y,g.points[Math.max(0,n-1)],74);
+       return;
+     }
+     if(!d.attached)return up?miss():undefined;
+     if(!d.moving){
+       if(dist<26){d.x=d.ox;d.y=d.oy;return up?miss():undefined}
+       d.moving=true;
+     }
      // Um risco rápido pode atravessar mais de um ponto entre eventos.
      let count=n,progress=0;
      const vx=x-px,vy=y-py;
@@ -158,7 +169,7 @@ const Oficinas29=(()=>{
        progress=f;count++;
      }
      if(count>n){g.n=count;return count===g.points.length?finish(g):'ok'}
-     if((start||up)&&g.points.slice(n+1).some(p=>hit(x,y,p,61)))return miss();
+     if(up&&g.points.slice(n+1).some(p=>hit(x,y,p,61))&&(!n||!hit(x,y,g.points[n-1],59)))return miss();
      return;
    }
    if(id==='parede'&&Math.abs(y-409)<55&&(Math.abs(x-157)<58||Math.abs(x-563)<58)){
@@ -166,9 +177,13 @@ const Oficinas29=(()=>{
    }
    if(swipe.includes(id)){
      const points=spots(g),was=g.marked.size;
+     if(!d.moving){
+       if(dist<24){d.x=d.ox;d.y=d.oy;return up?miss():undefined}
+       d.moving=true;
+     }
      // Uma passada realmente cobre o que ficou entre os dois eventos de toque.
      // Amostras subpixel são descartadas e o histórico tem tamanho limitado.
-     if(start||Math.hypot(x-px,y-py)>2){
+     if(Math.hypot(x-px,y-py)>2){
        const X=Math.max(-160,Math.min(880,x)),Y=Math.max(-120,Math.min(600,y));
        if(g.strokes.length===270)g.strokes.shift();
        g.strokes.push([px,py,X,Y,v]);g.handle={x:X,y:Y};
@@ -187,47 +202,44 @@ const Oficinas29=(()=>{
      if(up&&dist<10&&!points.some(p=>hit(x,y,p,95)))return miss();
      return;
    }
-   if(id==='hortinha'&&n===1&&g.level>1&&moving&&hit(d.ox,d.oy,[571,278],108)&&Math.abs(y-264)<72){
-     // Uma única passada sobre o vaso pode distribuir todas as gotas.
-     for(let i=0;i<g.level;i++){
-       const X=360+(i-(g.level-1)/2)*53;
-       if(X>=Math.min(px,x)-24&&X<=Math.max(px,x)+24)g.wet.add(i);
+   if(id==='hortinha'){
+     if(start||n===2)return;
+     if(n===0&&up){
+       if(!hit(d.ox,d.oy,[119,278],98)||!hit(x,y,[360,274],119)||x-d.ox<94)return miss();
+       g.n=1;return 'ok';
      }
-     if(g.wet.size>g.water){
-       d.poured=true;g.water=g.wet.size;
-       if(g.water===g.level){g.n=2;g.drag=null;return 'wait'}
-       return 'ok';
-     }
-   }
-   if(id==='hortinha'&&up){
-     if(d.poured)return;
-     if(n===3)return hit(x,y,[358,225],135)||hit(d.ox,d.oy,[358,225],126)&&y<165?finish(g):miss();
-     if(n>=2)return;
-     const from=hit(d.ox,d.oy,n?[571,278]:[141,278],108);
-     if(from&&(dist<35||hit(x,y,[360,296],130))){
-       if(n===1){
-         let i=0;while(g.wet.has(i))i++;
-         g.wet.add(i);g.water=g.wet.size;
-         if(g.water<g.level)return 'ok';
+     if(n===1){
+       if(!hit(d.ox,d.oy,[605,278],100))return up?miss():undefined;
+       const dx=x-px,dy=y-py;
+       // A água só cai nos pontos sobre os quais o bico passou.
+       if(d.ox-x>=75||d.poured)for(let i=0;i<g.level;i++){
+         const X=360+(i-(g.level-1)/2)*53;
+         const f=Math.max(0,Math.min(1,((X-px)*dx+(264-py)*dy)/(dx*dx+dy*dy||1)));
+         if(Math.hypot(px+dx*f-X,py+dy*f-264)<(g.level===1?78:49))g.wet.add(i);
        }
-       g.selected=-1;g.n++;return g.n===2?'wait':'ok';
+       if(g.wet.size>g.water){
+         d.poured=true;g.water=g.wet.size;
+         if(g.water===g.level){g.n=2;g.drag=null;return 'wait'}
+         return 'ok';
+       }
+       if(up&&!d.poured)return miss();
      }
-     return miss();
+     if(n===3&&up)return hit(d.ox,d.oy,[358,206],122)&&d.oy-y>58&&Math.abs(x-d.ox)<128?finish(g):miss();
+     return;
    }
    if(id==='discos'){
      const radius=Math.hypot(x-360,y-241),dir=g.direction(n);
      // O disco acompanha o contato real, inclusive ao atravessar a emenda de ±π.
      if(start)d.prevTurn=g.turn;
-     if(radius>43&&radius<220){
+     if(radius>43&&radius<213){
        const a=Math.atan2(y-241,x-360);
        if(d.last!==null)g.turn+=Math.atan2(Math.sin(a-d.last),Math.cos(a-d.last));
        d.last=a;
      }else d.last=null;
      if(!up)return;
      const spun=(g.turn-d.prevTurn)*dir;
-     const swipe=dist>36&&hit(d.ox,d.oy,[360,241],210)&&(x-d.ox)*dir>=52&&(spun>-.6||Math.abs(d.oy-y)<38);
-     const tapArrow=dist<=36&&hit(x,y,[360+dir*213,241],97);
-     if(spun<.62&&!swipe&&!tapArrow)return miss();
+     const swipe=dist>36&&hit(d.ox,d.oy,[360,241],197)&&(x-d.ox)*dir>=65&&d.oy<=251&&Math.abs(d.oy-y)<75;
+     if(spun<.62&&!swipe){g.turn=d.prevTurn;return miss()}
      g.glide=dir*(spun>.62?.42:1.02);g.turn+=g.glide;
      return advance(g.beats);
    }
@@ -241,31 +253,35 @@ const Oficinas29=(()=>{
      const k=g.selected;g.selected=-1;
      if(k<0)return;
      const target=id==='vestir'?[360,236]:[360+422*((n+.5)/order.length-.5),171];
-     if(dist>48&&!hit(x,y,target,id==='vestir'?125:83))return miss();
+     if(dist<62||!hit(x,y,target,id==='vestir'?107:73))return miss();
      return k===want?advance(id==='circuito'?order.length:1):miss();
    }
    if(id==='batedeira'&&n>=3){
-     const angle=Math.atan2(y-238,x-359);
-     if(hit(x,y,[359,238],163)){
-       if(d.last!==null&&Math.hypot(y-238,x-359)>27){
+     const radius=Math.hypot(y-226,x-352);
+     if(radius>=28&&radius<172){
+       const angle=Math.atan2(y-226,x-352);
+       if(d.last!==null){
+         // Ignorar cortes retos através do centro. O desenho dos batedores
+         // acompanha o ângulo real, mesmo ao cruzar a emenda de ±π.
          const arc=Math.atan2(Math.sin(angle-d.last),Math.cos(angle-d.last));
-         g.rotation+=arc;g.angle+=Math.abs(arc);d.dist+=Math.abs(arc);
+         if(Math.abs(arc)<2.35){
+           g.rotation+=arc;g.angle+=Math.abs(arc);d.dist+=Math.abs(arc);
+         }
        }
        d.last=angle;
-       if(up&&dist<23&&d.dist<.2){g.angle+=2.12;g.rotation+=2.12}
        if(g.angle>=g.spin)return finish(g);
-       if(up&&d.dist<.2)return 'stir';
-     }
+     }else d.last=null;
+     if(up&&d.dist<.14)return miss();
      return;
    }
    if(!['batedeira','encaixe','camadas','perfumaria'].includes(id))return;
    const src=[0,1,2].find(i=>hit(x,y,supply(i),96)&&!g.marked.has(i));
-   if(start&&src!=null){g.selected=src;d.picked=true;return 'pick'}
+   if(start){g.selected=src??-1;if(src!=null){d.picked=true;return 'pick'}}
    if(!up)return;
    const i=g.selected;
    if(i===-1)return y<292?miss():null;
    const k=piece(g,i);
-   if(d.picked&&dist<30&&id==='encaixe')return 'chosen';
+   if(!d.picked||dist<65||y>=327)return miss();
    let j=0;
    if(id==='encaixe'){
      j=slots.findIndex((p,index)=>!g.placed?.has(index)&&hit(x,y,p,85));
@@ -273,7 +289,7 @@ const Oficinas29=(()=>{
      (g.placed??=new Set()).add(j);
    }else{
      if(k!==(id==='camadas'?2-n:n))return miss();
-     if(!(d.picked&&dist<30)&&!hit(x,y,slot(id,k),id==='perfumaria'?91:150))return miss();
+     if(!hit(x,y,slot(id,k),id==='perfumaria'?91:150))return miss();
    }
    g.marked.add(i);g.selected=-1;g.n++;
    return g.n===3&&id!=='batedeira'?finish(g):'ok';
@@ -459,7 +475,7 @@ const Oficinas29=(()=>{
        const placed=g.placed?.has(j),u=placed&&fx?.slot===j&&fx?.add?fall:0;
        if(!placed||u)entry(x,y,Number(j===1),false);
        if(placed){
-         entry(x+(fx?.ox-x||0)*u,y+(fx?.oy-y||0)*u-42*Math.sin(u*Math.PI),Number(j===1),true);
+         entry(x+(fx?.x-x||0)*u,y+(fx?.y-y-31||0)*u-13*Math.sin(u*Math.PI),Number(j===1),true);
          if(j!==1)for(let i=-1;i<=1;i++){
            const X=x+i*25,Y=y+41;
            line(X,Y,X+i*3,Y-16,5,'#54945d');dot(X+i*3,Y-16,9,i?pink:gold);dot(X+i*3,Y-16,4,cream);
@@ -509,7 +525,7 @@ const Oficinas29=(()=>{
        dot(x,y,47,i<n?mint:i===n?gold:ink);dot(x,y,37,cream);text(i<n?'✓':i+1,x,y,41);
      });
      const [x,y]=n?g.points[n-1]:[95,260];
-     const p=d?[d.x,d.y-22]:[x,y-(n?25:0)-33*bounce];
+     const p=d?.attached?[d.x,d.y-22]:[x,y-(n?25:0)-33*bounce];
      if(n){
        c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+65,y+38*bounce,p[0]+41,p[1]-48);
        c.lineWidth=5;c.strokeStyle='#bd4780';c.stroke();
@@ -584,10 +600,17 @@ const Oficinas29=(()=>{
        }
        for(let j=0;j<9;j++){const h=33+26*Math.sin(j*3+(n-fall)*2);box(209+j*35,448-h,23,h,7,pal[j%3])}
      for(let j=0;j<g.beats;j++)dot(360+(j-(g.beats-1)/2)*32,29,11,j<n?mint:j===n?gold:cream);
-     if(n<g.beats)for(const i of [-1,1]){const on=i===g.direction(n);dot(360+i*213,241,58,on?mint:'#ffffffac');text(i<0?'←':'→',360+i*213,239,74,on?cream:ink)}
+     if(n<g.beats){
+       // As antigas setas pareciam botões. As marcas agora ficam no vinil.
+       const sign=g.direction(n);
+       for(let k=0;k<5;k++){
+         const a=-2.35+k*.38;
+         dot(360+sign*133*Math.cos(a),241+133*Math.sin(a),k+4,cream);
+       }
+     }
    }else if(id==='batedeira'){
      const t=fx?.u??1,adding=fx?.add&&fx.n<3,k=adding?fx.n:-1;
-     const ready=n===3,spin=g.rotation-(fx&&!adding?2.12*(1-t):0);
+     const ready=n===3,spin=g.rotation;
      const a=ready?spin*2.4:0;
      // Base com botão, alavanca e dois batedores independentes.
      box(186,274,368,53,25,'#9d385a');box(184,268,365,43,21,pink);
@@ -615,7 +638,7 @@ const Oficinas29=(()=>{
        }
      }
      if(adding){
-       const progress=Math.min(1,t*3),x=fx.ox+(288-fx.ox)*progress,y=fx.oy+(95-fx.oy)*progress;
+       const progress=Math.min(1,t*3),x=fx.x+(288-fx.x)*progress,y=fx.y-31+(126-fx.y)*progress;
        c.save();c.globalAlpha=Math.min(1,(1-t)*6);c.translate(x,y);
        if(k===1&&progress===1){
          for(const side of [-1,1]){
@@ -638,15 +661,23 @@ const Oficinas29=(()=>{
      if(ready){
        if(d||fx)for(let j=0;j<8;j++)dot(350+127*Math.sin(j*3+a),181+38*Math.cos(j*3+a),3+j%3,cream);
        box(188,359,344,35,17,ink);box(194,365,332*Math.min(1,g.angle/g.spin),23,12,mint);
-       text(g.won?'✓':'↻',348,265,60,cream);
+       // Uma seta desenhada em vez de um glifo ausente em alguns tablets.
+       if(!g.won){
+         const guide=(ink,w)=>{
+           c.beginPath();c.ellipse(352,219,94,57,0,-2.15,3.08);
+           c.strokeStyle=ink;c.lineCap='round';c.lineWidth=w;c.stroke();
+         };
+         guide(cream,11);guide('#267574',5);
+         path([[240,234],[258,200],[279,232]],'#267574');
+       }else path([[311,234],[343,261],[399,207]],cream,11);
      }
    }else if(id==='camadas'){
      dot(360,288,200,ink,34);dot(360,276,200,cream,34);
-     for(let j=0;j<(cover?3:n);j++)cake(360,268-j*56-(j===n-1?100*fall:0),157-j*36,2-j);
+     for(let j=0;j<(cover?3:n);j++)cake(360,268-j*56-(j===n-1?34*bounce:0),157-j*36,2-j);
      if(!n&&!cover)text('1',360,208,60,ink);
    }else if(id==='perfumaria'){
      box(30,258,660,25,12,'#9d5743');for(let j=0;j<3;j++){button(141+219*j,176,'#fff6',144,228);
-       if(j<n)bottle(j,141+219*j,242+(j===n-1?127*fall:0),1.4);else text(j+1,141+219*j,172,55,ink)}
+       if(j<n)bottle(j,141+219*j,242+(j===n-1?25*bounce:0),1.4);else text(j+1,141+219*j,172,55,ink)}
    }else if(id==='circuito'){
      // O controle vira uma pequena paisagem. Uma forma correta vale um salto.
      const count=order.length,gap=422/count;
@@ -705,7 +736,7 @@ const Oficinas29=(()=>{
      shirt(360,96,v);line(301,175,420,175,10,pal[v]);dot(359,293,118,'#67528344',21);
      const done=g.won||cover||g.decorate;
      c.save();if(!done)c.globalAlpha=.28;
-     c.translate(360,235+(done?129*fall:0));c.scale(1.21,1.05);outfit(v,0,0);c.restore();
+     c.translate(360,235+(done?19*bounce:0));c.scale(1.21,1.05);outfit(v,0,0);c.restore();
      if(!done)for(const direction of [-1,1]){
        const x=360+direction*122;
        path([[x+17*direction,232],[x-7*direction,232],[x-7*direction,222],[x-27*direction,236],[x-7*direction,250],[x-7*direction,240],[x+17*direction,240]],ink);
@@ -916,7 +947,7 @@ const Oficinas29=(()=>{
          const x=(e.clientX-r.left)*720/r.width,y=(e.clientY-r.top)*480/r.height;
          const before=g.n,sel=g.selected,v=g.v,phase=g.phase,origin=g.drag;
          const result=act(g,x,y,mode);refresh();
-         if(!g.care&&!g.wall&&!g.mission&&!Padaria.has(id)&&['ok','mark','win','wait','stir'].includes(result)){
+         if(!g.care&&!g.wall&&!g.mission&&!Padaria.has(id)&&['ok','mark','win','wait'].includes(result)){
            const last=set=>set?.size?[...set].at(-1):-1;
            const fx=g.fx={x,y,ox:origin?.ox??x,oy:origin?.oy??y,u:0,n:before,sel,v,phase,
              index:last(g.marked),slot:last(g.placed||g.done),add:g.n>before};
@@ -998,7 +1029,9 @@ const Oficinas29=(()=>{
        cv.onpointerup=e=>{if(e.pointerId===pointer){pointer=null;process(e,'end')}};
        cv.onlostpointercapture=cv.onpointercancel=e=>{
          if(e.pointerId!==pointer)return;
-         pointer=null;if(g.mission)Missoes.act(g,0,0,'cancel');g.drag=null;if(id!=='memoria')g.selected=-1;refresh();
+         pointer=null;
+         if(!special(id))act(g,0,0,'cancel',e.pointerId);
+         g.drag=null;if(id!=='memoria')g.selected=-1;refresh();
        };
        // O tabuleiro de banho já recebe uma pintura por gesto. Entre gestos, limite
        // a animação à dica, à reação do animal e ao fluxo de água.

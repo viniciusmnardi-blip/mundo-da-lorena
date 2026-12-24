@@ -39,7 +39,7 @@ adb shell svc power stayon true
 adb shell svc wifi disable
 adb shell svc data disable
 adb install --no-incremental build/Mundo-da-Lorena-teste.apk
-adb shell am start -W -n br.lorena.mundo.v38/br.lorena.mundo.MainActivity
+adb shell am start -W -n br.lorena.mundo.v39/br.lorena.mundo.MainActivity
 python3 -u - <<'PY'
 import re,subprocess as sp,time,xml.etree.ElementTree as ET
 def adb(*args):
@@ -67,7 +67,7 @@ def find(text,click=False,retry=None):
         for node in root.iter('node'):
             label=node.get('text') or node.get('content-desc') or ''
             if label: labels.append(label[:60])
-            if text.casefold() not in label.casefold() or node.get('package')!='br.lorena.mundo.v38': continue
+            if text.casefold() not in label.casefold() or node.get('package')!='br.lorena.mundo.v39': continue
             print('OK',text,node.get('bounds'))
             if text=='Menu' and any('Cômodos' in t for t in labels):
                 print('Tela no castelo',root[0].get('bounds'))
@@ -75,7 +75,7 @@ def find(text,click=False,retry=None):
             return root
         if retry and attempt in (0,2,5):
             for node in root.iter('node'):
-                if (node.get('package')=='br.lorena.mundo.v38' and
+                if (node.get('package')=='br.lorena.mundo.v39' and
                     retry in (node.get('text') or node.get('content-desc') or '')):
                     print('Repetindo toque em',retry,node.get('bounds'))
                     press(node,attempt==0)
@@ -100,7 +100,7 @@ def stable(where):
     assert max(means)-min(means)<32, ('Mudança de brilho em repouso',where,means)
     print('Quadros estáveis',where,means)
 time.sleep(8)
-print(adb('dumpsys','meminfo','br.lorena.mundo.v38')[:850])
+print(adb('dumpsys','meminfo','br.lorena.mundo.v39')[:850])
 find('JOGAR',True)
 # Pode haver boas-vindas na primeira partida. A atividade principal já está desenhada.
 find('TOQUE ONDE QUER IR')
@@ -127,7 +127,8 @@ node=next(n for n in board.iter('node') if 'Monte o muro' in (n.get('text') or n
 left,top,right,bottom=map(int,re.findall(r'\d+',node.get('bounds')))
 assert abs((right-left)/(bottom-top)-1.5)<.08, node.get('bounds')
 for u,v in [(204,274),(360,274),(516,274),(165,183),(282,183),(438,183),(555,183)]:
-    adb('input','tap',str(round(left+(right-left)*u/720)),str(round(top+(bottom-top)*v/480)))
+    adb('input','swipe',str(round((left+right)/2)),str(round(top+(bottom-top)*405/480)),
+        str(round(left+(right-left)*u/720)),str(round(top+(bottom-top)*v/480)),'390')
     time.sleep(.38)
 for label in ['Passe cimento sobre','Alise o reboco','Escolha uma cor e passe']:
     find(label)
@@ -196,8 +197,8 @@ find('Menu')
 # limpar os dados e confirma que uma partida nova lê o álbum anterior.
 adb('wm','size','360x720')
 time.sleep(3)
-adb('am','force-stop','br.lorena.mundo.v38')
-adb('am','start','-W','-n','br.lorena.mundo.v38/br.lorena.mundo.MainActivity')
+adb('am','force-stop','br.lorena.mundo.v39')
+adb('am','start','-W','-n','br.lorena.mundo.v39/br.lorena.mundo.MainActivity')
 time.sleep(6)
 find('JOGAR',True)
 find('Direção')

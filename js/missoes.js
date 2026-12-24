@@ -40,16 +40,16 @@ const Missoes=(()=>{
  }
  function prompt(g){
    if(g.won)return 'Muito bem!';
-   if(g.id==='fios')return g.n<g.count-2?'Junte os fios com o mesmo desenho.':g.n===g.count-2?'Aperte o botão para acender a luz.':'Qual peça tem a cor da luz?';
-   if(g.id==='garagem')return g.n<g.dirt.length?'Passe a esponja na lama.':g.n<g.count-1?'Coloque as duas rodas.':'Toque no farol para testar a luz.';
+   if(g.id==='fios')return g.n<g.count-2?'Arraste o fio até o desenho igual.':g.n===g.count-2?'Aperte o botão para acender a luz.':'Qual peça tem a cor da luz?';
+   if(g.id==='garagem')return g.n<g.dirt.length?'Passe a esponja na lama.':g.n<g.count-1?'Arraste uma roda até cada encaixe.':'Toque no farol para testar a luz.';
    if(g.n===g.count)return g.id==='pulseira'?'Toque no coração para fechar a pulseira.':'Carimbe a carta para avisar o Vovô.';
    if(g.id==='luz'){
-     if(g.n===0)return 'Qual é a pilha de brinquedo?';
+     if(g.n===0)return 'Arraste a pilha para a lanterna.';
      if(g.n===1)return 'Deslize o botão até a estrela.';
      const obj=g.queue[g.n-2];
      return 'Segure e ilumine '+([1,3].includes(obj.type)?'a ':'o ')+initials[obj.type]+'.';
    }
-   return g.id==='pulseira'?'Qual peça vem agora? Continue o desenho.':'Leve a caixa até a casa com o mesmo símbolo.';
+   return g.id==='pulseira'?'Arraste a próxima peça até o ponto verde.':'Leve a caixa até a casa com o mesmo símbolo.';
  }
  function beadPos(i){
    const a=(i-4.5)*.279;
@@ -71,8 +71,12 @@ const Missoes=(()=>{
  }
  function act(g,x,y,kind){
    if(g.won)return;
-   if(kind==='cancel'){g.drag=null;g.progress=0;if(g.id==='fios')g.pin=-1;return}
-   if(kind==='start')g.drag={x,y,ox:x,oy:y};
+   if(kind==='cancel'){g.drag=null;g.selected=false;g.progress=0;if(g.id==='fios')g.pin=-1;return}
+   if(kind==='start'){
+     g.drag={x,y,ox:x,oy:y};
+     if(g.id==='luz'&&g.n===1&&Math.hypot(x-230,y-322)>89){g.drag=null;return}
+     if(g.id==='garagem'&&g.n>=g.dirt.length&&g.n<g.count-1&&Math.hypot(x-355,y-408)>83){g.drag=null;return}
+   }
    const d=g.drag;if(!d)return;
    const px=d.x,py=d.y;
    d.x=x;d.y=y;g.touchTime=g.clock;
@@ -81,6 +85,12 @@ const Missoes=(()=>{
      // que a esponja percorreu, sem pular manchas entre dois eventos.
      const ux=x-px,uy=y-py,len=ux*ux+uy*uy;
      let r;
+     if(!d.scrub&&Math.hypot(x-d.ox,y-d.oy)<20){
+       d.x=d.ox;d.y=d.oy;
+       if(kind==='end')g.drag=null;
+       return;
+     }
+     d.scrub=true;
      for(let i=0;i<g.dirt.length;i++){
        if(g.found.has(i))continue;
        const [a,b]=g.dirt[i],u=len?clamp(((a-px)*ux+(b-py)*uy)/len):0;
@@ -93,10 +103,8 @@ const Missoes=(()=>{
    }
    if(g.id==='fios'&&kind==='start'&&g.n<g.count-2){
      const source=contact(g,x,y);
-     if(!source||g.found.has(source.id))return;
-     if(g.pin<0||source.right===g.reverse){
-       g.pin=source.id;g.reverse=source.right;
-     }
+     if(!source||g.found.has(source.id)){g.drag=null;g.pin=-1;return}
+     g.pin=source.id;g.reverse=source.right;
    }
    if(g.id==='luz'&&g.n>=2){
      if(Math.hypot(x-360,y-407)>24)g.dir=Math.min(1.41,Math.max(-1.41,angle(x,y)));
@@ -112,35 +120,36 @@ const Missoes=(()=>{
      if(g.n===g.count-2)return near(x,y,[360,332],73)?done(g):'miss';
      const target=contact(g,x,y);
      if(g.n===g.count-1)return target?.id===g.bulb?done(g):'miss';
-     if(!target||g.pin<0||target.right===g.reverse)return;
-     if(g.found.has(target.id)||target.id!==g.pin)return 'miss';
-     g.found.add(g.pin);g.lastWire=g.pin;g.pin=-1;return done(g);
+     const pin=g.pin;g.pin=-1;
+     if(!moved||pin<0)return;
+     if(!target||target.right===g.reverse||g.found.has(target.id)||target.id!==pin)return 'miss';
+     g.found.add(pin);g.lastWire=pin;return done(g);
    }
    if(g.id==='garagem'){
      if(g.n===g.count-1)return near(x,y,[571,226],69)?done(g):'miss';
      const k=g.tyres.findIndex((p,i)=>near(x,y,p,63)&&!g.found.has('r'+i));
-     if(near(x,y,[355,408],67)){g.selected=true;return 'pick'}
-     if(k===-1||moved&&!near(d.ox,d.oy,[355,408],83))return 'miss';
+     if(!moved)return;
+     if(k===-1||!near(d.ox,d.oy,[355,408],83))return 'miss';
      g.found.add('r'+k);g.wheel=k;return done(g);
    }
    if(g.n===g.count)return near(x,y,[360,g.id==='pulseira'?127:378],93)?done(g):'miss';
+   if(!moved)return;
    if(g.id==='luz'){
      if(!g.n){
        if(pick==null)return;
-       if(g.order[pick]!==1||moved&&!near(x,y,[357,162],125))return 'miss';
-     }else if(!near(x,y,[492,322],78)||moved&&!near(d.ox,d.oy,[230,322],89))return 'miss';
-     return done(g);
+       if(g.order[pick]!==1||!near(x,y,[357,162],125))return 'miss';
+     }else if(!near(x,y,[492,322],78)||!near(d.ox,d.oy,[230,322],89))return 'miss';
+     g.from=[x,y];return done(g);
    }
    if(g.id==='pulseira'){
      if(pick==null)return;
      const slot=g.start+g.n;
-     if(g.sequence[slot]!==pick||moved&&!near(x,y,beadPos(slot),92))return 'miss';
-     return done(g);
+     if(g.sequence[slot]!==pick||!near(x,y,beadPos(slot),92))return 'miss';
+     g.from=[x,y];return done(g);
    }
-   if(near(x,y,[360,386],99)){g.selected=true;return 'pick'}
    const j=[0,1,2].find(i=>near(x,y,housePos(i),110));
    if(j==null)return;
-   if(moved&&!near(d.ox,d.oy,[360,386],115))return;
+   if(!near(d.ox,d.oy,[360,386],115))return;
    if(g.houses[j]!==g.sequence[g.n])return 'miss';
    g.from=[x,y];return done(g);
  }
@@ -285,7 +294,12 @@ const Missoes=(()=>{
      }
      g.tyres.forEach(([x,y],i)=>{
        dot(x,y,55,'#6d849b');dot(x,y,31,'#cddfe4');
-       if(g.found.has('r'+i)||cover)wheel(x,y);
+       if(g.found.has('r'+i)||cover){
+         const spin=g.wheel===i&&!bright?1-e:0;
+         place(x,y-12*Math.sin(spin*Math.PI),1+.12*Math.sin(spin*Math.PI),()=>wheel(0,0),spin*2.8);
+       }else if(n>=g.dirt.length){
+         dot(x,y,42+3*Math.sin(t*4),sun);dot(x,y,32,ivory);dot(x,y,15,blue);
+       }
      });
      if(n<g.dirt.length||e<1&&n===g.dirt.length){
        g.dirt.forEach(([x,y],k)=>{
@@ -318,7 +332,7 @@ const Missoes=(()=>{
            if(k===2)gem(2,x,y,1.44);
          }
        }else{
-         const a=choose(g.order.indexOf(1)),z=1-e;
+         const a=g.from||choose(g.order.indexOf(1)),z=1-e;
          battery(345+z*(a[0]-345),164+z*(a[1]-164),1.19);
          line(230,322,492,322,62,'#222044');line(230,322,492,322,39,'#68659b');star(492,322,47,sun);
          path([[338,305],[361,322],[338,339]],ivory,9);
@@ -366,7 +380,7 @@ const Missoes=(()=>{
      const here=Math.min(10,g.start+n);
      for(const [i,[x,y]] of row.entries()){
        if(i<here){
-         const k=g.sequence[i],u=i===here-1?1-e:0,a=choose(k);
+         const k=g.sequence[i],u=i===here-1?1-e:0,a=g.from||choose(k);
          gem(k,x+u*(a[0]-x),y+u*(a[1]-y)-55*Math.sin(u*Math.PI),.83);
        }else{
          dot(x,y,29,i===here?'#54c2ab':'#c7aad0');dot(x,y,23,ivory);
@@ -401,7 +415,8 @@ const Missoes=(()=>{
      for(let i=0;i<g.count;i++)star(360+(i-(g.count-1)/2)*49,29,19,i<n?sun:'#5086ae');
      if(n&&n<=g.count&&e<1){
        const k=g.sequence[n-1],[x,y]=housePos(g.houses.indexOf(k));
-       parcel(360+(x-360)*e,386+(y-386)*e-59*Math.sin(e*Math.PI),k,1-.84*e);reward(x,y);
+       const [a,b]=g.from||[360,386];
+       parcel(a+(x-a)*e,b+(y-b)*e-31*Math.sin(e*Math.PI),k,1-.84*e);reward(x,y);
      }
      if(n>=g.count){
        box(227,319,266,134,15,ivory);line(250,355,352,355,9,'#ddbeaa');line(250,387,341,387,9,'#ddbeaa');

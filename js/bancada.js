@@ -8,9 +8,10 @@ const Bancada=(()=>{
    const index=(list,x,y,r)=>list.findIndex(([u,v])=>Math.abs(x-u)<r&&Math.abs(y-v)<r);
    const src=index(parcels,x,y,65),placed=index(slots.slice(0,g.n),x,y,43);
    const tap=(u,v)=>Math.hypot(u-x,v-y)<59;
+   if(kind==='cancel'){g.drag=null;g.selected=-1;return}
    if(kind==='start'){
-     g.drag={ox:x,oy:y,x,y,src,placed};
-     if(src>=0)g.selected=src;
+     g.guideBox=-1;g.drag={ox:x,oy:y,x,y,src,placed};
+     g.selected=src;
      return 'pick';
    }
    const d=g.drag;if(!d)return;
@@ -19,14 +20,14 @@ const Bancada=(()=>{
    g.drag=null;
    const near=Math.hypot(d.ox-x,d.oy-y)<28;
    function remove(j){if(j>=0&&g.n){g.boxes.splice(j,1);g.n--;g.selected=-1;return 'mark'}}
-   if(d.src>=0&&near)return 'chosen';
+   if(d.src>=0&&near){g.selected=-1;g.guideBox=d.src;return 'chosen'}
    if(d.src===-1&&d.placed>=0&&g.selected<0&&(near||y>=285))return remove(d.placed);
    if(near&&tap(524,395))return remove(g.n-1);
    if(near&&tap(641,395)){
      if(g.n!==g.value+2)return 'miss';
      g.won=true;return 'win';
    }
-   if(g.selected>=0&&inBed(x,y)&&g.n<slots.length){
+   if(d.src>=0&&inBed(x,y)&&g.n<slots.length){
      if(g.manifest&&g.selected!==g.manifest[g.n]){g.selected=-1;return 'miss'}
      g.boxes.push(g.selected);g.selected=-1;g.n++;
      return 'mark';
@@ -97,6 +98,15 @@ const Bancada=(()=>{
    path([[618,393],[634,411],[665,374]],iv,11);
    c.lineWidth=8;c.strokeStyle=iv;c.beginPath();c.arc(524,396,21,-2.38,1.84);c.stroke();
    path([[498,365],[498,390],[523,390]],iv);
+   if(g.guideBox>=0){
+     const [a,b]=parcels[g.guideBox],x=360,y=192;
+     const steps=9;
+     for(let j=1;j<=steps;j++){
+       const q=j/steps;
+       dot(a+(x-a)*q,b-45+(y-b+45)*q,8,ink);dot(a+(x-a)*q,b-45+(y-b+45)*q,6,yellow);
+     }
+     dot(x,y,22,ink);path([[x-10,y+5],[x,y-6],[x+10,y+5]],iv,5);
+   }
    if(d&&d.src>=0)parcel(d.x,d.y-24,d.src,1.06);
    else if(d&&d.placed>=0&&d.y>267)parcel(d.x,d.y-24,g.boxes[d.placed]);
  }

@@ -175,13 +175,17 @@ public final class MainActivity extends Activity {
         voice=new TextToSpeech(this, status->{
             if (status!=TextToSpeech.SUCCESS || voice==null || voice.getVoices()==null) return;
             Locale brazil=new Locale("pt","BR");
+            Voice best=null;
             for (Voice v:voice.getVoices()) {
-                if (brazil.equals(v.getLocale()) && !v.isNetworkConnectionRequired() &&
-                    voice.setVoice(v)==TextToSpeech.SUCCESS) {
-                    voice.setSpeechRate(.90f);
-                    ready=true;
-                    break;
-                }
+                if (!brazil.equals(v.getLocale()) || v.isNetworkConnectionRequired()
+                    || (v.getFeatures()!=null && v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED))) continue;
+                if (best==null || v.getQuality()>best.getQuality()
+                    || (v.getQuality()==best.getQuality() && v.getLatency()<best.getLatency())) best=v;
+            }
+            if (best!=null && voice.setVoice(best)==TextToSpeech.SUCCESS) {
+                voice.setSpeechRate(.90f);
+                voice.setPitch(1.01f);
+                ready=true;
             }
         });
         game.addJavascriptInterface(new Copies(),"LorenaArquivos");

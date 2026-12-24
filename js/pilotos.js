@@ -69,7 +69,7 @@ const Pilotos=(()=>{
      }
      if(finger===g.field){
        g.field=null;
-       if(kind==='cancel')g.aim=g.path=null;
+       g.aim=g.path=null;g.speed=0;
      }
      return;
    }
@@ -97,7 +97,7 @@ const Pilotos=(()=>{
    const s=m<8?0:Math.min(1,m/54)/m;
    g.dx=a*s;g.dy=b*s;
  }
- // Um toque curto viaja até o destino. O volante permite dirigir livremente.
+ // O percurso assistido só avança enquanto a criança mantém o dedo no controle.
  function step(g,dt){
    if(g.won)return;
    dt=clamp(dt,0,.05);g.t+=dt;
@@ -371,6 +371,13 @@ const Pilotos=(()=>{
    const down=g.power!==null;
    dot(625,402,67,ink);dot(625,396,65,'#fa9894');dot(625,down?402:390,60,down?'#bb4c69':red);
    for(const w of [-12,12])path([[608+w,370],[630+w,391],[608+w,412]],iv,11);
+   // O aro se enche a cada trecho, inclusive se o dedo cobrir o acelerador.
+   if(g.path){
+     const z=g.path.k/(g.path.lane.length-1);
+     c.lineWidth=6;c.strokeStyle='#fbe48d';c.beginPath();
+     c.arc(625,395,71,-pi/2,tau*z-pi/2);c.stroke();
+     box(277,327,166,9,5,'#3b335c');box(277,327,Math.max(9,166*z),9,5,'#51dac5');
+   }
    const total=g.pts.length-1,spacing=184/total;
    for(let j=0;j<total;j++){
      const x=360+(j-(total-1)/2)*spacing;
