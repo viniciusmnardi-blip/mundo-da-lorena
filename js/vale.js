@@ -1,6 +1,6 @@
 // A mesma posição guia o desenho, o toque e o último passo de cada passeio.
 const Vale=(()=>{
- const W=84,H=72;
+ const W=84,H=85;
  const regions=[
   {n:'POMAR',e:'🍎',r:[2,52,24,69],go:[13,59],icon:'maca'},
   {n:'MOINHO',e:'🌾',r:[25,52,54,69],go:[39,59],icon:'moinho'},

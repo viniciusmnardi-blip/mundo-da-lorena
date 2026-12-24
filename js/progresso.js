@@ -61,6 +61,7 @@ const Progresso=(()=>{
    for(const k of ['stars','char','fish','lastEgg','seed','houseColor','visitedCastle','tidy','tut'])out[k]=v[k];
    check(nat(v.tut,2)&&nat(v.lastEgg)&&has(crops,v.seed)&&(v.houseColor===null||has(colors,v.houseColor)));
    check(typeof v.tidy==='boolean'&&typeof v.visitedCastle==='boolean');
+   if(Number.isFinite(v.day34)&&v.day34>=0&&v.day34<3600)out.day34=v.day34;
    out.room='trono';out.fishTold=!!v.fishTold;
    const token=k=>typeof k==='string'&&/^[a-zA-Z0-9_:#,.-]{1,64}$/.test(k)&&!(k in Object.prototype)&&k!=='prototype';
    function dict(obj,valid){

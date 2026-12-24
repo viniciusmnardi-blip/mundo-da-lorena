@@ -125,6 +125,19 @@ const Parque=(()=>{
     c.restore();
     for(const [x,y,X,Y,r] of Paisagem.edges)rect(x-d,y-d,X-x+2*d,Y-y+2*d,r,k);
   }
+  // Jardim individual, caminho até a porta e canteiros de cada família.
+  for(const {x,y} of Bairro.homes){
+    rect(x-3.97,71.8,8.96,6.87,.96,'#77b75b');
+    rect(x-3.81,72,8.64,6.49,.8,'#b2da70');
+    rect(x-.39,y-1,1.78,3.33,.35,'#d8a06c');
+    rect(x-.33,y-1,1.66,3.28,.34,'#ffebc6');
+    for(let j=0;j<5;j++)rect(x-.27,y+j*.58,1.54,.52,.1,'#f7d496');
+    for(const k of [-1,1]){
+      const u=x+.5+k*2.55;
+      rect(u-1.24,y+.46,2.48,.82,.37,'#49945b');
+      for(let i=0;i<12;i++)flower(u-1.02+i*.19,y+.86+.16*Math.sin(i*5),.109,i%3===0?'#fff4c8':i%2?'#f584ad':'#ffad43');
+    }
+  }
   // Lajes baixas de travessia, sempre fora da água.
   for(const [x,y]of [[29,25],[11,27],[45,30.5],[68,46],[11,51.6],[68,54]]){
     for(const a of [-.62,0,.62]){

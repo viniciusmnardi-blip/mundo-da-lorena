@@ -2,7 +2,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
-const O=vm.runInNewContext(['pilotos','bancada','padaria','cuidados','oficinas29'].map(f=>fs.readFileSync('js/'+f+'.js','utf8')).join('\n')+';Oficinas29',{Familia:{dogs:['una','joe','kurt']}});
+const O=vm.runInNewContext(['pilotos','bancada','padaria','cuidados','obra','oficinas29'].map(f=>fs.readFileSync('js/'+f+'.js','utf8')).join('\n')+';Oficinas29',{Familia:{dogs:['una','joe','kurt']}});
 for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família • '+O.catalog[id][0]+' aceita toques e gestos e só termina uma vez',()=>{
  for(let variation=0;variation<20;variation++){
    let seed=(variation+1)*54377;
@@ -29,6 +29,7 @@ for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família 
    else switch(id){
      case 'tijolos':
        for(const p of g.wall)tap(drag?[360,405]:p,p);
+       for(let i=1;i<4;i++){assert.equal(g.phase,i);sweep(g.spots)}
        break;
      case 'encaixe':
        for(const [k,p] of [[0,[196,202]],[1,[357,245]],[2,[518,202]]]){
@@ -151,4 +152,29 @@ test('Hortinha • uma passada rápida do regador molha a terra toda e inicia a 
  O.act(g,600,278,'start');assert.equal(O.act(g,222,259,'move'),'wait');
  assert.equal(g.water,5);assert.equal(g.n,2);
  assert.equal(O.act(g,222,259,'end'),undefined);
+});
+
+test('Obra • juntas alternadas sem buracos e cada ferramenta exige um gesto novo',()=>{
+ for(let level=1;level<=5;level++){
+   const g=O.create('tijolos',()=>.4,level);
+   const tap=q=>{O.act(g,...q,'start');return O.act(g,...q,'end')};
+   assert.equal(tap(g.wall.at(-1)),'miss');assert.equal(g.n,0);
+   for(let row=0;row<g.rows;row++){
+     let edge=126;
+     for(const [i,p] of g.wall.entries())if(g.bands[i]===row){
+       assert.ok(Math.abs(p[0]-g.sizes[i]/2-edge)<1e-6);
+       assert.equal(g.sizes[i],row%2&&(edge===126||edge+g.sizes[i]>593.99)?g.w/2:g.w);
+       edge+=g.sizes[i];tap(p);
+     }
+     assert.ok(Math.abs(edge-594)<1e-6);
+   }
+   for(let j=1;j<=3;j++){
+     assert.equal(g.phase,j);
+     O.act(g,...g.spots[0],'start');
+     for(const p of g.spots)O.act(g,...p,'move');
+     assert.equal(g.phase,j+1);assert.equal(g.covered.size,0);
+     O.act(g,...g.spots.at(-1),'end');
+   }
+   assert.equal(g.won,true);
+ }
 });

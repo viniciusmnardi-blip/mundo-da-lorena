@@ -775,14 +775,19 @@ const Interiores=(()=>{
    let q=layers[i];
    if(!q||q.key!==key||Math.abs(x-q.x)>=pad-1||Math.abs(y-q.y)>=pad-1){
      const cv=q?.cv||document.createElement('canvas'),u=x-pad,v=y-pad;
-     cv.width=Math.ceil((w+2*pad)*k);cv.height=Math.ceil((h+2*pad)*k);
+     const width=Math.ceil((w+2*pad)*k),height=Math.ceil((h+2*pad)*k);
+     const resize=cv.width!==width||cv.height!==height;
+     if(resize){cv.width=width;cv.height=height}
      const g=cv.getContext('2d');
+     if(!resize){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,width,height)}
      g.setTransform(k,0,0,k,-u*k,-v*k);g.lineCap=g.lineJoin='round';
      const [l,t,a,b]=Vista.bounds(u,v,cv.width/k,cv.height/k,0,0);
      draw(g,(x,y,w,h)=>x+w>=l-60&&x<=l+a+60&&y+h>=t-60&&y<=t+b+120);
      layers[i]=q={key,cv,x,y};
    }
-   c.drawImage(q.cv,q.x-pad,q.y-pad,q.cv.width/k,q.cv.height/k);
+   // Copie só a região visível, pixel a pixel sempre que as densidades coincidirem.
+   const left=(x-q.x+pad)*k,top=(y-q.y+pad)*k;
+   c.drawImage(q.cv,left,top,w*k,h*k,x,y,w,h);
  }
  return {layer,lot,garden,floor,walls,doors,face,plane,color,model,desk,goods,rug};
 })();

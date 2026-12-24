@@ -54,6 +54,7 @@ const Passeios=(()=>{
      const x=n.fx*16,y=n.fy*16,e=n.elapsed;
      c.save();c.globalAlpha*=n.alpha;drawNpc(c,n,t);
      if(n.dog){
+       const dog=n.dog;
        const rel=Vista.point(dog.fx*16-x,dog.fy*16-y),dx=x+rel.x,dy=y+rel.y+1,face=dog.flip?1.38:-1.38;
        Volume.shadow(c,dx,dy,5,1.9);
        c.strokeStyle='#914239';c.lineWidth=.73;c.beginPath();c.moveTo(x+(dx>x?4:-4),y-7);

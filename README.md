@@ -21,6 +21,14 @@ Depois acesse http://localhost:8000. No celular, toque no destino para andar. No
 - `assets/v3/` — artes da etapa 3 em 2× (64 px por tile)
 - `assets/ui/`, `assets/atividades/` — botões e ícones dos minijogos
 
+## Versão 3.4 • Uma hora na vila
+
+- **Tijolo por tijolo** tem cinco níveis. Monte uma fiada por vez, começando embaixo. Use meios tijolos nas pontas, cubra a parede com cimento, alise o reboco e escolha uma tinta. Toque nas marcas ou arraste o dedo. Solte entre as etapas. **Porta e janelas** e **Pintor da vila** ganharam novas animações e pistas visuais.
+- **Mapa → Casas** leva ao bairro. Em **Mapa → Família**, escolha uma pessoa para ir ao trabalho ou à casa dela. Nos quartos, toque nos móveis para brincar ou nas camas para saber quem dorme ali.
+- **Menu → Ajustes → Luz → Ciclo de 60 min** inicia a vila às 8h numa partida nova. Cada hora da vila dura dois minutos e meio de jogo. O pessoal começa a voltar às 18h e sai entre 6h e 7h. O relógio da vila para em segundo plano e nos modos de luz fixa. O horário de descanso da Lolo continua seguindo o relógio real.
+- No tablet, use **Gráficos → Equilibrado**. No castelo a resolução do cenário se ajusta ao tempo de cada quadro. O modo **Leve** reduz ainda mais o trabalho de desenho. **Nítido** mantém a resolução máxima da cena.
+- O APK de teste 3.4 usa `br.lorena.mundo.v34`. No app anterior, abra **Menu → Ajustes → Progresso → Guardar cópia**. Instale o 3.4 e escolha **Abrir cópia** no mesmo menu. Confira a partida antes de remover o anterior.
+
 ## Versão 3.3 • Hora do banho
 
 - Encontre a Una, o Joe ou o Kurt e escolha **Banho dos cães**. A Tia Debs também dá acesso ao banho do Kurt. Passe a esponja na lama, o chuveirinho na espuma e a toalha nas gotas. Levante o dedo quando a ferramenta mudar. Para brincar com toques curtos, toque nas manchas uma por vez. A dica animada indica onde continuar.

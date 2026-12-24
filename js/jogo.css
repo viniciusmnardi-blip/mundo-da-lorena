@@ -525,6 +525,7 @@ body #modal .mbox.vale24{width:min(94vw,494px);text-align:center;color:#633951}
 .people29 canvas{width:auto;height:78px}
 .people29 small{color:#865852}
 .choices29 img{max-width:180px;height:auto}
+.mapa21 #hora34{font-size:clamp(15px,3.5vmin,22px);font-variant-numeric:tabular-nums;color:#754064}
 #find29{min-height:48px;font-size:16px}
 #screen #gbody:has(.touch29){gap:8px;justify-content:center;padding:3px}
 #screen #gbody .touch29{display:block;width:min(97cqw,calc(148cqh - 99px));height:auto;max-height:calc(100cqh - 60px);aspect-ratio:1.5;flex:0 0 auto;touch-action:none;border-radius:clamp(14px,4vmin,34px);box-shadow:0 4px 0 #a6606155,0 10px 21px #6a315125;cursor:pointer}
@@ -589,7 +590,7 @@ body #modal .mbox.vale24{width:min(94vw,494px);text-align:center;color:#633951}
 #screen .picks21 button{position:relative}
 #screen .picks21 button img{pointer-events:none}
 
-#modal .tab30.capa21{aspect-ratio:3/2;background-image:url(../assets/ui/catalogo.webp?v=33);background-size:600% 800%;background-repeat:no-repeat}
+#modal .tab30.capa21{aspect-ratio:3/2;background-image:url(../assets/ui/catalogo.webp?v=34);background-size:600% 800%;background-repeat:no-repeat}
 #modal .intro18 .capa21{height:auto;aspect-ratio:auto}
 
 /* Escolha e avanço sem perder o jogo atual. */

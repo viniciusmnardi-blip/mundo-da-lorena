@@ -8,7 +8,7 @@ const Familia=(()=>{
  person('vini','Papai Vini',0x292939,'castanho','curto',{boy:true,beard:.72,eye:0x447592,fone:true},['circuito','torre','contas'],'Vamos montar um brinquedo?',31,14);
  person('ro','Mamãe Ro',0x865438,'mel','longo',{acc:'colar',dress:'babado'},['vestir','cha','arrumar'],'Vamos combinar as roupas?',25,14);
  person('juh','Tia Juh',0x563139,'cafe','longo',{acc:'oculos',glass:'clear',dress:'macacao'},['hortinha','cultivar','frutas'],'Vamos plantar uma cenoura juntas?',11,18,1.25);
- person('vi','Tio Vi',0x2a7471,'preto','curto',{boy:true,beard:1.1,glass:'sun'},['tijolos','encaixe','parede'],'Duas pessoas estão me ajudando na obra. Vamos construir?',20,22,1.27);
+ person('vi','Tio Vitorinho',0x2a7471,'preto','curto',{boy:true,beard:1.1,glass:'sun'},['tijolos','encaixe','parede'],'Duas pessoas estão me ajudando na obra. Vamos construir?',20,22,1.27);
  person('jo','Vovó Jô',0xffefdd,'cinza','longo',{acc:'colar',neck:'pedra',ear:'perola'},['pao','batedeira','camadas','acucar','cozinhar'],'Hoje tem pão quentinho e bolo!');
  person('airton','Vovô Airton',0x302e38,'prata','curto',{acc:'oculos',boy:true},['luz','sequencia'],'Eu cuido do poste. Vamos acender a lanterna de brinquedo?',40,13);
  person('japa','Tio Japa',0xc2c2bc,'preto','curto',{boy:true,fone:true},['discos','musica','ritmo'],'Vamos tocar juntos na festa?',74,41);
@@ -150,7 +150,7 @@ const Familia=(()=>{
    for(let i=0;i<3;i++){const u=(t*.53+i/3)%1;c.globalAlpha=1-u*u;c.fillStyle=['#a23c78','#375782','#9143b2'][i];c.fillText(i===1?'♪':'♫',x+Math.cos(i+t)*4,y-u*13)}
    c.restore();
  }
- function scenery(c,t,add,music){
+ function scenery(c,t,add,music,work=()=>true){
    for(const [id,gx,gy] of patches){
      const x=gx*16+8,y=gy*16+8;
      add(x,y,()=>{
@@ -161,20 +161,20 @@ const Familia=(()=>{
          if(lesson.stage>=0)Volume.put(c,Objetos.plant('cenoura',lesson.stage),x,y,.93);
          if(lesson.step===2)for(let i=0;i<6;i++){c.fillStyle='#64c9fd';c.fillRect(x+4-i,y-13+(t*15+i*2)%9,1.2,1.72)}
        }
-       if(id==='mesaDJ'){
+       if(id==='mesaDJ'&&work('japa')){
          for(let i=0;i<7;i++){
            c.fillStyle=['#f99077','#ffda80','#56dac8'][i%3];
            c.fillRect(x-14+3.12*i,y+2,1.6,-2.8-Math.sin(4*t+i)*1.7);
          }
        }
-       if(music&&(id==='pickup'||id==='mesaDJ'))notes(c,x+9,y-20,t);
+       if(music&&(id==='pickup'&&work('vitorio')||id==='mesaDJ'&&work('japa')))notes(c,x+9,y-20,t);
        if(id==='poste'){
          c.fillStyle='#fff0a6';c.globalAlpha=.32+.18*Math.sin(t*3);
          c.beginPath();c.arc(x,y-20,5.8,0,6.3);c.fill();c.globalAlpha=1;
        }
      },0,54,85);
    }
-   for(let i=0;i<2;i++){
+   if(work('vi'))for(let i=0;i<2;i++){
      const x=23.5*16+(i?1:-1)*(23+Math.sin(t*.89+i)*4),y=21.25*16;
      add(x,y,()=>{
        const f=Math.floor(t*3+i)%4+1;
@@ -184,7 +184,7 @@ const Familia=(()=>{
      },1);
    }
    const x=(48.32+Math.sin(t*.74)*1.24)*16,y=(42.46+Math.cos(t*.74)*.88)*16;
-   add(x,y,()=>{
+   if(work('alexandre'))add(x,y,()=>{
      const lift=27+2*Math.sin(t*2);Volume.shadow(c,x,y,7,1.9);
      Volume.put(c,prop('drone'),x,y-lift);
      c.save();c.strokeStyle='#36456b99';c.lineWidth=.7;
@@ -194,7 +194,7 @@ const Familia=(()=>{
      }c.restore();
    },46);
    const a=t*.84,b=54*16+Math.sin(a)*27,d=42.36*16+Math.cos(a)*15;
-   add(b,d,()=>{Volume.shadow(c,b,d,6,2.2);Volume.put(c,prop('carro',Vista.angle+Math.round(Math.atan2(15*Math.sin(a),-27*Math.cos(a))*4)/4),b,d)},1);
+   if(work('max'))add(b,d,()=>{Volume.shadow(c,b,d,6,2.2);Volume.put(c,prop('carro',Vista.angle+Math.round(Math.atan2(15*Math.sin(a),-27*Math.cos(a))*4)/4),b,d)},1);
  }
  function pista(c){
    c.save();c.translate(54*16,42.36*16);

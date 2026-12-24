@@ -3,6 +3,9 @@ const VilaPoly=(()=>{
  const {mesh,get,put,shade,shadow,pi,tau}=Volume;
  const ivory=0xffeed1,gold=0xffb840,wood=0x9b5140,dark=0x57354b,glass=0x65c3d7,berry=0xab3158;
  const styles={
+  hortela:[0x228f81,0xffe9ab,0xcf6455],canela:[0xc5563a,0xffdda7,0x348c99],
+  melodia:[0x6659bd,0xffd4e0,0x445e90],cometa:[0x2986c0,0xc2ebea,0xe2693e],
+  cedro:[0x4b8451,0xffca88,0x7a4a41],amora:[0xbb4073,0xffd7bc,0x725892],
   castelo:[0xdd3164,0xffcbac,0x99315d],boutique:[0xe04778,0xffe1d7,0x864578],
   moveis:[0x2375a7,0xffd18f,0x924c34],doceria:[0xd44345,0xffddb0,0xbe3955],
   floricultura:[0x189c84,0xffedce,0xe47c96],escola:[0x3b779c,0xffce74,0xae4538],
@@ -263,6 +266,7 @@ const VilaPoly=(()=>{
 
  function cottage(m,id,night,tint){
    const [tile,paint,trim]=styles[id],wall=tint||paint;
+   const house=Bairro.homes.find(h=>h.id===id);
    const barn=id==='galinheiro',mush=id==='cogumelo',tree=id==='arvore',small=barn||id==='casinha';
    const school=id==='escola',glasshouse=id==='estufa',music=id==='conservatorio';
    const sweet=['doceria','gelato','bombons'].includes(id);
@@ -287,7 +291,7 @@ const VilaPoly=(()=>{
      m.cone(0,-23,46,34,25,11,0xd73451,16,.94);
      m.cone(0,-23,57,25,10,7,0xf85567,16,.94);
      for(let i=0;i<9;i++){const a=i*tau/9;ball(25*Math.cos(a),-23+23*Math.sin(a),56,4.5,4.4,2.4,ivory)}
-    }else if(['pomar','casinha','moveis','doceria','floricultura','bombons'].includes(id)){
+    }else if(house&&['hortela','cometa','amora'].includes(id)||['pomar','casinha','moveis','doceria','floricultura','bombons'].includes(id)){
      gable(m,w,d,h,wall,tile,false);
      for(const s of [-1,1]){
        pane(m,s*12,1,h+2,5.7,8.5,night);
@@ -342,7 +346,25 @@ const VilaPoly=(()=>{
        }else dormer(m,0,-15,h+14,trim,15,night);
      }
    }
-   if(!small&&!mush&&!school&&!music&&!tree&&!glasshouse){
+   if(house){
+     const porch=['canela','cedro','cometa'].includes(id);
+     const len=porch?51:24;
+     box(0,3.6,26,len,10,2.3,trim,.68);
+     box(0,8.6,25.7,len,1.2,1.3,ivory,.2);
+     if(porch)box(0,3.1,0,54,9,1.13,0xd59665,.22);
+     for(const a of [-1,1]){
+       const u=a*(len*.5-2);
+       m.post(u,6.85,0,1.16,26,ivory,8);
+       rod([u,6.85,19],[u-a*5,6.85,25],.9,ivory);
+       if(!porch)blossoms(m,a*19,3,5,14,a+3);
+       else for(let j=0;j<4;j++)box(a*(13+j*3.1),7.7,1,1,1,5.7,ivory,.1);
+       if(porch)box(a*17.7,7.7,6,13,1.5,1.1,ivory,.12);
+     }
+     if(!['hortela','cometa','amora'].includes(id)){
+       box(-16,-d+10,h+3,6,6,21,0xb15b42,.5);
+       box(-16,-d+10,h+22,8,8,3,ivory,.4);
+     }
+   }else if(!small&&!mush&&!school&&!music&&!tree&&!glasshouse){
      const color=['pomar','sucos','moveis'].includes(id)?trim:tile;
      for(const a of [-1,1])for(let j=-2;j<=2;j++){
        const x=a*19.5+j*3.65,k=j%2?ivory:color;
@@ -353,7 +375,10 @@ const VilaPoly=(()=>{
    }
    if(barn)for(const a of [-1,1])rod([a*13,1,3],[a*22,1,27],1,wood);
    entry(m,false,trim);
-   if(school||music)crest(m,id,-3.5,h+14,trim);
+   if(house){
+     for(const k of [-1,1])ball(k*1.4,2.7,31.3,2,1.07,2,trim);
+     m.cone(0,2.7,27.32,.34,3,4,trim,6);
+   }else if(school||music)crest(m,id,-3.5,h+14,trim);
    else if(mush)crest(m,id,17,44,trim);else crest(m,id,5,small?32:36,trim);
    for(const a of [-1,1]){
      const u=a*(small?10.6:12.3);

@@ -32,8 +32,8 @@ const context={document,ImageData:Elem,devicePixelRatio:2.75,innerWidth:390,inne
 context.window=context;
 const read=n=>fs.readFileSync(n,'utf8');
 vm.createContext(context);
-for(const f of ['js/progresso.js','js/volume.js','js/vilapoly.js','js/bonecos.js','js/objetos.js','js/vale.js','js/fazenda.js','js/pilotos.js','js/bancada.js','js/padaria.js','js/cuidados.js','js/historias.js','js/oficinas29.js','js/familia.js','js/passeios.js','js/arquitetura.js','js/parque.js','js/quintais.js','js/ludoteca.js','js/arte.js','js/palacio.js','js/ceu.js','js/janelas.js','js/interiores.js','js/vila.js','js/paisagem.js','js/rotina.js','index.html']){
-  const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={pocket29,pocketTravel29,meet29,shopTalk,zone29,Ceu,fieldAct,Familia,Oficinas29,badTry,session:()=>G2,Progresso,progress,save,defaultState,GOODS,CROPS,SWEETS,ROOMS,DEFLOOK,PAINTS,MW,MH,Interiores,roomParts,roomPick,SHOPS,Vista,Quintais,fw,fh,snapInto,album25,earn25,trilha25,presentes25,openAlbum25,finishGame,REGIONS,street,streetTarget,Passeios,Vale,farmTarget,FENCE,gates23,Parque,swimming,swimmable,petTarget,talkTarget,shore23,useTarget,speed,resize,closeModal,setZoom,openSky22,paintSky22,panes22,w2s,s2w,weather:()=>weather,cam:()=>[camX,camY,VW,VH,scene],brinquedos21,S,ITEMS,openDress,drawDressPreview,openBoutique,modelos19,vestir19,provar19,trajeAtual,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,ANIMALS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,musStep15,clearControls,tilePixels,goTo,goNear,cancelRoute,fishFromShore,pullFish,stopFishing,updateFish,fieldAct,findFront,treeCovers,recoverHeld,liftItem,dropCarry,numOpts,gameBack,setSide,changing:()=>changingRoom,fish:()=>FISH};routine=Rotina.mount({'):read(f);
+for(const f of ['js/bairro.js','js/progresso.js','js/volume.js','js/vilapoly.js','js/bonecos.js','js/objetos.js','js/vale.js','js/fazenda.js','js/pilotos.js','js/bancada.js','js/padaria.js','js/cuidados.js','js/historias.js','js/obra.js','js/oficinas29.js','js/familia.js','js/passeios.js','js/arquitetura.js','js/parque.js','js/quintais.js','js/ludoteca.js','js/arte.js','js/palacio.js','js/ceu.js','js/janelas.js','js/interiores.js','js/vila.js','js/paisagem.js','js/rotina.js','index.html']){
+  const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={pocket29,Bairro,agenda,sampleCastle,pocketTravel29,meet29,shopTalk,zone29,Ceu,fieldAct,Familia,Oficinas29,badTry,session:()=>G2,Progresso,progress,save,defaultState,GOODS,CROPS,SWEETS,ROOMS,DEFLOOK,PAINTS,MW,MH,Interiores,roomParts,roomPick,SHOPS,Vista,Quintais,fw,fh,snapInto,album25,earn25,trilha25,presentes25,openAlbum25,finishGame,REGIONS,street,streetTarget,Passeios,Vale,farmTarget,FENCE,gates23,Parque,swimming,swimmable,petTarget,talkTarget,shore23,useTarget,speed,resize,closeModal,setZoom,openSky22,paintSky22,panes22,w2s,s2w,weather:()=>weather,cam:()=>[camX,camY,VW,VH,scene],brinquedos21,S,ITEMS,openDress,drawDressPreview,openBoutique,modelos19,vestir19,provar19,trajeAtual,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,ANIMALS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,musStep15,clearControls,tilePixels,goTo,goNear,cancelRoute,fishFromShore,pullFish,stopFishing,updateFish,fieldAct,findFront,treeCovers,recoverHeld,liftItem,dropCarry,numOpts,gameBack,setSide,changing:()=>changingRoom,fish:()=>FISH};routine=Rotina.mount({'):read(f);
   vm.runInContext(code,context,{filename:f});
 }
 const {test,__lorena:game}=context;
@@ -46,8 +46,8 @@ for(const k in IM2){
 icons17.naturalWidth=896;ids['#play'].onclick(); S.tut=2;
 const assert=require('node:assert/strict');
 const runTimer=ms=>{const i=timers.findIndex(o=>o.ms===ms);assert.ok(i>=0, 'timer '+ms);timers.splice(i,1)[0].f()};
-suite('As 17 entradas podem ser usadas pelas setas, em ambos os sentidos',()=>{
-assert.equal(BUILD.length,17);
+suite('As 23 entradas podem ser usadas pelas setas, em ambos os sentidos',()=>{
+assert.equal(BUILD.length,23);
 for(const b of BUILD){
  let [x,y]=b.door;
  move('world',x,y+1);
@@ -73,7 +73,7 @@ for(const room of test.Palacio.rooms){
 }
 for(const x of [5,6,31,32,44,45])for(let y=9;y<=13;y++)assert.equal(blocked(x,y),false,x+','+y);
 });
-suite('Câmera da vila • o toque volta ao mesmo lugar e as 17 portas recebem o toque na folha',()=>{
+suite('Câmera da vila • o toque volta ao mesmo lugar e as 23 portas recebem o toque na folha',()=>{
  for(const b of BUILD){
    const [x,y]=b.door;move('world',x,y+1);
    const foot=test.w2s((x+.5)*16,y*16);
@@ -354,7 +354,7 @@ suite('O mapa e as capas são reconstruídos sem mudar o estado das portas',()=>
  const swings=BUILD.map(b=>b.swing);
  move('world',28,13);
  game.openMap();assert.deepEqual(BUILD.map(b=>b.swing),swings);
- assert.equal(ids['#viagens21'].children.length,12);
+ assert.equal(ids['#viagens21'].children.length,13);
  test.openGamesMenu();assert.equal((ids['#modal'].innerHTML.match(/capa21/g)||[]).length,48);
 });
 
@@ -385,7 +385,7 @@ suite('O rosto e os pés permanecem no quadro nos cinco níveis, na vila e nas d
   }
  }finally{[context.innerWidth,context.innerHeight,S.zoom,S.pad18]=restore;test.resize()}
 });
-suite('As 44 janelas dos 16 prédios e seis cômodos apontam para vizinhos e respondem ao toque',()=>{
+suite('As 56 janelas dos 22 prédios e seis cômodos apontam para vizinhos e respondem ao toque',()=>{
  S.zoom=1;
  for(const b of BUILD){
    const castle=b.id==='castelo';
@@ -799,7 +799,7 @@ suite('Passeio a pé pelos oito ambientes sem trocar de cena nem atravessar um m
  for(const pt of [[5,18],[5,7],[19,6],[32,7],[44,5],[45,8],[45,18],[31,18],[19,19]])walk(...pt);
  assert.equal(seen.size,8);
 });
-suite('Nos 16 prédios, andar pelas duas laterais, chegar ao atendimento e voltar ao capacho',()=>{
+suite('Nos 22 prédios, andar pelas duas laterais, chegar ao atendimento e voltar ao capacho',()=>{
  test.clearControls();test.closeModal();
  for(const b of BUILD.filter(b=>b.id!=='castelo')){
    move('shop',4,6,b.id);
@@ -809,7 +809,13 @@ suite('Nos 16 prédios, andar pelas duas laterais, chegar ao atendimento e volta
      assert.equal(P.fx,x+.5,b.id);assert.equal(P.fy,y+.5,b.id);
    }
    const parts=test.roomParts(1);
-   assert.equal(parts.length,test.SHOPS[b.id].props.length+1,b.id);
+   const def=test.SHOPS[b.id];
+   if(def.home){
+     assert.equal(parts.length,def.props.length);
+     assert.equal(parts.filter(a=>a.id==='cama').length,def.home.ids.length);
+     continue;
+   }
+   assert.equal(parts.length,def.props.length+1,b.id);
    const at=test.w2s(80,56,5);
    assert.equal(test.roomPick(at.x,at.y)?.kind,'counter',b.id);
  }
@@ -970,8 +976,15 @@ suite('Pausa • não deixa dois dedos pontuarem nem reabre uma partida encerrad
  cv.onpointerdown(second);cv.onpointerup(second);assert.equal(S.stars,stars);
  const retry=timers.filter(e=>e.ms===1150).at(-2);retry.f();assert.equal(turn.lock,false);
  cv.onpointerdown(second);cv.onpointercancel(second);
- for(const [x,y] of [[204,268],[360,268],[516,268],[280,168],[436,168]]){
+ for(const [x,y] of [[204,274],[360,274],[516,274],[165,183],[282,183],[438,183],[555,183]]){
     const e=tap(x,y,4);cv.onpointerdown(e);cv.onpointerup(e);
+ }
+ assert.equal(S.stars,stars);
+ for(const word of [/cimento/,/reboco/,/rolo/]){
+   assert.match(ids['#sayLine'].textContent,word);
+   for(const y of [183,274]){
+     cv.onpointerdown(tap(155,y,5));cv.onpointermove(tap(567,y,5));cv.onpointerup(tap(567,y,5));
+   }
  }
  assert.equal(S.stars,stars+1);assert.equal(turn.round,1);
  test.closeScreen();retry.f();assert.equal(test.session(),null);
@@ -1229,4 +1242,69 @@ suite('Banho no tablet • segue a Una, ignora o segundo dedo e encerra a anima�
    test.closeScreen();const n=callbacks.length;callback(performance.now());
    assert.equal(callbacks.length,n);
  }finally{C.create=create;test.closeScreen()}
+});
+
+suite('Uma volta do sol leva 3.600 segundos, inclusive a passagem pela meia-noite',()=>{
+ const B=test.Bairro,s={};
+ B.advance(s,0);assert.equal(B.clock(s),'08:00');
+ B.advance(s,1500);assert.equal(B.clock(s),'18:00');
+ B.advance(s,900);assert.equal(B.clock(s),'00:00');
+ assert.equal(B.dark(s),1);
+ B.advance(s,1200);assert.equal(B.clock(s),'08:00');assert.equal(B.dark(s),0);
+ s.light='noite';B.advance(s,270);assert.equal(B.clock(s),'23:00');
+ s.light='auto';assert.equal(B.clock(s),'08:00');
+});
+suite('Família • ida e volta sem cruzar água ou construções, cada morador na sua cama',()=>{
+ const {Bairro:B,agenda:a}=test,old=S.day34,mode=S.light;
+ try{
+   assert.deepEqual(Array.from(B.homes,h=>h.ids.join('+')),['juh+vi','jo+airton','japa+eduarda','alexandre+mariana+max','vitorio','le+debs']);
+   S.light='auto';
+   for(const [t,back] of [[2739,true],[939,false]]){
+     S.day34=t;a.sync();assert.equal(a.routes.size,16);
+     for(const [id,path] of a.routes){
+       const h=B.of[id];
+       assert.ok(path.length>1,id);
+       assert.deepEqual([...path.at(back?-1:0)],[h.x+.5,h.y+.5],id);
+       for(const [i,[x,y]] of path.entries()){
+         const u=Math.floor(x),v=Math.floor(y);
+         assert.notEqual(game.G[v][u],'w',id+' '+u+','+v);
+         if(i!==(back?0:path.length-1))assert.equal(game.BLOCK.has(u+','+v),false,id+' '+u+','+v);
+         if(i)assert.equal(Math.abs(x-path[i-1][0])+Math.abs(y-path[i-1][1]),1);
+       }
+     }
+     move('world',39,79);render();
+     if(!back)continue;
+     S.day34=3225;a.sync();assert.equal(a.walkers.length,0);
+     assert.equal(a.sleep.size,17);assert.ok(a.sleep.has('kurt'));
+     for(const h of B.homes){
+       move('shop',4,6,h.id);render();
+       for(const b of h.beds){
+         assert.ok(a.sleep.has(b.id)&&!a.work(b.id),b.id);
+         assert.equal(targetAt(b.x*16+8,56,b.x,3,false)?.lbl,'OLHAR');
+       }
+       for(const [,x,y] of h.extras)assert.equal(targetAt(x*16+8,y*16+8,x,y,false)?.lbl,'JOGAR',h.id);
+     }
+   }
+   S.day34=1200;a.sync();
+   assert.equal(a.sleep.size,0);assert.equal(a.walkers.length,0);
+   for(const id of Object.keys(B.of))assert.ok(a.work(id),id);
+ }finally{S.day34=old;S.light=mode;a.sync();move('world',28,13)}
+});
+suite('Tablet • só o cenário do castelo reduz resolução, a interface e o toque se mantêm',()=>{
+ const prev=[context.navigator.maxTouchPoints,context.innerWidth,context.innerHeight,S.video29];
+ try{
+   context.navigator.maxTouchPoints=5;context.innerWidth=1280;context.innerHeight=800;S.video29='auto';
+   test.resize();move('castle',18,19);render();
+   const c=ids['#game'],ui=ids['#ui'],before=c.width;
+   assert.ok(c.width*c.height<=672000&&ui.width>=1280&&ui.width>before);
+   for(let j=0;j<82;j++)test.sampleCastle(50000+j*42);
+   assert.ok(c.width<before);
+   const s=test.w2s(294,312),q=test.s2w(s.x,s.y);
+   assert.ok(Math.hypot(q.x-294,q.y-312)<1e-6);
+   move('world',28,13);assert.equal(c.width,ui.width);
+   S.video29='nitido';test.resize();move('castle',18,19);assert.equal(c.width,ui.width);
+ }finally{
+   [context.navigator.maxTouchPoints,context.innerWidth,context.innerHeight,S.video29]=prev;
+   move('world',28,13);test.resize();
+ }
 });

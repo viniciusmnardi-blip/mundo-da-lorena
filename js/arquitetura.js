@@ -379,6 +379,9 @@ const Arquitetura=(()=>{
 
  // Vitrines e objetos de trabalho distinguem a atividade de cada loja.
  const displays={
+   hortela:['girassol','regador','#3c9779'],canela:['cupcake','livros','#d76444'],
+   melodia:['harpa','creme','#925bc3'],cometa:['trem','vestido','#317bbf'],
+   cedro:['livros','planta','#aa5a42'],amora:['rosquinha','flores','#d4507a'],
    boutique:['vestido','presente','#e66995'],doceria:['cupcake','morango','#e34964'],
    moveis:['cadeira','livros','#428ca6'],floricultura:['girassol','regador','#499e67'],
    galinheiro:['ovo','milho','#ce3927'],escola:['livros','globo','#ef9927'],
