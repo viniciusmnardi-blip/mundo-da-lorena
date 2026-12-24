@@ -32,7 +32,7 @@ const context={document,ImageData:Elem,devicePixelRatio:2.75,innerWidth:390,inne
 context.window=context;
 const read=n=>fs.readFileSync(n,'utf8');
 vm.createContext(context);
-for(const f of ['js/progresso.js','js/volume.js','js/vilapoly.js','js/bonecos.js','js/objetos.js','js/vale.js','js/fazenda.js','js/pilotos.js','js/bancada.js','js/historias.js','js/oficinas29.js','js/familia.js','js/passeios.js','js/arquitetura.js','js/parque.js','js/quintais.js','js/ludoteca.js','js/arte.js','js/palacio.js','js/ceu.js','js/janelas.js','js/interiores.js','js/vila.js','js/paisagem.js','js/rotina.js','index.html']){
+for(const f of ['js/progresso.js','js/volume.js','js/vilapoly.js','js/bonecos.js','js/objetos.js','js/vale.js','js/fazenda.js','js/pilotos.js','js/bancada.js','js/padaria.js','js/historias.js','js/oficinas29.js','js/familia.js','js/passeios.js','js/arquitetura.js','js/parque.js','js/quintais.js','js/ludoteca.js','js/arte.js','js/palacio.js','js/ceu.js','js/janelas.js','js/interiores.js','js/vila.js','js/paisagem.js','js/rotina.js','index.html']){
   const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={pocket29,pocketTravel29,meet29,shopTalk,zone29,Ceu,fieldAct,Familia,Oficinas29,badTry,session:()=>G2,Progresso,progress,save,defaultState,GOODS,CROPS,SWEETS,ROOMS,DEFLOOK,PAINTS,MW,MH,Interiores,roomParts,roomPick,SHOPS,Vista,Quintais,fw,fh,snapInto,album25,earn25,trilha25,presentes25,openAlbum25,finishGame,REGIONS,street,streetTarget,Passeios,Vale,farmTarget,FENCE,gates23,Parque,swimming,swimmable,petTarget,talkTarget,shore23,useTarget,speed,resize,closeModal,setZoom,openSky22,paintSky22,panes22,w2s,s2w,weather:()=>weather,cam:()=>[camX,camY,VW,VH,scene],brinquedos21,S,ITEMS,openDress,drawDressPreview,openBoutique,modelos19,vestir19,provar19,trajeAtual,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,ANIMALS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,musStep15,clearControls,tilePixels,goTo,goNear,cancelRoute,fishFromShore,pullFish,stopFishing,updateFish,fieldAct,findFront,treeCovers,recoverHeld,liftItem,dropCarry,numOpts,gameBack,setSide,changing:()=>changingRoom,fish:()=>FISH};routine=Rotina.mount({'):read(f);
   vm.runInContext(code,context,{filename:f});
 }
@@ -153,15 +153,26 @@ suite('O clima volta ao sol antes de outro evento e não se repete em seguida',(
  assert.equal(sky.update(1).event,'petalas');
 });
 
-suite('O guarda-roupa veste os 21 modelos e mantém os acessórios, as estrelas e a cor antiga',()=>{
+suite('Provador sem débito, compra única com moedas e os 21 modelos do guarda-roupa',()=>{
  const L=S.looks.lorena,old={...L},stars=S.stars;
- S.char='lorena';L.dressColor='rosa';
+ const owned={...S.owned};
+ S.char='lorena';
+ test.openDress();
+ assert.equal(ids['#dopts'].children[0].children.length,2);
+ test.closeScreen();test.openBoutique();
+ ids['#sgrid'].children[2].onclick();assert.equal(S.stars,stars);assert.notEqual(L.traje,'lua');
+ ids['#back32'].onclick();assert.notEqual(L.traje,'lua');
+ ids['#sgrid'].children[2].onclick();const buy=ids['#buy32'].onclick;buy();buy();
+ assert.equal(S.stars,stars-5);assert.equal(L.traje,'lua');assert.ok(S.owned['traje:lua']);
+ ids['#sgrid'].children[2].onclick();ids['#buy32'].onclick();assert.equal(S.stars,stars-5);
+ for(const [k,v] of test.modelos19())S.owned[k+':'+v]=true;
+ S.owned['dressColor:rosa']=true;S.stars=stars;L.dressColor='rosa';
  test.openDress();
  const looks=test.modelos19();
  assert.equal(looks.length,21);
  const frames=new Set();
  for(const [i,[key,id,price]] of looks.entries()){
-   assert.equal(price,0);
+   assert.equal(price>0,i!==0);
    ids['#dopts'].children[0].children[i].onclick();
    assert.equal(test.trajeAtual(L),id);
    assert.equal(S.stars,stars);
@@ -183,8 +194,8 @@ suite('O guarda-roupa veste os 21 modelos e mantém os acessórios, as estrelas 
  assert.equal(test.trajeAtual(L),'lorena');
  assert.equal(test.trajeAtual({traje:'inexistente'}),'lorena');
  test.closeScreen();test.openBoutique();ids['#sgrid'].children[2].onclick();
- assert.equal(L.traje,'lua');assert.equal(S.stars,stars);
- S.looks.lorena=old;
+ ids['#buy32'].onclick();assert.equal(L.traje,'lua');assert.equal(S.stars,stars);
+ S.looks.lorena=old;S.owned=owned;
 });
 suite('Mobília e tapetes extras têm acesso, atividades válidas e espaço livre nas passagens',()=>{
  move('castle',18,19);
@@ -258,8 +269,10 @@ suite('Uma árvore que encobre Lorena deixa a personagem visível',()=>{
  assert.equal(test.treeCovers({x:30,y:13},{w:48,h:64}),false);
 });
 suite('Tocar em água funda leva até a margem antes de pescar e permite aguardar outra mordida',()=>{
- const y=game.G.findIndex(line=>line.join('').includes('wwwww'));
- assert.ok(y>=0);const x=game.G[y].join('').indexOf('wwwww')+2;
+ const [x,y]=[32,32];
+ move('world',28,13);test.fishFromShore(37,13);assert.equal(test.fish(),null);assert.equal(P.path.length,0);
+ assert.notEqual(targetAt(37.5*16,13.5*16,37,13,false)?.lbl,'PESCAR');
+ assert.equal(targetAt(29.5*16,36.5*16,29,36,false)?.lbl,'NADAR');
  move('world',28,13);test.fishFromShore(x,y);assert.ok(P.path.length);assert.equal(test.fish(),null);
  for(let i=0;i<1200&&P.path.length;i++)test.updatePlayer(.04);
  const f=test.fish();assert.ok(f);

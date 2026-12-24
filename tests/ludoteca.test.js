@@ -7,11 +7,12 @@ const fs=require('node:fs'),vm=require('node:vm');
 function make(){
  const events=[],buttons=[],noop=()=>{};
  const canvas=new Proxy({createLinearGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]??noop});
- const document={createElement:()=>({getContext:()=>canvas,setAttribute(k,v){this[k]=v}})};
+ const document={createElement:()=>({isConnected:true,getContext:()=>canvas,setAttribute(k,v){this[k]=v}})};
  const picks={set innerHTML(v){buttons.length=0},appendChild:b=>buttons.push(b),classList:{add:noop}};
  const area={isConnected:true,querySelector:s=>s==='.picks21'?picks:{appendChild:noop}};
  const games={};let paused=false,g;
- const ctx=vm.createContext({document,setTimeout:noop,clearTimeout:noop,Objetos:{url:k=>k,model:k=>k,fit:noop},VilaPoly:{frame:noop}});
+ let clock=0;
+ const ctx=vm.createContext({document,requestAnimationFrame:fn=>fn(clock+=90),setTimeout:noop,clearTimeout:noop,Objetos:{url:k=>k,model:k=>k,fit:noop},VilaPoly:{frame:noop}});
  vm.runInContext(fs.readFileSync(require.resolve('../js/ludoteca'),'utf8'),ctx);
  const lib=ctx.Ludoteca({GAMES:games,G15:{},body:()=>area,session:()=>g,shuffle:a=>a.slice(),setLine:noop,
   goodRound:()=>{g.lock=true;events.push('ok')},badTry:()=>events.push('erro'),SFX:{pop:noop},paused:()=>paused});
@@ -23,7 +24,7 @@ for(const [id,wrong,steps] of [
  ['torre',0,[2,1,0]],['balanca',1,[0]],['ponte',2,[1]],
  ['sombras',1,[0]],['visita',null,[0,0,2]],['metade',null,[0,0,1]],['ritmo',5,[0,0,1]]
 ]){
- test(id+' permite errar e corrigir, sem duplicar a estrela',()=>{
+ test(id+' permite errar e corrigir, sem duplicar a moeda',()=>{
   const g=make();g.play(id);
   g.pause(true);g.buttons.forEach(el=>el.onclick());assert.deepEqual(g.events,[]);g.pause(false);
   if(wrong!==null)g.press(wrong);

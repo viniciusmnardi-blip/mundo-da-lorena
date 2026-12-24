@@ -472,7 +472,7 @@ canvas#game,#tcan,.ditem canvas,.bcard canvas,.scard canvas,.opt canvas,.chars c
 <canvas id="game"></canvas>
 <canvas id="ui"></canvas>
 <div id="topbar">
-  <div class="lft"><div class="pill" id="stars">⭐ <span id="starCount">0</span></div><div class="pill day hidden" id="day">☀️ DIA</div><div id="fxpills"></div></div>
+  <div class="lft"><div class="pill" id="stars">🪙 <span id="starCount">0</span></div><div class="pill day hidden" id="day">☀️ DIA</div><div id="fxpills"></div></div>
   <div id="roomTabs" class="hidden"></div><div id="placeName" class="pill place hidden"></div><div></div>
 </div>
 <div id="side">
@@ -526,28 +526,29 @@ canvas#game,#tcan,.ditem canvas,.bcard canvas,.scard canvas,.opt canvas,.chars c
 <script src="js/progresso.js?v=31"></script>
 <script src="js/volume.js?v=30"></script>
 <script src="js/vilapoly.js?v=30"></script>
-<script src="js/bonecos.js?v=31"></script>
+<script src="js/bonecos.js?v=32"></script>
 <script src="js/objetos.js?v=30"></script>
 <script src="js/vale.js?v=30"></script>
-<script src="js/fazenda.js?v=30"></script>
-<script src="js/pilotos.js?v=31"></script>
-<script src="js/bancada.js?v=31"></script>
-<script src="js/historias.js?v=31"></script>
-<script src="js/oficinas29.js?v=31"></script>
+<script src="js/fazenda.js?v=32"></script>
+<script src="js/pilotos.js?v=32"></script>
+<script src="js/bancada.js?v=32"></script>
+<script src="js/padaria.js?v=32"></script>
+<script src="js/historias.js?v=32"></script>
+<script src="js/oficinas29.js?v=32"></script>
 <script src="js/familia.js?v=31"></script>
 <script src="js/passeios.js?v=30"></script>
 <script src="js/arquitetura.js?v=30"></script>
 <script src="js/parque.js?v=30"></script>
 <script src="js/quintais.js?v=30"></script>
-<script src="js/ludoteca.js?v=31"></script>
+<script src="js/ludoteca.js?v=32"></script>
 <script src="js/paisagem.js?v=30"></script>
 <script src="js/palacio.js?v=30"></script>
 <script src="js/ceu.js?v=30"></script>
-<script src="js/arte.js?v=30"></script>
+<script src="js/arte.js?v=32"></script>
 <script src="js/vila.js?v=30"></script>
 <script src="js/janelas.js?v=30"></script>
 <script src="js/interiores.js?v=30"></script>
-<link rel="stylesheet" href="js/jogo.css?v=31">
+<link rel="stylesheet" href="js/jogo.css?v=32">
 <script>
 (()=>{
 'use strict';
@@ -1130,7 +1131,15 @@ function defaultState(){return{
   boxes:[{id:'baloes',scope:'casa'},{id:'canteiro',scope:'jardim'}],
   forage:{},eggs:[],lastEgg:0,fish:0,treeT:{},houseColor:null,done:{},tidy:false,voice:true,music:true,ctrl:null,tut:0,visitedCastle:false
 };}
+// O campo stars é mantido no formato de gravação para ler cópias antigas.
 let S=progress.load(defaultState),routine=null;
+function keepLook32(state){
+  for(const [k,v] of Object.entries(state.looks.lorena||{})){
+    if(['traje','dress','dressColor','hair','hairColor','crown','acc','shoes','ear','hands','neck','umbrella'].includes(k)&&v)
+      state.owned[k+':'+v]=true;
+  }
+}
+keepLook32(S);
 // A primeira safra deixa espaços para semear e não repõe o que já foi colhido.
 if(!S.horta26){
   for(const [j,c] of ['girassol','milho','abobora','tomate','cenoura','morango'].entries()){
@@ -1569,12 +1578,16 @@ function goNear(gx,gy,cb,furniture){
   else{P.path=path;addMarker(...path[path.length-1]);}
   return true;
 }
-// Um toque no meio do lago escolhe uma margem que a Lorena consegue alcançar.
+// Uma enseada ao norte e outra a sudoeste. O rio é só paisagem.
+const pesqueiros32=[[32,32,3],[23,37,2.2]];
+const fishingZone=(x,y)=>pesqueiros32.find(([i,j,r])=>Math.hypot(x-i,y-j)<=r);
+
 function fishFromShore(gx,gy){
+  const zone=fishingZone(gx,gy);if(!zone)return;
   let target;
   const path=findPath(Math.floor(P.fx),Math.floor(P.fy),(x,y)=>{
     if(gAt(x,y)==='w'||Math.hypot(x-gx,y-gy)>6)return false;
-    const waters=DIRS.slice(0,4).map(([dx,dy])=>[x+dx,y+dy]).filter(([i,j])=>gAt(i,j)==='w');
+    const waters=DIRS.slice(0,4).map(([dx,dy])=>[x+dx,y+dy]).filter(([i,j])=>gAt(i,j)==='w'&&fishingZone(i,j)===zone);
     target=waters.sort(([a,b],[c,d])=>Math.hypot(a-gx,b-gy)-Math.hypot(c-gx,d-gy))[0];
     return !!target;
   });
@@ -1649,7 +1662,7 @@ let markers=[];function addMarker(gx,gy){markers.push({gx,gy,t:0});}
 const confetti=[];
 let lastBurst=-9;function burst(n){if(TT-lastBurst<1.5)return;lastBurst=TT;n=Math.min(n||40,40);const cols=['#ff8fc7','#b38cff','#ffd34d','#7ed957','#7ec8ff','#ff6f91'];for(let i=0;i<n;i++)confetti.push({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*700,vy:-300-Math.random()*500,r:Math.random()*6,vr:(Math.random()-.5)*10,col:pick(cols),w:6+Math.random()*8,h:8+Math.random()*8,life:0,star:Math.random()<.25});}
 function renderFx(dt){fctx.setTransform(DPR,0,0,DPR,0,0);fctx.clearRect(0,0,W,H);for(let i=confetti.length-1;i>=0;i--){const p=confetti[i];p.life+=dt;p.vy+=900*dt;p.vx*=.99;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;if(p.y>H+40||p.life>4){confetti.splice(i,1);continue;}fctx.save();fctx.translate(p.x,p.y);fctx.rotate(p.r);if(p.star)star5(fctx,0,0,p.w,p.col);else{fctx.fillStyle=p.col;fctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);}fctx.restore();}}
-function flyStar(fromX,fromY){const el=document.createElement('div');el.className='flystar';el.textContent='⭐';el.style.left=fromX+'px';el.style.top=fromY+'px';document.body.appendChild(el);const r=$('#stars').getBoundingClientRect();requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.left=(r.left+14)+'px';el.style.top=(r.top)+'px';el.style.transform='scale(.6)';}));setTimeout(()=>{el.remove();const s=$('#stars');s.classList.remove('bump');void s.offsetWidth;s.classList.add('bump');},820);}
+function flyStar(fromX,fromY){const el=document.createElement('div');el.className='flystar';el.textContent='🪙';el.style.left=fromX+'px';el.style.top=fromY+'px';document.body.appendChild(el);const r=$('#stars').getBoundingClientRect();requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.left=(r.left+14)+'px';el.style.top=(r.top)+'px';el.style.transform='scale(.6)';}));setTimeout(()=>{el.remove();const s=$('#stars');s.classList.remove('bump');void s.offsetWidth;s.classList.add('bump');},820);}
 function addStars(n,x,y){S.stars+=n;save();for(let i=0;i<Math.min(n,3);i++)setTimeout(()=>flyStar((x||W/2)+(Math.random()-.5)*40,(y||H/2)+(Math.random()-.5)*40),i*120);setTimeout(()=>{updateHUD();SFX.coin();},800);}
 const DAYS=['DOMINGO','SEGUNDA','TERÇA','QUARTA','QUINTA','SEXTA','SÁBADO'],DAYV=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
 function updateHUD(){$('#starCount').textContent=S.stars;
@@ -1832,7 +1845,7 @@ function landscape(c,t,l,top,width,height){
     if(!a.water)shadowE(c,px,py-.5,Math.max(4.5,s.w*.3),Math.max(1.6,s.w*.065),.18);
     c.save();c.translate(px+w,0);if(a.flip)c.scale(-1,1);
     c.drawImage(s,-s.w/2,py-s.h+(a.water?2+Math.round(Math.sin(t*2+a.fx)):1),s.w,s.h);
-    c.restore();if(a.water)R(c,px-6,py,12,1,'#d6f0ff');
+    c.restore();
   },a.water?-2:1);
   Familia.scenery(c,t,add,S.music);
   for(const b of street.mail)add(b.x*16,b.y*16,()=>Passeios.mailbox(c,b));
@@ -2236,6 +2249,7 @@ function hints17(t){
       if(terrain!=='w'&&terrain!=='f')continue;
       const d=Math.hypot(i+.5-P.fx,j+.5-P.fy);
       if(terrain==='w'){
+        if(!pesqueiros32.some(([x,y])=>i===x&&j===y))continue;
         const score=d+(Math.abs(i+.5-P.fx)*TS*Z<25+10*Z?3:0);
         if(!fish||score<fish.score)fish={i,j,score};
       }else{
@@ -2248,15 +2262,15 @@ function hints17(t){
     }
     if(fish&&!swimming()){
       const {i,j}=fish;
-      mark(i+.5,j+.5,1,5,swimmable(i,j)?'LAGO':'PESCAR',4.2,()=>swimmable(i,j)?lakeTarget(i,j):{tx:i,ty:j,lbl:'PESCAR',run:()=>startFishing(i,j)});
+      mark(i+.5,j+.5,1,5,'PESCAR',4.2,()=>lakeTarget(i,j));
     }
     if(plant){
       const {i,j,p,focus}=plant;
       const action=()=>plotTarget(i,j);
       mark(i+.5,j+.5,p?12:2,!p?9:p.st>=3?8:7,action().lbl,4.5,action,focus?-5:0,null,focus);
     }
-    for(const a of ANIMALS)mark(a.fx,a.fy,19,1,'CARINHO',2.4,()=>petTarget(a),2);
-    for(const tr of TREES)if(tr.kind==='oak'&&!treeCovers(tr))mark(tr.x+.5,tr.y+.5,35,8,'BALANÇAR',2.6,null,3);
+    for(const a of ANIMALS)if(!a.water)mark(a.fx,a.fy,19,1,'CARINHO',2.4,()=>petTarget(a),2);
+    for(const tr of TREES)if(ripe32(tr)&&!treeCovers(tr))mark(tr.x+.5,tr.y+.5,35,8,'BALANÇAR',2.6,null,3);
   }else{
     const [mx,my]=MATS()[0];
     mark(mx+1,my+.5,-Math.max(18,58/Z),0,'SAIR',7,()=>({tx:mx,ty:my,walk:1,run:exitInterior}));
@@ -2405,20 +2419,20 @@ function sellTarget(x,y){
     // Ao vir da mochila, só a unidade que a Lolo trouxe está à venda.
     const k=S.inHand,g=GOODS[k];
     if(S.bag[k]&&g?.[2]>0){
-      showModal('<h2>VENDER 1 '+g[1]+'?</h2><div style="text-align:center;font-size:30px">'+icon(k,g[0])+' → ⭐ '+g[2]+'</div><div class="cfg"><button class="cbtn" id="sellCancel">VOLTAR</button><button class="cbtn green" id="sellOne">VENDER 1</button></div>');
+      showModal('<h2>VENDER 1 '+g[1]+'?</h2><div style="text-align:center;font-size:30px">'+icon(k,g[0])+' → 🪙 '+g[2]+'</div><div class="cfg"><button class="cbtn" id="sellCancel">VOLTAR</button><button class="cbtn green" id="sellOne">VENDER 1</button></div>');
       $('#sellCancel').onclick=closeModal;
       $('#sellOne').onclick=()=>{
         if(S.inHand!==k||!Vale.take(S,[[k,1]]))return;
         delete S.inHand;closeModal();addStars(g[2]);SFX.box();
-        toast(g[1]+' · +'+g[2]+' ⭐');
+        toast(g[1]+' · +'+g[2]+' 🪙');
       };
       say('Quer vender só o que está na sua mão?');
       return;
     }
-    showModal('<h2>VENDER TUDO?</h2><div style="text-align:center;font-size:30px">🎒 → ⭐ '+total+'</div><div class="cfg"><button class="cbtn" id="sellCancel">VOLTAR</button><button class="cbtn green" id="sellOk">VENDER</button></div>');
+    showModal('<h2>VENDER TUDO?</h2><div style="text-align:center;font-size:30px">🎒 → 🪙 '+total+'</div><div class="cfg"><button class="cbtn" id="sellCancel">VOLTAR</button><button class="cbtn green" id="sellOk">VENDER</button></div>');
     $('#sellCancel').onclick=closeModal;
     $('#sellOk').onclick=()=>{closeModal();sellAll(x,y);};
-    say('Quer vender tudo por '+total+' estrelas?');
+    say('Quer vender tudo por '+total+(total===1?' moeda?':' moedas?'));
   }};
 }
 
@@ -2557,20 +2571,17 @@ function targetAt(wx,wy,gx,gy,btn){
   if(tt==='f')return plotTarget(gx,gy);
   if(tt==='w'){
     if(swimmable(gx,gy)){
-      if(swimming()&&!btn)return swimTarget(gx,gy);
+      if(swimming()||!fishingZone(gx,gy))return swimTarget(gx,gy);
       return lakeTarget(gx,gy);
     }
-    return{tx:gx,ty:gy,lbl:'PESCAR',run:()=>startFishing(gx,gy)};
+    return null;
   }
-  for(const tr of TREES){if(!btn&&treeCovers(tr)&&gy<tr.y)continue;if(btn?(tr.x===gx&&tr.y===gy):(hitEnt(tr.x+.5,tr.y+1,wx,wy,36,13)))return{tx:tr.x,ty:tr.y,lbl:'BALANÇAR',self:!btn,run:()=>shakeTree(tr)};}
+  for(const tr of TREES){if(!ripe32(tr))continue;if(!btn&&treeCovers(tr)&&gy<tr.y)continue;if(btn?(tr.x===gx&&tr.y===gy):(hitEnt(tr.x+.5,tr.y+1,wx,wy,36,13)))return{tx:tr.x,ty:tr.y,lbl:'BALANÇAR',self:!btn,run:()=>shakeTree(tr)};}
   return null;}
 // O botão usa o mesmo destino que o balão tocável. A Lorena ainda precisa
 // chegar até portas, plantas e objetos antes de executar a ação.
 function useTarget(t,gx,gy){
   cancelRoute();
-  if(t.lbl==='PESCAR'&&(swimming()||Math.hypot(gx+.5-P.fx,gy+.5-P.fy)>1.6)){
-    standUp();fishFromShore(gx,gy);return;
-  }
   if(t.pre)t.pre();
   if(t.door)goTo(t.door[0],t.door[1],t.run);
   else if(t.self)t.run();
@@ -2624,7 +2635,7 @@ function handleTap(sx,sy){if(changingRoom)return;if(FISH){pullFish();return;}can
   }
   const t=signal&&signal.act?signal.act():targetAt(w.x,w.y,gx,gy,false);
   if(t){useTarget(t,gx,gy);return;}
-  if(!blocked(gx,gy)){if(goTo(gx,gy)&&S.tut===1){S.tut=2;save();setTimeout(()=>say('Isso! Agora fale com os amigos para jogar e ganhar estrelas!'),700);}}else noRoute();}
+  if(!blocked(gx,gy)){if(goTo(gx,gy)&&S.tut===1){S.tut=2;save();setTimeout(()=>say('Isso! Agora fale com os amigos para jogar e ganhar moedas!'),700);}}else noRoute();}
 function frontTile(){const dx=P.dir==='side'?(P.flip?-1:1):0,dy=P.dir==='down'?1:P.dir==='up'?-1:0;return[Math.floor(P.fx)+dx,Math.floor(P.fy)+dy];}
 function plotTarget(x,y){
   const pl=S.field[x+','+y];
@@ -2658,7 +2669,7 @@ function interact(){if(changingRoom)return;ac();if(FISH){pullFish();return;}if(d
 function updateActionLabel(){
   $('#shore23').classList.toggle('hidden',!titleOff||!swimming()||decorOn||!!FISH||!!P.path.length);
   if(!showCtrl||decorOn)return;const b=$('#bA');const bl=b.querySelector('b');if(FISH){frontTarget=null;bl.textContent='PUXAR';return;}
-  frontTarget=findFront();const l=frontTarget?frontTarget.lbl:'AÇÃO';const ic={LAGO:'🛟',BOLHAS:'🫧',LEVANTAR:'👣',SENTAR:'🪑',JOGAR:'▶',FALAR:'💬',CARINHO:'❤️',PEGAR:'✋',ABRIR:'🎁',OLHAR:'👀',LER:'📖',VENDER:'⭐',ENTRAR:'🚪',PLANTAR:'🌱',COLHER:'🧺',REGAR:'💧',ESPERAR:'⏳',PESCAR:'🎣','BALANÇAR':'🌳',SAIR:'🚪',COMPRAR:'🛍️',DORMIR:'😴',ROUPAS:'👗',PULAR:'🦘','AÇÃO':'⭐',ARRUMAR:'🧹',COZINHAR:'👩‍🍳'}[l]||'✨';
+  frontTarget=findFront();const l=frontTarget?frontTarget.lbl:'AÇÃO';const ic={LAGO:'🛟',BOLHAS:'🫧',LEVANTAR:'👣',SENTAR:'🪑',JOGAR:'▶',FALAR:'💬',NADAR:'🛟',CARINHO:'❤️',PEGAR:'✋',ABRIR:'🎁',OLHAR:'👀',LER:'📖',VENDER:'🪙',ENTRAR:'🚪',PLANTAR:'🌱',COLHER:'🧺',REGAR:'💧',ESPERAR:'⏳',PESCAR:'🎣','BALANÇAR':'🌳',SAIR:'🚪',COMPRAR:'🛍️',DORMIR:'😴',ROUPAS:'👗',PULAR:'🦘','AÇÃO':'🪙',ARRUMAR:'🧹',COZINHAR:'👩‍🍳'}[l]||'✨';
   const h=l==='AÇÃO'?'AÇÃO':ic+' '+l;if(bl.textContent!==h)bl.textContent=h;
   const grabBtn=$('#bGrab');
   grabBtn.classList.toggle('on',!!P.carry);
@@ -2712,10 +2723,14 @@ function sellAll(x,y){const items=Object.keys(S.bag).filter(k=>GOODS[k]?.[2]>0);
   let total=0,count=0;for(const k of items){total+=GOODS[k][2]*S.bag[k];count+=S.bag[k];addParts(x*TS+8,y*TS-30,img(icoKey(k))?'@'+icoKey(k):GOODS[k][0],1,{up:5,spread:20,g:160,size:16});delete S.bag[k];}delete S.inHand;save();
   SFX.box();setAct(4,1.2);const at=w2s(x*TS+8,y*TS-10);addStars(total,at.x,at.y);
   const nums=total<=10?Array.from({length:total},(_,i)=>NUMW[i+1]).join(', ')+'. ':'';
-  say(`${nums}Você vendeu ${count} coisas e ganhou ${total} estrelas!`);toast(`⭐ +${total}`);}
+  say(`${nums}Você vendeu ${count} coisas e ganhou ${total} ${total===1?'moeda':'moedas'}!`);toast(`🪙 +${total}`);}
 function eatSweet(k){if(!bagTake('d:'+k))return;const sw=SWEETS[k];FX[sw[3]]=TT+30;SFX.eat();setAct(3,1.2);setTimeout(SFX.magic,300);addParts(P.fx*TS,P.fy*TS-24,'✨',2);say(`Hum, que delícia! ${sw[4]}`);toast(sw[0]+' '+sw[4].toUpperCase());}
+function ripe32(tr){
+ const kind=treeIndex(tr);
+ return (kind===0||kind===1&&tr.id%6===0)&&(!S.treeT[tr.id]||Date.now()-S.treeT[tr.id]>90000);
+}
 function shakeTree(tr){setAct(6);tr.wig=1;SFX.pop();addParts(tr.x*TS+8,tr.y*TS-30,tr.kind==='cherry'?'🌸':'🍃',3,{size:13,g:60,up:10});
-  const now=Date.now();if((!S.treeT[tr.id]||now-S.treeT[tr.id]>90000)&&Math.random()<.35&&[0,1].includes(treeIndex(tr))){S.treeT[tr.id]=now;save();const ch=tr.kind==='cherry';setTimeout(()=>{addParts(tr.x*TS+8,tr.y*TS-20,ch?'@icones/cereja':'@icones/maca',1,{up:5,spread:20,g:120});bagAdd(ch?'g:cereja':'g:maca');say(ch?'Caiu uma cereja! Foi para a mochila.':'Caiu uma maçã! Foi para a mochila.');},300);}}
+  const now=Date.now();if(ripe32(tr)){S.treeT[tr.id]=now;save();const ch=tr.kind==='cherry';setTimeout(()=>{addParts(tr.x*TS+8,tr.y*TS-20,ch?'@icones/cereja':'@icones/maca',1,{up:5,spread:20,g:120});bagAdd(ch?'g:cereja':'g:maca');say(ch?'Caiu uma cereja! Foi para a mochila.':'Caiu uma maçã! Foi para a mochila.');},300);}}
 function sleep(){fadeTo(()=>{S.tidy=false;S.forage={};S.eggs=[];S.lastEgg=0;save();},900);say('Boa noite, Lorena! zzz');setTimeout(()=>{say('Bom dia! Um novo dia começou. Vamos ver a horta?');toast('☀️ BOM DIA!');},1400);}
 
 /* ===== fishing ===== */
@@ -2891,7 +2906,7 @@ function pocket29(){
    else if(g){
      const [hint,label,place]=uses[id]||(['pera','laranja'].includes(id)?['Leve a fruta ao carrinho de suco.','POMAR','suco']:
        ['mel','leite','bolo','morango','suco','torta','pao'].includes(id)?['Leve para dividir no piquenique.','PIQUENIQUE','toalha']:
-       ['No empório, cada unidade vale '+g[2]+' ⭐.','EMPÓRIO','venda']);
+       ['No empório, cada unidade vale '+g[2]+' 🪙.','EMPÓRIO','venda']);
      add(1,k,g,count,hint,label,place);
    }
  }
@@ -3013,7 +3028,7 @@ function progress28(){
     '<input id="file28" type="file" hidden accept=".json,application/json">'+
     '<div class="cfg"><button id="back28" class="cbtn">VOLTAR</button></div>','settings20');
   const report=msg=>{$('#status28').textContent=msg};
-  report(ok?'Salvo neste aparelho • '+S.stars+' estrelas • '+(S.skyStamps?.length||0)+' de 5 climas no álbum':'O aparelho não conseguiu salvar. Guarde uma cópia agora.');
+  report(ok?'Salvo neste aparelho • '+S.stars+' moedas • '+(S.skyStamps?.length||0)+' de 5 climas no álbum':'O aparelho não conseguiu salvar. Guarde uma cópia agora.');
   $('#back28').onclick=openConfig;
   $('#export28').onclick=()=>{
     try{
@@ -3047,7 +3062,7 @@ window.lorenaArquivo=(action,data)=>{
     const copy=Progresso.unpack(data,S,{items:ITEMS,goods:GOODS,crops:CROPS,sweets:SWEETS,rooms:ROOMS,looks:DEFLOOK,colors:PAINTS,w:MW,h:MH});
     const date=new Date(copy.saved).toLocaleDateString('pt-BR');
     showModal('<div class="mtitle">RESTAURAR?</div>'+
-      '<div class="help">Cópia de '+date+' • '+copy.state.stars+' estrelas<br>Partida atual • '+S.stars+' estrelas</div>'+
+      '<div class="help">Cópia de '+date+' • '+copy.state.stars+' moedas<br>Partida atual • '+S.stars+' moedas</div>'+
       '<div class="help">A cópia vai substituir esta partida. O jogo voltará à tela inicial. Confirme com a senha do responsável.</div>'+
       '<label class="help">Senha do responsável<input type="password" inputmode="numeric" autocomplete="off" maxlength="6" id="restorePin28"></label>'+
       '<div role="alert" class="help" id="restoreError28"></div>'+
@@ -3129,13 +3144,18 @@ const complementos29=[
  ['umbrella','rosa',0,'Framboesa'],['umbrella','sol',2,'Girassol'],['umbrella','mar',2,'Lagoa'],['umbrella','arco',4,'Arco-íris']
 ];
 CLOTH.push(...complementos29);
+for(const item of CLOTH){
+ const [k,v,p]=item;
+ if(!p&&v!=='nada'&&v!==DEFLOOK.lorena[k]&&k!=='umbrella')item[2]=1;
+}
+const outfitPrice=id=>id==='lorena'?0:['rosas','lua','mar'].includes(id)?5:['pijama','simples','lima','poa'].includes(id)?2:3;
 const fashion29={traje:'Roupas',vestido:'Lacinhos',cabelo:'Cabelo',crown:'Chapéus',shoes:'Calçados',acc:'Extras',ear:'Brincos',neck:'Colares',hands:'Luvas',umbrella:'Chuva'};
-const clothPrice=(k,v)=>{const c=CLOTH.find(c=>c[0]===k&&c[1]===v);return c?c[2]:0;};
+const clothPrice=(k,v)=>{if(k==='traje')return outfitPrice(v);const c=CLOTH.find(c=>c[0]===k&&c[1]===v);return c?c[2]:0;};
 const owns=(k,v)=>clothPrice(k,v)===0||!!S.owned[k+':'+v];
 const COLNAME={vermelho:'VERMELHO',rosa:'ROSA',branco:'BRANCO',lilas:'LILÁS',azul:'AZUL',amarelo:'AMARELO',verde:'VERDE',dourado:'DOURADO',noite:'NOITE',arcoiris:'ARCO-ÍRIS',mel:'MEL',castanho:'CASTANHO',loiro:'LOIRO',preto:'PRETO',ruivo:'RUIVO',prata:'PRATA'};
 const BTABS=[['dress','👗 VESTIDOS'],['dressColor','🎨 CORES'],['hair','💇‍♀️ CABELO'],['hairColor','🌈 TINTA'],['crown','👑 CABEÇA'],['shoes','👠 SAPATOS'],['acc','✨ EXTRAS']];
 let shopTab={};
-function shopHead(id){const s=SHOPS[id];return `<div class="shophead" style="--sc:${s.col}"><div class="sk" id="skp"></div><div><div class="sname">${s.e} ${s.n}</div><div class="sstars">⭐ ${S.stars}</div></div></div>`;}
+function shopHead(id){const s=SHOPS[id];return `<div class="shophead" style="--sc:${s.col}"><div class="sk" id="skp"></div><div><div class="sname">${s.e} ${s.n}</div><div class="sstars">🪙 ${S.stars}</div></div></div>`;}
 function mountKeeper(id){const el=$('#skp');const kp=SHOPS[id].keeper;if(el&&kp)el.appendChild(npcPortrait(kp));}
 function meet29(n){
   if(n.fx!=null)n.talk=999;
@@ -3166,19 +3186,64 @@ function openShopUI(id){if(id==='boutique')return openBoutique();const s=SHOPS[i
   showModal(shopHead(id)+(tabs.length>1?`<div class="tabs">${tabs.map(t=>`<button data-t="${t[0]}" class="${t[0]===tab?'on':''}">${t[1]}</button>`).join('')}</div>`:'')+`<div class="grid" id="sgrid"></div>`+(id==='moveis'||tab==='jardim'?'<div class="snote">🎁 VEM NUMA CAIXA DE PRESENTE!</div>':''),'shop');
   mountKeeper(id);$('#modal').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{shopTab[id]=b.dataset.t;SFX.pop();openShopUI(id);});
   const g=$('#sgrid');
-  const card=(inner,price,owned,buy)=>{const b=document.createElement('button');b.className='scard'+(S.stars<price?' no':'');b.innerHTML=inner+`<span class="sp">⭐ ${price}</span>${owned?`<span class="so">x${owned}</span>`:''}`;b.onclick=()=>{if(S.stars>=price){S.stars-=price;save();updateHUD();SFX.coin();buy();openShopUI(id);}else{SFX.no();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');say('Precisa de mais estrelas! Venda coisas na caixa de venda e jogue os joguinhos.');}};g.appendChild(b);return b;};
+  const card=(inner,price,owned,buy)=>{const b=document.createElement('button');b.className='scard'+(S.stars<price?' no':'');b.innerHTML=inner+`<span class="sp">🪙 ${price}</span>${owned?`<span class="so">x${owned}</span>`:''}`;b.onclick=()=>{if(S.stars>=price){S.stars-=price;save();updateHUD();SFX.coin();buy();openShopUI(id);}else{SFX.no();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');say('Precisa de mais moedas! Venda coisas na caixa de venda e jogue os joguinhos.');}};g.appendChild(b);return b;};
   if(tab==='casa'||tab==='jardim'){for(const k in ITEMS){const it=ITEMS[k];if(it.s!==tab)continue;const own=(S.inv[k]||0)+S.boxes.filter(b=>b.id===k).length;const b=card('',it.p,own,()=>{S.boxes.push({id:k,scope:tab});save();burst(30);SFX.magic();say(`Comprou ${it.n.toLowerCase()}! Vai chegar numa caixa de presente ${tab==='casa'?'no castelo':'na frente do castelo'}.`);});b.prepend(itemCanvasFit(k,70));b.insertBefore(Object.assign(document.createElement('span'),{className:'sn',textContent:it.n}),b.querySelector('.sp'));}}
   else if(tab==='sementes'){for(const k in CROPS){const p=SEEDP[k];card(`<span class="semoji">${icon('s:'+k,CROPS[k][0])}</span><span class="sn">${CROPS[k][1]}</span><span class="sub">3 SEMENTES</span>`,p,S.bag['s:'+k]||0,()=>{bagAdd('s:'+k,3);S.seed=k;save();say(`Comprou sementes de ${CROPS[k][1].toLowerCase()}! Plante na terra da fazenda.`);});}}
   else if(id==='gelato'){for(const [k,[,n,price]] of Object.entries(cuidados29))
     card('<span class="semoji"><img class="hdi" src="'+Objetos.url(k)+'" alt=""></span><span class="sn">'+n+'</span>',price,S.bag['h:'+k],()=>bagAdd('h:'+k))}
   else{for(const k in SWEETS){if(k.startsWith('rosquinha')!==(id==='bombons'))continue;const sw=SWEETS[k];card(`<span class="semoji">${icon('d:'+k,sw[0])}</span><span class="sn">${sw[1]}</span><span class="sub">${sw[4].toUpperCase()}</span>`,sw[2],S.bag['d:'+k]||0,()=>{bagAdd('d:'+k);say(`Comprou ${sw[1].toLowerCase()}! Coma pela mochila para ganhar o poder.`);});}}}
-function openBoutique(announce=true,scroll=0){const id='boutique',left=announce?0:$('#modal .tabs.wrap')?.scrollLeft||0;const BT=boutiqueTabs();const tab=BT.some(t=>t[0]===shopTab[id])?shopTab[id]:BT[0][0];shopTab[id]=tab;const L=look(),K=isKid(S.char);
-  showModal(shopHead(id)+`<div class="tabs wrap">${BT.map(t=>`<button data-t="${t[0]}" class="${t[0]===tab?'on':''}">${t[1]}</button>`).join('')}</div><div class="grid" id="sgrid"></div><div class="snote">${tab==='dressColor'&&S.char==='lorena'?'CORES DO VESTIDO DE LACINHOS':'TOQUE PARA VESTIR'}</div>`,'shop');
+function piece32(L,k,v){
+ if(k==='traje'||k==='dressColor'||k==='dress'){
+   const sample=provar19(L,k,v);
+   return foto21(Bonecos.person('lorena',{traje:trajeAtual(sample),dress:sample.dress,dressColor:sample.dressColor},.1,0,'peca'),false);
+ }
+ const cv=document.createElement('canvas');cv.width=200;cv.height=200;cv.className='spr';
+ const c=cv.getContext('2d'),{dot,box,path,line,text}=Pilotos.paint(c);
+ const col=({tenis:'#37bea9',botas:'#ffc345',bota:'#995750',rosa:'#ed5995',azul:'#528fe5',sol:'#ffb033',mar:'#499de3',arco:'#9487d8',prata:'#b4beda',vermelho:'#ce3559',dourado:'#ecad14',branco:'#ffedd6',uva:'#9761c9',neve:'#da4267'})[v]||HAIRC[v]||'#854b32';
+ if(k==='hairColor'){
+   dot(100,100,73,'#693b47');dot(100,97,69,col);dot(69,62,13,'#ffffff90');
+ }else if(k==='umbrella'){
+   path([[100,65],[100,157],[87,173],[66,166],[64,152]],'#754756',10);
+   for(let i=-2;i<=2;i++){
+     const fill=v==='arco'?['#ef6784','#ffc54a','#5dcf99','#38aaf1','#a787e8'][i+2]:col;
+     path([[100,29],[100+i*28,51],[100+i*32-16,107],[100+i*32,97],[100+i*32+16,107],[100+i*28,51]],fill);
+   }
+ }else if(k==='shoes'){
+   for(const j of [0,1]){
+     const x=25+j*55,y=112+j*38;
+     box(x,y-27,93,47,18,'#804449');box(x,y-31,93,43,18,col);
+     box(x,y-(['botas','bota'].includes(v)?83:41),48,['botas','bota'].includes(v)?91:49,12,col);
+     line(x+6,y+10,x+84,y+10,8,'#fff2c8');dot(x+61,y-14,8,'#ffbc35');
+   }
+ }else text(({nada:'–',presilha:'🌸',laco:'🎀',gorro:'🧶',bone:'🧢',sol:'👒',chapeu:'👒',coroa:'👑',tiara:'💎',flores:'🌼',unicornio:'🦄',colar:'📿',bolsa:'👜',mochila:'🎒',varinha:'🪄',oculos:'👓',capa:'🧣',asas:'🪽',perola:'🦪',gota:'💧',pedra:'💎',flor:'🌼',uva:'🧤',neve:'🧤'})[v]||'✂',100,101,121,col);
+ return cv;
+}
+function tryOn32(L,k,v,name,scroll,left){
+ const back=()=>openBoutique(false,scroll,left),p=clothPrice(k,v),has=owns(k,v),can=has||S.stars>=p;
+ const caption=has?'VESTIR':can?'COMPRAR · 🪙 '+p:(p-S.stars===1?'FALTA':'FALTAM')+' 🪙 '+(p-S.stars);
+ showModal('<div class="mtitle">'+name+'</div><div id="mirror32"></div>'+
+  '<div class="saldo32">🪙 '+S.stars+(S.stars===1?' moeda':' moedas')+'</div><div class="cfg"><button class="cbtn" id="back32">VOLTAR</button>'+
+  '<button id="buy32" class="cbtn green" '+(can?'':'disabled')+'>'+caption+'</button></div>','fitting32');
+ $('#mirror32').appendChild(lookPreview(provar19(L,k,v),isKid(S.char),false));
+ $('#back32').onclick=$('#mx').onclick=back;
+ const buy=$('#buy32');buy.disabled=!can;
+ buy.onclick=()=>{
+   if(buy.disabled||!can||L!==look())return;
+   buy.disabled=true;
+   if(!owns(k,v)){
+     if(S.stars<p)return back();
+     S.stars-=p;S.owned[k+':'+v]=true;updateHUD();SFX.coin();burst(28);
+   }else SFX.magic();
+   vestir19(L,k,v);save();back();
+ };
+}
+function openBoutique(announce=true,scroll=0,prevLeft){const id='boutique',left=announce?0:prevLeft??($('#modal .tabs.wrap')?.scrollLeft||0);const BT=boutiqueTabs();const tab=BT.some(t=>t[0]===shopTab[id])?shopTab[id]:BT[0][0];shopTab[id]=tab;const L=look();
+  showModal(shopHead(id)+`<div class="tabs wrap">${BT.map(t=>`<button data-t="${t[0]}" class="${t[0]===tab?'on':''}">${t[1]}</button>`).join('')}</div><div class="grid" id="sgrid"></div><div class="snote">${tab==='dressColor'&&S.char==='lorena'?'CORES DO VESTIDO DE LACINHOS' : 'TOQUE PARA PROVAR'}</div>`,'shop');
   mountKeeper(id);$('#modal').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{shopTab[id]=b.dataset.t;SFX.pop();openBoutique(false);});
   const g=$('#sgrid');for(const[k,v,p,lab]of (tab==="traje"?modelos19():CLOTH)){if(k!==tab)continue;const has=owns(k,v);const b=document.createElement('button');b.className='scard'+(!has&&S.stars<p?' no':'');
-    if(L[k]===v)b.classList.add('selected29');const pv=lookPreview(provar19(L,k,v),K,k==='crown');pv.classList.add('cprev');b.appendChild(pv);
-    b.insertAdjacentHTML('beforeend',`<span class="sn">${lab||COLNAME[v]||v.toUpperCase()}</span>${has?'<span class="sp ok">✔ TEM</span>':`<span class="sp">⭐ ${p}</span>`}`);
-    b.onclick=()=>{if(has){vestir19(L,k,v);save();SFX.magic();openBoutique(false,g.scrollTop);return;}if(S.stars>=p){S.stars-=p;S.owned[k+':'+v]=true;vestir19(L,k,v);save();updateHUD();SFX.coin();SFX.magic();burst(40);openBoutique(false,g.scrollTop);say('É seu!');}else{SFX.no();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');say('Precisa de mais estrelas!');}};g.appendChild(b);}
+    if((k==='traje'?trajeAtual(L):L[k])===v)b.classList.add('selected29');const pv=piece32(L,k,v);pv.classList.add('cprev');b.appendChild(pv);
+    b.insertAdjacentHTML('beforeend',`<span class="sn">${lab||COLNAME[v]||v.toUpperCase()}</span>${has?'<span class="sp ok">✔ TEM</span>':`<span class="sp">🪙 ${p}</span>`}`);
+    b.onclick=()=>tryOn32(L,k,v,lab||COLNAME[v]||v.toUpperCase(),g.scrollTop,$('#modal .tabs.wrap')?.scrollLeft||0);g.appendChild(b);}
   const bar=$('#modal .tabs.wrap');if(bar)bar.scrollLeft=left;
   g.scrollTop=scroll;if(announce)say('Escolha uma roupa nova!');}
 /* ===== atividades (minijogos indiretos) ===== */
@@ -3206,14 +3271,14 @@ function openGame(id,level=unlocked(id)){
   sc.innerHTML=`<div class="shead"><button class="xbtn" id="gx" aria-label="Sair do jogo"><img src="${UIP('fechar')}" alt=""></button><div class="gtitle">${def.name}</div><div class="prog" id="prog"></div></div><div class="gbody g-${id}" id="gbody"></div>`;
   $('#gx').onclick=()=>{closeScreen();SFX.pop();};G2={id,level,heard,round:0,total:def.rounds,earned:0,lock:false,used:[]};renderProg();def.next();}
 function closeScreen(){G2?.stopWait?.();const sc=$('#screen');sc.classList.add('hidden');sc.innerHTML='';G2=null;dressCan=null;stopVoice();}
-function renderProg(){const p=$('#prog');if(!p||!G2)return;let h='<b class="level31">NÍVEL '+G2.level+'</b>';for(let i=0;i<G2.total;i++)h+=`<span class="${i<G2.round?'on':''}">⭐</span>`;p.innerHTML=h;}
+function renderProg(){const p=$('#prog');if(!p||!G2)return;let h='<b class="level31">NÍVEL '+G2.level+'</b>';for(let i=0;i<G2.total;i++)h+=`<span class="${i<G2.round?'on':''}">🪙</span>`;p.innerHTML=h;}
 const body=()=>$('#gbody');
 function gameFeedback(ok){
   const sc=$('#screen');
   sc.querySelector('.feedback20')?.remove();
   const tag=document.createElement('div');
   tag.className='feedback20'+(ok?'':' retry');
-  tag.setAttribute('role','status');tag.textContent=ok?'★ MUITO BEM!':'TENTE DE NOVO';
+  tag.setAttribute('role','status');tag.textContent=ok?'✓ MUITO BEM!':'TENTE DE NOVO';
   sc.appendChild(tag);setTimeout(()=>tag.remove(),ok?1250:1150);
 }
 function goodRound(msg,el){if(!G2||G2.lock)return;G2.lock=true;gameFeedback(true);el?.classList?.add('right20');SFX.ok();G2.round++;G2.earned++;S.stars++;save();renderProg();if(el){const r=el.getBoundingClientRect();flyStar(r.left+r.width/2,r.top);setTimeout(updateHUD,800);}else updateHUD();if(msg)say(msg);
@@ -3237,14 +3302,14 @@ function finishGame(){
   const extra=[reward,gift].filter(Boolean).join(' • ');save();const tot=G2.earned+bonus;burst(50);SFX.win();
   const next=level<maxLevel;
   const advance=next?`<div class="wb"><button class="roundbtn more" id="more" aria-label="Subir nível, jogar o nível ${level+1}">↑${level+1}</button><b>SUBIR NÍVEL</b></div>`:'';
-  body().innerHTML=`<div class="win"><div class="wbig">${AI(def.winIcon||def.icon)}</div>
-    <h1>${next?'MUITO BEM!':'NÍVEL 5 COMPLETO!'}</h1><div class="wstars">⭐ +${tot}</div>${extra?`<div class="wextra">${extra}</div>`:''}
+  body().innerHTML=`<div class="win"><div class="wbig"><span class="medal32" aria-hidden="true">♥</span></div>
+    <h1>${next?'MUITO BEM!':'NÍVEL 5 COMPLETO!'}</h1><div class="wstars">🪙 +${tot}</div>${extra?`<div class="wextra">${extra}</div>`:''}
     <div class="row winrow">
       <div class="wb"><button class="roundbtn again" id="again" aria-label="Jogar de novo">↻</button><b>DE NOVO</b></div>
       ${advance}
       <div class="wb"><button class="roundbtn ok" id="home" aria-label="Voltar ao mundo">✔</button><b>VOLTAR</b></div>
     </div></div>`;
-  updateHUD();say(`${def.thanks||'Muito obrigada, Lorena!'} Você ganhou ${tot} estrelas! ${gift}`);
+  updateHUD();say(`${def.thanks||'Muito obrigada, Lorena!'} Você ganhou ${tot} ${tot===1?'moeda':'moedas'}! ${gift}`);
   const turn=G2;
   $('#again').onclick=()=>{if(turn===G2)openGame(id,level)};
   if(next)$('#more').onclick=()=>{if(turn===G2)openGame(id,level+1)};
@@ -3508,7 +3573,7 @@ document.addEventListener('pointerdown',e=>{
 $('#menuBtn').onclick=()=>{ac();startMusic();SFX.pop();setSide($('#sidePanel').classList.contains('hidden'));};
 document.querySelectorAll('#side [data-act]').forEach(b=>b.onclick=()=>{ac();startMusic();SFX.pop();setSide(false);const a=b.dataset.act;
   if(a==='mochila')openBag();else if(a==='roupas')openDress();else if(a==='jogos')openGamesMenu();else if(a==='decorar')setDecor(!decorOn);else if(a==='config')openConfig();else if(a==='ceu')openSky22();else if(a==='mapa'){if(scene==='world')openMap();else exitInterior();}});
-$('#stars').onclick=()=>{SFX.coin();say(`Você tem ${S.stars} estrelas!`);};
+$('#stars').onclick=()=>{SFX.coin();say(`Você tem ${S.stars} ${S.stars===1?'moeda':'moedas'}!`);};
 $('#day').onclick=()=>{SFX.pop();say(`Hoje é ${DAYV[new Date().getDay()]}!`);};
 
 resize();applyCtrl();assignBoxes();updateCam();updateHUD();requestAnimationFrame(loop);
@@ -3646,7 +3711,7 @@ function vestir19(L,k,v){
 }
 function provar19(L,k,v){const copy={...L};vestir19(copy,k,v);if(k==='umbrella')copy.rain=true;return copy}
 function modelos19(){
- return Object.entries(Trajes19).map(([id,name])=>['traje',id,0,name]);
+ return Object.entries(Trajes19).map(([id,name])=>['traje',id,outfitPrice(id),name]);
 }
 renderDOpts=function(){
  if(S.char!=='lorena'&&!lorenaV2())return _renderDOpts();
@@ -3656,27 +3721,23 @@ renderDOpts=function(){
  const list=k==='traje'?modelos19():CLOTH.filter(o=>o[0]===k);
  row.className='looks19';const y=el.scrollTop;el.innerHTML='';
  for(const [,v,p,label] of list){
-   const has=k==='traje'||owns(k,v),name=label||COLNAME[v]||v;
+   if(!owns(k,v))continue;
+   const name=label||COLNAME[v]||v;
    const chosen=k==='traje'?trajeAtual(L)===v:L[k]===v&&(k!=='dressColor'||S.char!=='lorena'||trajeAtual(L)==='lorena');
    const b=document.createElement('button');
    b.className='look19'+(chosen?' on':'');b.setAttribute('aria-pressed',chosen);
-   b.setAttribute('aria-label',has?name:name+', na Boutique por '+p+' estrelas');
-   const sample=provar19(L,k,v);
-   const miniature=()=>lookPreview(sample,isKid(S.char),false);
-   const canvas=miniature();b.appendChild(canvas);
-   const sheet=folhas18[trajeAtual(sample)]?.[3];
-   if(sheet&&!sheet.naturalWidth)sheet.addEventListener('load',()=>{
-     if(b.isConnected)canvas.replaceWith(miniature());
-   },{once:true});
+   b.setAttribute('aria-label',name);
+   b.appendChild(piece32(L,k,v));
    const text=document.createElement('span');text.textContent=name;b.appendChild(text);
-   if(!has){const lock=document.createElement('small');lock.textContent='★ '+p;b.appendChild(lock)}
    b.onclick=()=>{
-    if(!has){SFX.no();say('Você encontra na boutique da Mamãe.');return}
     vestir19(L,k,v);save();SFX.magic();dSpin=1.6;renderChars();renderDOpts();
     if(k==='traje')say(name);
    };
    row.appendChild(b);
  }
+ const shop=document.createElement('button');shop.className='look19 shop32';shop.textContent='🛍️ Boutique';
+ shop.onclick=()=>{closeScreen();shopTab.boutique=k;openBoutique()};
+ row.appendChild(shop);
  el.appendChild(row);el.scrollTop=y;
 };
 const _renderChars=renderChars;renderChars=function(){_renderChars();const st=$('#dtabs');if(st)renderDTabs();};

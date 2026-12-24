@@ -2,7 +2,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
-const O=vm.runInNewContext(['pilotos','bancada','oficinas29'].map(f=>fs.readFileSync('js/'+f+'.js','utf8')).join('\n')+';Oficinas29',{Familia:{dogs:['una','joe','kurt']}});
+const O=vm.runInNewContext(['pilotos','bancada','padaria','oficinas29'].map(f=>fs.readFileSync('js/'+f+'.js','utf8')).join('\n')+';Oficinas29',{Familia:{dogs:['una','joe','kurt']}});
 for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família • '+O.catalog[id][0]+' aceita toques e gestos e só termina uma vez',()=>{
  for(let variation=0;variation<20;variation++){
    let seed=(variation+1)*54377;
@@ -38,9 +38,9 @@ for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família 
      case 'hortinha':
        for(const x of [141,...Array(level).fill(571)])tap([x,278],drag?[360,296]:undefined);
        tap([358,225],drag?[358,31]:undefined);break;
-     case 'pao':case 'discos':
+     case 'discos':
        for(const x of Array.from({length:g.beats},(_,j)=>360+213*g.direction(j)))tap(drag?[340,240]:[x,241],[x,241]);
-       if(id==='pao')tap([358,231]);break;
+       break;
      case 'batedeira':case 'perfumaria':case 'camadas':
        for(let n=0;n<3;n++){
          const k=id==='camadas'?2-n:n;
@@ -51,7 +51,11 @@ for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família 
          else for(let i=0;i<Math.ceil(g.spin/2.12);i++)tap([360,238]);
        }break;
      case 'acucar':sweep(O.spots(g));break;
-     case 'rosquinhas':tap(supply(g.value));tap(supply(g.next));break;
+     case 'pao':case 'rosquinhas':
+       for(const step of g.steps){
+         const p=[step==='calda'?174+g.orderColor*186:360,407];
+         tap(p,drag?[358,187]:p);
+       }break;
      case 'vestir':tap(supply(g.value));break;
      case 'circuito':for(const k of g.order)tap(supply(k));break;
      case 'banhoPet':sweep(O.spots(g));tap([587,175]);break;
@@ -109,4 +113,33 @@ test('Caçamba • cabine não conta, permite remover e recusa uma entrega incom
  drag(247,391,437,132);assert.equal(g.n,1);drag(524,395);assert.equal(g.n,0);
  drag(394,391);drag(360,138);assert.equal(g.boxes[0],2);
  assert.equal(drag(641,395),'miss');drag(344,148);assert.equal(g.n,0);
+});
+
+test('Cada rota aumenta de extensão com alvos separados e curvas contínuas',()=>{
+ for(const id of ['voo','pista']){
+   let previous=0;
+   for(let level=1;level<=5;level++){
+     const {pts}=O.create(id,()=>.7,level);
+     let length=0,changes=0,dy=0;
+     for(let j=1;j<pts.length;j++){
+       const [a,b]=pts[j-1],[x,y]=pts[j];
+       assert.ok(y>=60&&y<265&&x>45&&x<680);
+       length+=Math.hypot(x-a,y-b);
+       if(Math.abs(y-b)>35){if(dy*(y-b)<0)changes++;dy=y-b}
+       for(const [u,v] of pts.slice(0,j))assert.ok(Math.hypot(x-u,y-v)>85);
+     }
+     assert.ok(changes<=2);assert.ok(length>previous);previous=length;
+   }
+ }
+});
+test('Padaria • um toque errado não pula o preparo nem troca o sabor do pedido',()=>{
+ const g=O.create('rosquinhas',()=>.01,5);
+ const touch=(x,y)=>{O.act(g,x,y,'start');return O.act(g,x,y,'end')};
+ assert.equal(touch(12,45),'miss');assert.equal(g.n,0);
+ for(let j=0;j<g.steps.indexOf('calda');j++){
+   assert.equal(touch(360,403),'wait');g.wait=true;
+   assert.equal(touch(360,403),undefined);assert.equal(g.n,j);O.resume(g);
+ }
+ assert.equal(touch(548,401),'miss');assert.match(O.prompt(g),/morango/);
+ assert.equal(touch(179,401),'wait');assert.equal(g.flavor,0);
 });

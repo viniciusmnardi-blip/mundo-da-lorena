@@ -21,10 +21,18 @@ Depois acesse http://localhost:8000. No celular, toque no destino para andar. No
 - `assets/v3/` — artes da etapa 3 em 2× (64 px por tile)
 - `assets/ui/`, `assets/atividades/` — botões e ícones dos minijogos
 
+## Versão 3.2 • Da massa à vitrine
+
+- Na padaria da Vovó Jo e na loja da Tia Lê, toque no utensílio ou leve-o até a massa. O forno é de brincadeira. Cada nível acrescenta uma etapa ou um pedido de sabor.
+- Drone e carrinho têm cinco rotas de curvas abertas. Na caminhonete, solte a caixa dentro da caçamba acima da tampa aberta. Também dá para tocar na caixa e depois na caçamba.
+- A pesca fica em duas enseadas do lago. Nos outros trechos do lago basta tocar para nadar. Algumas árvores dão fruta e voltam a produzir após 90 segundos.
+- Comece com Lacinhos. Em Roupas, abra a Boutique, prove uma peça e confirme a compra. O saldo anterior vale o mesmo número de moedas. O campo interno `stars` continua compatível com cópias antigas.
+- O APK de teste 3.2 tem o identificador `br.lorena.mundo.v32`. Para levar a partida, use **Menu → Ajustes → Progresso → Guardar cópia** no aplicativo antigo e **Abrir cópia** no novo. Só remova o anterior após conferir os dados.
+
 ## Versão 3.1 • Um passo de cada vez
 
 - As 48 atividades têm cinco níveis. **Subir nível** mantém a brincadeira e aumenta o desafio. **De novo** repete a dificuldade atual. A tela da atividade permite escolher qualquer nível liberado.
-- Cada jogo guarda seu próprio avanço, inclusive na cópia de progresso. Uma partida antiga preserva estrelas e conquistas e começa com o primeiro nível disponível.
+- Cada jogo guarda seu próprio avanço, inclusive na cópia de progresso. Uma partida antiga preserva moedas e conquistas e começa com o primeiro nível disponível.
 - Toque na instrução para ouvir o passo atual. A voz automática acompanha as mudanças de ação. Os contadores continuam visíveis a cada movimento.
 - A família tem novas direções de olhar e reage à aproximação da Lorena.
 - O APK de teste 3.1 usa `br.lorena.mundo.v31`. No anterior, use **Menu → Ajustes → Progresso → Guardar cópia**. Na versão 3.1, use **Abrir cópia** no mesmo menu.
@@ -35,7 +43,7 @@ Depois acesse http://localhost:8000. No celular, toque no destino para andar. No
 - Perto do lago, visite Alexandre e Max. Arraste o controle esquerdo para dirigir, segure o botão vermelho para acelerar e solte para frear. Tocar no caminho também funciona. Siga a ordem de 1 a 4.
 - No jogo do Vovô Vitório, arraste cada caixa para a carroceria ou toque na caixa e no destino. Para corrigir, toque na carga ou na seta de voltar. Confirme no botão verde.
 - Em `js/historias.js` ficam as 21 cenas de aprendizado. `js/ludoteca.js` contém as oito experiências de inventores. `js/oficinas29.js`, `js/bancada.js` e `js/pilotos.js` cuidam da família e dos gestos.
-- O APK de teste 3.0 tem o identificador `br.lorena.mundo.v30`. Antes de remover o anterior, use **Menu → Ajustes → Progresso → Guardar cópia** nele. Depois escolha **Abrir cópia** no novo, confirme com o PIN e confira a mochila, as estrelas e os presentes. Configure os horários de sono no novo aplicativo. O navegador conserva o progresso local no mesmo perfil.
+- O APK de teste 3.0 tem o identificador `br.lorena.mundo.v30`. Antes de remover o anterior, use **Menu → Ajustes → Progresso → Guardar cópia** nele. Depois escolha **Abrir cópia** no novo, confirme com o PIN e confira a mochila, as moedas e os presentes. Configure os horários de sono no novo aplicativo. O navegador conserva o progresso local no mesmo perfil.
 - A versão Android mantém as ilustrações antigas no repositório e exclui do pacote os conjuntos substituídos pelos personagens e cenários low poly.
 
 ## Versão 2.9 • A família e a mochila da Lolo
@@ -50,8 +58,8 @@ Depois acesse http://localhost:8000. No celular, toque no destino para andar. No
 ## Versão 2.8 • Entradas e partidas salvas
 
 - O piso do interior encontra o caminho de entrada no nível do gramado. Toque no capacho ou na calçada que o liga à rua. Os jardins ao redor são cenográficos e usam a mesma câmera do interior.
-- O jogo salva automaticamente neste aparelho. **Menu → Ajustes → Progresso** mostra o estado do salvamento, as estrelas e as descobertas do álbum do céu. Voltar ao jogo começa na vila, preservando as conquistas.
-- Em **Guardar cópia**, guarde o arquivo JSON antes de trocar de aparelho ou de aplicativo. Em **Abrir cópia**, escolha esse arquivo, confira a data e as estrelas e confirme com o PIN dos responsáveis. Restaurar substitui a partida e volta à capa. A rotina de sono e as preferências de controle, som e luz permanecem no aparelho de destino.
+- O jogo salva automaticamente neste aparelho. **Menu → Ajustes → Progresso** mostra o estado do salvamento, as moedas e as descobertas do álbum do céu. Voltar ao jogo começa na vila, preservando as conquistas.
+- Em **Guardar cópia**, guarde o arquivo JSON antes de trocar de aparelho ou de aplicativo. Em **Abrir cópia**, escolha esse arquivo, confira a data e as moedas e confirme com o PIN dos responsáveis. Restaurar substitui a partida e volta à capa. A rotina de sono e as preferências de controle, som e luz permanecem no aparelho de destino.
 - A mesma cópia funciona no navegador e no Android a partir da 2.8. Não há sincronização na nuvem. O APK 2.7 não tem exportação e continua com seus dados separados.
 
 ## Versão 2.7 • Por dentro da vila
@@ -121,7 +129,7 @@ Os modelos são feitos com malhas em JavaScript. O arquivo `js/volume.js` projet
 ## Versão 2.0
 
 - Toque no chão para seguir as marcas até a estrela. Mude de direção para cancelar o trajeto.
-- O controle de direção corre quando você leva o dedo até a borda. Os botões de zoom ficam perto das estrelas.
+- O controle de direção corre quando você leva o dedo até a borda. Os botões de zoom ficam perto das moedas.
 - Use E para interagir, Q para pegar e soltar, e Espaço para pular. Esc e Voltar fecham a janela atual ou interrompem a caminhada.
 - Na pesca, espere o botão verde PUXAR. Na horta, aguarde a planta crescer e regue de novo até aparecer COLHER.
 - Se a partida fechar enquanto Lorena carrega um móvel, procure a peça em Decorar ao reabrir.
@@ -138,7 +146,7 @@ O navegador e o APK têm dados separados. O PIN é uma barreira simples para cri
 
 ### Brincadeiras e som
 
-Em **Menu → Jogos → Aprender brincando**, há quatro novas atividades. As tentativas não descontam estrelas.
+Em **Menu → Jogos → Aprender brincando**, há quatro novas atividades. As tentativas não descontam moedas.
 
 - **Sílabas** usa figuras para completar o início ou o final de uma palavra.
 - **Continhas** mostra adição e subtração de frutas até cinco. Os pontos ajudam a escolher o número.
@@ -177,7 +185,7 @@ O contador FPS nos ajustes mostra os quadros exibidos por segundo na vila e nos 
 
 ### APK Android para teste
 
-A versão 2.9 de teste usa o identificador `br.lorena.mundo.v29` para funcionar ao lado da 2.8. Para transferir a partida da 2.8, abra Menu → Ajustes → Progresso → Guardar cópia. Na 2.9, escolha Abrir cópia e confirme a restauração com a senha dos responsáveis. Confira as estrelas e a mochila antes de remover qualquer versão. Cada aplicativo mantém seus próprios dados, incluindo progresso e rotina de sono.
+A versão 2.9 de teste usa o identificador `br.lorena.mundo.v29` para funcionar ao lado da 2.8. Para transferir a partida da 2.8, abra Menu → Ajustes → Progresso → Guardar cópia. Na 2.9, escolha Abrir cópia e confirme a restauração com a senha dos responsáveis. Confira as moedas e a mochila antes de remover qualquer versão. Cada aplicativo mantém seus próprios dados, incluindo progresso e rotina de sono.
 
 Em [Android de teste](https://github.com/viniciusmnardi-blip/mundo-da-lorena/actions/workflows/android.yml), abra uma execução concluída e baixe o artefato. A execução manual também instala o pacote em um emulador Android 15 sem rede e verifica a entrada no jogo. O aplicativo requer Android 8 ou superior e um WebView atualizado. A voz brasileira deve estar instalada para uso offline.
 

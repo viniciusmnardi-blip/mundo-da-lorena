@@ -39,7 +39,7 @@ adb shell svc power stayon true
 adb shell svc wifi disable
 adb shell svc data disable
 adb install --no-incremental build/Mundo-da-Lorena-teste.apk
-adb shell am start -W -n br.lorena.mundo.v31/br.lorena.mundo.MainActivity
+adb shell am start -W -n br.lorena.mundo.v32/br.lorena.mundo.MainActivity
 python3 -u - <<'PY'
 import re,subprocess as sp,time,xml.etree.ElementTree as ET
 def adb(*args):
@@ -67,7 +67,7 @@ def find(text,click=False,retry=None):
         for node in root.iter('node'):
             label=node.get('text') or node.get('content-desc') or ''
             if label: labels.append(label[:60])
-            if text.casefold() not in label.casefold() or node.get('package')!='br.lorena.mundo.v31': continue
+            if text.casefold() not in label.casefold() or node.get('package')!='br.lorena.mundo.v32': continue
             print('OK',text,node.get('bounds'))
             if text=='Menu' and any('Cômodos' in t for t in labels):
                 print('Tela no castelo',root[0].get('bounds'))
@@ -75,7 +75,7 @@ def find(text,click=False,retry=None):
             return root
         if retry and attempt in (0,2,5):
             for node in root.iter('node'):
-                if (node.get('package')=='br.lorena.mundo.v31' and
+                if (node.get('package')=='br.lorena.mundo.v32' and
                     retry in (node.get('text') or node.get('content-desc') or '')):
                     print('Repetindo toque em',retry,node.get('bounds'))
                     press(node,attempt==0)
@@ -85,7 +85,7 @@ def find(text,click=False,retry=None):
     sp.run(['adb','logcat','-d','-t','800','AndroidRuntime:E','chromium:W','ActivityManager:W','*:S'])
     raise SystemExit('Controle ausente: '+text)
 time.sleep(8)
-print(adb('dumpsys','meminfo','br.lorena.mundo.v31')[:850])
+print(adb('dumpsys','meminfo','br.lorena.mundo.v32')[:850])
 find('JOGAR',True)
 # Pode haver boas-vindas na primeira partida. A atividade principal já está desenhada.
 find('TOQUE ONDE QUER IR')
@@ -147,8 +147,8 @@ find('Menu')
 # limpar os dados e confirma que uma partida nova lê o álbum anterior.
 adb('wm','size','360x720')
 time.sleep(3)
-adb('am','force-stop','br.lorena.mundo.v31')
-adb('am','start','-W','-n','br.lorena.mundo.v31/br.lorena.mundo.MainActivity')
+adb('am','force-stop','br.lorena.mundo.v32')
+adb('am','start','-W','-n','br.lorena.mundo.v32/br.lorena.mundo.MainActivity')
 time.sleep(6)
 find('JOGAR',True)
 find('Direção')

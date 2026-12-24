@@ -3,8 +3,8 @@ const Trajes19 = {
   lorena:'Lacinhos', rosas:'Princesa das Rosas', lua:'Princesa da Lua',
   mar:'Princesa do Mar', conchas:'Conchinhas', jardineira:'Jardineira', pijama:'Pijama',
  coral:'Praia de coral',marinheira:'Marinheira',lima:'Sol de verão',moletom:'Moletom',jeans:'Passeio de jeans',
- jardim:'Margaridas',simples:'Vestido de linho',poa:'Bolinhas',bailarina:'Bailarina',gala:'Festa de laços',
- aurora:'Princesa da Aurora',nevasca:'Princesa da Neve',bosque:'Princesa do Bosque',capa:'Capa de chuva'
+ jardim:'Macacão floral',simples:'Blusa de linho',poa:'Short de poá',bailarina:'Bailarina',gala:'Terninho',
+ aurora:'Basquete',nevasca:'Casaco de neve',bosque:'Exploradora',capa:'Capa de chuva'
 };
 function trajeAtual(look) {
   return Object.hasOwn(Trajes19,look?.traje) ? look.traje : 'lorena';
@@ -41,8 +41,9 @@ const social18=['rosa','lua','maestro','flora'];
 function treeIndex(tr){
  if(tr.kind==='cherry')return 1;
  if(tr.kind==='pine')return 2;
- if(tr.y<25&&tr.x<20)return 0;
- return [0,3,4,5,6,7][(tr.x*13+tr.y*7+tr.id)%6];
+ // O mesmo lote continua dando frutos ao voltar de uma casa ou reabrir a partida.
+ if((tr.x*43+tr.y*17+tr.id*7)%15===0)return 0;
+ return [3,4,5,6,7][(tr.x*13+tr.y*7+tr.id)%5];
 }
 function animal18(tp,f,dir){
  const row=['coelho','galinha','gato','pato','vaca'].indexOf(tp);

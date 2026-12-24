@@ -3,23 +3,29 @@ const Pilotos=(()=>{
  const pi=Math.PI,tau=pi*2,ink='#393553',iv='#fff9e2',gold='#ffbf34',red='#f45157',mint='#30bd93',sky='#39bde6';
  const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
  const dist=(x,y,p)=>Math.hypot(x-p[0],y-p[1]);
- const routes=[
-  [[65,244],[180,106],[351,223],[515,105],[650,222]],
-  [[63,129],[191,245],[351,93],[508,238],[650,104]],
-  [[63,229],[180,104],[345,104],[460,244],[639,154]],
-  [[62,110],[207,230],[349,219],[485,90],[645,214]]
- ];
+ // Curvas largas, voltas no parque e uma espiral. O ponto de partida fica
+ // separado da chegada, inclusive quando se percorre o caminho ao contrário.
+ const routes={
+  pista:[
+   [[73,221],[183,93],[353,73],[529,92],[647,222]],
+   [[87,87],[85,213],[245,248],[424,247],[591,222],[642,78]],
+   [[239,240],[84,200],[134,85],[311,68],[500,68],[638,129],[570,241]],
+   [[470,239],[273,248],[103,214],[95,87],[255,64],[460,65],[620,90],[641,222]],
+   [[625,242],[432,247],[237,245],[77,188],[130,79],[324,63],[506,63],[641,117],[488,155]]
+  ],
+  voo:[
+   [[79,96],[205,179],[360,226],[525,180],[645,81]],
+   [[101,235],[115,100],[296,72],[450,117],[550,219],[664,181]],
+   [[630,222],[472,241],[290,217],[119,191],[98,72],[296,71],[471,102]],
+   [[68,244],[101,91],[278,67],[469,67],[637,112],[588,233],[411,243],[281,184]],
+   [[70,65],[223,66],[407,69],[590,78],[647,205],[497,247],[319,246],[144,239],[256,153]]
+  ]
+ };
  const stick=[103,393],turbo=[625,393];
  function create(id,random=Math.random,level=1){
    const car=id==='pista';
-   // Os pontos voltam a alternar entre as duas faixas sem reduzir os alvos.
-   // Cada novo nível é mais comprido até que a rota mais longa do anterior.
-   const count=level+3,low=level>1&&random()<.5,amplitude=155+(level-2)*10;
-   const pts=level===1?routes[Math.floor(random()*routes.length)].map(p=>p.slice()):
-     Array.from({length:count+1},(_,i)=>[
-       60+Math.round(600*i/count),
-       161+(i%2===Number(low)?1:-1)*(amplitude/2+Math.round(random()*10)-5)
-     ]);
+   const pts=routes[id][level-1].map(p=>p.slice());
+   if(random()<.5)pts.reverse();
    if(random()<.5)pts.forEach(p=>p[0]=720-p[0]);
    const [x,y]=pts[0];
    return {id,level,car,x,y,pts,n:0,t:0,speed:0,angle:Math.atan2(pts[1][1]-y,pts[1][0]-x),won:false,
@@ -97,6 +103,16 @@ const Pilotos=(()=>{
  }
  function terrain(c,g){
    const {dot,line,box,path}=paint(c);
+    const points=g.pts;
+    function track(w,col,dash=[]){
+      c.setLineDash(dash);c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';
+      c.beginPath();c.moveTo(...points[0]);
+      for(let i=1;i<points.length;i++){
+       const [x,y]=points[i-1],[u,v]=points[i],prev=points[i-2]||points[0],next=points[i+1]||points.at(-1);
+       c.bezierCurveTo(x+(u-prev[0])/6,y+(v-prev[1])/6,u-(next[0]-x)/6,v-(next[1]-y)/6,u,v);
+      }
+      c.stroke();c.setLineDash([]);
+    }
    const skyfill=c.createLinearGradient(0,0,0,340);
    skyfill.addColorStop(0,g.car?'#77c99b':'#68c8fa');skyfill.addColorStop(1,g.car?'#c8e484':'#c7f2fd');
    c.fillStyle=skyfill;c.fillRect(0,0,720,480);
@@ -117,18 +133,8 @@ const Pilotos=(()=>{
          path([[x-122,327],[x,y-(j%3)*21],[x+8,327]],'#ffffff1d');
        }
      }
-     c.setLineDash([4,14]);path(g.pts,'#ffffffbb',5);c.setLineDash([]);
+     track(9,'#327ea736');track(5,'#fffde7',[5,12]);
    }else{
-    const points=g.pts;
-    function track(w,col,dash=[]){
-      c.setLineDash(dash);c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';
-      c.beginPath();c.moveTo(...points[0]);
-      for(let i=1;i<points.length;i++){
-       const [x,y]=points[i-1],[u,v]=points[i],m=(u-x)*.46;
-       c.bezierCurveTo(x+m,y,u-m,v,u,v);
-      }
-      c.stroke();c.setLineDash([]);
-    }
     const road=Math.min(99,462/(points.length-1));
     track(road+7,'#538e7544');track(road,iv);track(road-2,red,[7,47]);
     track(road-12,'#514c69');track(road-18,'#706c89');track(4,'#fdf1c6',[14,14]);

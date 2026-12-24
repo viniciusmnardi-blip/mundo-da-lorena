@@ -116,9 +116,9 @@ const Fazenda=(()=>{
     }]));
   }else if(id==='cesta'){
     const [k,tip]=pedidos[v.order%pedidos.length],stars=GOODS[key(k)][2]+3;
-    panel('Encomenda','Entregue '+name(k).toLowerCase()+' e ganhe '+stars+' estrelas.',[k],[[null,'ENTREGAR',()=>{
+    panel('Encomenda','Entregue '+name(k).toLowerCase()+' e ganhe '+stars+' moedas.',[k],[[null,'ENTREGAR',()=>{
       if(!Vale.take(S,[[key(k),1]]))return tip;
-      v.order++;addStars(stars);end('Encomenda entregue! +'+stars+' estrelas',4,'magic');
+      v.order++;addStars(stars);end('Encomenda entregue! +'+stars+' moedas',4,'magic');
     }],[null,'DICA',()=>tip]]);
   }else if(id==='toalha'){
     const food=['pao','torta','suco',...frutas,'morango','bolo','mel','leite'].filter(count);
@@ -131,7 +131,7 @@ const Fazenda=(()=>{
       panel('Para todos','Um prato por amigo. Quantos pratos?',Array.from({length:n},(_,i)=>'convidado_'+['coelho','gato','pato'][i]),[1,2,3].map(i=>[null,i,()=>{
         if(i!==n)return 'Conte os amigos. Um prato para cada um.';
         if(!Vale.take(S,[[key(k),1]]))return 'Traga mais um lanche.';
-        const stars=GOODS[key(k)][2]+1;addStars(stars);end('Todos ganharam um pouco! +'+stars+' estrelas',3,'eat');
+        const stars=GOODS[key(k)][2]+1;addStars(stars);end('Todos ganharam um pouco! +'+stars+' moedas',3,'eat');
       }]));
     }]));
   }

@@ -1,9 +1,9 @@
 // Desenhos em escala da atividade. Os objetos do mapa continuam leves.
 const Bancada=(()=>{
  const pi=Math.PI,ink='#45344d',iv='#fff3d7',yellow='#ffbd38',red='#eb5f58',teal='#279e93';
- const slots=[[344,148],[474,148],[593,148],[362,214],[508,214]];
+ const slots=[[360,132],[246,132],[474,132],[291,205],[429,205]];
  const parcels=[[100,391],[247,391],[394,391]];
- function inBed(x,y){return y>=83&&y<=238&&x>=272+(y-83)*.16&&x<=638+(y-83)*.21}
+ function inBed(x,y){return y>=92&&y<=250&&Math.abs(x-360)<=169+(y-92)*.22}
  function cargo(g,x,y,kind){
    const index=(list,x,y,r)=>list.findIndex(([u,v])=>Math.abs(x-u)<r&&Math.abs(y-v)<r);
    const src=index(parcels,x,y,65),placed=index(slots.slice(0,g.n),x,y,43);
@@ -37,25 +37,31 @@ const Bancada=(()=>{
    const {dot,box,path,line,text,star}=Pilotos.paint(c);
    const want=g.value+2,n=cover?2:g.n,d=g.drag;
    const highlight=g.selected>=0;
-   // Cabine, rodas e caixa aberta em perspectiva.
-   dot(374,290,307,'#75464947',32);
-   for(const x of [177,555]){
-    dot(x,261,53,'#353147');dot(x,262,40,'#554d64');dot(x,260,27,'#f7e4cd');dot(x,260,17,'#7289a3');
-    for(let a=0;a<6;a++)dot(x+11*Math.cos(a*pi/3),260+11*Math.sin(a*pi/3),2.6,iv);
+   // Tampa rebatida para quem joga. As duas correntes acompanham as laterais.
+   box(0,0,720,192,0,'#bde6ee');
+   for(let i=0;i<12;i++)dot(i*71,126,52+i%3*10,'#82bf85');
+   box(0,149,720,331,0,'#c8de99');box(0,247,720,233,0,'#eac89b');
+   dot(360,302,290,'#78545350',24);
+   for(const x of [144,576]){
+     box(x-31,204,62,111,17,'#342e44');
+     for(let i=-2;i<3;i++)line(x+10*i,272,x+10*i,306,5,'#494457');
+     const m=x<360?96:579;box(x-40,62,80,14,6,ink);box(m,40,45,44,10,ink);box(m+3,44,38,26,8,iv);
    }
-   path([[54,231],[69,166],[111,147],[158,64],[263,64],[300,188],[672,198],[674,259],[613,265],[597,227],[572,207],[535,207],[506,232],[499,265],[235,265],[224,229],[196,205],[158,205],[131,224],[118,265],[53,258]],'#d3dcea');
-   path([[59,220],[70,166],[119,147],[277,147],[306,212],[658,211],[672,245],[614,245],[600,217],[560,196],[526,202],[493,229],[490,249],[244,249],[219,211],[178,196],[131,211],[113,244],[57,239]],'#fffaf2');
-   path([[119,146],[162,75],[250,75],[269,146]],'#365578');
-   path([[127,141],[165,81],[192,81],[182,141]],'#83d2e4');
-   path([[195,141],[203,81],[245,81],[261,141]],'#60abc7');
-   path([[212,82],[230,82],[201,125],[195,125]],'#aee7ee');
-   box(154,54,120,21,9,iv);box(153,59,122,8,4,'#fffdf2');box(162,142,42,17,6,ink);box(235,162,30,7,3,ink);
-   box(50,224,63,19,8,'#907f93');box(69,184,34,17,6,yellow);line(285,161,302,242,4,'#c4cddd');
-   path([[254,68],[636,68],[676,213],[290,213]],iv);
-   path([[268,78],[625,78],[656,200],[299,200]],highlight?'#348d7d':'#506580');
-   path([[285,106],[621,106],[647,200],[306,200]],highlight?'#6acb9d':'#8093a2');
-   for(let i=0;i<11;i++)line(297+i*30,108,320+i*31,198,5,'#ffffff45');
-   if(highlight){c.setLineDash([12,10]);path([[278,84],[616,84],[644,190],[306,190]],'#fff7af',5,true);c.setLineDash([])}
+   path([[139,163],[181,26],[201,9],[519,9],[539,26],[581,163]],'#faf8ee');
+   path([[173,100],[197,28],[523,28],[548,100]],ink);
+   path([[188,90],[206,36],[514,36],[533,90]],'#54819b');
+   for(const x of [231,412])path([[x,86],[x+34,36],[x+72,36],[x+38,86]],'#8acadd');
+   box(297,32,126,66,7,ink);box(304,38,112,60,4,'#7db1c7');box(315,11,90,10,5,red);
+   box(112,209,496,80,16,'#98a3b8');box(113,214,494,55,9,'#fcfaf1');
+   path([[119,226],[163,86],[557,86],[601,226]],'#fffef7');
+   path([[146,230],[181,94],[539,94],[574,230]],'#35445d');
+   path([[155,233],[205,123],[515,123],[565,233]],highlight?'#3eaf97':'#6d859b');
+   for(let i=-6;i<=6;i++)line(360+i*25,125,360+i*32,232,6,'#ffffff38');
+   if(highlight){c.setLineDash([11,9]);path([[167,224],[195,105],[525,105],[553,224]],'#ffef90',5,true);c.setLineDash([])}
+   for(const x of [126,594]){
+     box(x-24,145,48,99,12,'#dfe1e8');box(x-18,151,36,87,10,'#a83553');
+     box(x-14,154,28,33,6,'#ff6557');box(x-14,192,28,14,5,iv);box(x-14,211,28,20,6,'#ffa334');
+   }
    const parcel=(x,y,j,s=1)=>{
      c.save();c.translate(x,y);c.scale(s,s);
      const a=[['#dc8250','#ffcb77','#ae573d'],['#d45977','#f7989a','#ab3a5f'],['#328d98','#7ee4c4','#266d81']][j];
@@ -67,16 +73,22 @@ const Bancada=(()=>{
      box(-42,-6,26,26,5,iv);star(-29,7,11,a[2]);line(6,24,15,24,3,iv);
      c.restore();
    };
-   for(let j=0;j<n;j++)parcel(...slots[j],cover?j:g.boxes[j],.94);
-   box(291,203,382,14,6,iv);line(300,222,490,222,5,'#eee3d9');box(652,221,19,26,6,red);
-   box(19,12,116,62,27,iv);text(n+' / '+want,77,44,32);
-   box(282,14,375,37,17,ink);
+   for(let j=0;j<n;j++){
+     const [x,y]=slots[j],f=j===n-1&&g.fx?.add?g.fx:null,t=f?1-(1-f.u)**3:1;
+     parcel(f?f.x+(x-f.x)*t:x,f?f.y+(y-f.y)*t-48*Math.sin(pi*t):y,cover?j:g.boxes[j],j<3?.84:.96);
+   }
+   path([[151,234],[569,234],[600,296],[120,296]],iv);
+   path([[164,239],[556,239],[581,287],[139,287]],'#99adc4');
+   for(let i=-6;i<=6;i++)line(360+28*i,244,360+32*i,282,7,'#c7d5e2');
+   box(120,292,480,15,6,'#e9e8e2');box(309,293,102,10,4,ink);
+   for(const x of [135,585]){const u=x<300?144:576;line(x,165,u,280,7,ink);dot(u,280,5,iv)}
+   box(9,9,100,53,22,iv);text(n+' / '+want,59,37,28);
    for(let i=0;i<want;i++){
-     const x=470+(i-(want-1)*.5)*63;
-     if(g.manifest&&i>=n){
-       if(i===n)box(x-25,9,50,46,9,yellow);
-       parcel(x,33,g.manifest[i],.43);
-     }else star(x,32,15,i<n?yellow:'#897998');
+     const y=36+i*55;
+     dot(678,y,27,i===n?yellow:iv);
+     if(g.manifest&&i>=n)parcel(678,y,g.manifest[i],.41);
+     else if(i<n)path([[665,y],[676,y+9],[691,y-10]],teal,6);
+     else text(i+1,678,y,23);
    }
    for(const [i,[x,y]] of parcels.entries()){
      box(x-67,y-57,134,120,22,g.selected===i?'#abffe2':iv);parcel(x,y,i);
