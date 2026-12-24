@@ -92,7 +92,8 @@ const Progresso=(()=>{
      const {wall,floor}=v.rooms[r.id];check(nat(wall,5)&&nat(floor,5));
      out.rooms[r.id]={wall,floor};
    }
-   const piece=(o,castle)=>has(items,o.id)&&inBounds(o.gx,o.gy,castle)&&nat(o.rot??0,3);
+   const piece=(o,castle)=>has(items,o.id)&&inBounds(o.gx,o.gy,castle)&&nat(o.rot??0,3)&&
+     (o.plates42===undefined||castle&&Mesa42.valid(o));
    out.castleItems=list(v.castleItems,2142,o=>piece(o,true));
    // Uma cópia antiga pode trazer móveis da ala desativada.
    out.castleItems=out.castleItems.filter(it=>{

@@ -29,12 +29,32 @@ const Objetos=(()=>{
     const placa=(z,w=17,d=9,c=mel)=>box(0,0,z,w,d,1.6,cedro,.46,c);
     const pes=(w,d,h)=>{for(let k of lados)for(let j of lados)post(k*w,j*d,0,1,h,cedro,7)};
     const cabo=(x,z,c)=>{for(let j=0;j<10;j++){const p=j*pi/10,q=p+pi/10;rod([x+3*Math.sin(p),0,z+3*Math.cos(p)],[x+3*Math.sin(q),0,z+3*Math.cos(q)],.83,c)}};
-    if(id.startsWith('rosquinha')){
+    if(id==='barquinho42'){
+      cone(0,0,0,4.7,8.2,4,0x467acd,12,.53);
+      post(0,0,3.89,8.28,.96,ouro,12,.54);
+      post(0,0,4.8,.42,12,cedro);
+      face([[-.55,0,5.6],[-6.8,0,5.6],[-.55,0,15.68]],0xfa627c,.14);
+      face([[.52,0,5.6],[6.84,0,5.6],[.52,0,13.3]],creme,.14);
+      for(const k of lados)for(const x of [-3.2,0,3.2])ball(x,k*(x?2.99:3.42),2.45,.79,.53,.8,creme);
+    }else if(id.startsWith('rosquinha')){
       const icing=({rosquinhaCacau:0x91472e,rosquinhaLimao:0xa1d657,rosquinhaMorango:0xfa5d79})[id]||0xff8eab;
       roda(16,5.3,(x,y,i)=>{
         ball(x,y,2.65,3.12,3.12,2.72,mel,8,5);ball(x,y,4.38,3.06,3.06,1.85,icing,8,5);
         if(i%2)rod([x-.65,y,6.2],[x+.7,y+.65,6.2],.33,i%3?creme:ouro);
       });
+    }else if(id==='sorvete'){
+      cone(0,0,0,.47,4.6,10,mel,10);
+      ball(0,0,11,5.3,5.3,4.6,0xff8eb3);ball(0,0,15,3.85,3.85,3.47,creme);
+      ball(1,0,18,1.47,1.47,1.47,0xd02442);
+    }else if(id==='pirulito'||id==='algodao'){
+      post(0,0,0,.66,11,mel);
+      if(id==='algodao'){
+        roda(7,3.46,(x,y,j)=>ball(x,y*.58,12+j%2*3,4,3.8,4.6,j%2?0xffb4d7:0xff85ac));
+        ball(0,0,17,4,3.8,4,0xffbddd);
+      }else{
+        ball(0,0,12,6.28,2,6.28,ros);
+        for(let j=0;j<38;j++){const a=j*.32,r=.27+j*.13;ball(Math.cos(a)*r,1.95,12+Math.sin(a)*r,.8,.5,.82,creme)}
+      }
     }else if(id==='shampoo'||id==='creme'){
       const tall=id==='shampoo',h=tall?13:7;
       box(0,0,0,tall?9:13,8,h,tall?azul:ros,1.74);

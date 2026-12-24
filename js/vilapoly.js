@@ -382,7 +382,7 @@ const VilaPoly=(()=>{
      for(const k of [-1,1])ball(k*1.4,2.7,31.3,2,1.07,2,trim);
      m.cone(0,2.7,27.32,.34,3,4,trim,6);
    }else if(school||music)crest(m,school?'torre':id,-3.5,h+14,trim);
-   else if(mush)crest(m,id,17,44,trim);else crest(m,id,5,small?32:36,trim);
+   else if(mush)crest(m,id,17,52,trim);else crest(m,id,6,45,trim);
    for(const a of [-1,1]){
      const u=a*(small?10.6:12.3);
      box(u,2.9,16,1,3,3.6,wood,.2);
@@ -517,6 +517,37 @@ const VilaPoly=(()=>{
    c.beginPath();c.arc(4,4+.68*wave+.08*tail,1.62,0,tau);c.fillStyle='#fff2da';c.fill();
    c.restore();
  }
+ // Uma placa por estabelecimento. A textura com o nome é reaproveitada
+ // na parede de dentro e na fachada, mesmo com o relógio e as portas animados.
+ const signs=new Map();
+ function nameplate(c,id,label,x,y,maxWidth=54){
+   let box=signs.get(id);
+   if(!box){
+     const cv=document.createElement('canvas'),g=cv.getContext('2d');
+     const font='bold 43px Arial, sans-serif';g.font=font;
+     const width=Math.min(532,Math.max(253,Math.ceil(g.measureText(label).width)+68));
+     cv.width=width;cv.height=84;
+     const panel=(pad,top,h,ink)=>{
+       g.fillStyle=ink;g.beginPath();
+       if(g.roundRect)g.roundRect(pad,top,width-pad*2,h,15);
+       else g.rect(pad,top,width-pad*2,h);
+       g.fill();
+     };
+     panel(0,3,81,'#663747');panel(1,0,76,'#a8663c');
+     panel(5,3,69,'#ffe09b');panel(8,6,63,'#fff6d8');
+     const key=Volume.css(shade(styles[id][2],-.52));
+     for(const px of [18,width-18]){
+       g.fillStyle=key;g.beginPath();g.arc(px,38,5,0,tau);g.fill();
+       g.fillStyle='#ffa942';g.beginPath();g.arc(px,36,4,0,tau);g.fill();
+     }
+     g.font=font;g.textAlign='center';g.textBaseline='middle';
+     g.fillStyle='#562c3f';g.fillText(label,width/2,39,width-55);
+     cv.addEventListener?.('contextrestored',()=>{if(signs.get(id)===cv)signs.delete(id)});
+     box=cv;signs.set(id,box);
+   }
+   const w=Math.min(maxWidth,box.width*.1),h=8.4;
+   c.drawImage(box,x-w*.5,y-h*.5,w,h);
+ }
  function draw(c,b,t,p,night,tint,snow=false,visitor=false,hour=10.15){
    const [x,y]=b.door,cx=x*16+8,base=y*16,castle=b.id==='castelo';
    const d=Math.hypot(p.fx-x-.5,p.fy-y-.5);
@@ -530,6 +561,14 @@ const VilaPoly=(()=>{
    // A fachada continua opaca. O cenário preserva apenas o trecho em volta da Lolo.
    shadow(c,cx,base-2,im.w*.36,3.2,.16);
    put(c,im,cx,base);
+   if(b.sign){
+     const depth=b.id==='cogumelo'?17:b.id==='galinheiro'?3.4:8;
+     const pos=Vista.point(0,depth),axis=Vista.point(1,0);
+     const z=b.id==='cogumelo'?39.4:b.id==='galinheiro'?33.1:33;
+     c.save();c.transform(axis.x,axis.y,0,.88,cx+pos.x,base+pos.y-z*.8);
+     nameplate(c,b.id,b.sign,0,0,b.id==='casinha'?46:54);
+     c.restore();
+   }
    if(castle)flag(c,t,cx,base);
    if(castle||b.id==='escola')hands(c,cx,base,hour,!castle);
    put(c,get('eixo'+b.id+step,()=>parts(b.id,step),4),cx,base);
@@ -597,5 +636,5 @@ const VilaPoly=(()=>{
      },r>0?105:0,12,72);
    }
  }
- return {styles,blossoms,frame,draw,parts,lot,hit,flock,layers,covers};
+ return {styles,blossoms,frame,draw,parts,lot,hit,flock,layers,covers,nameplate};
 })();

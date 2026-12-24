@@ -43,7 +43,7 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
     const controls=[];
     const boardOnly=['ritmo','balanca','metade'].includes(id);
     const carry=id==='torre'||id==='ponte';
-    let touch=null,origin,landing;
+    let touch=null,origin,landing,picked=null;
     const place=(x,y)=>id==='torre'?x>=147&&x<=613&&y>=0&&y<=343:id==='ponte'&&touch?.(x,y,null,null)===1;
     function board(handle){touch=handle}
     // Usa um só dedo por vez e limita o redesenho do gesto à cadência da tela.
@@ -69,7 +69,7 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
       return [(e.clientX-r.left)*760/r.width,(e.clientY-r.top)*390/r.height];
     }
     art.onpointerdown=e=>{
-      if(!active()||origin)return;
+      if(!active()||origin||picked||e.isPrimary===false||e.button>0)return;
       origin=[...coords(e),e.pointerId];art.setPointerCapture?.(e.pointerId);
     };
     art.onlostpointercapture=art.onpointercancel=e=>{
@@ -109,11 +109,12 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
       if(boardOnly)b.tabIndex=-1;
       let drag;
       b.onpointerdown=e=>{
-        if(!active()||b.disabled||drag||boardOnly||origin||e.isPrimary===false)return;
+        if(!active()||b.disabled||drag||boardOnly||origin||picked||e.isPrimary===false||e.button>0)return;
+        picked=b;
         drag={id:e.pointerId,x:e.clientX,y:e.clientY};b.setPointerCapture?.(e.pointerId);
       };
       b.onpointermove=e=>{
-        if(drag?.id!==e.pointerId)return;
+        if(drag?.id!==e.pointerId||!active())return;
         const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
         if(dx*dx+dy*dy>144){
           if(carry){
@@ -122,24 +123,30 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
               landing=target;b.style.filter=target?'drop-shadow(0 0 7px #0ead86)':'';
             }
           }
-          drag.moved=true;b.style.transform='translate('+dx+'px,'+dy+'px) scale(1.04)';b.style.zIndex=3;
+          drag.moved=true;
+          b.style.transform='translate('+dx+'px,'+(dy-(carry?14:0))+'px) scale('+(carry?.88:1.04)+')';
+          b.style.zIndex=3;
+          if(carry){b.style.background='transparent';b.style.borderColor='transparent';b.style.boxShadow='none'}
         }
       };
-      const reset=()=>{drag=null;landing=null;b.style.transform='';b.style.zIndex='';b.style.filter=''};
+      const reset=(snapBack=false)=>{
+        if(snapBack&&drag?.moved)b.animate?.([{transform:b.style.transform,opacity:.55},{transform:'none',opacity:1}],{duration:240,easing:'ease-out'});
+        drag=null;landing=null;picked=null;
+        for(const key of ['transform','zIndex','filter','background','borderColor','boxShadow'])b.style[key]='';
+      };
       b.onlostpointercapture=b.onpointercancel=e=>{if(drag?.id===e.pointerId)reset()};
       b.onpointerup=e=>{
         if(drag?.id!==e.pointerId)return;
-        const moved=Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>14;reset();
-        if(!moved||!active()||b.disabled)return;
-        const [x,y]=coords(e);
+        const moved=Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>14;
+        if(!moved||!active()||b.disabled){reset();return}
+        const [x,y]=coords(e),valid=carry?place(x,y):x>=-18&&x<=778&&y>=-18&&y<=408;
+        reset(!valid);
         b.block=true;setTimeout(()=>b.block=false,320);
-        if(carry){
-          if(place(x,y))b.play();
-        }else if(x>=-18&&x<=778&&y>=-18&&y<=408)b.play();
+        if(valid)b.play();
       };b.setAttribute('aria-label',text);
       b.innerHTML=(key?'<img src="'+url(key)+'" alt="" draggable="false">':'')+extra;
       b.onclick=()=>{
-        if(b.block||boardOnly||!active()||b.disabled)return;
+        if(b.block||boardOnly||!active()||b.disabled||origin||picked)return;
         if(carry){
           b.animate?.([{transform:'translateY(0)'},{transform:'translateY(-14px)'},{transform:'translateY(0)'}],{duration:370});
         }else b.play();
@@ -277,7 +284,7 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
    const width=level<=2?3:level===5?5:4;
    const size=width*width,step=366/width;
    const left=267-(width-1)*step/2,top=195-(width-1)*step/2;
-   let pos=start,leverX=0,leverY=0,moving=false;
+   let pos=start,leverX=0,leverY=0,moving=false,bump=null;
    const visited=new Set([start]);
    function draw(u=1,from=pos){
     base('#b9bfff','#7fcbbd');
@@ -286,7 +293,10 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
       rect(x-r,y-r+5,2*r,2*r,step*.18,'#6b947e');
       rect(x-r,y-r,2*r,2*r,step*.18,j===pos?'#fff1a0':visited.has(j)?'#b7eede':'#fff9e2');
       const obj=j===end&&pos!==end?'presente':rocks.includes(j)?'pedra':null;
-      if(obj)toy(obj,x,y-3,step*.78);else{
+      if(obj){
+        const shake=bump?.rock===j?Math.sin(bump.t*Math.PI):0;
+        toy(obj,x,y-3-8*shake,step*(.78+.07*shake));
+      }else{
         const dx=j%width-pos%width,dy=Math.floor(j/width)-Math.floor(pos/width);
         if(Math.abs(dx)+Math.abs(dy)===1&&pos!==end){
           c.save();c.translate(x,y);c.rotate(Math.atan2(dy,dx));
@@ -297,8 +307,8 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
         }
       }
     }
-    const x=left+step*(from%width*(1-u)+pos%width*u);
-    const y=top+step*(Math.floor(from/width)*(1-u)+Math.floor(pos/width)*u);
+    const x=left+step*(from%width*(1-u)+pos%width*u)+(bump?.dx||0);
+    const y=top+step*(Math.floor(from/width)*(1-u)+Math.floor(pos/width)*u)+(bump?.dy||0);
     rect(x-step*.28,y+step*.23,step*.56,step*.12,9,'#523d5633');
     toy('robo',x,y-3-29*Math.sin(Math.PI*u),step*.78);
     if(pos===end){
@@ -321,42 +331,70 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
    }
    draw();hint('Mova a alavanca ou deslize pelo caminho.');
    if(!demo){
-     const tap=art.onpointerdown,up=art.onpointerup,cancel=art.onpointercancel;
-     let finger=null,dir=-1,repeat,anchor;
+     let finger=null,dir=-1,repeat,anchor,lever=false,advanced=false;
      const point=e=>{const r=art.getBoundingClientRect();return [(e.clientX-r.left)*760/r.width-602,(e.clientY-r.top)*390/r.height-193]};
-     const pulse=()=>{if(finger===null||dir<0||!active()||document.hidden)return;
-       controls[dir].onclick();repeat=setTimeout(pulse,425)};
+     const direction=(x,y)=>Math.abs(x)>Math.abs(y)?x<0?0:3:y<0?1:2;
+     const pulse=()=>{
+       if(finger===null||dir<0||!active()||document.hidden)return;
+       const old=pos;
+       controls[dir].play();
+       if(old!==pos&&active())repeat=setTimeout(pulse,425);
+     };
+     // No caminho, o dedo pode virar a esquina sem ser levantado.
+     // Na alavanca, basta manter a direção para continuar andando.
      const steer=e=>{
-       if(e.pointerId!==finger)return;
-       const [px,py]=point(e),x=px-anchor[0],y=py-anchor[1],r=Math.hypot(x,y),s=54/Math.max(54,r);
+       if(e.pointerId!==finger||!active())return;
+       const [px,py]=point(e),x=px-anchor[0],y=py-anchor[1],r=Math.hypot(x,y);
+       if(!lever){
+         for(let j=0;j<width&&active()&&pos!==end;j++){
+           const dx=px-anchor[0],dy=py-anchor[1],distance=Math.max(Math.abs(dx),Math.abs(dy));
+           if(distance<step*.62)break;
+           const old=pos,axis=Number(Math.abs(dy)>=Math.abs(dx));
+           controls[direction(dx,dy)].play();
+           advanced=true;
+           if(old===pos){anchor=[px,py];break}
+           anchor[axis]+=Math.sign(axis?dy:dx)*step;
+         }
+         return;
+       }
+       const s=54/Math.max(54,r);
        leverX=x*s;leverY=y*s;
-       const next=r<21?-1:Math.abs(x)>Math.abs(y)?x<0?0:3:y<0?1:2;
-       if(next===dir)return;
+       const next=r<(dir<0?24:16)?-1:direction(x,y);
+       if(next===dir){if(!moving)draw();return}
        dir=next;clearTimeout(repeat);if(dir>=0)pulse();else draw();
      };
      art.onpointerdown=e=>{
-       if(!active()||finger!==null||e.isPrimary===false)return;
-       if(Math.hypot(...point(e))>147)return tap(e);
-       e.preventDefault();finger=e.pointerId;anchor=point(e);art.setPointerCapture?.(finger);
+       if(!active()||finger!==null||e.isPrimary===false||e.button>0)return;
+       e.preventDefault?.();finger=e.pointerId;anchor=point(e);art.setPointerCapture?.(finger);
+       advanced=false;lever=Math.hypot(...anchor)<=147;
      };
      art.onpointermove=steer;
-     const release=(e,fn)=>{
-       if(finger!==e.pointerId)return fn(e);
+     const release=(e,accept)=>{
+       if(finger!==e.pointerId)return;
+       if(accept&&!lever&&active()){
+         steer(e);
+         const [px,py]=point(e),dx=px-anchor[0],dy=py-anchor[1];
+         if(!advanced&&Math.hypot(dx,dy)>48)controls[direction(dx,dy)].play();
+       }
        clearTimeout(repeat);finger=null;dir=-1;leverX=leverY=0;if(!moving)draw();
      };
-     art.onpointerup=e=>release(e,up);
-     art.onlostpointercapture=art.onpointercancel=e=>release(e,cancel);
+     art.onpointerup=e=>release(e,true);
+     art.onlostpointercapture=art.onpointercancel=e=>release(e,false);
    }
-   board((x,y,dx,dy)=>{
-     if(Math.hypot(dx,dy)>48)return Math.abs(dx)>Math.abs(dy)?dx<0?0:3:dy<0?1:2;
-     return -1;
-   });
    for(const [d,arrow,text] of [[-1,'←','Esquerda'],[-width,'↑','Cima'],[width,'↓','Baixo'],[1,'→','Direita']]){
      button(text,'',el=>{
        const q=pos+d;
-       if(q<0||q>=size||Math.abs(q%width-pos%width)>1)return miss(el,'Esse é o fim da trilha. Tente outra seta.');
-       if(rocks.includes(q))return miss(el,'Tem uma pedra. Vamos dar a volta.');
-       const from=pos;pos=q;visited.add(q);SFX.pop();moving=true;
+       const outside=q<0||q>=size||Math.abs(q%width-pos%width)>1;
+       if(outside||rocks.includes(q)){
+         const horizontal=Math.abs(d)===1;
+         animate(u=>{
+           const delta=Math.sin(2*Math.PI*u)*step*.14*Math.sign(d)*(1-u);
+           bump=u===1?null:{t:u,rock:outside?null:q,dx:horizontal?delta:0,dy:horizontal?0:delta};
+           draw();
+         },470);
+         return miss(el,outside?'Esse é o fim da trilha. Tente outra seta.':'Tem uma pedra. Vamos dar a volta.');
+       }
+       const from=pos;pos=q;bump=null;visited.add(q);SFX.pop();moving=true;
        animate(u=>{moving=u<1;draw(u,from)},330);
        if(pos===end)win('Chegou ao presente!',el);else hint('Guie o robô até o presente.');
      },'<b class="seta21">'+arrow+'</b>');

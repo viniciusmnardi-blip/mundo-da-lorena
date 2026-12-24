@@ -15,7 +15,7 @@ const Bairro=(()=>{
  }));
  const of=Object.fromEntries(homes.flatMap(h=>h.ids.map(id=>[id,h])));
  const palace={id:'castelo',x:28,y:12,name:'Castelo'};
- for(const id of ['ro','vini','joe','una','otto','aila'])of[id]=palace;
+ for(const id of ['ro','vini','joe','una','otto','aila','teslinha'])of[id]=palace;
  of.kurt=of.debs;
  const wrap=v=>(v%3600+3600)%3600;
  function advance(s,seconds){

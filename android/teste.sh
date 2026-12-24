@@ -39,7 +39,7 @@ adb shell svc power stayon true
 adb shell svc wifi disable
 adb shell svc data disable
 adb install --no-incremental build/Mundo-da-Lorena-teste.apk
-adb shell am start -W -n br.lorena.mundo.v41/br.lorena.mundo.MainActivity
+adb shell am start -W -n br.lorena.mundo.v42/br.lorena.mundo.MainActivity
 python3 -u - <<'PY'
 import re,subprocess as sp,time,xml.etree.ElementTree as ET
 def adb(*args):
@@ -67,7 +67,7 @@ def find(text,click=False,retry=None):
         for node in root.iter('node'):
             label=node.get('text') or node.get('content-desc') or ''
             if label: labels.append(label[:60])
-            if text.casefold() not in label.casefold() or node.get('package')!='br.lorena.mundo.v41': continue
+            if text.casefold() not in label.casefold() or node.get('package')!='br.lorena.mundo.v42': continue
             print('OK',text,node.get('bounds'))
             if text=='Menu' and any('Cômodos' in t for t in labels):
                 print('Tela no castelo',root[0].get('bounds'))
@@ -75,7 +75,7 @@ def find(text,click=False,retry=None):
             return root
         if retry and attempt in (0,2,5):
             for node in root.iter('node'):
-                if (node.get('package')=='br.lorena.mundo.v41' and
+                if (node.get('package')=='br.lorena.mundo.v42' and
                     retry in (node.get('text') or node.get('content-desc') or '')):
                     print('Repetindo toque em',retry,node.get('bounds'))
                     press(node,attempt==0)
@@ -100,7 +100,7 @@ def stable(where):
     assert max(means)-min(means)<32, ('Mudança de brilho em repouso',where,means)
     print('Quadros estáveis',where,means)
 time.sleep(8)
-print(adb('dumpsys','meminfo','br.lorena.mundo.v41')[:850])
+print(adb('dumpsys','meminfo','br.lorena.mundo.v42')[:850])
 find('JOGAR',True)
 # Pode haver boas-vindas na primeira partida. A atividade principal já está desenhada.
 find('TOQUE ONDE QUER IR')
@@ -119,8 +119,8 @@ find('Laranja',retry='BORBOLETAS')
 find('AVENTURAS',True)
 find('A casa nova',True,retry='AVENTURAS')
 find('TIJOLO POR TIJOLO',retry='A casa nova')
-find('JOGAR',True,retry='TIJOLO POR TIJOLO')
-find('Complete a fileira',retry='JOGAR')
+find('JOGAR · NÍVEL 1',True,retry='TIJOLO POR TIJOLO')
+find('Complete a fileira',retry='JOGAR · NÍVEL 1')
 # Usa a área real do tabuleiro no WebView, com as barras do Android descontadas.
 board=find('Monte o muro')
 node=next(n for n in board.iter('node') if 'Monte o muro' in (n.get('text') or n.get('content-desc') or ''))
@@ -145,8 +145,8 @@ find('Menu',True)
 find('JOGOS',True,retry='Menu')
 find('Cuidar',True,retry='JOGOS')
 find('BANHO DOS CÃES',True,retry='Cuidar')
-find('JOGAR',True,retry='BANHO DOS CÃES')
-find('Passe a esponja nas manchas',retry='JOGAR')
+find('JOGAR · NÍVEL 1',True,retry='BANHO DOS CÃES')
+find('Passe a esponja nas manchas',retry='JOGAR · NÍVEL 1')
 board=find('Passe a esponja, tire')
 node=next(n for n in board.iter('node') if 'Passe a esponja, tire' in (n.get('text') or n.get('content-desc') or ''))
 left,top,right,bottom=map(int,re.findall(r'\d+',node.get('bounds')))
@@ -159,6 +159,26 @@ for label in ['Passe o chuveirinho','Passe a toalha','Subir nível']:
         time.sleep(.4)
     find(label)
 print('Banho completo com seis gestos no Android.')
+adb('input','keyevent','4')
+find('Menu',True)
+find('JOGOS',True,retry='Menu')
+find('Cuidar',True,retry='JOGOS')
+find('BANHO DA LOLO',True,retry='Cuidar')
+find('JOGAR · NÍVEL 1',True,retry='BANHO DA LOLO')
+board=find('Encha a banheira',retry='JOGAR · NÍVEL 1')
+node=next(n for n in board.iter('node') if 'Encha a banheira' in (n.get('text') or n.get('content-desc') or ''))
+left,top,right,bottom=map(int,re.findall(r'\d+',node.get('bounds')))
+assert abs((right-left)/(bottom-top)-1.5)<.08, node.get('bounds')
+adb('input','tap',*bath_point(120,182))
+find('Leve o patinho')
+adb('input','swipe',*bath_point(360,410),*bath_point(203,272),'640')
+for label in ['esponja nas estrelinhas','ducha sobre a espuma','gotinhas com a toalha','Deslize o pente']:
+    find(label)
+    adb('input','swipe',*bath_point(278,109),*bath_point(444,109),'720')
+find('Subir nível',True)
+find('NÍVEL 2',retry='Subir nível')
+find('Toque na torneira')
+print('A Lolo completou as seis etapas e liberou o segundo nível.')
 adb('input','keyevent','4')
 find('Menu',True)
 find('MOCHILA',True,retry='Menu')
@@ -198,8 +218,8 @@ find('Menu')
 # limpar os dados e confirma que uma partida nova lê o álbum anterior.
 adb('wm','size','360x720')
 time.sleep(3)
-adb('am','force-stop','br.lorena.mundo.v41')
-adb('am','start','-W','-n','br.lorena.mundo.v41/br.lorena.mundo.MainActivity')
+adb('am','force-stop','br.lorena.mundo.v42')
+adb('am','start','-W','-n','br.lorena.mundo.v42/br.lorena.mundo.MainActivity')
 time.sleep(6)
 find('JOGAR',True)
 find('Direção')

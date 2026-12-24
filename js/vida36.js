@@ -20,7 +20,8 @@ const Vida36=(()=>{
  }
  const dogs={
    una:[[7,17],[11,17,'juh']],joe:[[56,16],[40,14,'airton']],
-   otto:[[28,28],[20,23,'vi']],aila:[[42,25],[32,23,'vitorio']]
+   otto:[[28,28],[20,23,'vi']],aila:[[42,25],[32,23,'vitorio']],
+   teslinha:[[46,16],[25,15,'ro']]
  };
  // Origem, anfitrião, início, fim, destino e, quando houver, turno (0/1).
  const visits=[
@@ -50,7 +51,7 @@ const Vida36=(()=>{
      return cache.get(key);
    }
    // Um passeio longo e uma visita curta para cada cão. Esperas de durações
-   // diferentes evitam que os quatro cães virem ao mesmo tempo.
+   // diferentes evitam que os cães virem ao mesmo tempo.
    const plans=new Map();
    function dogWalk(n,elapsed,dt){
      if(n.talk>0){
@@ -70,7 +71,7 @@ const Vida36=(()=>{
      // Voltas inteiras entre as sete da manhã e as seis da tarde.
      // Quem parou para brincar recupera o ritmo aos poucos.
      const auto=!state.light||state.light==='auto';
-     const speed={una:1.41,joe:1.53,otto:1.44,aila:1.61}[n.id];
+     const speed={una:1.41,joe:1.53,otto:1.44,aila:1.61,teslinha:1.48}[n.id];
      const pace=auto?total*Math.round(1650*speed/total)/1650:speed;
      if(n.pause>0)n.pause=Math.max(0,n.pause-dt*Math.max(.14,n.pause/Math.max(.1,1500-elapsed)));
      const clock=elapsed+150-(n.pause||0);

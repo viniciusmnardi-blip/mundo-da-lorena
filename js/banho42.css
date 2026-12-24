@@ -1,0 +1,10 @@
+#screen #gbody:has(.bath42){gap:clamp(4px,1.6cqh,13px);padding:0}
+#screen #gbody .bath42{display:block;flex:none;aspect-ratio:3/2;width:min(97cqw,calc(150cqh - 172px),1050px);height:auto;touch-action:none;overscroll-behavior:contain;border-radius:clamp(15px,3.3vmin,32px);outline:4px solid white;box-shadow:0 8px 0 #dea0bb,0 10px 24px #74395925}
+#screen #gbody:has(.bath42) .say{margin:0;line-height:1.1;font-size:clamp(16px,min(4.8cqw,4cqh),28px);padding-block:7px;flex:none}
+.bathStep42{color:#66345b;background:#fffaf2;border-radius:22px;font-size:clamp(15px,3.4cqh,21px);font-weight:800;line-height:1.15;padding:5px 18px;margin-top:4px;box-shadow:0 3px #edc2c0}
+#modal .gcard .banhoCover42{object-fit:cover;aspect-ratio:3/2}
+@container (max-height:450px){
+ #screen #gbody .bath42{width:min(96cqw,calc(150cqh - 86px))}
+ #screen #gbody:has(.bath42) .say{font-size:clamp(13px,5cqh,18px);padding-block:3px;margin-bottom:3px}
+ .bathStep42{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}

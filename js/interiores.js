@@ -254,14 +254,19 @@ const Interiores=(()=>{
                c.save();c.translate(X,h-p.lift);Janelas.draw(c,{...p,x:0,y:0},t,state,dark,false);c.restore();
              }
              const a=color(id);
-             if(id!=='trono'){
+             if(r.label){
+               const emblem=Arquitetura.displays[id][0];
+               rect(72,1.5,16,10.8,2.5,timber);rect(72.7,2.2,14.6,9.4,1.9,ivory);
+               Objetos.fit(c,Objetos.model(emblem),80,6.4,12,8.4);
+               VilaPoly.nameplate(c,id,r.label,80,14.8,38.8);
+             }else if(id!=='trono'){
                const X=w/2;
                rect(X-14,6,28,21,4,timber);rect(X-13,6.8,26,19.2,3.6,ivory);
                rect(X-12,7.7,24,17.4,3.2,tint(a,.68));border(X-11,8.5,22,15.55,2.6,a,.52);
                const emblem=Arquitetura.displays[id]?.[0]||({quarto:'lua',biblioteca:'livros',cozinha:'cupcake',banho:'concha',brinquedos:'ursinho'})[id];
                Objetos.fit(c,Objetos.model(emblem),X,16.6,15,14);
              }else Arquitetura.crown(c,96,8,1.11);
-             if(id==='escola'){
+             if(id==='escola'&&!r.label){
                rect(60,3,40,21,1.7,timber);rect(61,4,38,19,1.6,'#32645c');
                c.fillStyle=ivory;c.font='bold 8px sans-serif';c.textAlign='center';c.fillText('A  B  C',80,13);c.fillText('1 + 1',80,21);
              }
@@ -438,9 +443,9 @@ const Interiores=(()=>{
    if(studios.includes(id)||id==='bombons'||id==='gelato')return;
    const [a,b]=Arquitetura.displays[id];
    for(const k of pair){
-     const bird=id==='galinheiro',v=point(bird?k*22:k<0?-20:25,2);
-     const im=bird?Bonecos.pet('galinha',k*.68,Math.floor(t*1.4)%2):Objetos.model(k===-1?a:b,Vista.angle);
-     Objetos.fit(c,im,x+v.x,y+v.y-(bird?11:15.5)+Math.sin(t*2+k)*.24,bird?15:10,bird?14:10);
+     const barn=id==='galinheiro',v=point(barn?k*22:k<0?-20:25,2);
+     const im=Objetos.model(k===-1?a:b,Vista.angle);
+     Objetos.fit(c,im,x+v.x,y+v.y-(barn?11:15.5)+Math.sin(t*2+k)*.24,barn?13:10,barn?12:10);
    }
  }
  const alias={luminaria:'lanterna',sofa_vitrine:'sofa',vasos:'flores',pilha_caixas:'presente',provador:'guardaroupa',prateleira_sementes:'estante',vitrine_bolos:'louceiro',forno:'fogao'};
@@ -503,7 +508,7 @@ const Interiores=(()=>{
        box(0,0,12.17,8,13.5,.21,rose);
        for(const a of pair){
          box(3.34*a,0,12.36,.35,13.5,.15,brass);
-         post(7.7*a,1,12.18,3.48,.47,blue,12);post(7.7*a,1,12.6,3.1,.26,white,12);mug(a*7.7,1,12.83,pink);
+         post(7.7*a,1,12.18,3.48,.47,blue,12);post(7.7*a,1,12.6,3.1,.26,white,12);
        }
        ball(0,-1,14.43,3.1,2.7,2.65,mint);post(0,-1,16.8,2,.53,white);btn(0,-1,17.63);
        rod([1,-1,14],[5,-1,16.3],1.4,mint,7,.75);

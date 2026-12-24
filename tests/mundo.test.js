@@ -34,12 +34,12 @@ const context={document,ImageData:Elem,devicePixelRatio:2.75,innerWidth:390,inne
 context.window=context;
 const read=n=>fs.readFileSync(n,'utf8');
 vm.createContext(context);
-for(const f of ['js/vida36.js','js/bairro.js','js/vila40.js','js/progresso.js','js/falas.js','js/locucao.js','js/volume.js','js/vilapoly.js','js/bonecos.js','js/objetos.js','js/vale.js','js/fazenda.js','js/pilotos.js','js/bancada.js','js/padaria.js','js/cuidados.js','js/historias.js','js/obra.js','js/missoes.js','js/oficinas29.js','js/familia.js','js/passeios.js','js/arquitetura.js','js/parque.js','js/quintais.js','js/ludoteca.js','js/arte.js','js/palacio.js','js/ceu.js','js/janelas.js','js/interiores.js','js/vila.js','js/paisagem.js','js/rotina.js','index.html']){
-  const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={pocket29,neighbors41,chooseFriend41,Estrada41,follow41,endRide41,watching:()=>watching41,Vila40,encomendas40,openSelection40,STATIC,drawNpc,wings38,queueSize38,trails37,progress37,tours37,trip37,nextTrip37,misturas36,preparar36,track36,vida36,dragTo,cancelDrag,moving:()=>dragPlaced,enterShop,startMusic,stopMusic,soften35,title:v=>{const old=titleOff;if(v!=null)titleOff=v;return old},resetAudio:()=>{song35=null},Bairro,agenda,sampleCastle,pocketTravel29,meet29,shopTalk,zone29,Ceu,fieldAct,Familia,Oficinas29,badTry,session:()=>G2,Progresso,progress,save,defaultState,GOODS,CROPS,SWEETS,ROOMS,DEFLOOK,PAINTS,MW,MH,Interiores,roomParts,roomPick,SHOPS,Vista,Quintais,fw,fh,snapInto,album25,earn25,trilha25,presentes25,openAlbum25,finishGame,REGIONS,street,streetTarget,Passeios,Vale,farmTarget,FENCE,gates23,Parque,swimming,swimmable,petTarget,talkTarget,shore23,useTarget,speed,resize,closeModal,setZoom,openSky22,paintSky22,panes22,w2s,s2w,weather:()=>weather,cam:()=>[camX,camY,VW,VH,scene],brinquedos21,S,ITEMS,openDress,drawDressPreview,openBoutique,modelos19,vestir19,provar19,trajeAtual,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,ANIMALS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,clearControls,tilePixels,goTo,goNear,cancelRoute,fishFromShore,pullFish,stopFishing,updateFish,fieldAct,findFront,treeCovers,recoverHeld,liftItem,dropCarry,numOpts,gameBack,setSide,changing:()=>changingRoom,fish:()=>FISH};routine=Rotina.mount({'):read(f);
+for(const f of ['js/vida36.js','js/bairro.js','js/vila40.js','js/progresso.js','js/mesa42.js','js/falas.js','js/locucao.js','js/volume.js','js/vilapoly.js','js/bonecos.js','js/objetos.js','js/vale.js','js/fazenda.js','js/pilotos.js','js/bancada.js','js/padaria.js','js/banho42.js','js/cuidados.js','js/historias.js','js/obra.js','js/missoes.js','js/oficinas29.js','js/familia.js','js/passeios.js','js/arquitetura.js','js/parque.js','js/quintais.js','js/ludoteca.js','js/arte.js','js/palacio.js','js/ceu.js','js/janelas.js','js/interiores.js','js/vila.js','js/paisagem.js','js/rotina.js','index.html']){
+  const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={pocket29,neighbors41,chooseFriend41,Estrada41,follow41,endRide41,watching:()=>watching41,Vila40,encomendas40,openSelection40,STATIC,drawNpc,wings38,queueSize38,trails37,progress37,tours37,trip37,nextTrip37,misturas36,preparar36,track36,vida36,dragTo,cancelDrag,moving:()=>dragPlaced,enterShop,startMusic,stopMusic,soften35,title:v=>{const old=titleOff;if(v!=null)titleOff=v;return old},resetAudio:()=>{song35=null},Bairro,agenda,sampleCastle,pocketTravel29,meet29,shopTalk,zone29,Ceu,fieldAct,Familia,Oficinas29,badTry,session:()=>G2,Progresso,progress,save,defaultState,GOODS,CROPS,SWEETS,ROOMS,DEFLOOK,PAINTS,MW,MH,Interiores,roomParts,roomPick,SHOPS,Vista,Quintais,fw,fh,snapInto,album25,earn25,trilha25,presentes25,openAlbum25,finishGame,REGIONS,street,streetTarget,Passeios,Vale,farmTarget,FENCE,gates23,Parque,swimming,swimmable,counterStaff42,talkTarget,shore23,useTarget,speed,resize,closeModal,setZoom,openSky22,paintSky22,panes22,w2s,s2w,weather:()=>weather,cam:()=>[camX,camY,VW,VH,scene],brinquedos21,S,ITEMS,openDress,drawDressPreview,openBoutique,modelos19,vestir19,provar19,trajeAtual,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,clearControls,tilePixels,goTo,goNear,cancelRoute,fishFromShore,pullFish,stopFishing,updateFish,fieldAct,findFront,treeCovers,recoverHeld,liftItem,dropCarry,numOpts,gameBack,setSide,changing:()=>changingRoom,fish:()=>FISH};routine=Rotina.mount({'):read(f);
   vm.runInContext(code,context,{filename:f});
 }
 const {test,__lorena:game}=context;
-const {S,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,ANIMALS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move,Vila,restScene}=test;
+const {S,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move,Vila,restScene}=test;
 for(const [cols,w,h,img] of Object.values(test.folhas18))img.naturalWidth=img.width=cols*w;
 for(const k in IM2){
  const im=IM2[k];if(!fs.existsSync(im.src))continue;
@@ -129,8 +129,8 @@ assert.equal(test.canPlace('cadeira',18,20),false);
 assert.equal(test.canPlace('sofa',31,12),false);
 assert.equal(test.canPlace('cadeira',44,5),false);
 });
-suite('As 53 atividades iniciam, com no máximo duas rodadas ou três pares',()=>{
- assert.equal(Object.keys(test.GAMES).length,53);
+suite('As 54 atividades iniciam, com no máximo duas rodadas ou três pares',()=>{
+ assert.equal(Object.keys(test.GAMES).length,54);
  for(const [id,g] of Object.entries(test.GAMES)){
    assert.ok(g.rounds>0&&g.rounds<=(id==='memoria'?3:2),id);
    test.openGame(id);test.closeScreen();
@@ -351,7 +351,7 @@ suite('O mapa e as capas são reconstruídos sem mudar o estado das portas',()=>
  move('world',28,13);
  game.openMap();assert.deepEqual(BUILD.map(b=>b.swing),swings);
  assert.equal(ids['#viagens21'].children.length,13);
- test.openGamesMenu();assert.equal((ids['#modal'].innerHTML.match(/capa21/g)||[]).length,53);
+ test.openGamesMenu();assert.equal((ids['#modal'].innerHTML.match(/capa21/g)||[]).length,54);
 });
 
 suite('O rosto e os pés permanecem no quadro nos cinco níveis, na vila e nas duas alas',()=>{
@@ -505,16 +505,69 @@ suite('O toque e as setas permitem entrar e sair da água sem abrir outro jogo',
  test.clearControls();assert.equal(test.swimming(),true);
  test.goTo(28,31);arrive23();assert.equal(test.swimming(),false);
 });
-suite('Todos os bichos esperam a aproximação e são liberados se o passeio mudar',()=>{
+suite('Cães • Teslinha e seus amigos esperam o carinho e voltam a passear',()=>{
  test.clearControls();move('world',28,13);
- for(const a of ANIMALS){
-   const t=test.petTarget(a);
-   test.useTarget(t,t.tx,t.ty);
-   assert.ok(a.talk>100||a.talk===2.8,a.t);
-   test.cancelRoute();assert.ok(a.talk<100);
-   test.useTarget(t,t.tx,t.ty);arrive23();
-   assert.equal(a.talk,2.8,a.t);assert.ok(Math.hypot(a.fx-P.fx,a.fy-P.fy)<=2.2);
+ test.update(.03);
+ for(const stop of ['46:16','25:15']){
+   const path=test.vida36.cache.get('teslinha:'+stop);
+   assert.ok(path?.length>1);
+   for(const [x,y] of path)assert.ok(!game.BLOCK.has(Math.floor(x)+','+Math.floor(y)));
  }
+ const dogs=NPCS.filter(a=>a.ani);
+ assert.deepEqual(Array.from(dogs,a=>a.id).sort(),['aila','joe','otto','teslinha','una']);
+ assert.deepEqual(Array.from(test.Familia.dogs).sort(),['aila','joe','kurt','otto','teslinha','una']);
+ for(const a of dogs){
+   const t=test.talkTarget(a);
+   test.useTarget(t,t.tx,t.ty);
+   assert.ok(a.talk>100,a.id);
+   test.cancelRoute();test.closeModal();assert.ok(a.talk<100);
+   test.useTarget(t,t.tx,t.ty);arrive23();
+   assert.ok(ids['#modal'].innerHTML.includes(a.name),a.id);
+   assert.ok(Math.hypot(a.fx-P.fx,a.fy-P.fy)<=2.2);
+   ids['#pet29'].onclick();assert.equal(a.talk,2);
+ }
+});
+suite('Celeiro • três ovos disponíveis para as receitas, sem duplicar uma posição',()=>{
+ const eggs=S.eggs,last=S.lastEgg;
+ test.clearControls();move('world',6,12);
+ try{
+   S.eggs=[];
+   for(let i=0;i<4;i++){S.lastEgg=0;test.update(.02)}
+   assert.equal(S.eggs.length,3);
+   assert.equal(new Set(S.eggs.map(e=>[e.x,e.y].join(','))).size,3);
+   for(const {x,y} of S.eggs){
+     assert.equal(game.BLOCK.has(x+','+y),false);
+     assert.equal(targetAt(x*16+8,y*16+8,x,y,false)?.lbl,'PEGAR');
+   }
+ }finally{S.eggs=eggs;S.lastEgg=last}
+});
+suite('Balcões • os 17 comércios têm placa e atendimento, sem duplicar familiares',()=>{
+ const old=S.light,bag=S.bag;
+ try{
+   S.bag={ovo:1};
+   S.light='dia';test.agenda.sync();
+   const stores=BUILD.filter(b=>b.sign);
+   assert.equal(stores.length,17);
+   assert.equal(test.SHOPS.doceria.label,'Padaria da Vovó Jô');
+   assert.equal(stores.filter(b=>test.SHOPS[b.id].keeper.attendant).length,11);
+   const names=new Set();
+   for(const b of stores){
+     const s=test.SHOPS[b.id],staff=test.counterStaff42(b.id);
+     assert.equal(s.label,b.sign);assert.ok(staff?.look,b.id);
+     assert.ok(!names.has(b.sign));names.add(b.sign);
+     if(!s.keeper.family)assert.ok(s.keeper.attendant);
+     if(s.keeper.family)assert.ok(b.sign.includes(s.keeper.name));
+     move('shop',4,5,b.id);render();
+     assert.ok(targetAt(72,56,4,3,true)?.run,b.id);
+     if(staff.attendant){
+       test.shopTalk(b.id);
+       assert.match(ids['#modal'].innerHTML,b.id==='venda'?/VENDER/:b.id==='escola'?/gcard/:s.game?/data-level/:/shophead/,b.id);
+       test.closeModal();
+     }
+   }
+   S.light='noite';test.agenda.sync();
+   for(const b of stores)assert.ok(test.counterStaff42(b.id)?.attendant,b.id);
+ }finally{S.bag=bag;S.light=old;test.closeModal();test.agenda.sync();move('world',28,13)}
 });
 suite('Conversar com Vovô Airton interrompe o passeio e a conversa pode ser fechada',()=>{
  test.clearControls();move('world',42,12);
@@ -666,7 +719,7 @@ suite('Atalho do trono, saída e laterais dos móveis usam destinos diferentes',
  assert.equal(P.path.length,0);assert.equal(reached,1);
  assert.equal(targetAt(19*16,20.5*16,19,20,false).lbl,'SAIR');
 });
-suite('Os 53 jogos contam uma vez e preservam os presentes entre dias e partidas',()=>{
+suite('Os 54 jogos contam uma vez e preservam os presentes entre dias e partidas',()=>{
  const old={done:{outraCoisa:'ontem'},inv:{ursinho:1}};
  assert.deepEqual([...test.trilha25].sort(),Object.keys(test.GAMES).sort());
  assert.equal(test.album25(old).count,0);
@@ -678,7 +731,7 @@ suite('Os 53 jogos contam uma vez e preservam os presentes entre dias e partidas
  }
  assert.equal(test.album25(old).next,undefined);
  assert.equal(old.inv.ursinho,2);
- assert.equal(Object.keys(old.inv).length,11);
+ assert.equal(Object.keys(old.inv).length,12);
  for(const [n,id] of test.presentes25){
    assert.equal(test.ITEMS[id].s,'casa');assert.ok(old.inv[id]);
    delete old.inv[id];test.earn25(old);assert.equal(old.inv[id],undefined);
@@ -1091,13 +1144,14 @@ suite('Pista • eventos reais do canvas e pausa ao sair antes de pontuar',()=>{
    }
  }finally{P.create=create}
 });
-suite('As capas e os 53 jogos têm mapeamento um a um',()=>{
+suite('As capas e os 54 jogos têm mapeamento um a um',()=>{
  const ids30=vm.runInContext('Object.keys(window.test.GAMES)',context);
  test.openGamesMenu();
  const html=ids['#modal'].innerHTML;
- assert.equal(ids30.length,53);
+ assert.equal(ids30.length,54);
  for(const id of ids30)assert.ok(html.includes('data-g="'+id+'"'));
  assert.equal(new Set([...html.matchAll(/tab30" style="background-position:([^"]+)/g)].map(m=>m[1])).size,53);
+ assert.equal((html.match(/banhoCover42/g)||[]).length,1);
  test.closeModal();
 });
 suite('O relógio da horta segue o tempo visível, com ou sem quadros lentos',()=>{
@@ -1255,8 +1309,8 @@ suite('Família • ida e volta sem cruzar água ou construções, cada morador 
  try{
    assert.deepEqual(Array.from(B.homes,h=>h.ids.join('+')),['juh+vi','jo+airton','japa+eduarda','alexandre+mariana+max','vitorio','le+debs']);
    S.light='auto';
-   for(const [t,back] of [[2745,true],[945,false]]){
-     S.day34=t;a.sync();assert.equal(a.routes.size,18);
+   for(const [t,back] of [[2749,true],[949,false]]){
+     S.day34=t;a.sync();assert.equal(a.routes.size,19);
      for(const [id,path] of a.routes){
        const h=B.of[id];
        assert.ok(path.length>1,id);
@@ -1279,7 +1333,7 @@ suite('Família • ida e volta sem cruzar água ou construções, cada morador 
      const before=house.swing||0;
      test.update(.1);render();assert.ok(house.swing>before||house.swing===1);
      S.day34=3225;a.sync();assert.ok(a.walkers.length>0&&a.walkers.every(n=>n.night));assert.equal(a.entrances.size,0);
-     assert.equal(a.sleep.size+a.walkers.length,19);assert.ok(a.sleep.has('kurt'));
+     assert.equal(a.sleep.size+a.walkers.length,20);assert.ok(a.sleep.has('kurt'));
      for(const h of B.homes){
        move('shop',4,6,h.id);render();
        for(const b of h.beds){
@@ -1376,7 +1430,7 @@ suite('Vila • visitas, lago, garagem e abrigos acompanham o mesmo relógio',()
    for(const n of NPCS){n.talk=0;n.pause=0}
    at(0);
    const dogs=NPCS.filter(n=>n.ani),initial=dogs.map(n=>n.fx+','+n.fy);
-   assert.equal(dogs.length,4);
+   assert.equal(dogs.length,5);
    assert.ok(a.trips.path.length>30&&a.trips.atShop);
    dogs[0].talk=.75;at(.03);assert.equal(initial[0],dogs[0].fx+','+dogs[0].fy);
    dogs[0].talk=0;
@@ -1469,9 +1523,9 @@ suite('Aventuras • cada passeio tem três jogos, retoma os que faltam e respei
      assert.equal(test.nextTrip37({i,at:0,replay:true}),1);
    }
    test.openGamesMenu();ids['#new37'].onclick();
-   assert.equal((ids['#modal'].innerHTML.match(/data-g=/g)||[]).length,17);
+   assert.equal((ids['#modal'].innerHTML.match(/data-g=/g)||[]).length,18);
    ids['#new37'].onclick();
-   assert.equal((ids['#modal'].innerHTML.match(/data-g=/g)||[]).length,53);
+   assert.equal((ids['#modal'].innerHTML.match(/data-g=/g)||[]).length,54);
  }finally{S.done=oldDone;S.levels=oldLevels;test.closeModal()}
 });
 suite('Passeio da obra • jogar, subir nível, seguir e repetir sem mudar a partida livre',()=>{
@@ -1672,10 +1726,10 @@ suite('Vila • a fonte e as ondas dos banhistas desenham até o fim no Canvas d
  }
 });
 
-suite('Catálogo • os temas cobrem os 53 jogos e voltar preserva o filtro e a rolagem',()=>{
+suite('Catálogo • os temas cobrem os 54 jogos e voltar preserva o filtro e a rolagem',()=>{
  const {Vila40}=test,modal=ids['#modal'],query=modal.querySelectorAll;
  const games=Vila40.themes.flatMap(t=>Array.from(t[3]));
- assert.equal(games.length,53);
+ assert.equal(games.length,54);
  assert.deepEqual(Array.from(games).sort(),Object.keys(test.GAMES).sort());
  const old=[S.done,S.lastGame40,S.levels];
  const card=new Elem();card.dataset.g='vitral';
@@ -1802,4 +1856,187 @@ suite('Conversa • toque ambíguo permite escolher entre dois retratos',()=>{
  test.chooseFriend41(matches);
  assert.equal(ids['#friends41'].children.length,matches.length);
  test.closeModal();people.forEach((n,i)=>Object.assign(n,save[i]));S.light=light;test.agenda.sync();
+});
+
+suite('Banheira • abrir pelo móvel e completar a sequência com mudança de tamanho',()=>{
+ const before={stars:S.stars,looks:JSON.stringify(S.looks),level:S.levels.banho42,day:S.done?.banho42};
+ const tub=S.castleItems.find(a=>a.id==='banheira');
+ move('castle',tub.gx,tub.gy+1);
+ const target=targetAt((tub.gx+.5)*16,(tub.gy+.5)*16,tub.gx,tub.gy,false);
+ target.run();assert.match(ids['#modal'].innerHTML,/BANHO DA LOLO/);
+ ids['#go18'].onclick();
+ const canvas=ids['.bath42'],rect=canvas.getBoundingClientRect;
+ const loop=callbacks.at(-1);
+ let time=0;
+ const step=()=>loop(time+=80);
+ const expect=phrase=>{step();assert.match(ids['#sayLine'].textContent,phrase)};
+ const touch=(x,y,id=1)=>{
+    const {width,height,left,top}=canvas.getBoundingClientRect();
+    return {button:0,preventDefault:noop,clientX:left+width*x/720,clientY:top+height*y/480,pointerId:id};
+ };
+ const drag=(x,y,u,v)=>{canvas.onpointerdown(touch(x,y));canvas.onpointerup(touch(u,v))};
+ try{
+   expect(/torneira/);drag(120,184,120,184);
+   for(let j=0;j<18;j++)step();
+   expect(/patinho/);
+   canvas.getBoundingClientRect=()=>({width:312,height:208,left:24,top:210});
+   drag(360,410,210,281);expect(/esponja/);
+   canvas.onpointerdown(touch(280,110));canvas.onpointermove(touch(433,110,2));canvas.onpointercancel(touch(433,110));
+   expect(/esponja/);
+   drag(277,112,443,112);expect(/ducha/);
+   canvas.getBoundingClientRect=()=>({width:510,height:340,left:194,top:77});
+   drag(445,112,277,112);expect(/toalha/);
+   drag(277,112,443,112);expect(/pente/);
+   drag(280,115,440,115);step();assert.equal(test.session().earned,1);
+   drag(280,115,440,115);step();assert.equal(S.stars,before.stars+1);
+   assert.equal(JSON.stringify(S.looks),before.looks);
+   test.finishGame();assert.equal(S.levels.banho42,1);assert.ok(S.done.banho42);
+   assert.equal(S.stars,before.stars+3);
+   ids['#more'].onclick();assert.equal(test.session().level,2);
+   test.closeScreen();const n=callbacks.length;step();assert.equal(callbacks.length,n);
+ }finally{
+   canvas.getBoundingClientRect=rect;test.closeScreen();S.stars=before.stars;
+   if(before.level)S.levels.banho42=before.level;else delete S.levels.banho42;
+   if(before.day)S.done.banho42=before.day;else delete S.done.banho42;
+ }
+});
+
+suite('Cozinha • servir, comprar, comer sentado, lavar e guardar nos móveis do castelo',()=>{
+ const before={bag:S.bag,castleItems:S.castleItems,stars:S.stars,inHand:S.inHand,room:S.room};
+ const table={id:'mesa',gx:31,gy:16},chair={id:'cadeira',gx:30,gy:16,rot:0};
+ const sink={id:'pia',gx:32,gy:13},stove={id:'fogao',gx:29,gy:13},fridge={id:'geladeira',gx:26,gy:13};
+ function open(it){
+   const target=targetAt(it.gx*16+8,it.gy*16+8,it.gx,it.gy,true);
+   assert.equal(target.furniture,it);target.run();
+   const panel=ids['#meal42'];panel.contains=()=>true;
+   return panel;
+ }
+ function tap(panel,dataset){
+   const b={dataset,classList:{contains:()=>false}};
+   panel.onclick({target:{closest:()=>b}});
+ }
+ try{
+   test.standUp();test.cancelRoute();move('castle',32,18);S.room='cozinha';
+   S.castleItems=[table,chair,sink,stove,fridge];S.stars=8;S.inHand='g:pao';S.bag={'g:pao':1};
+   let panel=open(table);assert.match(panel.innerHTML,/data-serve="g:pao"/);
+   tap(panel,{serve:'g:pao'});assert.equal(S.inHand,undefined);assert.equal(S.bag['g:pao'],undefined);
+   assert.equal(table.plates42[0],'g:pao');
+   panel=open(fridge);assert.match(panel.innerHTML,/data-buy="g:maca"/);
+   tap(panel,{buy:'g:maca'});assert.equal(S.stars,7);assert.equal(table.plates42[1],'g:maca');
+   tap(panel,{remove:'0'});assert.equal(S.bag['g:pao'],1);
+   tap(panel,{eat:'1'});assert.ok(P.path.length);test.cancelRoute();
+   assert.equal(table.plates42[1],'g:maca');
+   panel=open(table);tap(panel,{eat:'1'});
+   for(let i=0;i<130&&P.path.length;i++)test.updatePlayer(.03);
+   assert.equal(P.pose?.it,chair);assert.equal(P.pose.dining42,1);assert.equal(chair.rot,0);
+   assert.equal(P.act.k,3);assert.equal(table.plates42[1],'lavar');render();
+   panel=open(sink);assert.match(panel.innerHTML,/data-wash="1"/);tap(panel,{wash:'1'});
+   assert.equal(table.plates42[1],null);
+   panel=open(stove);assert.match(panel.innerHTML,/data-cook="0"/);
+   tap(panel,{cook:'0'});tap(panel,{buy:'c:tomate',ingredient:'0'});tap(panel,{buy:'g:farinha',ingredient:'0'});
+   assert.equal(S.stars,3);assert.equal(S.bag['c:tomate'],1);assert.equal(table.plates42[0],null);
+   tap(panel,{cook:'0'});assert.equal(table.plates42[0],'g:pizza');
+   assert.equal(S.bag['g:pizza'],undefined);assert.equal(S.bag['c:tomate'],undefined);
+   const placed=test.roomParts(0).find(a=>a.source===table),pt=test.w2s(placed.X,placed.Y,12);
+   assert.equal(test.roomPick(pt.x,pt.y)?.source,table);
+   test.closeModal();render();
+ }finally{
+   test.closeModal();test.standUp();test.cancelRoute();Object.assign(S,before);P.act=null;
+   move('world',28,13);
+ }
+});
+suite('Cozinha • cópias preservam pratos válidos, recusam dados estranhos e aceitam mesas antigas',()=>{
+ const s=JSON.parse(fresh28),it={id:'mesa',gx:31,gy:16},read=()=>test.Progresso.unpack(test.Progresso.pack(s),S,catalog28).state.castleItems[0];
+ s.castleItems=[it];assert.equal(read().plates42,undefined);
+ it.plates42=['g:suco','lavar'];assert.equal(read().plates42[0],'g:suco');assert.equal(read().plates42[1],'lavar');
+ for(const plates of [['g:pao'],['g:pao',null,'g:pao'],['s:cenoura',null],['d:desconhecido',null],{},null]){
+   it.plates42=plates;assert.throws(read);
+ }
+ it.id='cadeira';it.plates42=['d:cupcake',null];assert.throws(read);
+});
+
+suite('Níveis • aviso de liberação, cadeados e repetição de uma etapa já vencida',()=>{
+ const modal=ids['#modal'],query=modal.querySelectorAll;
+ const saved=[S.levels,S.done,S.lastGame40,S.stars,S.inv,S.presentes25,S.voice];
+ const buttons=Array.from({length:5},(_,j)=>{const el=new Elem();el.dataset.level=String(j+1);return el});
+ modal.querySelectorAll=sel=>sel==='[data-level]'?buttons:[];
+ try{
+   S.done={};S.levels={};S.inv={};S.presentes25={};S.voice=false;
+   const select=()=>test.openSelection40('tijolos',noop);
+   select();
+   assert.match(modal.innerHTML,/Passe do nível 1 para liberar o 2/);
+   assert.equal((modal.innerHTML.match(/ disabled/g)||[]).length,4);
+   buttons[4].onclick();ids['#go18'].onclick();
+   assert.equal(test.session().level,1);
+   test.finishGame();
+   assert.match(ids['#gbody'].innerHTML,/NÍVEL 2 LIBERADO/);
+   test.closeScreen();select();
+   assert.match(modal.innerHTML,/Nível 1, concluído/);
+   assert.match(modal.innerHTML,/Nível 2, liberado/);
+   assert.equal((modal.innerHTML.match(/ disabled/g)||[]).length,3);
+   buttons[0].onclick();
+   assert.match(ids['#start42'].textContent,/REPETIR/);
+   ids['#go18'].onclick();test.finishGame();
+   assert.doesNotMatch(ids['#gbody'].innerHTML,/LIBERADO/);
+   assert.equal(S.levels.tijolos,1);
+   test.closeScreen();S.levels.tijolos=5;select();
+   assert.match(modal.innerHTML,/completou os cinco níveis/);
+   assert.doesNotMatch(modal.innerHTML,/ disabled/);
+ }finally{
+   modal.querySelectorAll=query;
+   [S.levels,S.done,S.lastGame40,S.stars,S.inv,S.presentes25,S.voice]=saved;
+   test.closeModal();test.closeScreen();
+ }
+});
+
+suite('Toque • curva agrupada no tablet respeita a ordem das estrelas e ignora o outro dedo',()=>{
+ const H=vm.runInContext('Historias',context),create=H.create;
+ const saved=[S.stars,S.lastGame40,S.voice];
+ let g;
+ H.create=(...args)=>g=create(...args);
+ try{
+   S.voice=false;test.openGame('estrelas',1);
+   const cv=ids['.touch29'];
+   const point=(j,pointerId=7)=>{
+     const [x,y]=g.points[g.seq.indexOf(j)];
+     return {clientX:30+x*300/720,clientY:240+y*300/480,pointerId,preventDefault:noop};
+   };
+   cv.onpointerdown(point(0));
+   cv.onpointermove({...point(3),getCoalescedEvents:()=>[point(1),point(2,4)]});
+   assert.ok(g.n>=2);assert.ok(!g.won);
+   cv.onpointercancel(point(3));
+   cv.onpointerdown(point(g.n-1));
+   const toGo=g.points.slice(g.n).map((_,j)=>point(j+g.n));
+   cv.onpointermove({...point(4),getCoalescedEvents:()=>toGo});
+   cv.onpointerup(point(4));
+   assert.ok(g.won);assert.equal(S.stars,saved[0]+1);
+ }finally{
+   H.create=create;[S.stars,S.lastGame40,S.voice]=saved;test.closeScreen();
+ }
+});
+suite('Cozinha • arrastar até o segundo prato respeita cancelamento, outro dedo e mudança de tamanho',()=>{
+ const before={bag:S.bag,castleItems:S.castleItems,room:S.room};
+ const table={id:'mesa',gx:31,gy:16};let panel,previous;
+ try{
+   S.castleItems=[table];S.bag={'d:cupcake':2};S.room='cozinha';
+   test.cancelRoute();test.standUp();move('castle',32,17);
+   targetAt(504,264,31,16,true).run();panel=ids['#meal42'];
+   const button=new Elem(),blank=new Elem();
+   button.dataset.serve='d:cupcake';blank.dataset.slot='1';
+   previous=panel.querySelectorAll;panel.querySelectorAll=()=>[blank];
+   const gesture=(type,x,y,pointerId=4)=>panel['on'+type]({type,pointerId,button:0,clientX:x,clientY:y,target:{closest:()=>button}});
+   gesture('pointerdown',120,503);gesture('pointermove',180,318);gesture('pointerup',180,318,6);
+   assert.equal(table.plates42,undefined);
+   gesture('pointercancel',180,318);assert.equal(S.bag['d:cupcake'],2);
+   gesture('pointerdown',113,514);gesture('pointermove',180,318);gesture('pointerup',4,8);
+   assert.equal(table.plates42,undefined);assert.equal(S.bag['d:cupcake'],2);
+   gesture('pointerdown',113,514);gesture('pointermove',180,318);
+   blank.getBoundingClientRect=()=>({left:365,top:44,width:202,height:96});
+   gesture('pointerup',440,101);assert.equal(table.plates42[1],'d:cupcake');assert.equal(table.plates42[0],null);
+   assert.equal(S.bag['d:cupcake'],1);gesture('lostpointercapture',440,101);
+   assert.equal(S.bag['d:cupcake'],1);
+ }finally{
+   if(panel)panel.querySelectorAll=previous;
+   test.closeModal();Object.assign(S,before);move('world',28,13);
+ }
 });

@@ -5,7 +5,7 @@ const Vila40=(()=>{
    ['arte','Criar','pincel',['vitral','pintar','formas','costura','vestir','pulseira','sequencia','musica','discos']],
    ['receita','Cozinha','bolo',['pao','batedeira','camadas','acucar','rosquinhas','cozinhar','metade','cha']],
    ['letras','ABC e 123','letra_A',['correio','palavras','silabas','estrelas','contas','frutas','balanca','mover']],
-   ['afeto','Cuidar','ursinho',['banhoPet','bichos','visita','lavar','arrumar','guardar','perfumaria','hortinha','cultivar','ritmo','tempo','bolhas']],
+   ['afeto','Cuidar','ursinho',['banhoPet','banho42','bichos','visita','lavar','arrumar','guardar','perfumaria','hortinha','cultivar','ritmo','tempo','bolhas']],
    ['viagem','Pilotar','carrinho',['voo','pista','trilha','garagem','entregas','carga','circuito']],
    ['obra','Descobrir','casinha',['tijolos','encaixe','parede','ponte','torre','fios','luz','sombras','memoria']]
  ];

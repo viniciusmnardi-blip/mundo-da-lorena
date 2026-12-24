@@ -1,0 +1,79 @@
+/* A mesa posta continua visível enquanto a prateleira rola. */
+body #modal .mbox.meal42{width:min(94vw,638px);animation:none;color:#68324d}
+#modal .meal42 .inside20{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:6px 7px 10px}
+#modal .meal42 .mtitle{font-size:clamp(20px,3.6vh,30px);margin:0 0 8px;color:#803856}
+#meal42{display:flex;flex-direction:column;gap:12px;min-height:0;font-weight:800;line-height:1.15;text-align:center}
+#meal42 button{font-size:clamp(13px,2.6vmin,17px);line-height:1.15;font-weight:900;min-height:44px;min-width:0;border:none;border-radius:13px;padding:5px 6px;color:#653147;background:#ffdfad;box-shadow:inset 0 -3px #79464830;touch-action:manipulation}
+#meal42 button:active{transform:translateY(2px)}
+#meal42 button:focus-visible{outline:3px solid #256c86;outline-offset:-4px}
+#meal42 img{object-fit:contain;max-width:100%;pointer-events:none;image-rendering:auto}
+#meal42 .table42{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:none;padding:10px;border-radius:20px;background-color:#fbc6bf;background-image:linear-gradient(90deg,#fff6 50%,transparent 50%),linear-gradient(#fff6 50%,transparent 50%);background-size:26px 26px;box-shadow:inset 0 -4px #c476594d,0 0 0 1px #e4aa8c}
+#meal42 .table42>button,#meal42 .plate42,#meal42 .noTable42{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:132px;padding:5px;background:#fffbef;border-radius:15px;border:2px solid #e6baa5;box-shadow:0 2px #b8686136}
+#meal42 .noTable42{grid-column:1/-1;padding:12px}
+#meal42 .empty42[aria-pressed=true]{border:3px dashed #418970;color:#256353}
+#meal42 .empty42 span{display:grid;place-content:center;width:58px;height:58px;border:6px solid #99ded5;border-radius:50%;box-shadow:0 4px #397d87;background:#fbfff5;color:#237666;font-size:35px}
+#meal42 .wash42 img{width:75px;height:59px}
+#meal42 .wash42{background:#dff4fe;color:#235e82}
+#meal42 .plate42 img{width:67px;height:54px;filter:drop-shadow(0 3px 1px #5e372532);animation:serve42 .32s ease-out}
+@keyframes serve42{from{transform:translateY(-7px) scale(.8)}65%{transform:translateY(1px) scale(1.12)}}
+#meal42 .plate42 b{font-size:clamp(12px,2.5vw,16px)}
+#meal42 .plate42>div{display:grid;width:100%;grid-template-columns:1.16fr 1fr;gap:4px}
+#meal42 .plate42 button{font-size:clamp(11px,2.4vw,15px);padding:4px 1px}
+#meal42 [data-eat],#meal42 .mealTabs [aria-pressed=true]{background:#207566;color:#fff}
+#meal42 .kitchen42{display:flex;flex-direction:column;gap:6px;min-height:0}
+#meal42 .mealTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#meal42 .mealTip{font-size:clamp(14px,2.2vh,17px);padding:0 3px}
+#meal42 .pantry42{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(96px,30%),1fr));align-content:start;gap:7px;padding:3px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;max-height:min(285px,42dvh);scrollbar-width:thin}
+#meal42 .pantry42 button{background:white;touch-action:pan-y;border:2px solid #ecc6a5;box-shadow:0 2px #b9735840}
+#meal42 .pantry42 button.picked42{border-color:#367e69;background:#eafcf3}
+#meal42 .food42{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+#meal42 .food42 img,#meal42 .recipe42 img,#meal42 .new42 img{width:51px;height:49px}
+#meal42 .food42 b{font-size:clamp(11px,2vw,14px);overflow-wrap:anywhere}
+#meal42 .food42 small{border-radius:11px;background:#fff0bf;padding:2px 7px;font-size:14px}
+#meal42 .short42 small{background:#fbdad9;color:#8f3444}
+#meal42 .new42{display:flex;grid-column:1/-1;align-items:center;justify-content:center;gap:10px}
+#meal42 .pantry42.recipes42{grid-template-columns:1fr}
+#meal42 .recipe42{display:flex;align-items:center;gap:7px;text-align:left}
+#meal42 .recipe42>span{flex:1;min-width:0;overflow-wrap:anywhere}
+#meal42 .recipe42 small{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+#meal42 .recipe42 strong{font-size:13px;color:#236657;padding:3px}
+#meal42 .recipe42 small span{font-size:11px;border-radius:8px;padding:3px 5px}
+#meal42 .yes42{background:#ccefdc;color:#145445}
+#meal42 .need42{background:#ffdcd0;color:#883f37}
+#meal42 button.play42{background:#795098;color:#fff}
+@media(max-height:550px) and (min-width:545px){
+ body #modal .mbox.meal42{width:min(95vw,820px)}
+ #modal .meal42 .inside20{padding:2px}
+ #modal .meal42 .mtitle{font-size:18px;margin:0 0 6px}
+ #meal42{display:grid;grid-template-columns:41% minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:9px;height:min(350px,100dvh - 98px)}
+ #meal42 .table42{grid-template-columns:1fr;grid-template-rows:repeat(2,minmax(0,1fr));gap:6px;padding:6px}
+ #meal42 .table42>button,#meal42 .plate42,#meal42 .noTable42{min-height:0;padding:2px;gap:2px;display:grid;grid-template-columns:60px 1fr}
+ #meal42 .noTable42{display:flex;grid-row:1/-1}
+ #meal42 .plate42 img{grid-row:1/3}
+ #meal42 .plate42>div{align-self:start;padding-right:3px}
+ #meal42 .plate42 b{align-self:end}
+ #meal42 .mealTip{font-size:13px}
+ #meal42 .empty42 span{width:49px;height:49px;justify-self:center}
+ #meal42 .kitchen42{gap:4px}
+ #meal42 .pantry42{flex:1;max-height:none;grid-template-columns:repeat(auto-fill,minmax(min(84px,30%),1fr))}
+ #meal42 .pantry42 .food42 img{height:39px}
+ #meal42 .food42{padding:2px;gap:1px}
+}
+@media(max-width:360px){
+ #meal42 .table42{padding:6px;gap:4px}
+ #meal42 .plate42{padding:2px}
+ #meal42 .plate42 button{font-size:10px}
+}
+@media(max-height:525px) and (max-width:544px){
+ #modal .meal42 .inside20{display:block;overflow-y:auto}
+ #meal42 .table42>button,#meal42 .plate42{min-height:110px}
+ #meal42 .plate42 img{height:35px}
+}
+@media(prefers-reduced-motion:reduce){#meal42 .plate42 img{animation:none}}
+#meal42 .mealTabs button{display:flex;justify-content:center;gap:5px;align-items:center}
+#meal42 .mealTabs img{height:28px;width:28px;filter:drop-shadow(0 2px 1px #6b493244)}
+@media(max-width:438px),(max-height:550px){#meal42 .mealTabs button{gap:3px;padding-inline:2px;font-size:12px}#meal42 .mealTabs img{width:21px;height:22px}}
+@media(max-width:339px){#meal42 .mealTabs img{display:none}}
+#meal42 .food42[data-serve] img{pointer-events:auto;touch-action:none;cursor:grab;-webkit-user-drag:none}
+#meal42 img.movingFood42{position:fixed;top:-61px;left:-32px;z-index:15;width:64px;height:64px;pointer-events:none;filter:drop-shadow(0 6px 4px #673a5159)}
+#meal42 .empty42.ready42{background:#d7fff0;border:3px solid #23765c;transform:scale(1.035)}

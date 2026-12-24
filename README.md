@@ -2,6 +2,15 @@
 
 Jogo infantil em low poly feito para a Lorena (4 anos), com exploração, decoração, falas e atividades ilustradas para ajudar na leitura.
 
+## Versão 4.2 • A hora do banho e do lanche
+
+- A banheira do castelo e **Jogos → Cuidar → Banho da Lolo** abrem a nova atividade. Toque na torneira, arraste o brinquedo destacado até a água e siga as pistas para ensaboar, enxaguar, secar e pentear o cabelo. Há cinco níveis. Toque na frase para repetir a instrução.
+- Complete as 54 atividades diferentes para ganhar o barquinho de banho. Coloque-o com **Decorar** e toque nele para brincar de novo. Os presentes anteriores continuam valendo.
+- Na cozinha, toque na mesa, escolha um dos dois pratos e use um alimento da mochila, prepare uma receita ou faça uma compra com moedas do jogo. **Tirar** devolve a comida à mochila. Se houver uma cadeira junto à mesa, **Comer** faz a Lolo sentar de frente para o prato. Depois lave o pratinho.
+- Encontre o Teslinha perto do castelo de dia. Os cães continuam na vila junto das borboletas e dos pássaros. As lojas da família têm letreiros e os demais balcões têm atendentes.
+- Na tela da atividade, a marca verde indica o nível concluído. O cadeado sai depois que a criança vence a fase anterior. Dá para repetir níveis já concluídos. Na obra, monte as fiadas, espalhe o cimento com a colher de pedreiro, alise com a desempenadeira e pinte a fachada.
+- No navegador, use o mesmo perfil. O APK de teste usa o pacote separado `br.lorena.mundo.v42`. Para trazer a partida, abra **Menu → Ajustes → Progresso → Guardar cópia** no aplicativo anterior e **Abrir cópia** no novo.
+
 ## Versão 4.1
 
 Acompanhe o Vovô Vitório até a porteira do celeiro, pilote nos novos circuitos e visite a fonte da Vila. [Confira as 156 melhorias](MELHORIAS-4.1.md).

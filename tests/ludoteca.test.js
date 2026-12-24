@@ -168,3 +168,35 @@ test('Torre, ponte, balança, jardim e piquenique não aceitam atalhos de clique
    assert.deepEqual(g.events,[],id);
  }
 });
+
+test('Robô • a mesma passada vira duas esquinas e pode terminar mesmo com poucos eventos',()=>{
+ for(const zoom of [.35,1,1.4]){
+   const g=make();g.play('trilha',2);
+   const board=g.board;
+   board.getBoundingClientRect=()=>({left:60,top:24,width:760*zoom,height:390*zoom});
+   const e=(x,y,pointerId=6)=>({pointerId,clientX:60+x*zoom,clientY:24+y*zoom});
+   board.onpointerdown(e(389,317));
+   board.onpointermove(e(389,73));
+   board.onpointerup(e(145,317,8));
+   assert.deepEqual(g.events,[]);
+   board.onpointermove(e(145,73));
+   board.onpointerup(e(145,317));
+   assert.deepEqual(g.events,['ok']);
+ }
+});
+
+test('Torre • o toque na bandeja reserva a peça e o cancelamento devolve o controle',()=>{
+ const g=make();g.play('torre');
+ const e=(pointerId,clientX,clientY)=>({pointerId,clientX,clientY});
+ const b=g.buttons[2];
+ b.onpointerdown(e(1,430,475));
+ b.onpointermove(e(1,379,218));
+ assert.ok(b.style.transform);
+ g.buttons[0].onpointerdown(e(2,129,476));
+ g.buttons[0].onpointerup(e(2,367,216));
+ b.onlostpointercapture(e(1,380,212));
+ assert.deepEqual(g.events,[]);
+ assert.equal(b.style.transform,'');
+ for(const i of [2,1,0])g.press(i);
+ assert.deepEqual(g.events,['ok']);
+});

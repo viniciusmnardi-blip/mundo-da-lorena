@@ -5,7 +5,7 @@ const fs=require('node:fs'),vm=require('node:vm');
 const C=vm.runInNewContext(fs.readFileSync('js/cuidados.js','utf8')+';Cuidados');
 test('Banho • escolhe o companheiro da rua, inclusive na conversa com a Tia Debs',()=>{
  assert.equal(C.petOf({id:'debs'}),'kurt');
- for(const pet of ['una','joe','kurt']){
+ for(const pet of ['una','joe','kurt','teslinha']){
    assert.equal(C.petOf({ani:pet}),pet);
    assert.equal(C.petOf({id:pet}),pet);
  }
@@ -22,7 +22,7 @@ test('Banho • só limpa a área percorrida e não inventa um trajeto depois de
  assert.equal(g.marked.size,2);
  assert.equal(g.drag,null);
 });
-for(const pet of ['una','joe','kurt'])test('Banho • '+pet+' precisa de esponja, água e toalha, com apenas uma vitória',()=>{
+for(const pet of ['una','joe','kurt','teslinha'])test('Banho • '+pet+' precisa de esponja, água e toalha, com apenas uma vitória',()=>{
  for(let level=1;level<=5;level++){
    const g=C.create(level,pet);
    assert.equal(g.spots.length,3+level);
@@ -48,7 +48,7 @@ for(const pet of ['una','joe','kurt'])test('Banho • '+pet+' precisa de esponja
  }
 });
 test('Toques sem deslocamento não retiram manchas e gestos curtos continuam de onde pararam',()=>{
- for(const pet of ['una','joe','kurt','aila','otto',null])for(let level=1;level<=5;level++){
+ for(const pet of ['una','joe','kurt','aila','otto','teslinha',null])for(let level=1;level<=5;level++){
    const g=C.create(level,pet);
    if(!pet)for(const p of [[360,69],[105,382]]){C.act(g,...p,'start');C.act(g,...p,'end')}
    for(let k=0;k<3;k++){

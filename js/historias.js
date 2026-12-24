@@ -177,6 +177,29 @@ const RECIPES=[
  const trail=[[100,354],[223,236],[357,316],[478,196],[606,127]];
  const stamp=[[235,250],[360,191],[485,250]];
  const berries=[[264,174],[360,139],[456,174]];
+ // Sinal e encaixe consultam a mesma região, inclusive se a palavra tem
+ // duas letras iguais. Um arrasto só consome a peça ao soltar.
+ function destination(g,k,x,y){
+   if(k<0||g.marked.has(k))return null;
+   const id=g.id,count=g.tiles?.length||g.list?.length||3;
+   if(g.tiles){
+     const i=g.parts.findIndex((part,j)=>part===g.tiles[k]&&!g.done?.has(j)&&
+       near(x,y,[side(j,count),238],Math.min(92,326/count)));
+     return i<0?null:[i,side(i,count),238];
+   }
+   if(id==='tempo')return k===g.v&&near(x,y,[360,190],145)?[0,360,190]:null;
+   const match=id==='formas'||id==='bichos';
+   let i;
+   if(match){
+     i=g.a[k];
+     if(g.ordered&&i!==(g.lineup?.[g.n]??g.n))return null;
+   }else if(id==='arrumar')i=({vestido:0,livros:1,trem:2,bola:2,robo:2,ursinho:2})[g.list[k]];
+   else if(id==='guardar')i=things.findIndex(row=>row.includes(g.list[k]));
+   else return null;
+   const cols=match?count:3,u=side(i,cols),r=Math.min(107,350/cols);
+   if(id==='bichos'&&near(x,y,[u,242],r))return [i,u,242];
+   return near(x,y,[u,id==='bichos'?157:165],r)?[i,u,165]:null;
+ }
  function act(g,x,y,kind){
    if(g.care)return Cuidados.act(g,x,y,kind);
    if(g.wait||g.won||g.playing)return;
@@ -303,30 +326,14 @@ const RECIPES=[
      if(!up)return;
      const k=g.selected;if(k<0)return;
      if(tap){g.selected=-1;return guide([ox,oy],[ox,oy-111])}
-     const j=g.a[k],used=g.done??=new Set();
-     let target;
-     if(g.tiles){
-       const t=g.parts.findIndex((s,i)=>s===g.tiles[k]&&!used.has(i)&&hit([side(i,count),238],Math.min(92,326/count)));
-       if(t<0)return miss();used.add(t);g.errors=0;
-     }else if(id==='tempo'){
-       if(k!==v||!hit([360,190],145))return miss();
+     const goal=destination(g,k,x,y);
+     if(!goal)return miss();
+     if(id==='tempo'){
        if(++g.n===g.level)return win();
        g.v=g.weather[g.n];g.selected=-1;return ended('ok');
-     }else{
-       if(id==='arrumar')target=({vestido:0,livros:1,trem:2,bola:2,robo:2,ursinho:2})[g.list[k]];
-       if(id==='guardar')target=things.findIndex(row=>row.includes(g.list[k]));
-       const match=id==='bichos'||id==='formas';
-       if(match){
-         target=j;
-         if(g.ordered&&target!==(g.lineup?.[n]??n))return miss();
-       }
-       const cols=match?count:3;
-       // O pratinho é o destino visível. Também aceite soltar no próprio bicho.
-       const X=side(target,cols),r=Math.min(107,350/cols);
-       if(!hit([X,id==='bichos'?157:165],r)&&!(id==='bichos'&&hit([X,242],r)))return miss();
-       g.landing=target;
-       used.add(target);
      }
+     g.landing=goal[0];(g.done??=new Set()).add(g.landing);
+     g.errors=0;
      marked.add(k);g.selected=-1;return next(count);
    }
    if(!up)return;
@@ -500,7 +507,18 @@ const RECIPES=[
        token(x,y,Math.min(174,614/len),123,i===s||g.ordered&&['arrumar','guardar'].includes(id)&&i===g.lineup[n]?'#ffcf56':iv);
        if(!d||i!==s)drawItem(i,x,y);
      }
-     if(d&&s>=0&&!marked.has(s))drawItem(s,d.x,d.y-34);
+     if(d&&s>=0&&!marked.has(s)){
+       const goal=destination(g,s,d.x,d.y);
+       if(goal){
+         const [,x,y]=goal;
+         // Alinhe a peça aos poucos e mostre o visto acima da ponta do dedo.
+         const a=d.x+(x-d.x)*.68,b=d.y-34+(y-d.y+34)*.68;
+         dot(x,y,Math.min(71,315/len),'#40c69599');
+         drawItem(s,a,b);
+         const mx=Math.min(690,x+Math.min(60,272/len)),my=y-59;
+         dot(mx,my,27,iv);mark(mx,my);
+       }else drawItem(s,d.x,d.y-34);
+     }
    }
    function flower(x,y,r,col){
      for(let i=0;i<6;i++)dot(x+Math.sin(i*1.047)*r*.65,y+Math.cos(i*1.047)*r*.65,r*.48,col);

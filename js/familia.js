@@ -19,11 +19,35 @@ const Familia=(()=>{
  person('le','Tia Lê',0x342c3d,'castanho','coque',{ear:'perola'},['rosquinhas','metade'],'Vamos enfeitar rosquinhas?');
  person('debs','Tia Debs',0x383342,'cafe','curto',{dress:'macacao',ear:'perola'},['garagem','banhoPet','bichos'],'Vamos deixar os carros brilhando? O Kurt veio ajudar!');
  person('vitorio','Vovô Vitório',0xeb487a,'cafe','curto',{boy:true,beard:1.62,acc:'colar'},['carga','entregas','ritmo'],'Minha caminhonete está tocando música!',32,22,1.17);
- const dogs=['una','joe','kurt','otto','aila'];
- const stores={autos:['debs','Carros da Tia Debs'],doceria:['jo','Padaria da Vovó'],casinha:['mariana','Ateliê da Mariana'],bombons:['le','Rosquinhas da Lê'],gelato:['eduarda','Perfumaria da Tia Du'],boutique:['ro','Boutique da Mamãe']};
- const places={vini:[31,15],ro:[25,15],juh:[10,17],vi:[20,23],airton:[40,14],japa:[74,43],alexandre:[49,44],max:[52,44],vitorio:[32,23],una:[26,15],joe:[30,15],otto:[26,15],aila:[31,15]};
+ const dogs=['una','joe','kurt','otto','aila','teslinha'];
+ const stores={autos:['debs','Carros da Tia Debs'],doceria:['jo','Padaria da Vovó Jô'],casinha:['mariana','Ateliê da Tia Mariana'],bombons:['le','Rosquinhas da Tia Lê'],gelato:['eduarda','Perfumaria da Tia Du'],boutique:['ro','Boutique da Mamãe Ro']};
+ // A equipe do balcão não entra no mapa da família. Cada loja mantém o
+ // próprio atendimento ao receber um familiar ou quando ele sai para passear.
+ const staff={};
+ function attendant(shop,name,skin,cor,hair,hairColor,extras={}){
+   const look={skin,cor,hair,hairColor,smile:true,crown:'nada',shoes:'marrom',...extras};
+   staff[shop]={id:'balcao_'+shop,attendant:true,name,look,scale:1.1};
+ }
+ attendant('moveis','Marceneiro',2,0x26729c,'curto','preto',{boy:true,beard:.86,apron:0xa45838});
+ attendant('floricultura','Florista',1,0x30976c,'trancas','castanho',{crown:'flores',apron:0xff9eac});
+ attendant('pomar','Feirante',3,0x9c4030,'coque','preto',{crown:'chapeu',apron:0xf9c466});
+ attendant('estufa','Jardineiro',0,0x327e67,'curto','ruivo',{boy:true,crown:'bone',apron:0x8ec85b});
+ attendant('sucos','Atendente de sucos',2,0x229ba4,'rabo','cafe',{crown:'laco',apron:0xf99535});
+ attendant('venda','Vendedor',1,0x7c5797,'curto','cinza',{boy:true,glass:'clear',acc:'oculos',apron:0x5d986a});
+ attendant('cogumelo','Guia do bosque',0,0xc84b52,'longo','ruivo',{crown:'gorro',acc:'colar'});
+ attendant('arvore','Monitor',3,0x268675,'curto','preto',{boy:true,crown:'bone',traje:'jardineira'});
+ attendant('conservatorio','Maestro',2,0x50397f,'curto','prata',{boy:true,beard:.64,fone:true});
+ attendant('escola','Professora',3,0x335ba5,'coque','cafe',{glass:'clear',acc:'oculos',ear:'perola'});
+ attendant('galinheiro','Fazendeira',1,0x3575a8,'trancas','mel',{crown:'sol',traje:'jardineira'});
+ attendant('autos','Mecânica',2,0x225475,'rabo','castanho',{crown:'bone',traje:'jeans'});
+ attendant('doceria','Padeira',3,0xfff1d7,'coque','preto',{apron:0xb93250,chef:true});
+ attendant('casinha','Costureiro',0,0x3c8eaa,'curto','cafe',{boy:true,glass:'clear',acc:'oculos'});
+ attendant('bombons','Confeiteiro',1,0xfff8df,'curto','ruivo',{boy:true,apron:0x95486a,chef:true});
+ attendant('gelato','Perfumista',0,0x7671b8,'longo','cafe',{ear:'gota'});
+ attendant('boutique','Modista',1,0xb43571,'coque','ruivo',{acc:'colar'});
+ const places={vini:[31,15],ro:[25,15],juh:[10,17],vi:[20,23],airton:[40,14],japa:[74,43],alexandre:[49,44],max:[52,44],vitorio:[32,23],una:[26,15],joe:[30,15],otto:[26,15],aila:[31,15],teslinha:[29,15]};
  const residents=Object.values(profiles).filter(n=>n.hx!=null).map(n=>({...n}));
- for(const [id,hx] of [['una',23],['joe',33],['otto',26],['aila',31]])residents.push({id,ani:id,name:id[0].toUpperCase()+id.slice(1),hx,hy:15,family:true,games:['banhoPet','bichos'],line:'Vamos cuidar de mim?'});
+ for(const [id,hx] of [['una',23],['joe',33],['otto',26],['aila',31],['teslinha',29]])residents.push({id,ani:id,name:id[0].toUpperCase()+id.slice(1),hx,hy:15,family:true,games:['banhoPet','bichos'],line:'Vamos cuidar de mim?'});
  const patches=[
   ['obra',23,20,2,1,'vi'],['pickup',34,20,1,1,'vitorio'],['mesaDJ',74,42,1,0,'japa'],
   ['poste',40,12,0,0,'airton'],['aula',8,18,0,0,'juh']
@@ -43,7 +67,7 @@ const Familia=(()=>{
    vi:[-1.31,-.25,.55,10,1], juh:[.55,.19,.42,12,8],
    airton:[.57,.27,.76,11,4], japa:[-.22,.15,.28,7,3],
    alexandre:[.47,.21,.79,8,1], max:[-1.18,-.34,.35,6,4],
-   otto:[.89,.1,.3,7,1], aila:[-.74,.1,.4,6,3],
+   otto:[.89,.1,.3,7,1], aila:[-.74,.1,.4,6,3],teslinha:[.67,0,0,6,2],balcao:[-.42,.2,.54,7,2],
    vitorio:[-1.13,-.27,.55,9,5], una:[-.96,0,0,7,2], joe:[.7,0,0,9,6],
    jo:[.1,.18,.58,10,7], mariana:[-.61,-.18,.53,8,2],
    eduarda:[.21,.17,.44,11,1], le:[-.87,-.19,.61,9,3],
@@ -75,7 +99,7 @@ const Familia=(()=>{
      const sign=n.flip?1:-1;
      return {body:sign*1.31,turn:sign*.29,lift:.4};
    }
-   const pose=poses[n.shop||n.id];if(!pose)return null;
+   const pose=poses[n.attendant?'balcao':n.shop||n.id];if(!pose)return null;
    const [body,turn,lift,period,offset]=pose;
    const dx=player.fx-n.fx,dy=player.fy-n.fy,r2=dx*dx+dy*dy;
    if(r2>.04&&r2<6.25){
@@ -345,5 +369,5 @@ const Familia=(()=>{
    c.fillStyle='#fff9dc';for(const j of [-1,1])c.fillRect(j*4-1,-6,2.3,12);
    c.fillRect(-4,-1,8,2);c.restore();
  }
- return {gesture,gaze,pista,flight,laps,residents,profiles,places,stores,patches,dogs,prop,teach,lesson,update,scenery};
+ return {gesture,gaze,pista,flight,laps,residents,profiles,places,stores,staff,patches,dogs,prop,teach,lesson,update,scenery};
 })();

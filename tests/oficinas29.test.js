@@ -489,3 +489,30 @@ test('Horta e batedeira • a cenoura precisa subir e a tigela não gira sozinha
  }
  assert.equal(h.angle,0);assert.equal(h.won,false);
 });
+
+test('Obra • alvos estreitos aceitam a margem e respeitam a ordem do nível cinco',()=>{
+ const g=O.create('tijolos',()=>.55,5);
+ const drop=(x,y)=>{O.act(g,360,405,'start');return O.act(g,x,y,'end')};
+ assert.equal(drop(...g.wall[1]),'miss');
+ assert.equal(g.n,0);
+ for(let i=0;i<5;i++)assert.equal(drop(...g.wall[i]),'ok');
+ const [x,y]=g.wall[5];
+ assert.equal(drop(x-38,y+42),'ok');
+ assert.equal(g.n,6);assert.ok(g.marked.has(5));
+ assert.equal(drop(...g.wall[5]),'miss');
+ assert.equal(g.n,6);
+});
+
+test('Tinta • arrastar do pote até a parede pinta com a cor escolhida no mesmo gesto',()=>{
+ for(const id of ['tijolos','parede']){
+   const g=O.create(id,()=>.4,2);
+   if(g.wall)g.phase=3;
+   const x=g.wall?443:563;
+   assert.equal(O.act(g,x,407,'start'),'pick');
+   const paint=g.value;
+   const [u,v]=g.wall?g.spots[0]:O.spots(g)[0];
+   O.act(g,u,v,'move');O.act(g,u,v,'end');
+   assert.equal((g.wall?g.colors:g.patches)[0],paint);
+   assert.ok(!g.won);
+ }
+});

@@ -174,12 +174,13 @@ const Oficinas29=(()=>{
      return;
    }
    if(id==='parede'&&Math.abs(y-409)<55&&(Math.abs(x-157)<58||Math.abs(x-563)<58)){
-     if(start){g.value=x<360?(g.value+2)%3:(g.value+1)%3;g.drag=null;return 'pick'}
+     if(start){g.value=x<360?(g.value+2)%3:(g.value+1)%3;d.paintCan=true;return 'pick'}
+     if(up&&d.paintCan&&!d.moving)return;
    }
    if(swipe.includes(id)){
      const points=spots(g),was=g.marked.size;
      if(!d.moving){
-       if(dist<24){d.x=d.ox;d.y=d.oy;return up?miss():undefined}
+       if(dist<24){d.x=d.ox;d.y=d.oy;return up&&!d.paintCan?miss():undefined}
        d.moving=true;
      }
      // Uma passada realmente cobre o que ficou entre os dois eventos de toque.
@@ -948,9 +949,10 @@ const Oficinas29=(()=>{
          }
          requestAnimationFrame(beat);
        }
-       function process(e,mode){
+       function process(e,mode,r){
          if(!active()||g.wait||g.won||g.playing||g.drag==null&&mode!=='start')return;
-         const r=cv.getBoundingClientRect();
+         r??=cv.getBoundingClientRect();
+         if(!r.width||!r.height)return;
          const x=(e.clientX-r.left)*720/r.width,y=(e.clientY-r.top)*480/r.height;
          const before=g.n,sel=g.selected,v=g.v,phase=g.phase,origin=g.drag;
          const result=act(g,x,y,mode);refresh();
@@ -1029,17 +1031,34 @@ const Oficinas29=(()=>{
          }
        }
        cv.onpointerdown=e=>{
-         if(pointer!==null||!active()||g.wait||g.won||e.button>0)return;
+         if(pointer!==null||!active()||g.wait||g.won||g.playing||e.button>0||e.isPrimary===false)return;
          e.preventDefault();pointer=e.pointerId;cv.setPointerCapture?.(pointer);process(e,'start');
        };
-       cv.onpointermove=e=>{if(e.pointerId===pointer)process(e,'move')};
-       cv.onpointerup=e=>{if(e.pointerId===pointer){pointer=null;process(e,'end')}};
-       cv.onlostpointercapture=cv.onpointercancel=e=>{
+       // Alguns tablets agrupam vários pontos de uma curva num único evento.
+       // Preserve o caminho da mão sem desenhar o quadro mais de uma vez.
+       cv.onpointermove=e=>{
+         if(e.pointerId!==pointer||!active()||!g.drag)return;
+         const r=cv.getBoundingClientRect(),samples=e.getCoalescedEvents?.()||[];
+         let last;
+         for(let i=0;i<samples.length&&g.drag;i+=Math.max(1,Math.ceil(samples.length/12))){
+           const sample=samples[i];
+           if(sample.pointerId!=null&&sample.pointerId!==pointer)continue;
+           last=sample;process(sample,'move',r);
+         }
+         if(!last||last.clientX!==e.clientX||last.clientY!==e.clientY)process(e,'move',r);
+       };
+       function cancel(e){
          if(e.pointerId!==pointer)return;
          pointer=null;
-         if(!special(id))act(g,0,0,'cancel',e.pointerId);
-         g.drag=null;if(id!=='memoria')g.selected=-1;refresh();
+         if(g.drag)act(g,0,0,'cancel',e.pointerId);
+         g.drag=null;refresh();
+       }
+       cv.onpointerup=e=>{
+         if(e.pointerId!==pointer)return;
+         if(!active())return cancel(e);
+         pointer=null;process(e,'end');
        };
+       cv.onlostpointercapture=cv.onpointercancel=cancel;
        // O tabuleiro de banho já recebe uma pintura por gesto. Entre gestos, limite
        // a animação à dica, à reação do animal e ao fluxo de água.
        if(g.care||g.wall||g.mission){

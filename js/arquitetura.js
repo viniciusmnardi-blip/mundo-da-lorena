@@ -379,7 +379,7 @@ const Arquitetura=(()=>{
    cedro:['livros','planta','#aa5a42'],amora:['rosquinha','flores','#d4507a'],
    boutique:['vestido','presente','#e66995'],doceria:['cupcake','morango','#e34964'],
    moveis:['cadeira','livros','#428ca6'],floricultura:['girassol','regador','#499e67'],
-   autos:['robo','trem','#277b97'],galinheiro:['ovo','milho','#ce3927'],escola:['livros','globo','#ef9927'],
+   autos:['carrinho','trem','#277b97'],galinheiro:['ovo','milho','#ce3927'],escola:['livros','globo','#ef9927'],
    pomar:['maca','laranja','#88ae33'],bombons:['rosquinha','rosquinhaCacau','#b14767'],
    estufa:['flores','planta','#399681'],sucos:['laranja','morango','#fa852c'],
    gelato:['shampoo','creme','#9693ce'],venda:['cesta','maca','#719e53'],
@@ -422,9 +422,7 @@ const Arquitetura=(()=>{
        for(let j=-1;j<=1;j++)Objetos.fit(c,Objetos.model(j?item:other),x+j*7,34,7,9);
      }
    }
-   rect(69,3,22,19,5,'#895340');rect(69.65,3.65,20.7,17.7,4.57,cream);
-   border(71,5,18,15,3.7,color,.61);
-   Objetos.fit(c,Objetos.model(item),80,12,13,12);
+   // O brasão único, já projetado em Interiores.walls, fica livre para a placa.
    for(const s of [-1,1]){
      const u=80+s*76;
      rect(u-3,0,6,33,.56,'#b7704a');rect(u-2.5,0,4.3,33,.45,cream);
@@ -441,7 +439,7 @@ const Arquitetura=(()=>{
    if(id==='galinheiro'){
      for(const x of [57,101]){
        Volume.put(c,Vale.image('feno'),x,55,.63);
-       const im=Bonecos.pet('galinha',x<80?-.53:.58,Math.floor(t*1.4)%2);
+       const im=Objetos.model(x<80?item:other,Vista.angle);
        Objetos.fit(c,im,x,43+Math.sin(t*2+x)*.66,14,16);
      }
      for(const y of [52,58])rect(48,y,64,2.4,.72,'#ad572c');

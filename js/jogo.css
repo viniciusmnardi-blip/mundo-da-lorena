@@ -818,3 +818,121 @@ body #zoomBtns{gap:6px;left:calc(env(safe-area-inset-left) + 108px)}
 body #zoomBtns button.off{opacity:.8;color:#604c52;background:#eddaca}
 @media(max-width:430px){body #zoomBtns{gap:3px}body #zoomBtns button{width:44px;height:44px}}
 @media(max-height:430px){#sidePanel .sb{height:59px}#sidePanel .sb .icon18{width:32px;height:32px}}
+
+/* A coroa do cartão indica uma visita. A faixa registra os cinco níveis. */
+#modal .games15 .rail42{display:flex;gap:3px;width:min(92%,116px);margin-top:auto;padding:2px 0}
+.rail42 i{flex:1;height:6px;border-radius:9px;background:#e4dbd7}
+.rail42 .done42{background:#168a76}
+.rail42 .now42{background:#ffbd41;box-shadow:inset 0 0 0 1px #ce8728}
+body #modal .mbox.path42{width:min(96vw,528px)}
+#modal .mbox.path42 .inside20{
+ display:grid;grid-template-columns:minmax(0,1fr);align-items:center;
+ grid-template-areas:'words' 'demo' 'levels' 'play';gap:clamp(7px,1.9dvh,18px);
+ padding:9px clamp(6px,1.5vw,14px) 15px;color:#693650;line-height:1.18;
+}
+#modal .path42 .instructions42{grid-area:words}
+#modal .path42 .mtitle{font-size:clamp(18px,5.3vw,27px);margin:0 24px 6px;padding:0;line-height:1.12;color:#843954}
+.path42 .host42{color:#825437;font-size:15px;margin:0 25px 4px}
+#brief31{font-size:clamp(15px,3.9vw,19px);text-wrap:balance}
+#modal .path42 .demo42{grid-area:demo;min-width:0;display:flex;justify-content:center}
+#modal .path42 .demo42 .capa21{
+ margin:auto;width:min(99%,48dvh);height:auto;max-height:32dvh;max-width:100%;
+ object-fit:contain;box-shadow:0 0 0 3px #fff9f1,0 5px 0 #e5bd96;
+}
+#modal .path42 .route42{grid-area:levels}
+#modal .path42 .levels31{margin:0 auto;max-width:100%;gap:clamp(4px,1.1vw,9px)}
+#modal .path42 .levels31 button{
+ min-height:48px;padding:2px;border-radius:14px;background:#fffdf0;border:2px solid #e6bc91;
+ color:#653755;box-shadow:0 3px #bd8c5d;touch-action:manipulation;
+}
+#modal .path42 .levels31 button span{margin:0;border-radius:10px;max-height:64px}
+#modal .path42 .levels31 .foam42{
+ background:radial-gradient(circle at 65% 53%,#fff9 12%,white 14% 18%,transparent 20%),
+ radial-gradient(circle at 30% 43%,#fff7 17%,white 19% 23%,transparent 24%),linear-gradient(35deg,#68d9d3,#93c9fb);
+}
+#modal .path42 .levels31 button b{
+ display:flex;align-items:center;justify-content:center;gap:4px;padding:3px 0 2px;font:900 clamp(16px,4vw,21px)/1 system-ui;
+}
+#modal .path42 .levels31 button i{font:900 .77em/1 system-ui;display:grid;place-items:center}
+#modal .path42 .levels31 svg{width:.9em;height:1em}
+#modal .path42 .levels31 button:disabled{opacity:1;background:#ede8e8;color:#6d5864;box-shadow:0 2px #beb0ae;border-color:#d7c9c8;cursor:default}
+#modal .path42 .levels31 button:disabled span{filter:grayscale(.88);opacity:.44}
+#modal .path42 button.passed42{background:#ddf6e6;color:#147563;border-color:#75b499;box-shadow:0 3px #589278}
+#modal .path42 button[data-level][aria-pressed=true]{background:#0d826f;color:white;border-color:#087567;box-shadow:0 3px #115a50,0 0 0 2px #fff5cd}
+#modal .path42 .next42{color:#713451;font-size:clamp(14px,3.6vw,19px);margin-top:12px;text-wrap:balance}
+.path42 .actions42{grid-area:play;display:flex;align-items:center;justify-content:center;gap:clamp(6px,1.7vw,13px)}
+.path42 .actions42 button{
+ display:flex;align-items:center;justify-content:center;gap:7px;min-height:clamp(46px,8dvh,61px);min-width:0;
+ border-radius:18px;border:2px solid #fffbee;font-weight:900;line-height:1.05;touch-action:manipulation;
+}
+.path42 #hear18{padding:4px 13px;background:#f1dbf6;box-shadow:0 4px #b389bc;color:#663976;font-size:15px}
+.path42 #hear18 svg{width:24px;height:22px}
+.path42 #go18{flex:1;max-width:292px;background:#107e68;box-shadow:0 5px #125743,inset 0 3px #46b58a;color:white;font-size:clamp(15px,4.4vmin,20px);white-space:nowrap}
+.path42 #go18 i{font:900 1em/1 system-ui;color:#ffdf75}
+.path42 .actions42 button:active{transform:translateY(3px)}
+@media(max-width:414px){.path42 #hear18 span{display:none}}
+@media(max-height:615px){
+ #modal .mbox.path42 .inside20{row-gap:9px;padding:4px 6px 10px}
+ #modal .path42 .levels31 button span{max-height:40px}
+ #modal .path42 .mtitle{font-size:18px;margin-bottom:4px}
+ .path42 .host42{font-size:13px}
+ .path42 #brief31,.path42 .next42{font-size:15px}
+ #modal .path42 .demo42 .capa21{width:min(98%,40dvh);max-height:27dvh}
+}
+@media(min-width:710px) and (orientation:landscape), (min-width:470px) and (max-height:540px){
+ body #modal .mbox.path42{width:min(96vw,910px)}
+ #modal .mbox.path42 .inside20{
+   grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);column-gap:clamp(10px,1.9vw,21px);
+   grid-template-areas:'demo words' 'demo levels' 'demo play';
+ }
+ #modal .path42 .demo42 .capa21{width:min(100%,107dvh);max-height:72dvh}
+ #modal .path42 .mtitle{margin-inline:0 21px;text-wrap:balance}
+ .path42 #brief31{font-size:clamp(15px,2vw,18px)}
+ .path42 #hear18{padding-inline:9px}
+ .path42 #go18{font-size:clamp(15px,2.1vw,19px)}
+}
+@media(max-width:805px) and (orientation:landscape),(max-height:540px){
+ .path42 #hear18 span{display:none}
+ .path42 #hear18{padding-inline:9px}
+}
+@media(max-height:399px) and (min-width:470px){
+ #modal .mbox.path42 .inside20{grid-template-columns:42% minmax(0,1fr);row-gap:7px}
+ #modal .path42 .levels31 button span{max-height:32px}
+ #modal .path42 .levels31 button b{font-size:15px}
+ #modal .path42 .next42{font-size:14px;margin-top:7px}
+ .path42 #brief31{font-size:14px}
+ .path42 .host42{font-size:12px;margin-bottom:1px}
+ #modal .path42 .mtitle{font-size:17px;margin-block:1px 2px}
+ .path42 .actions42 button{min-height:43px}
+}
+@media(max-width:450px){
+ #screen .win h1{font-size:clamp(22px,6.8vw,31px);text-align:center}
+}
+@media(prefers-reduced-motion:no-preference){
+ #modal .path42 .demo42 .capa21{animation:fit42 .26s ease-out}
+ #modal .path42 button[data-level][aria-pressed=true]{animation:fit42 .31s ease-out}
+ #screen .unlock42{animation:unlock42 .6s ease-out both}
+ @keyframes fit42{0%{opacity:.55;transform:scale(.93)}72%{transform:scale(1.02)}}
+ @keyframes unlock42{0%{transform:scale(.67) rotate(-11deg)}65%{transform:scale(1.12) rotate(6deg)}100%{transform:none}}
+}
+
+/* O mesmo símbolo da parede identifica o balcão nas telas pequenas. */
+#topbar #placeName:not(.hidden){
+  color:#67364a;cursor:default;pointer-events:none;justify-content:center;
+  text-align:center;gap:8px;font-size:clamp(14px,2.1vw,19px);font-weight:800;
+  line-height:1.08;border:3px solid #a86044;max-width:min(340px,100vw - 438px);
+  min-width:0;min-height:44px;height:auto;padding:5px 12px 6px;
+}
+#placeName img{width:30px;height:30px;object-fit:contain;flex-shrink:0}
+#placeName span{text-wrap:balance}
+#modal .shophead .sname{font-size:clamp(17px,3vw,26px);line-height:1.1;text-wrap:balance}
+#modal .shophead .sk{flex:none;align-items:center}
+#modal .shophead .sk canvas{width:53px;height:61px;flex:none}
+@media(max-width:725px){
+ #topbar #placeName:not(.hidden){max-width:calc(100vw - 188px);padding:3px 6px 5px;gap:4px;font-size:clamp(12px,3.7vw,16px)}
+ #placeName img{width:24px;height:24px}
+}
+@media(max-width:390px){
+ #topbar #placeName:not(.hidden){max-width:calc(100vw - 168px)}
+ #modal .shophead{padding:6px;gap:6px}
+}
