@@ -4,31 +4,34 @@ const Banho42=(()=>{
  const tau=Math.PI*2,dist=(x,y,a,b)=>Math.hypot(x-a,y-b);
  const toys=['o patinho','o barco','a estrela','a bola'];
  const sequences=[[0],[1,0],[3,2],[2,0,1],[1,3,0,2]];
- const docks=[[169,278],[550,277],[242,279],[477,275]];
+ const docks=[[171,273],[570,273],[248,274],[493,274]];
  const steps=['Água','Brincar','Espuma','Enxaguar','Secar','Pentear'];
  function create(level){
    const needs=sequences[level-1].slice();
-   return {level,step:0,water:0,running:false,needs,toys:[],time:0,done:new Set(),touch:null,flashes:[],hint:0,finished:false};
+   return {level,step:0,water:0,running:false,needs,toys:[],time:0,done:new Set(),scrub:[],touch:null,flashes:[],hint:0,finished:false};
  }
  function slots(g){
    const list=g.needs.slice().sort((a,b)=>a-b);
    return list.map((id,i)=>[360+(i-(list.length-1)/2)*122,410,id]);
  }
  function spots(g){
-   const n=[0,2,3,4,5,6][g.level],out=[];
+   const n=g.level+1,out=[];
    for(let i=0;i<n;i++){
      const t=2*i/(n-1)-1;
      out.push([360+t*80,79+34*t*t+([4,5].includes(g.level)&&i%2?9:0)]);
    }
-   return out;
+   if(g.level>=2)out.push([303,196]);
+   if(g.level>=3)out.push([417,196]);
+   // Só os brinquedos que já flutuam na banheira podem ter tinta.
+   return out.concat(docks.slice(0,Math.min(g.toys.length,Math.max(0,g.level-3))));
  }
  function prompt(g){
    return ['Toque na torneira para encher a banheira.', 'Leve '+toys[g.needs[g.toys.length]]+' até a água.',
-     'Passe a esponja nas estrelinhas do cabelo.', 'Deslize a ducha sobre a espuma.',
+     'Passe a esponja nas estrelinhas de tinta.', 'Deslize a ducha sobre a espuma.',
      'Seque as gotinhas com a toalha.', 'Deslize o pente de uma ponta à outra.', 'Tudo pronto!'][g.step];
  }
  function advance(g){
-   g.touch=null;g.step++;g.done.clear();g.hint=g.time;
+   g.touch=null;g.step++;g.done.clear();g.scrub.length=0;g.hint=g.time;
    if(g.step===6){g.finished=true;for(let j=0;j<16;j++)flash(g,250+j*15,105+20*Math.cos(j));}
  }
  function tick(g,dt){
@@ -71,11 +74,25 @@ const Banho42=(()=>{
      if(p.start&&p.start*(x-360)<=-52)advance(g);
      return;
    }
-   const list=spots(g);
+   const list=spots(g),len=Math.sqrt(ds),radius=g.level<=2?45:34;
    list.forEach(([a,b],i)=>{
      if(g.done.has(i))return;
-     const t=ds?Math.max(0,Math.min(1,((a-ox)*dx+(b-oy)*dy)/ds)):0;
-     if(dist(a,b,ox+t*dx,oy+t*dy)<(g.level<=2?45:34)){g.done.add(i);flash(g,a,b)}
+     if(g.step===2){
+       // Conta só a extensão da passada dentro da mancha. O resultado independe
+       // da frequência dos eventos de toque e um toque parado não esfrega.
+       if(!len)return;
+       const along=((a-ox)*dx+(b-oy)*dy)/len,across=((a-ox)*dy-(b-oy)*dx)/len;
+       if(Math.abs(across)>=radius)return;
+       const half=Math.sqrt(radius*radius-across*across);
+       const rubbed=Math.min(len,along+half)-Math.max(0,along-half);
+       if(rubbed<=0)return;
+       g.scrub[i]=Math.min(1,(g.scrub[i]||0)+rubbed/(g.level===1?26:32));
+       if(g.scrub[i]<1)return;
+     }else{
+       const t=ds?Math.max(0,Math.min(1,((a-ox)*dx+(b-oy)*dy)/ds)):0;
+       if(dist(a,b,ox+t*dx,oy+t*dy)>=radius)return;
+     }
+     g.done.add(i);flash(g,a,b);g.hint=g.time;
    });
    if(g.done.size===list.length)advance(g);
  }
@@ -178,6 +195,53 @@ const Banho42=(()=>{
    }
    c.restore();
  }
+ // Respingos de tinta lavável. A estrela indica onde esfregar, e a espuma
+ // cresce à medida que a tinta encolhe sob a esponja.
+ function marks(c,g,list,bubble,lift){
+   const {oval,poly,star,grad}=pens(c);
+   const dyes=[['#82ebce','#119294'],['#ffabbd','#dc3d75'],['#a99aff','#6546bc']];
+   const n=g.step,t=g.time;
+   for(const [i,[x,y]] of list.entries()){
+     const dock=docks.indexOf(list[i]),hit=g.done.has(i);
+     c.save();
+     if(dock!==-1)c.translate(x+3*Math.sin(t*3),y+3*Math.sin(t*4+dock));
+     else c.translate(x,y-lift);
+     const r=y>150?.74:.91;
+     c.scale(r,r);
+     const part=n<2?0:n===2?g.scrub[i]||0:1;
+     if(n<3&&part<1){
+       const [light,dark]=dyes[i%3];
+       c.save();c.scale(1-.62*part,1-.62*part);
+       c.rotate(.22*Math.sin(i*7+t*2));
+       for(let k=0;k<5;k++){
+         const a=tau*k/5+.2,r=13+2*Math.sin(k*i);
+         oval(Math.cos(a)*r,Math.sin(a)*r,6,6,dark);
+       }
+       oval(0,0,16,16,grad(-14,28,light,dark));
+       oval(-15,-16,3,3,light);oval(19,9,3.4,3.4,dark);
+       oval(-6,-10,4,1.8,'#ffffffa8');
+       c.restore();
+     }
+     if((n===2&&part>0)||(n===3&&!hit)){
+       for(let j=-1;j<2;j++){
+         const rr=(j?12:15)*part,b=9*j*j+7*(1-part);
+         oval(j*11,b,rr,rr,'#b9dff7');oval(j*11,b-4,rr,rr,'white');
+       }
+       bubble(6,-13+3*Math.sin(t*3),8*part);
+     }
+     // Mesmo com bastante espuma, só uma marca concluída perde a estrela.
+     if(n===2&&!hit){
+       const size=12+Math.cos(t*4)-2*part;
+       if(part)star(0,0,size+3,'#d4882f');
+       star(0,0,size,'#fff39a');
+     }
+     if((n===3&&hit)||(n===4&&!hit)){
+       poly('#b8fcff',[0,-18],[-12,2],[12,2]);oval(0,5,12,12,'#b8fcff');
+       oval(0,4,9,10,'#54c6fb');oval(-4,1,3,4,'white');
+     }
+     c.restore();
+   }
+ }
  function paint(c,g,look,base){
    const {box,oval,line,poly,star,grad,ring}=pens(c);
    const {time:t,step:n,touch:p}=g,s=Math.sin(t*3),pulse=Math.cos(t*4),w=g.water;
@@ -227,6 +291,8 @@ const Banho42=(()=>{
    for(const [j,k]of g.toys.entries()){
      const [x,y]=docks[j];toy(c,k,x+3*s,y+Math.sin(t*4+j)*3,t,.86);
    }
+   const list=spots(g);
+   if(n<=4)marks(c,g,list,bubble,lift);
    // Pés, corpo e detalhe em porcelana.
    box(76,310,568,92,45,grad(311,95,'#d2e4ea','#fff7ea','#96c5d7'));
    box(62,309,596,30,15,'#aacada');box(61,306,598,24,12,'#fffdfa');
@@ -253,31 +319,26 @@ const Banho42=(()=>{
        else if(j===n)star(x,y,12,'#fff3ad');else oval(x,y,8,8,'#edf9f8');
      }
      if(n>1&&n<6){
-       const list=spots(g);
        if(n===5){
          line('#784574',9,[281,99],[439,99],[424,84]);line('#784574',9,[439,99],[424,114]);
          line('#ffeda8',5,[281,99],[439,99],[424,84]);line('#ffeda8',5,[439,99],[424,114]);
-       }else for(const [i,[x,y]] of list.entries()){
-         const hit=g.done.has(i);
-         if(n===2&&!hit){star(x,y,19+pulse,'#ad632c');star(x,y,15+pulse,'#ffe766')}
-         if(n===2&&hit||n===3&&!hit){
-           for(let j=-1;j<2;j++){oval(x+j*13,y+9*j*j,16,16,'#c1e4fb');oval(x+j*13,y+9*j*j-4,15,15,'white')}
-           bubble(x+4,y-14+3*s,8);
-         }
-         if(n===3&&hit||n===4&&!hit){
-           poly('#b8fcff',[x,y-18],[x-12,y+2],[x+12,y+2]);oval(x,y+5,12,12,'#b8fcff');
-           oval(x,y+4,9,10,'#54c6fb');oval(x-4,y+1,3,4,'white');
-         }
+       }else{
+         // Mostra também uma passada curta que ainda não completou uma marca.
+         const amount=n===2?g.scrub.reduce((a,v)=>a+v,0):g.done.size;
+         box(523,373,84,10,5,'#abcdd4');
+         if(amount)box(523,373,84*amount/list.length,10,5,'#179b88');
+         c.save();c.font='bold 21px sans-serif';c.fillStyle='#285267';c.textAlign='center';
+         c.fillText(g.done.size+'/'+list.length,565,369);c.restore();
        }
        // O desenho dá uma pista de movimento se a criança estiver esperando.
        const idle=(t-g.hint)%5,demo=!p&&idle>2.8;
        const point=list.find((a,i)=>!g.done.has(i))||list[0];
        const u=Math.min(1,(idle-2.8)/1.8);
-       const x=demo?(n===5?278+164*u:point[0]-26+52*u):560;
+       const x=demo?(n===5?278+164*u:point[0]-26+52*u):624;
        const y=demo?(n===5?86:point[1]-13):201;
        if(!p&&!demo){oval(x,y,52,52,'#fff8db');shine(x,y,50)}
        c.save();if(demo)c.globalAlpha=.68;
-       tool(c,n,p?.x??x,(p?.y??y)+(n===3?15:0),p?1:.8);c.restore();
+       tool(c,n,p?.x??x,(p?.y??y)+(n===3?15:p?-14:0),p?1:.8);c.restore();
      }else if(n===6)for(let j=0;j<9;j++)star(250+j*28,34+9*Math.sin(j+t*6),8+4*Math.cos(j+t*4),'#fff3a9',4);
    }
    for(const {x,y,t:when} of g.flashes){
@@ -286,7 +347,7 @@ const Banho42=(()=>{
    }
  }
  function install({GAMES,G15,current,body,setLine,success,paused,look}){
-   const name='Banho da Lolo',desc='Encha a banheira, leve os brinquedos para a água e cuide do cabelo da Lolo.';
+   const name='Banho da Lolo',desc='Encha a banheira, leve os brinquedos à água e limpe as estrelas de tinta. Depois, penteie a Lolo.';
    G15.banho42=[name.toUpperCase(),desc,2];
    GAMES.banho42={name,icon:'🫧',rounds:1,thanks:'A Lolo ficou cheirosa!',next(){
      const turn=current(),area=body(),g=create(turn.level),appearance=look();
@@ -298,11 +359,11 @@ const Banho42=(()=>{
      const live=()=>current()===turn&&!stopped&&area.isConnected;
      function redraw(){
        const tip=prompt(g);
-       if(tip!==was){
-         was=tip;
-         label.textContent=g.finished?'Banho completo!':(g.step+1)+' de 6  ·  '+steps[g.step]+(g.step===1?'  '+(g.toys.length+1)+'/'+g.needs.length:'');
-         if(!g.finished)setLine(tip,tip);
-       }
+       const count=g.step===1?(g.toys.length+1)+'/'+g.needs.length:
+         g.step>=2&&g.step<=4?g.done.size+'/'+spots(g).length:'';
+       const status=g.finished?'Banho completo!':(g.step+1)+' de 6  ·  '+steps[g.step]+(count?'  '+count:'');
+       if(label.textContent!==status)label.textContent=status;
+       if(tip!==was){was=tip;if(!g.finished)setLine(tip,tip)}
        paint(c,g,appearance,bg);dirty=false;
        if(g.finished){stopped=true;success('Tudo pronto!')}
      }

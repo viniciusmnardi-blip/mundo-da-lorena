@@ -14,6 +14,7 @@ const Bonecos=(()=>{
     const s=({tenis:0x2ebba9,botas:0xf7bf38,bota:0x7f4950})[l.shoes]||cores[l.shoes]||0x9b3255,cor=shade(d,.39),preto=0x393351;
     const menino=l.boy||['nilo','teo','lino','jardineiro','carteiro','maestro','pintor','marceneiro'].includes(id),rainha=id==='rainha',tranca=l.hair==='trancas',pijama=t==='pijama',sentada=a==='sit'||a==='eatSeat',dorme=a==='lie',anda=[0,1,.35,-1,-.35][f]||0;
     const vitrine=a==='peca',luxo=['rosas','lua','mar'].includes(t)||rainha;
+    const banho=id==='lorena'&&t==='banho42'&&a==='swim',marinho=0x266b98;
     const vestido=!(menino||l.dress==='macacao'||a==='swim')&&['lorena','rosas','lua','mar','conchas','bailarina'].includes(t);
     const curto=['coral','marinheira','lima','poa','aurora','bosque'].includes(t);
     const casaco=['capa','nevasca','gala','moletom'].includes(t),alcas=['jardineira','jardim','bosque'].includes(t);
@@ -32,7 +33,11 @@ const Bonecos=(()=>{
     group(0,0,dorme?6:(sentada?-3:0),0,()=>{
       for(const k of [-1,1]){
         const v=k*passo,end=[k*(toddler?2.42:1.95),sentada?6:v*2.35,sentada?4.6:1+Math.max(v,0)*1.5];
-        if(!vestido&&id==='lorena'&&a!=='swim'){
+        if(banho){
+          rod([k*1.69,0,6],end,1.3,pele);
+          rod([k*1.65,0,9.5],[k*1.89,0,4.9],1.97,marinho,10,1.94);
+          post(k*1.89,0,4.9,2,.53,cor,10);
+        }else if(!vestido&&id==='lorena'&&a!=='swim'){
           if(curto&&!vitrine)rod([k*1.65,0,8.2],end,1.25,pele);
           const cuff=curto?[k*1.89,end[1]*.6,5.1]:end;
           rod([k*1.65,0,8.62],cuff,1.88,calca,10,curto?1.91:1.46);
@@ -57,6 +62,14 @@ const Bonecos=(()=>{
         }
         const shirt=alcas||t==='jeans'||t==='poa'?iv:d;
         cone(0,0,.1,3.8,3.25,6.1,shirt,10,.84);
+        if(banho){
+          // Top esportivo largo sobreposto ao cós alto do short de banho.
+          cone(0,0,-1.82,3.94,3.83,3.09,marinho,12,.87);
+          post(0,0,1.12,3.88,.45,iv,12,.87);
+          post(0,0,1.57,3.77,.4,cor,12,.87);
+          for(let j=0;j<5;j++)ball(.68*Math.sin(j*1.26),3.11,4.52+.68*Math.cos(j*1.26),.45,.31,.46,iv);
+          ball(0,3.35,4.52,.48,.32,.46,ouro);
+        }
         if(vestido||id!=='lorena')post(0,0,1.9,3.78,1,menino?preto:ouro,10,.86);
         if(!menino&&vestido)laco(0,3.27,2.5,1.72,cor);
         if(alcas){
@@ -160,7 +173,10 @@ const Bonecos=(()=>{
           if(!vitrine)rod([k*3,0,5],mao,1.22,pele);
           if(casaco||pijama||t==='simples')rod([k*3,0,5],mao,1.68,d,9,1.42);
           if(vitrine){ball(k*3.8,0,5,1.95,2,1.98,cor);continue}
-          ball(k*3.8,ativo?1.4:0,5,1.95,2,1.98,cor);
+          if(banho){
+            rod([k*3,0,5],[k*3.35,2.84,4.54],1.69,d,10,1.57);
+            rod([k*3.35,2.7,4.56],[k*3.39,3.18,4.47],1.62,iv,10);
+          }else ball(k*3.8,ativo?1.4:0,5,1.95,2,1.98,cor);
           ball(...mao,1.42,1.46,1.55,l.hands==='neve'?0xe04f72:l.hands==='uva'?0x936ad7:pele);
           if(l.pad){
             if(k===1)box(0,6,1.84+anda,7.2,3.45,2.44,toddler?0xda4051:preto,.63);

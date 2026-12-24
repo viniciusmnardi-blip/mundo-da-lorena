@@ -35,7 +35,7 @@ context.window=context;
 const read=n=>fs.readFileSync(n,'utf8');
 vm.createContext(context);
 for(const f of ['js/vida36.js','js/bairro.js','js/vila40.js','js/progresso.js','js/mesa42.js','js/falas.js','js/locucao.js','js/volume.js','js/vilapoly.js','js/bonecos.js','js/objetos.js','js/vale.js','js/fazenda.js','js/pilotos.js','js/bancada.js','js/padaria.js','js/banho42.js','js/cuidados.js','js/historias.js','js/obra.js','js/missoes.js','js/oficinas29.js','js/familia.js','js/passeios.js','js/arquitetura.js','js/parque.js','js/quintais.js','js/ludoteca.js','js/arte.js','js/palacio.js','js/ceu.js','js/janelas.js','js/interiores.js','js/vila.js','js/paisagem.js','js/rotina.js','index.html']){
-  const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={pocket29,neighbors41,chooseFriend41,Estrada41,follow41,endRide41,watching:()=>watching41,Vila40,encomendas40,openSelection40,STATIC,drawNpc,wings38,queueSize38,trails37,progress37,tours37,trip37,nextTrip37,misturas36,preparar36,track36,vida36,dragTo,cancelDrag,moving:()=>dragPlaced,enterShop,startMusic,stopMusic,soften35,title:v=>{const old=titleOff;if(v!=null)titleOff=v;return old},resetAudio:()=>{song35=null},Bairro,agenda,sampleCastle,pocketTravel29,meet29,shopTalk,zone29,Ceu,fieldAct,Familia,Oficinas29,badTry,session:()=>G2,Progresso,progress,save,defaultState,GOODS,CROPS,SWEETS,ROOMS,DEFLOOK,PAINTS,MW,MH,Interiores,roomParts,roomPick,SHOPS,Vista,Quintais,fw,fh,snapInto,album25,earn25,trilha25,presentes25,openAlbum25,finishGame,REGIONS,street,streetTarget,Passeios,Vale,farmTarget,FENCE,gates23,Parque,swimming,swimmable,counterStaff42,talkTarget,shore23,useTarget,speed,resize,closeModal,setZoom,openSky22,paintSky22,panes22,w2s,s2w,weather:()=>weather,cam:()=>[camX,camY,VW,VH,scene],brinquedos21,S,ITEMS,openDress,drawDressPreview,openBoutique,modelos19,vestir19,provar19,trajeAtual,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,clearControls,tilePixels,goTo,goNear,cancelRoute,fishFromShore,pullFish,stopFishing,updateFish,fieldAct,findFront,treeCovers,recoverHeld,liftItem,dropCarry,numOpts,gameBack,setSide,changing:()=>changingRoom,fish:()=>FISH};routine=Rotina.mount({'):read(f);
+  const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={say,pocket29,neighbors41,chooseFriend41,Estrada41,follow41,endRide41,watching:()=>watching41,Vila40,encomendas40,openSelection40,STATIC,drawNpc,wings38,queueSize38,trails37,progress37,tours37,trip37,nextTrip37,misturas36,preparar36,track36,vida36,dragTo,cancelDrag,moving:()=>dragPlaced,enterShop,startMusic,stopMusic,soften35,title:v=>{const old=titleOff;if(v!=null)titleOff=v;return old},resetAudio:()=>{song35=null},Bairro,agenda,sampleCastle,pocketTravel29,meet29,shopTalk,zone29,Ceu,fieldAct,Familia,Oficinas29,badTry,session:()=>G2,Progresso,progress,save,defaultState,GOODS,CROPS,SWEETS,ROOMS,DEFLOOK,PAINTS,MW,MH,Interiores,roomParts,roomPick,SHOPS,Vista,Quintais,fw,fh,snapInto,album25,earn25,trilha25,presentes25,openAlbum25,finishGame,REGIONS,street,streetTarget,Passeios,Vale,farmTarget,FENCE,gates23,Parque,swimming,swimmable,counterStaff42,placedAt,gardenFrame42,assignBoxes,drawItem,talkTarget,shore23,useTarget,speed,resize,closeModal,setZoom,openSky22,paintSky22,panes22,w2s,s2w,weather:()=>weather,cam:()=>[camX,camY,VW,VH,scene],brinquedos21,S,ITEMS,openDress,drawDressPreview,openBoutique,modelos19,vestir19,provar19,trajeAtual,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,clearControls,tilePixels,goTo,goNear,cancelRoute,fishFromShore,pullFish,stopFishing,updateFish,fieldAct,findFront,treeCovers,recoverHeld,liftItem,dropCarry,numOpts,gameBack,setSide,changing:()=>changingRoom,fish:()=>FISH};routine=Rotina.mount({'):read(f);
   vm.runInContext(code,context,{filename:f});
 }
 const {test,__lorena:game}=context;
@@ -1471,6 +1471,76 @@ suite('Mochila • não gasta sem farinha e separa sementes sem duplicar a colhe
    ids['#bag36'].onclick();assert.match(ids['#modal'].innerHTML,/MOCHILA DA LOLO/);
  }finally{test.closeModal();S.bag=old;S.inHand=hand}
 });
+suite('Jardim • o canteiro do primeiro presente gira no próprio lugar, sem crescer',()=>{
+ const {garden,boxes,inv}=S;
+ try{
+   test.clearControls();move('world',26,20);S.garden=[];S.inv={};
+   S.boxes=test.defaultState().boxes;test.assignBoxes();
+   const gift=S.boxes.find(b=>b.scope==='jardim'),{gx,gy}=gift;
+   assert.equal(gift.id,'canteiro');assert.deepEqual([gx,gy],[26,19]);
+   assert.equal(test.canPlace('canteiro',gx,gy),false);
+   test.update(.04);
+   const box=targetAt(gx*16+8,gy*16+8,gx,gy,true);
+   assert.equal(box.lbl,'ABRIR');box.run();
+   for(let k=0;k<34;k++)test.update(.04);
+   const it=S.garden[0];assert.equal(it.id,gift.id);
+   const front=test.gardenFrame42(it);
+   test.liftItem({arr:S.garden,it});
+   for(let r=1;r<=4;r++){
+     ids['#rotate36'].onclick();
+     assert.deepEqual([it.gx,it.gy,it.rot],[gx,gy,r%4]);
+     assert.ok(blocked(gx,gy));assert.ok(!blocked(gx,gy+1));
+     const frame=test.gardenFrame42(it),{x,y,im,size}=frame;
+     assert.equal(size,front.size);assert.equal(x,front.x);assert.equal(y,front.y);
+     let drawn;
+     const ctx=Object.create(c);
+     ctx.drawImage=(image,l,t,w,h)=>{drawn={image,l,t,w,h}};
+     test.drawItem(ctx,it.id,gx,gy,0,0,it,true);
+     assert.equal(drawn.image,im);
+     assert.equal(drawn.w,im.w*front.size);assert.equal(drawn.h,im.h*front.size);
+     // O botão do controle atua no chão. O toque alcança também a flor
+     // mais alta no desenho projetado, acima do quadrado de colisão.
+     const pixel=im.w/im.width;
+     let point;
+     for(let v=pixel/2;!point&&v<im.h;v+=pixel)for(let u=pixel/2;u<im.w;u+=pixel){
+       if(!im.hit(u,v))continue;
+       const p=test.Vista.inverse((u-im.ox)*size,(v-im.oy)*size);
+       point=[x+p.x,y+p.y];break;
+     }
+     assert.ok(point);assert.equal(test.placedAt(...point)?.it,it);
+     const [tx,ty]=point.map(n=>Math.floor(n/16));
+     assert.equal(test.occ(it,tx,ty),false);
+     assert.equal(targetAt(...point,tx,ty,false)?.furniture,it);
+     assert.equal(targetAt(x,y,gx,gy,true)?.furniture,it);
+   }
+   ids['#apply36'].onclick();
+   S.boxes.push({id:'canteiro',scope:'jardim'});test.assignBoxes();
+   assert.notDeepEqual([S.boxes.at(-1).gx,S.boxes.at(-1).gy],[gx,gy]);
+ }finally{test.cancelDrag();Object.assign(S,{garden,boxes,inv});move('world',28,13)}
+});
+suite('Decoração • as peças 3D do jardim e do castelo mantêm a escala nos quatro lados',()=>{
+ const {garden,castleItems,boxes}=S;
+ try{
+   S.boxes=[];
+   for(const [id,def] of Object.entries(test.ITEMS)){
+     if(def.flat)continue;
+     const yard=def.s==='jardim',it={id,gx:19,gy:17};
+     if(yard)S.garden=[it];else S.castleItems=[it];
+     move(yard?'world':'castle',19,18);
+     let front;
+     for(let r=0;r<4;r++){
+       it.rot=r;
+       const part=yard?test.gardenFrame42(it):test.roomParts(0).find(o=>o.source===it);
+       assert.ok(part?.size>0,id);front??=part.size;
+       assert.equal(part.size,front,id+' • giro '+r);
+       const w=r%2?def.h||1:def.w||1,h=r%2?def.w||1:def.h||1;
+       assert.equal(test.fw(it),w,id);assert.equal(test.fh(it),h,id);
+       for(let x=0;x<=w;x++)for(let y=0;y<=h;y++)
+         assert.equal(test.occ(it,it.gx+x,it.gy-y),x<w&&y<h,id);
+     }
+   }
+ }finally{Object.assign(S,{garden,castleItems,boxes});move('world',28,13)}
+});
 suite('Decoração • selecionar, girar, desfazer e confirmar uma nova posição',()=>{
  const arr=S.castleItems,it=arr.find(q=>q.id==='cadeira'),before={...it};
  try{
@@ -1965,15 +2035,15 @@ suite('Níveis • aviso de liberação, cadeados e repetição de uma etapa já
    const select=()=>test.openSelection40('tijolos',noop);
    select();
    assert.match(modal.innerHTML,/Passe do nível 1 para liberar o 2/);
-   assert.equal((modal.innerHTML.match(/ disabled/g)||[]).length,4);
-   buttons[4].onclick();ids['#go18'].onclick();
+   assert.equal((modal.innerHTML.match(/ data-locked42/g)||[]).length,4);
+   buttons[4].onclick();assert.match(ids['#guide42'].textContent,/nível 4 para abrir o 5/);ids['#go18'].onclick();
    assert.equal(test.session().level,1);
    test.finishGame();
    assert.match(ids['#gbody'].innerHTML,/NÍVEL 2 LIBERADO/);
    test.closeScreen();select();
    assert.match(modal.innerHTML,/Nível 1, concluído/);
    assert.match(modal.innerHTML,/Nível 2, liberado/);
-   assert.equal((modal.innerHTML.match(/ disabled/g)||[]).length,3);
+   assert.equal((modal.innerHTML.match(/ data-locked42/g)||[]).length,3);
    buttons[0].onclick();
    assert.match(ids['#start42'].textContent,/REPETIR/);
    ids['#go18'].onclick();test.finishGame();
@@ -1981,7 +2051,7 @@ suite('Níveis • aviso de liberação, cadeados e repetição de uma etapa já
    assert.equal(S.levels.tijolos,1);
    test.closeScreen();S.levels.tijolos=5;select();
    assert.match(modal.innerHTML,/completou os cinco níveis/);
-   assert.doesNotMatch(modal.innerHTML,/ disabled/);
+   assert.doesNotMatch(modal.innerHTML,/ data-locked42/);
  }finally{
    modal.querySelectorAll=query;
    [S.levels,S.done,S.lastGame40,S.stars,S.inv,S.presentes25,S.voice]=saved;
@@ -2038,5 +2108,24 @@ suite('Cozinha • arrastar até o segundo prato respeita cancelamento, outro de
  }finally{
    if(panel)panel.querySelectorAll=previous;
    test.closeModal();Object.assign(S,before);move('world',28,13);
+ }
+});
+
+suite('As 54 atividades têm uma dica inicial gravada e as contas usam o leitor só quando solicitado',()=>{
+ const {say}=test,{Locucao39,Falas39}=vm.runInContext('({Locucao39,Falas39})',context);
+ assert.equal(test.trilha25.length,54);
+ for(const id of test.trilha25)assert.ok(Falas39[Locucao39.guide(id)],id);
+ const old=context.LorenaVoz,voice=S.voice,reader=S.reader42,lines=[];
+ context.LorenaVoz={say:t=>lines.push(t),cancel:noop};S.voice=true;delete S.reader42;
+ try{
+   const line='Quanto é 6 mais 3?';
+   say(line,true);assert.equal(lines.length,0);
+   say(line,true,null,true);assert.deepEqual(lines,[line]);
+   test.openConfig();ids['#autoRead42'].onclick();assert.equal(S.reader42,true);
+   say(line,true);assert.equal(lines.length,2);
+   ids['#tapRead42'].onclick();say(line,true);assert.equal(lines.length,2);
+   S.voice=false;say(line,true,null,true);assert.equal(lines.length,2);
+ }finally{
+   test.closeModal();S.voice=voice;S.reader42=reader;context.LorenaVoz=old;
  }
 });

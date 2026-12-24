@@ -48,3 +48,43 @@ test('Narração • falha de rede devolve a instrução ao leitor uma vez e o b
   await new Promise(r=>setImmediate(r));assert.equal(fallback,i);assert.equal(reads,i);
  }
 });
+test('Banho • todas as dicas têm uma gravação apropriada para cada etapa',()=>{
+ const Banho42=vm.runInNewContext(fs.readFileSync('js/banho42.js','utf8')+';Banho42');
+ for(let i=1;i<=5;i++){
+   const g=Banho42.create(i);
+   for(const cue of ['torneira42','brinquedo','esponja42','ducha','secar','pente42']){
+     if(g.step===1){
+       for(const toy of g.needs){
+         assert.equal(Locucao39.key(Banho42.prompt(g)),toy===0?'patinho42':'ajuda');
+         g.toys.push(toy);
+       }
+     }else assert.equal(Locucao39.key(Banho42.prompt(g)),cue);
+     g.step++;
+   }
+ }
+ assert.equal(Locucao39.key('Vamos pôr a mesa? Escolha um lanche.'),'prato42');
+ assert.equal(Locucao39.key('Cupcake na mesa!'),'mesa42');
+ assert.equal(Locucao39.key('Passe a esponja nas manchas do Teslinha.'),'banhoPet');
+});
+test('Voz • a abertura original toca sem filtro e o tratamento de outra fala é desligado ao sair',async()=>{
+ const live=new Set(),end=[],shelves=[],volume=[];
+ function part(){return {connect(){live.add(this)},disconnect(){live.delete(this)}}}
+ const audio={decodeAudioData:async()=>({duration:90}),destination:{},
+   createBufferSource:()=>({...part(),start(){end.push(this.onended)},stop(){}}),
+   createGain(){const gain={};volume.push(gain);return {...part(),gain}},
+   createBiquadFilter(){const node={...part(),frequency:{},gain:{}};shelves.push(node);return node}
+ };
+ const voice=Locucao39.create({ctx:()=>audio,fetchFile:async()=>({ok:true,arrayBuffer:async()=>null}),enabled:()=>true,volume(){}});
+ const done=[],speak=async id=>{
+   voice.play(id,()=>assert.fail(id),()=>done.push(id));
+   await new Promise(r=>setImmediate(r));
+ };
+ await speak('inicio');assert.equal(live.size,1);end.pop()();assert.equal(live.size,0);
+ await speak('teslinha42');assert.equal(live.size,3);
+ assert.equal(shelves[0].type,'highshelf');assert.equal(shelves[0].gain.value,Falas39.teslinha42[5]);
+ assert.equal(volume[0].value,10**(Falas39.teslinha42[4]/20));
+ voice.stop();assert.equal(live.size,0);end.pop()();assert.deepEqual(done,['inicio']);
+ for(const [id,[,,,words,db,eq]] of Object.entries(Falas39)){
+   assert.ok(words&&Math.abs(db)<=4&&Math.abs(eq)<=2.8,id);
+ }
+});

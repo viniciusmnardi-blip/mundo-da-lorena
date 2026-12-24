@@ -855,8 +855,8 @@ body #modal .mbox.path42{width:min(96vw,528px)}
 }
 #modal .path42 .levels31 button i{font:900 .77em/1 system-ui;display:grid;place-items:center}
 #modal .path42 .levels31 svg{width:.9em;height:1em}
-#modal .path42 .levels31 button:disabled{opacity:1;background:#ede8e8;color:#6d5864;box-shadow:0 2px #beb0ae;border-color:#d7c9c8;cursor:default}
-#modal .path42 .levels31 button:disabled span{filter:grayscale(.88);opacity:.44}
+#modal .path42 .levels31 button[data-locked42]{opacity:1;background:#ede8e8;color:#6d5864;box-shadow:0 2px #beb0ae;border-color:#d7c9c8;cursor:pointer}
+#modal .path42 .levels31 button[data-locked42] span{filter:grayscale(.88);opacity:.44}
 #modal .path42 button.passed42{background:#ddf6e6;color:#147563;border-color:#75b499;box-shadow:0 3px #589278}
 #modal .path42 button[data-level][aria-pressed=true]{background:#0d826f;color:white;border-color:#087567;box-shadow:0 3px #115a50,0 0 0 2px #fff5cd}
 #modal .path42 .next42{color:#713451;font-size:clamp(14px,3.6vw,19px);margin-top:12px;text-wrap:balance}

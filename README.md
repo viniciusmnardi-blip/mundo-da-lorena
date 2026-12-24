@@ -2,6 +2,13 @@
 
 Jogo infantil em low poly feito para a Lorena (4 anos), com exploração, decoração, falas e atividades ilustradas para ajudar na leitura.
 
+## Revisão 4.2.1
+
+- No banho, a Lolo usa um conjunto infantil de duas peças. Arraste a esponja sobre as estrelas de tinta. Os cinco níveis têm de dois a dez respingos no cabelo, nas bochechas e nos brinquedos. Enxágue, seque e penteie para terminar.
+- Toque em um cadeado para ouvir como liberar o nível. As 54 telas de seleção têm uma dica de voz em **Ouvir**.
+- A abertura foi preservada. As gravações do jogo receberam ajustes individuais de volume e agudos. Os timbres das gravações ainda variam. Em **Ajustes → Leitor do aparelho**, escolha **Só ao tocar** para ouvir palavras e contas ao tocar na frase, ou **Automático** para ler também os avisos sem gravação.
+- O vaso do presente na saída do castelo conserva a escala e o centro ao girar. Para movê-lo, também dá para tocar na flor.
+
 ## Versão 4.2 • A hora do banho e do lanche
 
 - A banheira do castelo e **Jogos → Cuidar → Banho da Lolo** abrem a nova atividade. Toque na torneira, arraste o brinquedo destacado até a água e siga as pistas para ensaboar, enxaguar, secar e pentear o cabelo. Há cinco níveis. Toque na frase para repetir a instrução.
@@ -9,7 +16,7 @@ Jogo infantil em low poly feito para a Lorena (4 anos), com exploração, decora
 - Na cozinha, toque na mesa, escolha um dos dois pratos e use um alimento da mochila, prepare uma receita ou faça uma compra com moedas do jogo. **Tirar** devolve a comida à mochila. Se houver uma cadeira junto à mesa, **Comer** faz a Lolo sentar de frente para o prato. Depois lave o pratinho.
 - Encontre o Teslinha perto do castelo de dia. Os cães continuam na vila junto das borboletas e dos pássaros. As lojas da família têm letreiros e os demais balcões têm atendentes.
 - Na tela da atividade, a marca verde indica o nível concluído. O cadeado sai depois que a criança vence a fase anterior. Dá para repetir níveis já concluídos. Na obra, monte as fiadas, espalhe o cimento com a colher de pedreiro, alise com a desempenadeira e pinte a fachada.
-- No navegador, use o mesmo perfil. O APK de teste usa o pacote separado `br.lorena.mundo.v42`. Para trazer a partida, abra **Menu → Ajustes → Progresso → Guardar cópia** no aplicativo anterior e **Abrir cópia** no novo.
+- No navegador, use o mesmo perfil. O APK de teste usa o pacote separado `br.lorena.mundo.v421`. Para trazer a partida, abra **Menu → Ajustes → Progresso → Guardar cópia** no aplicativo anterior e **Abrir cópia** no novo.
 
 ## Versão 4.1
 
@@ -237,7 +244,7 @@ Em **Menu → Jogos → Aprender brincando**, há quatro novas atividades. As te
 - **Cada coisa** separa frutas, brinquedos e utensílios de cozinha.
 - **Meu jardim** convida a regar, esperar a flor abrir e só depois colher.
 
-Toque nas instruções das oficinas para ouvi-las de novo. Em Ajustes, a música, os sons e a voz têm controles separados. A narração depende de uma voz disponível em português. O arranjo de Ciranda de nuvens fica mais leve durante as atividades e à noite.
+Toque nas instruções das oficinas para ouvi-las de novo. Em Ajustes, a música, os sons e a voz têm controles separados. As falas gravadas vêm com o jogo. A leitura de texto variável exige uma voz em português no aparelho. O arranjo de Ciranda de nuvens fica mais leve durante as atividades e à noite.
 
 ### Guarda-roupa e decoração
 
@@ -271,7 +278,7 @@ O contador FPS nos ajustes mostra os quadros exibidos por segundo na vila e nos 
 
 A versão 2.9 de teste usa o identificador `br.lorena.mundo.v29` para funcionar ao lado da 2.8. Para transferir a partida da 2.8, abra Menu → Ajustes → Progresso → Guardar cópia. Na 2.9, escolha Abrir cópia e confirme a restauração com a senha dos responsáveis. Confira as moedas e a mochila antes de remover qualquer versão. Cada aplicativo mantém seus próprios dados, incluindo progresso e rotina de sono.
 
-Em [Android de teste](https://github.com/viniciusmnardi-blip/mundo-da-lorena/actions/workflows/android.yml), abra uma execução concluída e baixe o artefato. A execução manual também instala o pacote em um emulador Android 15 sem rede e verifica a entrada no jogo. O aplicativo requer Android 8 ou superior e um WebView atualizado. A voz brasileira deve estar instalada para uso offline.
+Em [Android de teste](https://github.com/viniciusmnardi-blip/mundo-da-lorena/actions/workflows/android.yml), abra uma execução concluída e baixe o artefato. A execução manual também instala o pacote em um emulador Android 15 sem rede e verifica a entrada no jogo. O aplicativo requer Android 8 ou superior e um WebView atualizado. Para ler textos variáveis sem conexão, instale a voz brasileira no aparelho.
 
 Para compilar localmente em Linux, use JDK 17 ou 21, Android SDK com a plataforma 35, Build Tools, zip e OpenSSL. Configure `ANDROID_HOME` e rode `bash android/build.sh`. O arquivo fica em `build/Mundo-da-Lorena-teste.apk`. Cada compilação usa uma chave temporária diferente. Trocar de compilação pode exigir remover a instalação anterior e perder o progresso local. Para distribuição e atualizações, mantenha uma chave de produção estável fora do repositório.
 

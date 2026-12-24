@@ -118,6 +118,7 @@ const Mesa42=(()=>{
      // Uma ação cancelada no caminho não consome nada. Sem cadeira, pode
      // comer em pé. Se já estiver sentada, o próximo prato vem até a Lolo.
      if(!seat||P.pose?.it===seat||Math.hypot(P.fx-seat.gx-.5,P.fy-seat.gy-.5)<1.65)return finish();
+     say('Vamos sentar pra comer?',true,'sentar42');
      stand();goNear(seat.gx,seat.gy,finish,seat);
    }
    function target(origin){
