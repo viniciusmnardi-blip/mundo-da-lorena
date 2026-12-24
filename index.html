@@ -1329,7 +1329,7 @@ addBuilding('galinheiro',coopArt,64,56,4,9,3,[6,9],()=>enterShop('galinheiro'));
      }
      const r=(t*1.65+.28*sign+1)%1;
      c.globalAlpha=1-r;c.lineWidth=.42;c.strokeStyle='#f4ffff';
-     c.beginPath();c.ellipse(sign*12,1,.5+2.1*r,.5+r,0,Math.PI*2);c.stroke();c.globalAlpha=1;
+     c.beginPath();c.ellipse(sign*12,1,.5+2.1*r,.5+r,0,0,Math.PI*2);c.stroke();c.globalAlpha=1;
    }
    if(near>.5)star5(c,0,-21+Math.sin(t*3),1.25,'#fffbe0');
    c.restore();
@@ -1901,7 +1901,7 @@ function drawNpc(c,n,t){
       const wave=Math.sin(t*4)*.72;
       for(let i=0;i<2;i++){
         const u=(t+i*.5)%1;c.globalAlpha=1-u;c.strokeStyle='#e9fffe';c.lineWidth=.87;
-        c.beginPath();c.ellipse(0,-1,10+6*u,3+3*u,0,Math.PI*2);c.stroke();
+        c.beginPath();c.ellipse(0,-1,10+6*u,3+3*u,0,0,Math.PI*2);c.stroke();
       }
       c.globalAlpha=1;float23(c,0,-2+wave,true);
       c.beginPath();c.rect(-30,-49,60,48+wave);c.clip();c.translate(0,9+wave);
