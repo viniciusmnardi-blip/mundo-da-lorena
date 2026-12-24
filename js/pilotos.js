@@ -41,10 +41,10 @@ const Pilotos=(()=>{
    pts.push(pts[0].slice());
    const [x,y]=pts[0];
    return {id,level,car,x,y,pts,n:0,t:0,speed:0,angle:Math.atan2(pts[1][1]-y,pts[1][0]-x),won:false,
-    steer:null,power:null,aim:null,field:null,dx:0,dy:0,lanes:circuit(pts),path:null,trail:[],pulse:0};
+    steer:null,power:null,pedal:false,aim:null,field:null,dx:0,dy:0,lanes:circuit(pts),path:null,trail:[],pulse:0};
  }
  function stop(g){
-   g.aim=g.path=g.field=g.steer=g.power=null;g.dx=g.dy=g.speed=0;
+   g.aim=g.path=g.field=g.steer=g.power=null;g.pedal=false;g.dx=g.dy=g.speed=0;
  }
  function point(g,x,y){
    const end=g.pts[g.n+1];
@@ -63,7 +63,10 @@ const Pilotos=(()=>{
    if(g.won)return;
    if(kind==='end'||kind==='cancel'){
      if(finger===g.steer){g.steer=null;g.dx=g.dy=0}
-     if(finger===g.power)g.power=null;
+     if(finger===g.power){
+       g.power=null;
+       if(g.pedal){g.pedal=false;g.aim=g.path=null;g.speed=0}
+     }
      if(finger===g.field){
        g.field=null;
        if(kind==='cancel')g.aim=g.path=null;
@@ -71,15 +74,22 @@ const Pilotos=(()=>{
      return;
    }
    if(kind==='start'){
-     if(dist(x,y,turbo)<=81&&g.power==null){g.power=finger;return}
+     if(dist(x,y,turbo)<=81&&g.power==null){
+       g.power=finger;
+       // Um dedo percorre uma curva por vez. Tocar no volante assume a direção.
+       if(g.steer===null&&g.field===null&&!g.aim){
+         point(g,...g.pts[g.n+1]);g.pedal=true;
+       }
+       return;
+     }
      if(g.steer!=null||g.field!=null)return;
-     if(y<311){g.field=finger;point(g,x,y);return}
+     if(y<311){g.pedal=false;g.field=finger;point(g,x,y);return}
      // A seta maior oferece uma alternativa ao toque em um alvo pequeno.
      if(y>=377&&y<=465&&Math.abs(x-360)<=108){
-       g.field=finger;point(g,...g.pts[g.n+1]);return;
+       g.pedal=false;g.field=finger;point(g,...g.pts[g.n+1]);return;
      }
      if(dist(x,y,stick)>98)return;
-     g.steer=finger;g.aim=g.path=null;
+     g.pedal=false;g.steer=finger;g.aim=g.path=null;
    }
    if(g.field===finger){if(y<310)point(g,x,y);return}
    if(g.steer!==finger)return;
@@ -92,7 +102,8 @@ const Pilotos=(()=>{
    if(g.won)return;
    dt=clamp(dt,0,.05);g.t+=dt;
    let x=g.dx,y=g.dy,assist=Infinity;
-   const fast=g.power!==null;
+   // Soltar o pedal ou alcançar a bandeira estaciona o veículo.
+   const fast=g.power!==null&&(g.steer!==null||!!g.aim);
    if(g.aim){
      assist=dist(g.x,g.y,g.aim);
      if(assist<3){g.aim=g.path=null;g.speed=0}
@@ -125,7 +136,7 @@ const Pilotos=(()=>{
    g.pulse=Math.max(0,g.pulse-dt);
    const gate=g.pts[g.n+1];
    if(dist(g.x,g.y,gate)<(g.path?8:g.car?42:46)){
-     if(g.path){g.aim=g.path=null;g.speed=0}
+     if(g.path){g.pedal=false;g.aim=g.path=null;g.speed=0}
      g.n++;g.pulse=.74;
      if(g.n===g.pts.length-1){stop(g);g.won=true;return 'win'}
      return 'ok';

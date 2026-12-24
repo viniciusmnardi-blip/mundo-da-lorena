@@ -20,8 +20,8 @@ const Oficinas29=(()=>{
   pulseira:['Pulseira da Lolo','Complete a pulseira seguindo a ordem das peças.','Ateliê'],
   entregas:['Entrega do Vovô','Combine o símbolo da caixa com o da casa.','Vila'],
   discos:['Na festa','Siga as setas no disco do Tio Japa.','Festa'],
-  voo:['Entrega pelo ar','Entregue os presentes. Toque nos arcos de 1 a 4 ou use o controle azul.','Parque'],
-  pista:['Pista do Max','Toque nas bandeiras de 1 a 4 ou pilote com o volante azul.','Parque'],
+  voo:['Entrega pelo ar','Segure o botão vermelho até o arco. Solte e aperte para ir ao próximo.','Parque'],
+  pista:['Pista do Max','Segure o botão vermelho até a bandeira. Solte e aperte para continuar.','Parque'],
   carga:['Na caminhonete','Arraste as caixas para a caçamba. Confira a quantidade e confirme.','Parque'],
   circuito:['Controle do Papai','Toque nos botões na ordem do desenho.','Casa']
  };

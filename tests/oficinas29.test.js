@@ -294,3 +294,35 @@ test('Obra • a fachada preserva cada tinta quando se troca de rolo',()=>{
  assert.ok(g.won);
  assert.deepEqual(Array.from(g.colors),[0,1,2,3,0,1,2,3]);
 });
+test('Um dedo • segurar até o arco, soltar, retomar e completar cada circuito sem sair na tangente',()=>{
+ for(const id of ['voo','pista'])for(let level=1;level<=5;level++)for(let m=0;m<8;m++){
+   const draws=[(m%4+.1)/4,m>=4?.1:.8],g=O.create(id,()=>draws.shift()??.55,level);
+   const dt=m%2?1/24:.05;
+   for(const [j,lane] of g.lanes.entries()){
+     const press=()=>P.input(g,625,393,'start',1);
+     press();P.step(g,dt);P.step(g,dt);
+     P.input(g,625,393,j%2?'cancel':'end',1);
+     const hold=[g.x,g.y];P.step(g,dt);assert.deepEqual([g.x,g.y],hold);
+     press();
+     for(let tick=0;tick<240&&g.n===j;tick++){
+       P.step(g,dt);
+       assert.ok(lane.some(([x,y])=>Math.hypot(g.x-x,g.y-y)<26),id+' '+level+' '+m+' '+j);
+     }
+     assert.equal(g.n,j+1);
+     const reached=[g.x,g.y];
+     for(let k=0;k<50;k++)P.step(g,dt);
+     assert.deepEqual([g.x,g.y],reached);
+     P.input(g,625,393,'end',1);
+   }
+   assert.ok(g.won);
+ }
+});
+test('Piloto assume o controle mesmo se tocar no volante depois do acelerador',()=>{
+ const g=O.create('pista',()=>.18,3);
+ P.input(g,625,393,'start',1);P.step(g,.033);
+ assert.equal(g.pedal,true);
+ P.input(g,150,405,'start',2);
+ assert.equal(g.path,null);assert.equal(g.pedal,false);
+ P.input(g,625,393,'end',1);
+ assert.ok(g.dx>.5);assert.equal(g.steer,2);
+});
