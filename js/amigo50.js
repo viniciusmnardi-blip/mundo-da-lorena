@@ -374,8 +374,9 @@ const Amigo50=(()=>{
      olhar(P.fx,P.fy);d.SFX.pop();d.ficha(cao);return true;
    }
    function frente(){
-     if(!cao||cao.fora||fase!=='cava'||longe(cova.x+.5,cova.y+.5)>=1.95)return null;
-     return {lbl:'CAVAR',self:true,run:bater};
+     if(!cao||cao.fora||fase!=='cava'||longe(cova.x+.5,cova.y+.5)>=4)return null;
+     // O balão aparece a quatro casas: dali o botão leva até o montinho.
+     return {lbl:'CAVAR',self:true,run:agir};
    }
    return {sync,layers,ui,tap,frente,chamar,mandar,botoes,estante,ligar,bater,farejar,
      get cao(){return cao&&!cao.fora?cao:null},get cova(){return fase==='cava'?cova:null},get fase(){return fase},

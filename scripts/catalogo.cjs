@@ -55,7 +55,13 @@ function build(test,context){
      z.drawImage(cv,(pos%10)*180,Math.floor(pos/10)*120,180,120);
    }
  });
- fs0.writeFileSync('assets/ui/niveis.webp',levels.toBuffer('image/webp',84));
- fs0.writeFileSync('assets/ui/catalogo.webp',sheet.toBuffer('image/webp',91));
+ // Desde a 5.1 cada jogo tem os seus arquivos: a capa e uma tira com os cinco níveis.
+ list.forEach((key,i)=>{
+   const tira=createCanvas(900,120),capa=createCanvas(288,192);
+   tira.getContext('2d').drawImage(levels,(i%2)*900,Math.floor(i/2)*120,900,120,0,0,900,120);
+   capa.getContext('2d').drawImage(sheet,i%7*288,Math.floor(i/7)*192,288,192,0,0,288,192);
+   fs0.writeFileSync('assets/ui/niveis/'+key+'.webp',tira.toBuffer('image/webp',84));
+   fs0.writeFileSync('assets/ui/jogos/'+key+'.webp',capa.toBuffer('image/webp',91));
+ });
 }
 eval(src+'\nbuild(test,context)');

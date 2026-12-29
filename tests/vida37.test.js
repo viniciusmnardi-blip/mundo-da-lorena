@@ -6,7 +6,7 @@ const path=require('node:path');
 
 // Pequena vila sem DOM. A suíte mundo.test.js cobre o mapa e os prédios reais.
 function village(){
- const code=['familia','vida36','bairro','passeios'].map(id=>
+ const code=['planta51','familia','vida36','bairro','passeios'].map(id=>
    fs.readFileSync(path.join(__dirname,'..','js',id+'.js'),'utf8')).join('\n');
  const {Familia,Vida36,Bairro,Passeios}=vm.runInNewContext(code+';({Familia,Vida36,Bairro,Passeios})',{Vista:{angle:.47}});
  const state={light:'auto',day34:1200};

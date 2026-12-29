@@ -65,7 +65,7 @@ const Tela48=(()=>{
  }
  // O cenário continua além do tabuleiro: uma cópia pequena, com as beiradas esticadas
  // e suavizada pelo desfoque do CSS. Atualiza poucas vezes por segundo.
- let vez=0,dono=null,pintadas=0,area=null;
+ let vez=0,dono=null,pintadas=0,area=null,folha=null;
  function cenario(tela,agora){
    const fundo=tela.querySelector('#fundo48');
    if(!fundo)return;
@@ -76,7 +76,7 @@ const Tela48=(()=>{
    if(!area||pintadas<4||pintadas%8===0){
      const r=cv.getBoundingClientRect(),f=fundo.getBoundingClientRect();
      if(!r.width||!f.width)return;
-     const w=Math.max(40,Math.round(120*Math.min(1,f.width/f.height))),h=Math.max(40,Math.round(w*f.height/f.width));
+     const w=Math.max(40,Math.round(200*Math.min(1,f.width/f.height))),h=Math.max(40,Math.round(w*f.height/f.width));
      if(fundo.width!==w||fundo.height!==h){fundo.width=w;fundo.height=h}
      const k=w/f.width;area=[(r.left-f.left)*k,(r.top-f.top)*k,r.width*k,r.height*k];
    }
@@ -85,6 +85,26 @@ const Tela48=(()=>{
    // Só a beirada é esticada: céu, chão e parede continuam, sem repetir personagens.
    const colunas=[[0,e,0,x+1],[0,W,x,w],[W-e,e,x+w-1,fundo.width-x-w+1]],linhas=[[0,f,0,y+1],[0,H,y,h],[H-f,f,y+h-1,fundo.height-y-h+1]];
    for(const [sx,sw,dx,dw] of colunas)for(const [sy,sh,dy,dh] of linhas)if(dw>0&&dh>0)c.drawImage(cv,sx,sy,sw,sh,dx,dy,dw,dh);
+   espelho(c,cv,fundo,x,y,w,h);
+ }
+ // Junto da emenda o cenário continua como num espelho: cerca, azulejo e parede seguem
+ // no mesmo passo. Mais longe some na cor esticada, para não repetir personagens.
+ function espelho(c,cv,fundo,x,y,w,h){
+   const LW=fundo.width,dir=LW-x-w;
+   if(x<1&&dir<1)return;
+   folha??=document.createElement('canvas');
+   if(folha.width!==LW||folha.height!==fundo.height){folha.width=LW;folha.height=fundo.height}
+   const g=folha.getContext('2d'),k=cv.width/w;
+   g.globalCompositeOperation='source-over';g.clearRect(0,0,LW,folha.height);
+   for(const [lado,vao] of [[0,x],[1,dir]]){
+     if(vao<1)continue;
+     g.save();g.translate(lado?x+w:x,y);g.scale(-1,1);
+     g.drawImage(cv,lado?cv.width-vao*k:0,0,vao*k,cv.height,lado?-vao:0,0,vao,h);g.restore();
+   }
+   const luz=g.createLinearGradient(0,0,LW,0),t=v=>Math.max(0,Math.min(1,v/LW));
+   luz.addColorStop(t(x*.3),'#0000');luz.addColorStop(t(x*.66),'#0005');luz.addColorStop(t(x*.93),'#000');luz.addColorStop(t(x+w+dir*.12),'#000');luz.addColorStop(1,'#0003');
+   g.globalCompositeOperation='destination-in';g.fillStyle=luz;g.fillRect(0,0,LW,folha.height);
+   c.drawImage(folha,0,0);
  }
  return {anfitriao,montar,cenario,COMPANHIA};
 })();

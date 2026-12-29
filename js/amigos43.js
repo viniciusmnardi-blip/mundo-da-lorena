@@ -392,6 +392,8 @@ const Amigos43=(()=>{
        for(let j=0;j<3;j++){
          const x=180+j*180;
          box(x-72,345,144,117,24,'#956849');box(x-72,338,144,117,24,cream);
+         // A barra é creme: sem o gramado atrás ela sumia no cartão.
+         box(x-62,348,124,64,16,'#8fcf9b');
          obstacle(j,x,381,.55);txt(['PULAR','ABAIXAR','DESVIAR'][j],x,430,21);
          if((idle||frac)&&j===k)halo(x,376,37);
        }

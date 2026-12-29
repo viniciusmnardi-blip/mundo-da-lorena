@@ -2,13 +2,11 @@
 const Quintais=(()=>{
  const {get,put,mesh,shade,tau}=Volume;
  const ivory=0xfff4dd,wood=0xa75029,blue=0x2579be,gold=0xffbc20;
- const activities=[
-   [18,6,'roseira','ritmo','FLORES'],[48,29,'lousa','contas','CONTAR'],
-   [70,30,'xilofone','musica','TOCAR'],[12,6,'caixa','cultivar','REGAR']
- ];
+ const activities=Planta51.atividades;
+
  function prop(name,rot=0){
    return get('quintal26'+name+(rot||''),()=>{
-     const m=mesh(Vista.angle-rot*Math.PI/2),{box,ball,rod,post,cone}=m;
+     const m=mesh(Vista.angle-rot*Math.PI/2),{box,ball,rod,post,cone,group}=m;
      m.sun=true;
      const pair=[-1,1];
      function hedge(x,y,z,r,i){
@@ -66,6 +64,10 @@ const Quintais=(()=>{
          post(x,y,0,.64,h,0xc48711,5);
          ball(x,y,h,1.62,1.65,3.1,i%2?0xffed43:0xffba13,5,3);
        }
+     }else if(name==='muro2'||name==='muro3'){
+       // Sebe contínua: duas ou três casas numa imagem só.
+       const n=+name[4];
+       for(let j=0;j<n;j++)group((j-(n-1)/2)*16,0,0,0,()=>{for(let i=-1;i<=1;i++)hedge(i*5,0,3.2,4.8,2+i)});
      }else{
        const tall=name==='roseira',pink=name==='real'||tall;
        if(tall){
@@ -275,11 +277,13 @@ const Quintais=(()=>{
      const X=x*16,Y=y*16,model=()=>shore(i%3);
      objects.push({x0:X-8,x1:X+8,y0:Y-16,y1:Y+4,base:Y,model,draw:c=>put(c,model(),X,Y)});
    };
-   for(const [i,y] of [2.35,7.61,9.12,12.45,14.31,19.11,21.87,22.53,26.75,28.86,30.08].entries())
-     reeds(i%3?38.97:37.05,y,i);
-   for(const [i,a] of [.03,.18,.75,.82,1.31,1.56,1.62,2.04,2.97,3.26,3.42,4.02,4.11,5.88,6].entries())
-     reeds(31+10.42*Math.cos(a),36+5.14*Math.sin(a),i);
-
+   const {lago,juncos,rio}=Planta51;
+   for(const [i,y] of juncos.rio.entries()){
+     const k=rio.findIndex(p=>p[1]>y),[a,b,r]=rio[k-1],[u,v]=rio[k];
+     reeds(a+(u-a)*(y-b)/(v-b)+(i%2?1:-1)*(r-.03),y,i);
+   }
+   for(const [i,a] of juncos.lago.entries())
+     reeds(lago.x+(lago.rx-.08)*Math.cos(a),lago.y+(lago.ry-.06)*Math.sin(a),i);
  }
  // Quem senta no banco olha para a rua, a trilha ou a água mais próxima.
  const lados=new Map();
@@ -287,6 +291,18 @@ const Quintais=(()=>{
    const k=x+','+y;
    if(!lados.has(k))lados.set(k,Orienta50.caminho(x,y,(i,j)=>'psbaw'.includes(terrain(i,j))));
    return prop('banco',lados.get(k));
+ }
+ // Três girassóis numa imagem só: uma fileira inteira custa poucos desenhos.
+ let ramo;
+ function girassois(){
+   if(ramo)return ramo;
+   const im=Objetos.plant('girassol',3),k=.92,s=im.width/im.w||1,passo=Vista.point(16,0);
+   const cv=document.createElement('canvas'),w=im.w*k+2*passo.x,h=im.h*k+2*passo.y;
+   cv.width=Math.ceil(w*s);cv.height=Math.ceil(h*s);
+   const c=cv.getContext('2d');c.scale(s,s);
+   cv.w=cv.width/s;cv.h=cv.height/s;cv.ox=im.ox*k+passo.x;cv.oy=im.oy*k+passo.y;
+   for(let i=-1;i<=1;i++)put(c,im,cv.ox+i*passo.x,cv.oy+i*passo.y,k);
+   return ramo=cv;
  }
  function landscape(objects,blocked,reserve,terrain){
    const add=(x,y,id,obstacle=true)=>{
@@ -297,26 +313,36 @@ const Quintais=(()=>{
        draw:c=>put(c,model(),X,Y)});
    };
    for(const [x,y,id]of activities)add(x,y,id);
-   for(const x of [23,24,25,26,30,31,32,33])add(x,12,'real',false);
-   for(const x of [21,35])for(const y of [6,9,12])add(x,y,'cedro');
-   for(const x of [41,44,47,50,53,56,59,62,65,68,71,74]){
-     add(x,6,'muro');add(x-1,6,'muro');
+   // Sebe real da frente do castelo: a colisão dela já vem do mapa.
+   for(const j of [2,3,4,5])for(const a of [-1,1])add(Planta51.EIXO+a*j,12,'real',false);
+   // Sebes vizinhas na mesma linha viram uma peça de até três casas: menos desenhos por quadro.
+   const livre=([x,y,id])=>id==='muro'&&!blocked.has(x+','+y)&&terrain(x,y)==='g',feitas=new Set();
+   const sebes=new Map(Planta51.canteiros.filter(livre).map(a=>[a[0]+','+a[1],a]));
+   for(const args of Planta51.canteiros){
+     const [x,y,id]=args;
+     if(feitas.has(x+','+y))continue;
+     let n=1;
+     if(sebes.has(x+','+y)){
+       if(sebes.has((x-1)+','+y)&&!feitas.has((x-1)+','+y))continue;
+       while(n<3&&sebes.has((x+n)+','+y))n++;
+     }
+     if(n===1){add(x,y,id);if(id==='muro')feitas.add(x+','+y);continue}
+     // As que sobram à direita formam a peça seguinte.
+     for(let u=x;sebes.has(u+','+y);){
+       let k=1;while(k<3&&sebes.has((u+k)+','+y))k++;
+       for(let i=0;i<k;i++){feitas.add((u+i)+','+y);reserve(u+i,y)}
+       const X=(u+k/2)*16,Y=y*16+10,nome=k===1?'muro':'muro'+k,model=()=>prop(nome);
+       objects.push({base:Y,x0:X-k*8-9,y0:Y-58,x1:X+k*8+9,y1:Y+3,model,draw:c=>put(c,model(),X,Y)});
+       u+=k;
+     }
    }
-   for(const x of [39,45,51,63,69,75])for(let y=7;y<=10;y++)
-     add(x,y,y===7?'cedro':y===10?'real':'muro');
-   for(const [l,r,t] of Parque.yards){
-     for(let x=l+1;x<r;x++)if(terrain(x,t)==='g'&&blocked.has(x+','+t))
-       add(x,t+1,x%4===0?'cedro':'muro');
-     for(const x of [l+1,r-1])add(x,t+4,'real');
+   for(const [x,y] of Planta51.girassois){
+     for(let i=0;i<3;i++)reserve(x+i,y);
+     const X=(x+1.5)*16,Y=y*16+11;
+     objects.push({base:Y,x0:X-30,y0:Y-44,x1:X+30,y1:Y+14,model:girassois,draw:c=>put(c,girassois(),X,Y)});
    }
-   for(const args of [[53,31,'parque'],[47,31,'banco'],[15,7,'banco'],[64,32,'banco'],[61,30,'cedro'],
-     [69,32,'banco'],[75,30,'parque'],[72,32,'roseira'],[11,12,'muro'],[12,12,'muro'],
-     [43,21,'muro'],[40,21,'real'],[46,21,'cedro'],[55,22,'cedro']])add(...args);
    // Desenhar as fileiras como grupos, sem ocupar as faixas de circulação.
    for(const y of [2,3])for(let x=3;x<=12;x++)add(x,y,'trigo',false);
-   for(const [x,y,id] of [[32,27,'banco'],[24,29,'real'],[23,29,'real'],[47,37,'banco'],
-     [55,36,'cedro'],[13,34,'banco'],[41,42,'banco'],[42,42,'cedro'],[64,43,'cedro'],[77,43,'real'],
-     [77,42,'real'],[53,53,'cedro'],[51,54,'banco']])add(x,y,id);
  }
  // Campos de outras fazendas depois da última cerca. Sem espelhar a cidade.
  let vista;

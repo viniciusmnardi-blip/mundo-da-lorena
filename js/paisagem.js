@@ -17,47 +17,9 @@ const Paisagem = (()=>{
     const i=Math.floor(x),j=Math.floor(y),u=smooth(x-i),v=smooth(y-j);
     return mix(mix(rand(i,j),rand(i+1,j),u),mix(rand(i,j+1),rand(i+1,j+1),u),v);
   }
-  const edges=[
-    [3,16,81,18,.6],[57,17,59,40,.8],[57,25,81,28,.82],
-    [79,17,81,39,.65],[60,37,81,40,1],[56,38,63,40,.7],
-    [67,39,69,47,.8],[10,45,69,47,.9],[10,32,12,47,.68],
-    [10,32,19,34,.7],[17,28,19,34,.65],[44,30,46,46,.55],[41,24,45,26,.4],
-    [6,9,7,17,.3],[27.5,14,29.5,19,.4],[28,18,30,31.3,.4],[17,17,19,29,.51],[8,10.5,9,17,.35],[8,10.5,11.8,11.7,.37],
-    [16,11,17,17,.35],[44,18,46,31,.54],[45,25,53,26,.38],
-    // O vale se liga à trilha antiga pelo pomar, pelo moinho e pelo apiário.
-    [10,46,12,60,.72],[34,45,36,60,.88],[67,45,69,60,.8],
-    [5,58,78,60,.94],[10,59,12,66,.75],[10,65,24,67,.81],[22,59,24,67,.79],
-    [6,55,7,59,.41],[14,55,15,59,.41],[19,55,20,59,.41],[23,56,24,59,.41],
-    [7,59,8,64,.36],[14,59,15,64,.36],[19,59,20,64,.36],
-    [29,56,30,63,.43],[38.7,56,40.3,59,.5],[46,56,47,59,.41],[42,59,43,64,.41],
-    [63,56,64,59,.4],[73,56,74,59,.4],[67,58,69,64,.75],
-    [5,79,76,81,.92],[15,65,17,80,.64],[39,58,41,80,.68],[63,58,65,80,.68],
-    ...(typeof Bairro==='undefined'?require('./bairro'):Bairro).homes.map(h=>[h.x-.13,76.8,h.x+1.13,80,.5]),
-    [10,17,11,27,.42],[4,17,5,21,.42],[3,21,5,22,.45],[3,21,4,25,.41]
-  ];
-  // As mesmas linhas centrais alimentam o atlas, a pintura e a malha de passos.
-  // As curvas terminam em ruas, pontes e portões, inclusive no lado sul do lago.
-  const trails=[
-    [1.72,[[3.5,24],[3.6,25.8],[4.4,26.5],[6,27],[14,27],[16,26.3],[18,25],[29,25],[38,25],[45,25]]],
-    [1.54,[[10.5,25],[10.5,27],[10,29.4],[11,33]]],
-    [1.64,[[11,33],[11,36],[12,38],[15,39.2],[17.8,38.6],[19.4,35],[20,29],[21.1,27],[25,25]]],
-    [1.78,[[18,38.5],[20,41.2],[24,42.5],[29.5,43.1],[36.8,43],[40.6,41.5],[43,39.4],[45,38.5],[50,38.5],[57.8,39]]],
-    [1.43,[[29,43],[29,46]]],
-    [1.68,[[29,30],[33,29],[36,28.7],[36,25]]],
-    [1.57,[[45,25],[51,25.7],[58,26.5]]],
-    [1.68,[[45,30.5],[47,30.5],[53,30.5],[55,30.5],[58,30.5],[60,31]]],
-    [1.56,[[50,30.5],[50,34],[51,35.5],[51.4,38.5]]],
-    [1.5,[[66,27],[66,31]]],
-    [1.78,[[68,46],[74,46],[77,45.25],[79.5,43.6],[80,39]]],
-    [1.74,[[20.5,16.7],[20.5,12.5],[20.65,8.8],[21.8,6],[24,4.9],[36,4.9],[38,5],[42,5],[53,5],[57,5],[57.5,7],[57.5,11.7]]],
-    [1.48,[[35.8,5],[36,7.8],[36,11],[35.6,13.7],[35,16.7]]],
-    [1.62,[[57.5,5],[72,5],[77,6],[79,8],[79.7,17]]],
-    [1.46,[[22.8,59],[25,62],[27,65.5],[30,65.5],[40,65.5],[45.5,64],[47,62],[47,59]]],
-    [1.6,[[47,59],[50,56],[54,55],[58,56],[61,59]]],
-    [1.6,[[58,59],[60,63],[63,66],[69,67],[74,66],[77,63],[77,59]]],
-    [1.64,[[11,54],[17,51],[27,50],[34.8,52],[45,51],[56,51],[62,52],[68,54]]]
-  ];
-  const bridges=[[37,4,2,false],[37,16,2,false],[37,24,2,false],[28,31,5,true]];
+  // Toda a geometria vem da planta. Aqui ficam só os campos de distância e a pintura.
+  const planta=typeof Planta51==='undefined'?require('./planta51'):Planta51;
+  const edges=planta.ruas,trails=planta.curvas,bridges=planta.pontes,oval=planta.lago;
   function onTrail(x,y){
     for(const [w,points]of trails){
       const r=w*.5;
@@ -71,7 +33,7 @@ const Paisagem = (()=>{
     return false;
   }
 
-  const plaza=[22,11.8,35,16,.6],village=[40,10.85,79,19,.64];
+  const plaza=[...planta.praca,.6],village=[50,10.85,80,18,.64];
   function box(x,y,b){
     const u=Math.max(b[0]-x,x-b[2])+b[4],v=Math.max(b[1]-y,y-b[3])+b[4];
     return (u>0&&v>0?Math.sqrt(u*u+v*v):Math.max(u,v))-b[4];
@@ -81,17 +43,16 @@ const Paisagem = (()=>{
     return Math.min(a,b)-h*h/(4*r);
   }
   function lake(x,y){
-    const u=(x-31)/10.5,v=(y-36)/5.2;
-    const r=Math.sqrt(u*u+v*v);
-    return (r-1)*r/Math.max(.0001,Math.sqrt(u*u/110.25+v*v/27.04))-(r===0?5.2:0);
+    return planta.elipse(x,y,oval);
   }
   function water(x,y){
-    return union(lake(x,y),Math.max(Math.abs(x-38)-1, y-34),.95);
+    return union(lake(x,y),planta.noRio(x,y),.7);
   }
   function route(x,y){
     let d=10;
     for(let i=0;i<edges.length;i++)d=union(d,box(x,y,edges[i]),.56);
-    return d;
+    // O calçadão do lago e a rotatória da fonte também são rua.
+    return Math.min(d,planta.noPasseio(x,y),planta.noLargo(x,y));
   }
   // Bordas de pedra, trilhas de terra e margem são campos distintos.
   function fields(x,y){
@@ -163,7 +124,7 @@ const Paisagem = (()=>{
     const way=path+jitter;
     // A trilha vai ficando arenosa antes do píer. A borda de grama faz
     // uma curva nos dois encontros, em vez de cortar a praia em ângulo reto.
-    if(y>28*TILE&&x>27*TILE&&x<31*TILE&&way<.48&&sand<.45){
+    if(y>30*TILE&&y<34*TILE&&x>40*TILE&&x<45*TILE&&way<.48&&sand<.45){
       const cur=union(way,sand,.68);
       if(cur<0){
         const fade=clamp(.44+(.22-sand)*.75+way*.34+(glint-.5)*.48+(fine%9-4)*.026);
@@ -228,7 +189,7 @@ const Paisagem = (()=>{
         if(waterline<.19)continue;
         const d=route(X,Y),sand=lake(X,Y)<1.12;
         if(box(X,Y,plaza)<.04||box(X,Y,village)<.04)continue;
-        if(sand||d<0||(X>27&&X<31&&Y>28&&union(d,lake(X,Y)-1.12,.68)<0)){
+        if(sand||d<0||(X>40&&X<45&&Y>30&&Y<34&&union(d,lake(X,Y)-1.12,.68)<0)){
           if(id%9>2)continue;
           const k=id%3,r=id%6===0?3:1;
           for(let a=-r;a<=r;a++){
@@ -280,7 +241,7 @@ const Paisagem = (()=>{
       for(let j=Math.max(0,floor(cy/UNIT/SIDE));j*SIDE<endY;j++)
         for(let i=Math.max(0,floor(cx/UNIT/SIDE));i*SIDE<endX;i++)
           c.drawImage(chunk(i,j),i*SIDE*UNIT,j*SIDE*UNIT,SIDE*UNIT,SIDE*UNIT);
-      if(endX>20&&cx<42*UNIT&&(endY>29||endX>36))waterArt(c,cx,cy,endX*UNIT,endY*UNIT,time);
+      if(endX>30&&cx<56*UNIT&&endY>32)waterArt(c,cx,cy,endX*UNIT,endY*UNIT,time);
       return true;
     }
     return {paint,chunk};
@@ -289,15 +250,15 @@ const Paisagem = (()=>{
   const reflections=[];
   function waterRow(y){
     const row=[];
-    for(let x=20;x<42;x++){
+    for(let x=30;x<56;x++){
       const id=seed(x,y),X=x+.18+((id>>8)&127)/203,Y=y/2+.12+(id%100)/400;
-      if(id%3!==0||water(X,Y)>-.31||bridges.some(([a,b,n,v])=>X>=a&&Y>=b&&X<=a+(v?2:n)&&Y<=b+(v?n:2)))continue;
+      if(id%3!==0||water(X,Y)>-.31||planta.naPonte(X,Y))continue;
       row.push({id,X,Y});
     }
     return row;
   }
   // Flores ancoradas fora das pontes e do corredor de nado. Só o talo oscila.
-  const lilies=[[23.6,35.4],[30.4,39.9],[39.4,36.4],[38.5,36.8],[37.9,22.4],[37.8,6.7],[33.7,32.1]];
+  const lilies=planta.vitorias;
   function blossom(c,x,y,t,opening){
     const a=x*16,b=y*16+Math.sin(.9*t+x)*.54;
     c.save();c.translate(a,b);c.rotate((x%1-.5)*1.5);
@@ -322,7 +283,7 @@ const Paisagem = (()=>{
     const phase=t%32;
     if(phase>10||visibility<=0)return;
     const side=Math.floor(t/32)%2?1:-1;
-    const x=31*16+side*(phase-5)*14,y=37*16+Math.cos(phase*1.3)*6;
+    const x=oval.x*16+side*(phase-5)*14,y=(oval.y+1)*16+Math.cos(phase*1.3)*6;
     c.save();c.translate(x,y);c.scale(side,1);c.rotate(-.51*Math.sin(phase*1.3));
     c.globalAlpha=.42*visibility*Math.sin(Math.PI*phase/10);
     const wag=Math.sin(t*10);
@@ -332,11 +293,11 @@ const Paisagem = (()=>{
     c.restore();
   }
   function waterArt(c,x0,y0,x1,y1,t,dark=0,rain=0){
-    if(x1<19*16||x0>43*16||y0>42*16)return;
+    if(x1<30*16||x0>56*16||y1<33*16)return;
     c.save();
-    const start=(x0-6)/16,end=(x1+6)/16,stop=Math.min(85,y1/8+1);
+    const start=(x0-6)/16,end=(x1+6)/16,stop=Math.min(170,y1/8+1);
     const clear=1-clamp(rain),day=1-clamp(dark);
-    if(x1>26*16&&x0<36*16&&y1>36*16&&y0<38*16)shoal(c,t,clear*day);
+    if(x1>37*16&&x0<48*16&&y1>40*16&&y0<42*16)shoal(c,t,clear*day);
     if(clear>.15){
       // Um traço por quadro em vez de repintar cada reflexo separadamente.
       c.beginPath();

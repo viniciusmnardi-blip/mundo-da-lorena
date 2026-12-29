@@ -46,7 +46,8 @@ const Fonte50=(()=>{
    }
    // Vai até o lado mais perto da borda.
    function ir(){
-     const c=[[X-1,Y-1],[X,Y-1],[X-1,Y],[X,Y]].sort((a,b)=>Math.hypot(a[0]+.5-P.fx,a[1]+.5-P.fy)-Math.hypot(b[0]+.5-P.fx,b[1]+.5-P.fy))[0];
+     // Na quina de quatro casas, qualquer uma delas. No meio de uma casa, uma das quatro vizinhas, que também são da fonte.
+     const c=(X%1?[[0,-1],[-1,0],[1,0],[0,1]].map(([a,b])=>[Math.floor(X)+a,Math.floor(Y)+b]):[[X-1,Y-1],[X,Y-1],[X-1,Y],[X,Y]]).sort((a,b)=>Math.hypot(a[0]+.5-P.fx,a[1]+.5-P.fy)-Math.hypot(b[0]+.5-P.fx,b[1]+.5-P.fy))[0];
      d.goNear(c[0],c[1],pedir);
    }
    const alvo=()=>({self:1,lbl:'DESEJO',run:ir});

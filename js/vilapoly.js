@@ -610,8 +610,7 @@ const VilaPoly=(()=>{
  }
  // A entrada do castelo fica livre. Os pássaros descansam próximos de
  // áreas abertas e alternam passeios mesmo se a Lolo ficar parada.
- const perches=[[19.74,15.03,1],[32.51,26.89,-1],[44.42,14.78,1],
-                [52.75,29.4,-1],[66.72,28.11,1],[54.5,16.85,-1],[14.43,33.65,1]];
+ const perches=Planta51.poleiros.map(p=>p.slice());
  function flock(c,t,p,add,night,storm){
    for(const bird of perches){
      const [a,b,dir]=bird,dist=(a-p.fx)**2+(b-p.fy)**2;

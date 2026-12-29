@@ -1,22 +1,23 @@
 // Uma volta inteira em 3.600 segundos ativos. O horário dos responsáveis
 // permanece separado e é verificado pela Rotina com o relógio do aparelho.
 const Bairro=(()=>{
+ const planta=typeof Planta51==='undefined'?require('./planta51'):Planta51;
  const homes=[
    // Os dois últimos móveis são [id, x, y da frente, largura, profundidade]: o que tem
    // frente bonita fica no fundo ou à esquerda; na beira direita, o que olha para dentro.
-   ['hortela',9,'Hortelã',['juh','vi'],4,0,['planta',0,5],['cavalete',9,2],'hortinha','tijolos'],
-   ['canela',21,'Canela',['jo','airton'],3,3,['louceiro',0,5,1,2],['luminaria',8,2],'pao','luz'],
-   ['melodia',33,'Melodia',['japa','eduarda'],1,1,['piano',0,5,1,2],['espelho',9,2],'discos','perfumaria'],
-   ['cometa',45,'Cometa',['alexandre','mariana','max'],2,4,['caixaT',0,5,1,2],['trem',9,6,1,2],'voo','pista'],
-   ['cedro',57,'Cedro',['vitorio'],5,0,['estante',0,5,1,2],['poltrona',9,5],'carga','vias43'],
-   ['amora',69,'Amora',['le','debs'],0,2,['vasos',9,5],['ursinho',0,5],'rosquinhas','garagem']
- ].map(([id,x,name,ids,wall,floor,a,b,first,second])=>({
-   id,x,y:77,name,ids,wall,floor,first,second,
+   ['hortela','Hortelã',['juh','vi'],4,0,['planta',0,5],['cavalete',9,2],'hortinha','tijolos'],
+   ['canela','Canela',['jo','airton'],3,3,['louceiro',0,5,1,2],['luminaria',8,2],'pao','luz'],
+   ['melodia','Melodia',['japa','eduarda'],1,1,['piano',0,5,1,2],['espelho',9,2],'discos','perfumaria'],
+   ['cometa','Cometa',['alexandre','mariana','max'],2,4,['caixaT',0,5,1,2],['trem',9,6,1,2],'voo','pista'],
+   ['cedro','Cedro',['vitorio'],5,0,['estante',0,5,1,2],['poltrona',9,5],'carga','vias43'],
+   ['amora','Amora',['le','debs'],0,2,['vasos',9,5],['ursinho',0,5],'rosquinhas','garagem']
+ ].map(([id,name,ids,wall,floor,a,b,first,second])=>({
+   id,x:planta.casas[id],y:planta.casaY,name,ids,wall,floor,first,second,
    beds:ids.map((id,j)=>({id,x:ids.length===1?5:ids.length===2?3+4*j:2+3*j})),
    extras:[a,b]
  }));
  const of=Object.fromEntries(homes.flatMap(h=>h.ids.map(id=>[id,h])));
- const palace={id:'castelo',x:28,y:12,name:'Castelo'};
+ const palace={id:'castelo',x:planta.portas.castelo[0],y:planta.portas.castelo[1],name:'Castelo'};
  for(const id of ['ro','vini','joe','una','otto','aila','teslinha'])of[id]=palace;
  of.kurt=of.debs;
  const wrap=v=>(v%3600+3600)%3600;
@@ -70,9 +71,9 @@ const Bairro=(()=>{
    const walkers=[],away=new Set(),sleep=new Set(),entrances=new Set();
    const stores=new Map(Object.entries(Familia.stores).map(([shop,[id]])=>[id,shop]));
    const trips=Passeios.outings(street);
-   const debsPath=doors.autos?route(G,block,doors.autos,[69,16]):[];
+   const debsPath=doors.autos?route(G,block,doors.autos,planta.vitrine.encontro):[];
    trips.path=debsPath;
-   const nightly=[['airton',42,16],['eduarda',28,16],['mariana',55,25]].map(([id,x,y],i)=>({
+   const nightly=planta.noturnos.map(([id,x,y],i)=>({
      id,x,y,phase:i*137.5,actor:{...Familia.profiles[id],alpha:1,night:true,action:''}
    }));
    function stroll(h,time){

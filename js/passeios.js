@@ -1,13 +1,14 @@
 // A estrada, o portão, a caminhonete e a câmera do passeio usam as mesmas coordenadas.
 const Estrada41=(()=>{
- const gate={x:1.74,y:3.92},pi=Math.PI;
+ const planta=typeof Planta51==='undefined'?require('./planta51'):Planta51;
+ const gate=planta.porteira,pi=Math.PI;
  const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>clamp(x)**2*(3-2*clamp(x));
- const depot=[34.5,20.5],join=[30.6,25];
- const exit=[[33.41,20.5,33.23,21.62,33.08,22.48],[32.87,23.88,32.18,25,...join]];
- const common=[[27,25,22,25,19.1,25],[16.72,25,16.39,26.95,13.45,27],
-   [11,27,7,27,5,27],[2.83,27,gate.x,25.62,gate.x,23.7],
-   [gate.x,17,gate.x,10.4,gate.x,2],[gate.x,-2,gate.x,-4,gate.x,-8.8]];
- const home=[[33.61,25,35.81,25.04,35.81,22.72],[35.81,21.22,35.53,20.5,...depot]];
+ // A oficina fica logo abaixo da horta. Na saída ela sobe direto para a estrada da
+ // fazenda; na volta entra pela frente da horta e dá uma volta curta até a vaga.
+ const depot=planta.garagem,join=planta.encontro,[gx,gy]=depot,lane=27;
+ const exit=[[gx-2.4,gy,gate.x,gy-.6,gate.x,gy-3.4],[gate.x,gy-4.6,gate.x,join[1]+1,...join]];
+ const common=[[gate.x,17,gate.x,10.4,gate.x,2],[gate.x,-2,gate.x,-4,gate.x,-8.8]];
+ const home=[[gate.x,join[1]+1.9,2.9,lane,5.2,lane],[6,lane,6.6,lane,7.2,lane],[9.2,lane,9.2,gy,7.2,gy],[7,gy,6.8,gy,...depot]];
  function sample(start,curves){
    let [x,y]=start,d=0;
    const result=[{x,y,d}];
@@ -57,36 +58,19 @@ const Estrada41=(()=>{
    const y=p.y-gate.y;
    return p.back?ease((y+8)/3.6)*ease((6-y)/3):ease((8-y)/3.6)*ease((y+6)/3);
  }
- function road(c){
-   c.save();c.scale(16,16);c.lineCap='round';c.lineJoin='round';
-   // A rua existente recebe uma baia de manobra e um acesso que contorna a horta.
-   const trace=(start,path)=>{
-     c.beginPath();c.moveTo(...start);
-     for(const arg of path)c.bezierCurveTo(...arg);
-     c.stroke();
-   };
-   for(const [w,k] of [[2.14,'#d2a365'],[1.98,'#f6cd8a']]){
-     c.strokeStyle=k;c.lineWidth=w;
-     trace(depot,exit);trace(join,home);
-     trace([5,27],[...common.slice(3),[gate.x,-16,gate.x,-21,gate.x,-48]]);
+ // A pintura mora no atlas do terreno, junto das outras ruas de terra. Aqui
+ // só se diz por onde a caminhonete passa e onde ela estaciona.
+ const largura=1.98,patio=[depot[0]-2.08,depot[1]-1,depot[0]+2.15,depot[1]+1.3,.79];
+ const linhas=[outgoing,incoming].map(l=>l.filter((p,i)=>i%4===0||i===l.length-1).map(p=>[p.x,p.y]));
+ // Fora do mapa a estrada segue reta até sumir entre as árvores.
+ function road(c){Estradas.reta(c,gate.x,-48,.05,largura,16)}
+ function vaga(c){
+   const [x,y]=[depot[0]-1.5,depot[1]];
+   for(const sy of [y-.86,y+.93])for(let i=0;i<6;i++){
+     const u=x+i*.53;
+     c.fillStyle='#a8703f66';c.beginPath();c.roundRect(u+.02,sy+.04,.46,.15,.07);c.fill();
+     c.fillStyle=i%2?'#fff3d3':'#ffe6bd';c.beginPath();c.roundRect(u,sy,.46,.14,.07);c.fill();
    }
-   c.strokeStyle='#f6cd8a';c.lineWidth=1.98;
-   trace(depot,exit);trace([30.78,25],[[29,25,26,25,23,25]]);
-   trace([4.98,27],[[7,27,11,27,13.45,27]]);
-   // Sulcos de rodagem contínuos entre a horta e a porteira.
-   c.save();
-   for(const [w,k] of [[1.07,'#ddab69'],[.99,'#f8d89f'],[.77,'#f6cd8a']]){
-     c.lineWidth=w;c.strokeStyle=k;c.globalAlpha=.79;
-     trace(depot,exit.concat(common));trace(join,home);
-   }
-   c.restore();
-   c.fillStyle='#eac183';c.beginPath();c.roundRect(32.42,19.5,4.23,2.3,.79);c.fill();
-   for(const sy of [19.68,21.43]){
-     c.fillStyle='#ffefc1';c.beginPath();c.roundRect(33,sy,3.12,.105,.05);c.fill();
-   }
-   c.fillStyle='#edb97d';
-   for(let i=0;i<48;i++){const z=.6+i*.51;c.beginPath();c.ellipse(gate.x+.72*Math.sin(i*13.18),z,.044+(i%4)*.018,.044,.09*i,0,pi*2);c.fill()}
-   c.restore();
  }
  function addGate(c,add,open){
    // Duas folhas articuladas. Cada uma gira no pilar, com profundidade própria.
@@ -134,16 +118,17 @@ const Estrada41=(()=>{
      },0,30,34);
    }
  }
- return {gate,lanes,road,frame,aperture,addGate};
+ return {gate,lanes,linhas,largura,patio,road,vaga,frame,aperture,addGate};
 })();
 // Trajetos curtos com intervalos de descanso. Os pedestres cedem a passagem
 // e não entram na malha de colisão nem na lista de missões.
 const Passeios=(()=>{
- const boxes=[60.56,66.56,72.56];
+ const planta=typeof Planta51==='undefined'?require('./planta51'):Planta51;
  const stop=(x,y,time=0,job='',dir='up')=>({x,y,time,job,dir});
+ const {calcadao:{y:PY,x:PX,cao},vitrine}=planta;
  const route=[
-   stop(24.5,16.67),stop(34.25,16.67,4,'cheirar','left'),stop(32,16.67),
-   stop(26,16.67,2.3,'cheirar','left'),stop(20.2,16.67,4.5,'cheirar','right')
+   stop(PX[0],PY),stop(PX[1],PY,4,'cheirar','left'),stop(PX[2],PY),
+   stop(PX[3],PY,2.3,'cheirar','left'),stop(PX[4],PY,4.5,'cheirar','right')
  ];
  function face(n,d){
    n.dir=d==='right'||d==='left'?'side':d;n.flip=d==='left';
@@ -154,7 +139,7 @@ const Passeios=(()=>{
  function create(){
    const debs={...Familia.profiles.debs,route,speed:1.22,idx:0,talk:0,alpha:1};
    rest(debs,route[0]);
-   const actors=[debs],dog=debs.dog={fx:debs.fx+.92,fy:17.39,flip:false,walk:false};
+   const actors=[debs],dog=debs.dog={fx:debs.fx+.92,fy:cao,flip:false,walk:false};
    // Os moradores que andam livremente têm onde esperar fora do passeio.
    const lanes=new Set();
    for(const {route} of actors)for(let i=0;i<route.length;i++){
@@ -165,7 +150,7 @@ const Passeios=(()=>{
        lanes.add(a+','+b);
      }
    }
-   const mail=boxes.map(x=>({x,y:11.65,paper:1}));
+   const mail=planta.correio.map(([x,y])=>({x,y,paper:1}));
    function update(dt,player){
      for(const n of actors){
        const near=player&&Math.hypot(n.fx-player.fx,n.fy-player.fy)<.79;
@@ -235,7 +220,8 @@ const Passeios=(()=>{
    const deb={...Familia.profiles.debs,dog:{},alpha:1};
    const group=[deb,le],solo=[deb];
    const clamp=u=>Math.max(0,Math.min(1,u)),lerp=(x,y,t)=>x+(y-x)*clamp(t);
-   let start=24.5,active=false,last=-1,delay=0;
+   const [LX,LY]=planta.portas[vitrine.loja],[OX,OY]=planta.garagem;
+   let start=PX[0],active=false,last=-1,delay=0;
    const empty=[];a.dispatch=null;
    function pairClock(now){
      const dt=now-last;last=now;
@@ -258,7 +244,7 @@ const Passeios=(()=>{
      a.travel=day&&ride>=0&&ride<73;
      a.truck=a.travel?Estrada41.frame(ride):null;
      a.gate=Estrada41.aperture(a.truck);
-     a.hasNote=a.travel&&(!a.truck||Math.hypot(a.truck.x-34.5,a.truck.y-20.5)>2.25);
+     a.hasNote=a.travel&&(!a.truck||Math.hypot(a.truck.x-OX,a.truck.y-OY)>2.25);
      a.returning=a.travel&&ride>36.5;
      a.closed=t>=200&&t<276;
      a.pair=null;a.atShop=t<158||t>=318;a.group=a.path?.length?empty:street.actors;
@@ -267,7 +253,7 @@ const Passeios=(()=>{
        active=true;
        const back=t>=238,sec=back?318-t:t-158,leave=sec-42;
        const together=leave>=4;
-       const end=a.path?.at(-1)?.[0]??69.16;
+       const end=a.path?.at(-1)?.[0]??vitrine.fim;
        // Desaceleram antes de observar a vitrine e retomam o passo juntas.
        const u=clamp((leave-4)/29),edge=.075;
        const ramp=v=>v<edge?v*v/(2*edge):v-edge/2;
@@ -294,7 +280,7 @@ const Passeios=(()=>{
        const dy=together?16.5:lerp(11.5,16.5,leave/4);
        // Afastam-se um pouco ao parar. Durante a caminhada mantêm as mãos dadas.
        const spread=clamp((leave-32.8)/1.4);
-       le.fx=together?dx-1.46-.56*spread:lerp(68.5,end-1.46,leave/4);le.fy=dy+.33*spread;
+       le.fx=together?dx-1.46-.56*spread:lerp(LX+.5,end-1.46,leave/4);le.fy=dy+.33*spread;
        deb.chat=le.chat=rest&&!deb.talk&&!le.talk;
        le.walk=!rest;le.dir=together?deb.dir:back?'up':'down';le.flip=deb.flip;
        if(rest){deb.dir=le.dir='side';deb.flip=true;le.flip=false}
@@ -319,8 +305,8 @@ const Passeios=(()=>{
          }
        },0,46,44);
      }
-     if(a.hasNote)add(34.5*16,20.5*16,()=>note(c,34.5*16,20.5*16,true),1);
-     if(a.closed)add(68.5*16,11.67*16,()=>note(c,68.5*16,11.67*16-12,false),26);
+     if(a.hasNote)add(OX*16,OY*16,()=>note(c,OX*16,OY*16,true),1);
+     if(a.closed)add((LX+.5)*16,(LY+.67)*16,()=>note(c,(LX+.5)*16,(LY+.67)*16-12,false),26);
      if(!active)return;
      add(deb.fx*16,deb.fy*16,()=>{
        street.draw(c,deb,t,drawNpc);

@@ -1,27 +1,28 @@
 // Posições em casas do tabuleiro. As oficinas não ocupam as calçadas.
 const Familia=(()=>{
- const profiles={};
- function person(id,name,cor,hairColor,hair,extras,games,line,x,y,scale=1.12){
+ const profiles={},planta=typeof Planta51==='undefined'?require('./planta51'):Planta51;
+ function person(id,name,cor,hairColor,hair,extras,games,line,scale=1.12){
+   const [x,y]=planta.pessoas[id]||[];
    const look={skin:0,cor,hair,hairColor,crown:'nada',shoes:'marrom',smile:true,...extras};
    profiles[id]={id,name,look,line,games,scale,hx:x,hy:y,fixed:true,family:true,kid:id==='max'||id==='romeu'};
  }
- person('vini','Papai Vini',0x292939,'castanho','curto',{boy:true,beard:.72,eye:0x447592,fone:true},['circuito','torre','contas'],'Vamos montar um brinquedo?',31,14);
- person('ro','Mamãe Ro',0x865438,'mel','longo',{acc:'colar',dress:'babado'},['vestir','cha','arrumar'],'Vamos combinar as roupas?',25,14);
- person('juh','Tia Juh',0x563139,'cafe','longo',{acc:'oculos',glass:'clear',dress:'macacao'},['hortinha','ritmo'],'Vamos plantar uma cenoura juntas?',11,18,1.25);
- person('vi','Tio Vitorinho',0x2a7471,'preto','curto',{boy:true,beard:1.1,glass:'sun'},['tijolos','encaixe','parede','ponte'],'Duas pessoas estão me ajudando na obra. Vamos construir?',20,22,1.27);
+ person('vini','Papai Vini',0x292939,'castanho','curto',{boy:true,beard:.72,eye:0x447592,fone:true},['circuito','torre','contas'],'Vamos montar um brinquedo?');
+ person('ro','Mamãe Ro',0x865438,'mel','longo',{acc:'colar',dress:'babado'},['vestir','cha','arrumar'],'Vamos combinar as roupas?');
+ person('juh','Tia Juh',0x563139,'cafe','longo',{acc:'oculos',glass:'clear',dress:'macacao'},['hortinha','ritmo'],'Vamos plantar uma cenoura juntas?',1.25);
+ person('vi','Tio Vitorinho',0x2a7471,'preto','curto',{boy:true,beard:1.1,glass:'sun'},['tijolos','encaixe','parede','ponte'],'Duas pessoas estão me ajudando na obra. Vamos construir?',1.27);
  person('jo','Vovó Jô',0xffefdd,'cinza','longo',{acc:'colar',neck:'pedra',ear:'perola'},['pao','batedeira','camadas','acucar','cozinhar'],'Hoje tem pão quentinho e bolo!');
- person('airton','Vovô Airton',0x302e38,'prata','curto',{acc:'oculos',boy:true},['fios','luz'],'Eu cuido do poste. Vamos acender a lanterna de brinquedo?',40,13);
- person('matheus','Tio Matheus',0xff862d,'castanho','curto',{boy:true,beard:.77,fone:true,shoes:'branco'},['discos'],'Vamos girar o disco juntos?',73,41,1.17);
- person('barbara','Tia Bárbara',0x784332,'mel','longo',{fone:true,dress:'macacao',acc:'colar',ear:'perola',shoes:'branco'},['estrelas'],'Vamos iluminar a festa com estrelas?',75,41,1.13);
- person('romeu','Primo Romeuzinho',0x2468dd,'loiro','curto',{boy:true,shoes:'botas'},['herois46'],'Vamos brincar com os meus super-heróis?',72,43,.82);
- person('japa','Tio Japa',0x312f54,'preto','curto',{boy:true,shoes:'verde'},['pintura46','adesivos46','lavagem46'],'Olha a pista de drift! Vamos cuidar dos carros?',5,49,1.14);
- person('alexandre','Tio Alexandre',0x2e3042,'castanho','curto',{boy:true,pad:true,eye:0x578597},['voo','trilha'],'Olhe o voo do meu drone!',49,43,1.18);
- person('max','Priminho Max',0x262235,'cafe','curto',{boy:true,pad:true,max:true},['pista','formas'],'Vrum, vrum! Vamos brincar?',52,43,.76);
+ person('airton','Vovô Airton',0x302e38,'prata','curto',{acc:'oculos',boy:true},['fios','luz'],'Eu cuido do poste. Vamos acender a lanterna de brinquedo?');
+ person('matheus','Tio Matheus',0xff862d,'castanho','curto',{boy:true,beard:.77,fone:true,shoes:'branco'},['discos'],'Vamos girar o disco juntos?',1.17);
+ person('barbara','Tia Bárbara',0x784332,'mel','longo',{fone:true,dress:'macacao',acc:'colar',ear:'perola',shoes:'branco'},['estrelas'],'Vamos iluminar a festa com estrelas?',1.13);
+ person('romeu','Primo Romeuzinho',0x2468dd,'loiro','curto',{boy:true,shoes:'botas'},['herois46'],'Vamos brincar com os meus super-heróis?',.82);
+ person('japa','Tio Japa',0x312f54,'preto','curto',{boy:true,shoes:'verde'},['pintura46','adesivos46','lavagem46'],'Olha a pista de drift! Vamos cuidar dos carros?',1.14);
+ person('alexandre','Tio Alexandre',0x2e3042,'castanho','curto',{boy:true,pad:true,eye:0x578597},['voo','trilha'],'Olhe o voo do meu drone!',1.18);
+ person('max','Priminho Max',0x262235,'cafe','curto',{boy:true,pad:true,max:true},['pista','formas'],'Vrum, vrum! Vamos brincar?',.76);
  person('mariana','Tia Mariana',0xfff5e6,'preto','longo',{xadrez:true,crown:'laco',ear:'perola'},['costura','pulseira','tear43','pintar'],'Vamos costurar um vestido?');
  person('eduarda','Tia Du',0x3e3244,'mel','longo',{acc:'oculos',glass:'clear'},['perfumaria','lavar','memoria'],'Temos frascos de muitos tamanhos!');
  person('le','Tia Lê',0x342c3d,'castanho','coque',{ear:'perola'},['rosquinhas','metade'],'Vamos enfeitar rosquinhas?');
  person('debs','Tia Debs',0x383342,'cafe','curto',{dress:'macacao',ear:'perola'},['garagem','patio43','pneus43'],'Vamos deixar os carros brilhando? O Kurt veio ajudar!');
- person('vitorio','Vovô Vitório',0xeb487a,'cafe','curto',{boy:true,beard:1.62,acc:'colar'},['carga','entregas','vias43'],'Minha caminhonete está tocando música!',32,22,1.17);
+ person('vitorio','Vovô Vitório',0xeb487a,'cafe','curto',{boy:true,beard:1.62,acc:'colar'},['carga','entregas','vias43'],'Minha caminhonete está tocando música!',1.17);
  const dogs=['una','joe','kurt','otto','aila','teslinha'];
  const stores={autos:['debs','Carros da Tia Debs'],doceria:['jo','Padaria da Vovó Jô'],casinha:['mariana','Ateliê da Tia Mariana'],bombons:['le','Rosquinhas da Tia Lê'],gelato:['eduarda','Perfumaria da Tia Du'],boutique:['ro','Boutique da Mamãe Ro']};
  // A equipe do balcão não entra no mapa da família. Cada loja mantém o
@@ -48,14 +49,11 @@ const Familia=(()=>{
  attendant('bombons','Confeiteiro',1,0xfff8df,'curto','ruivo',{boy:true,apron:0x95486a,chef:true});
  attendant('gelato','Perfumista',0,0x7671b8,'longo','cafe',{ear:'gota'});
  attendant('boutique','Modista',1,0xb43571,'coque','ruivo',{acc:'colar'});
- const places={vini:[31,15],ro:[25,15],juh:[10,17],vi:[20,23],airton:[40,14],japa:[4,50],matheus:[73,43],barbara:[75,43],romeu:[72,44],alexandre:[49,44],max:[52,44],vitorio:[32,23],una:[26,15],joe:[30,15],otto:[26,15],aila:[31,15],teslinha:[29,15]};
+ const places=planta.visitas;
  const petGames={una:['banhoPet'],joe:['lacos43'],kurt:['busca43'],otto:['gol43'],aila:['agil43'],teslinha:['tesouro43']};
  const residents=Object.values(profiles).filter(n=>n.hx!=null).map(n=>({...n}));
- for(const [id,hx] of [['una',23],['joe',33],['otto',26],['aila',31],['teslinha',29]])residents.push({id,ani:id,name:id[0].toUpperCase()+id.slice(1),hx,hy:15,family:true,games:petGames[id],line:'Vamos cuidar de mim?'});
- const patches=[
-  ['obra',23,20,2,1,'vi'],['pickup',34,20,1,1,'vitorio'],['mesaDJ',74,42,1,0,'matheus'],
-  ['poste',40,12,0,0,'airton'],['aula',8,18,0,0,'juh']
- ];
+ for(const id of ['una','joe','otto','aila','teslinha'])residents.push({id,ani:id,name:id[0].toUpperCase()+id.slice(1),hx:planta.pessoas[id][0],hy:planta.pessoas[id][1],family:true,games:petGames[id],line:'Vamos cuidar de mim?'});
+ const patches=planta.patios;
  // O canteiro de demonstração tem estoque separado, sem gastar as sementes da Lorena.
  const lesson={step:-1,time:0,stage:-1};
  const steps=[
@@ -292,7 +290,7 @@ const Familia=(()=>{
    return u*u*(3-2*u);
  }
  // Os dois pilotos ficam ao lado de suas pistas, inclusive nas curvas.
- const padX=47.82*16,padY=42.26*16,trackX=54.86*16,trackY=42.12*16;
+ const [padX,padY]=planta.drone.map(v=>v*16),[trackX,trackY]=planta.pistinha.map(v=>v*16);
  function flight(t){
    const sec=t%24,run=Math.min(sec,24-sec),u=ease((run-1)/3);
    const a=2*Math.PI*sec/24;
@@ -360,7 +358,8 @@ const Familia=(()=>{
    },5);
  }
  function scenery(c,t,add,music,work=()=>true,wet=false){
-   if(wet&&work('vi'))add(22*16,21*16,()=>Volume.put(c,prop('tenda36'),22*16,21*16),27,92,129);
+   const obraX=(patches[0][1]+.5)*16,obraY=(patches[0][2]+.5)*16;
+   if(wet&&work('vi'))add(obraX-24,obraY+8,()=>Volume.put(c,prop('tenda36'),obraX-24,obraY+8),27,92,129);
    for(const [id,gx,gy] of patches){
      const x=gx*16+8,y=gy*16+8;
      if(id==='pickup'&&!work('vitorio'))continue;
@@ -408,7 +407,7 @@ const Familia=(()=>{
      },0,id==='obra'?82:id==='mesaDJ'?79:54,id==='obra'?122:85);
    }
    if(work('vi'))for(let i=0;i<2;i++){
-     const x=23.5*16+(i?1:-1)*23,y=21.85*16;
+     const x=obraX+(i?1:-1)*23,y=obraY+21.6;
      add(x,y,()=>{
        const busy=(t+i*3.6)%7.2<4.2;
        const f=busy?Math.floor(t*3+i)%4+1:0;

@@ -181,7 +181,7 @@ const Volume=((Math)=>{
    }
    c.restore();
  }
- return {mesh,render,get,leve,put,shadow,shade,css,mix,pi,tau,proj};
+ return {mesh,render,get,tem:k=>cache.has(k),leve,put,shadow,shade,css,mix,pi,tau,proj};
 })(Math);
 
 // A inclinação do terreno é a mesma que a das malhas. Só o chão recebe

@@ -30,14 +30,15 @@ for a,b in [
  ("i.src=V3SRC+src;","i.src=asset44(V3SRC+src);"),
  ("i.src=NEWART[k]||(V3K.has(k)?'assets/v3/':V2SRC)+k+'.png';","i.src=asset44(NEWART[k]||(V3K.has(k)?'assets/v3/':V2SRC)+k+'.png');"),
  ("img.src=(extras.has(nome)?'assets/v6/':'assets/v5/')+nome+'.webp';","img.src=asset44((extras.has(nome)?'assets/v6/':'assets/v5/')+nome+'.webp');"),
- ("const caminho=id=>'assets/ui/rosto/'+id+'.webp';","const caminho=id=>asset44('assets/ui/rosto/'+id+'.webp');")]:
+ ("const caminho=id=>'assets/ui/rosto/'+id+'.webp';","const caminho=id=>asset44('assets/ui/rosto/'+id+'.webp');"),
+ ("=>'assets/ui/'+pasta+'/'+id+'.webp';","=>asset44('assets/ui/'+pasta+'/'+id+'.webp');")]:
  assert a in s,a
  s=s.replace(a,b)
 # Os dados do próprio jogo ficam disponíveis localmente mesmo sem Wi-Fi.
 assets=json.dumps(files,separators=(',',':'))
 s=s.replace('</head>', '<script>const asset44=(()=>{const files='+assets+";return p=>files[p]||'data:,'})();</script>\n</head>")
 assert not re.search(r'<link |<script src=|src="assets|url\(assets',s)
-out=src/'build'/'Jogar-Lorena-5.0.html'
+out=src/'build'/'Jogar-Lorena-5.1.html'
 out.parent.mkdir(exist_ok=True)
 out.write_text(s,encoding='utf-8')
 print(out.name)

@@ -506,6 +506,7 @@ const Interiores=(()=>{
    return custom||Objetos.model(alias[id]||id,angle);
  }
  function detail(m,id){
+   if(Colecoes51.peca(m,id))return true;
    const {box,ball,rod,post,cone,group,face}=m;
    const btn=(x,y,z,k=brass)=>ball(x,y,z,.72,.62,.74,k,7,3);
    const foot=(w,h=4)=>{for(const x of pair)for(const y of pair)cone(x*w,y*4,0,.72,1.12,h,wood,7)};

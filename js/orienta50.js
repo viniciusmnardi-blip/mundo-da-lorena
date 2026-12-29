@@ -8,7 +8,7 @@ const Orienta50=(()=>{
  const REDONDOS=lista('planta vasos vasinho flores flor girassol canteiro arbusto arvore arvorerosa pinheiro cogumelo pedra cerca fonte '+
    'regador cesto cesta cestaPiscina luminaria lanterna abajur lustre poste castical vela bola boia globo lua balao baloes bolo cupcake '+
    'presente pilha_caixas bagunca manequim ombrelone piquenique ninho trofeu43 barquinho42 casinhaD castelinho arcoiris '+
-   'coroaReal lunar paleta madreperola folhinha sedan hatch pickup');
+   'coroaReal lunar paleta madreperola folhinha sedan hatch pickup album51 cao51 borboletario51 globo51 carrossel51');
  // De costas para a câmera perdem a graça: só interessa a face da frente.
  const FACE=lista('espelho tv televisao quadro lousa cavalete vitrine vitrine_bolos potes_doces prateleira prateleira_sementes livros estante '+
    'louceiro toalhas guardaroupa armario geladeira fliper penteadeira teatrinho piano provador arara tenda relogio');

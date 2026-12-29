@@ -18,24 +18,9 @@ const Vida36=(()=>{
    const blend=(u<.5?.5-u:u-.5)**2*.5;
    n.fx+=(px+nx-2*cx)*blend;n.fy+=(py+ny-2*cy)*blend;
  }
- const dogs={
-   una:[[7,17],[11,17,'juh']],joe:[[56,16],[40,14,'airton']],
-   otto:[[28,28],[20,23,'vi']],aila:[[42,25],[32,23,'vitorio']],
-   teslinha:[[46,16],[25,15,'ro']]
- };
- // Origem, anfitrião, início, fim, destino e, quando houver, turno (0/1).
- const visits=[
-   // Dois passos entre adultos. O lado oeste da obra deixa os operários livres.
-   ['vini','airton',28,99,42,13],['ro','vi',122,184,18,22],
-   ['vini',null,235,339,31,30,0],['ro','juh',384,465,13,18,0],
-   ['ro',null,239,356,31,30,1],['vini','vi',386,457,18,22,1],
-   ['vitorio','airton',185,242,42,13,0],['vitorio','vi',333,380,18,22,0],
-   ['vi','juh',208,273,13,18,1],['airton','vini',305,368,33,14,1],
-   ['vini','vitorio',396,468,30,22,0],['ro','airton',387,463,42,13,1]
- ];
- const shelters={vini:[28,12],ro:[28,12],juh:[13,16],max:[51,43],alexandre:[50,43]};
- // Alinhamento da dupla sob o guarda-chuva na projeção da Vila.
- const under={juh:[13.5,16.04],max:[51.40,43.15],alexandre:[50.32,43.81]};
+ const planta=typeof Planta51==='undefined'?require('./planta51'):Planta51;
+ // Passeios dos cães, visitas da família e abrigos da chuva ficam na planta da vila.
+ const {caes:dogs,encontros:visits,abrigos:shelters,guardaChuva:under,banho}=planta;
  function create(grid,block,actors,state,agenda){
    const who=Object.fromEntries(actors.map(n=>[n.id,n])),cache=new Map();
    // Evitar passar por dentro de quem está trabalhando, mesmo se for um atalho.
@@ -45,7 +30,7 @@ const Vida36=(()=>{
      const key=[n.id,x,y].join(':');
      if(!cache.has(key)){
        const a=Bairro.route(grid,lanes,[n.hx,n.hy],[x,y]);
-       if(water&&a.length)a.push([31.5,31.5],[31.5,32.5],[31.5,33.5],[32.5,33.5],[33.5,33.5],[33.5,34.5]);
+       if(water&&a.length)a.push(...banho.nado);
        cache.set(key,a);
      }
      return cache.get(key);
@@ -103,8 +88,8 @@ const Vida36=(()=>{
      const origin=parent&&!into?[home[0]+.5,home[1]+.5]:[n.fx,n.fy];
      const way=[origin];
      if(n.swim&&into){
-       const end=origin[1]>34?34:Math.floor(origin[1]);
-       way.push([31.5,end+.5],[31.5,30.5]);
+       const [u,v]=banho.volta,end=Math.min(banho.fundo,Math.floor(origin[1]));
+       way.push([u,end+.5],[u,v]);
      }
      const p=way.at(-1);
      const road=Bairro.route(grid,block,[Math.floor(p[0]),Math.floor(p[1])],goal);
@@ -130,7 +115,7 @@ const Vida36=(()=>{
      along(n,step.full,step.d,false,n.talk>0);
      n.roaming=true;n.action='';n.cover=step.into;
      n.swim=grid[Math.floor(n.fy)]?.[Math.floor(n.fx)]==='w';
-     if(parents.has(n.id)&&Math.hypot(n.fx-28.5,n.fy-12.5)<1.4)agenda.entrances.add('castelo');
+     if(parents.has(n.id)&&Math.hypot(n.fx-shelters.vini[0]-.5,n.fy-shelters.vini[1]-.5)<1.4)agenda.entrances.add('castelo');
      return true;
    }
    // O relógio do visitante para enquanto Lorena se aproxima para conversar.

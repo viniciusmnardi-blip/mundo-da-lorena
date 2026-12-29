@@ -1,0 +1,114 @@
+/* Acabamento 5.1. Carrega por último. */
+/*1 bolsa nova: uma imagem só, sem a grade de pixels do atlas*/
+.icon18{image-rendering:auto}
+.icon18.bolsa51{background:url(../assets/ui/bolsa.webp?v=50) center/contain no-repeat;image-rendering:auto}
+#side #bag36{background:#fffaf0;box-shadow:inset 0 -4px #f1ddbd,0 3px #0004}
+#side #bag36 .icon18.bolsa51{width:42px;height:42px;transform:none}
+#sidePanel .sb .icon18.bolsa51{transform:scale(1.12)}
+.mtitle .bolsa51{width:1.35em;height:1.35em;vertical-align:-.32em}
+.cbtn .bolsa51{width:1.6em;height:1.6em;vertical-align:-.45em}
+#side #bag36.pulo51{animation:pulo51 .55s cubic-bezier(.3,1.5,.6,1)}
+@keyframes pulo51{0%{transform:scale(1.18,.84)}38%{transform:translateY(-9px) scale(.93,1.12)}70%{transform:scale(1.07,.94)}100%{transform:none}}
+.voa51{position:fixed;z-index:94;pointer-events:none;width:0;height:0}
+.voa51 i{position:absolute;left:-21px;top:-21px;width:42px;height:42px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:33px;line-height:1;filter:drop-shadow(0 3px 2px #4a203455)}
+.voa51 img{width:42px;height:42px;object-fit:contain}
+@media(prefers-reduced-motion:reduce){.voa51{display:none}#side #bag36.pulo51{animation:none}}
+
+/*2 prévia das lojas*/
+#modal .previa51{width:min(94vw,520px)}
+#modal .previa51 #mirror32{display:flex;justify-content:center;align-items:center;background:radial-gradient(closest-side,#fffdf4,#ffeccb);border-radius:18px;margin-bottom:8px}
+#modal .previa51 #mirror32 canvas{width:min(330px,74vw);height:auto;aspect-ratio:11/9}
+#modal .previa51 .figura51{display:block;padding:14px 0;animation:mostra51 2.6s ease-in-out infinite}
+#modal .previa51 .figura51 :is(img,.hdi){width:170px;height:170px;object-fit:contain}
+#modal .previa51 .figura51 .emi{font-size:140px;line-height:1.1}
+#modal .previa51 .brota51{animation:mostra51 2.6s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes mostra51{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){#modal .previa51 :is(.figura51,.brota51){animation:none}}
+.quantas51{display:flex;justify-content:center;gap:8px;margin:2px 0 8px}
+.quantas51 button{min-width:82px;min-height:56px;border:3px solid #e0b98c;border-radius:16px;background:#fffdf6;color:#7a4a35;box-shadow:0 3px #e0c39d;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;padding:3px 8px}
+.quantas51 b{font-size:25px}.quantas51 small{font-size:12px;font-weight:800}
+.quantas51 [aria-pressed=true]{background:#0b7568;border-color:#0b7568;color:#fff;box-shadow:0 3px #074f46}
+@media(max-height:520px) and (orientation:landscape){
+ #modal .previa51{width:min(94vw,620px)}
+ #modal .previa51 .inside20{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:6px 16px;grid-template-rows:1fr auto auto auto 1fr;align-items:center}
+ #modal .previa51 #mirror32{grid-row:1/6;margin:0;height:min(270px,68vh)}
+ #modal .previa51 #mirror32 canvas{height:min(250px,63vh);width:auto;max-width:100%}
+ #modal .previa51 .figura51 :is(img,.hdi){width:min(170px,44vh);height:min(170px,44vh)}
+ #modal .previa51 .mtitle{margin:0 24px 0 0;font-size:22px;grid-area:1/2;align-self:end}
+ #modal .previa51 .quantas51{grid-area:2/2;margin:0}#modal .previa51 .saldo32{grid-area:3/2;margin:0}#modal .previa51 .cfg{grid-area:4/2;margin:0}
+ #modal .previa51 .cfg{flex-direction:column-reverse;gap:8px}
+ #modal .previa51 .cfg .cbtn{width:100%;height:52px;min-height:52px;margin:0}
+ .quantas51 button{min-width:0;flex:1}
+}
+
+/*3 descanso de dia*/
+#descanso51{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 12px);transform:translateX(-50%);z-index:12;display:flex;gap:10px;justify-content:center;max-width:calc(100vw - 20px)}
+#descanso51 .cbtn{height:58px;min-width:0;padding:0 18px;font-size:16px;border-width:4px;border-radius:18px;white-space:nowrap;display:flex;align-items:center;gap:8px}
+#descanso51 #noite51{background:#5b4aa5;box-shadow:0 5px #3b2f78}
+#descanso51 i{font-style:normal;font-size:26px}
+body:has(#modal:not(.hidden)) #descanso51,body:has(#screen:not(.hidden)) #descanso51{display:none}
+@media(max-width:760px){#descanso51 .cbtn{font-size:13px;padding:0 10px;height:52px;gap:5px}#descanso51{gap:7px}}
+@media(max-width:560px){#descanso51{flex-direction:column-reverse;bottom:calc(env(safe-area-inset-bottom) + 170px)}}
+#modal .previa51 .cfg .cbtn{font-size:clamp(17px,2.3vmin,24px)}
+#modal .previa51 .saldo32{font-size:clamp(14px,1.9vmin,19px)}
+#modal .scard canvas.pix{max-width:92%;object-fit:contain}
+#descanso51 #levanta51{background:#23835a;box-shadow:0 5px #14583b}
+
+/*4 tablet: letras e figuras acompanham o tamanho da tela*/
+@media(min-width:900px) and (min-height:560px){
+ #side #menuBtn,#side #bag36,#side #hoje47{width:66px;height:64px}
+ #side #menuBtn .icon18{width:46px;height:46px}
+ #side #bag36 .icon18.bolsa51{width:52px;height:52px}
+ #side #hoje47 svg{width:42px;height:42px}#side #hoje47 b{font-size:15px}
+ #sidePanel .sb .icon18,#sidePanel .sb .door{width:52px;height:52px}
+ #sidePanel .sb{height:clamp(84px,13.5vh,112px)}
+ #sidePanel .sb b{font-size:clamp(14px,1.9vmin,18px)}
+ #side #sidePanel:not(.hidden){width:min(420px,44vw)}
+ #sidePanel #skyBtn22,#sidePanel #fsBtn{height:62px}#sidePanel #fsBtn b{font-size:13px}
+ body #modal .mbox.missoes47:not(.wide){width:min(80vw,820px)}
+ .lista47{gap:15px;margin:14px 0 18px}
+ .missao47{font-size:clamp(22px,3.3vmin,30px);gap:20px;padding:11px 20px 11px 11px}
+ #modal .missao47 .tab30.capa21,.missao47 .vila47{width:clamp(150px,21vmin,190px)}
+ .missao47 .vila47{font-size:64px}.missao47 .vila47 img{height:90px}
+ .missao47 i{font-size:38px}
+ #modal .missoes47 .mtitle{font-size:clamp(28px,4.4vmin,38px)}
+ #modal .missoes47 #album47{font-size:clamp(20px,2.8vmin,26px);height:66px}
+ .prize25{width:clamp(118px,12.4vw,164px);grid-template-rows:78px 40px 26px}
+ .prize25 b,.prize25 small{font-size:clamp(14px,2.05vmin,19px)}
+ .prize25 canvas{transform:scale(1.45)}
+ .album25{max-width:1080px;font-size:clamp(20px,2.7vmin,26px)}.album25 p{font-size:clamp(17px,2.2vmin,21px)}
+ body #modal .mbox.mapa21{width:min(96vw,1240px)}
+ #modal .mapa21 .mtitle{display:flex;align-items:center;justify-content:center;gap:12px;font-size:clamp(28px,4vmin,36px);margin:0 46px 8px}
+ #modal .mapa21 .mtitle .cbtn{height:56px;min-width:64px;font-size:20px;padding:0 18px;border-width:4px}
+ #modal .mapa21 #hora34{font-size:.8em}
+ #modal .mapa21 .how45{margin:0 auto 10px}#modal .mapa21 .how45 button{font-size:19px;min-height:52px;min-width:120px}
+ #modal .mapa21 .atlas21{align-items:stretch;gap:18px}
+ #modal .mapa21:has(.how45) #mapw,#modal .mapa21 #mapw{width:min(50%,calc(100vh - 230px))}
+ #modal .mapa21 #viagens21{width:auto;flex:1;gap:12px}
+ #modal .mapa21 #viagens21 button{font-size:clamp(16px,2.2vmin,21px);min-height:76px;gap:4px;border-radius:20px}
+ #modal .mapa21 #viagens21 img{width:56px;height:50px}
+ .people29 button{font-size:clamp(17px,2.4vmin,22px)}.people29 small{font-size:clamp(14px,1.9vmin,17px)}
+ #modal .games15 .topics40{max-width:none}
+ #modal .games15 .topics40 button{font-size:clamp(13px,1.18vw,17px);padding:5px 4px}#modal .games15 .topics40 img{width:30px;flex:none}
+ #modal .bag29{width:min(860px,92vw);height:min(620px,90dvh)}
+ #modal .bag29 .mtitle{font-size:clamp(26px,3.8vmin,34px)}
+ #pockets29 button{font-size:20px;min-height:58px}
+ #stock29{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+ #stock29 .bcard{font-size:19px;min-height:132px}#stock29 .bi,#stock29 img,#stock29 canvas{height:72px;max-width:96px}#stock29 .bi{font-size:58px}
+ #use29 p{font-size:20px}#use29 button{font-size:18px;min-height:56px;padding:5px 16px}
+ #modal .previa51 .figura51 :is(img,.hdi){width:min(300px,38vh);height:min(300px,38vh)}#modal .previa51 .mtitle{font-size:clamp(28px,4vmin,36px)}#modal .previa51 .cfg .cbtn{height:72px;padding:0 26px}
+ #modal .previa51{width:min(80vw,640px)}#modal .previa51 #mirror32 canvas{width:min(440px,60vw,54vh)}
+ .quantas51 button{min-width:118px;min-height:74px}.quantas51 b{font-size:34px}.quantas51 small{font-size:16px}
+ #descanso51 .cbtn{height:74px;font-size:22px}
+}
+@media(max-width:739px) and (min-width:560px) and (max-height:440px){#modal .games15 .topics40 button{font-size:11px;letter-spacing:-.2px}#modal .games15 .topics40 img{width:17px}}
+#side #hoje47 b{text-shadow:none}
+
+/*5 minijogos: o cenário das laterais continua o tabuleiro sem degrau de luz nem risco na emenda*/
+#fundo48{filter:blur(6px)}
+@media (min-aspect-ratio:29/20){
+ #screen.jogo47 #gbody :is(.touch29,.bath42){-webkit-mask:linear-gradient(90deg,#0000,#0008 9px,#000 24px calc(100% - 24px),#0008 calc(100% - 9px),#0000);mask:linear-gradient(90deg,#0000,#0008 9px,#000 24px calc(100% - 24px),#0008 calc(100% - 9px),#0000)}
+}
+#modal .tab30.capa21,#screen .other45 .tab30.capa21,#modal .levels31 button .scene42{background-color:#ffefd6}
+/* Mapa em pé: os três botões em uma linha só. */
+@media(orientation:portrait){#modal .mapa21 .mtitle{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;padding:0 24px}#modal .mapa21 .mtitle .cbtn{height:52px;min-height:52px;min-width:52px;padding:0 14px;margin:0}}

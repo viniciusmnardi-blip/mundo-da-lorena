@@ -2,6 +2,17 @@
 
 Jogo infantil em low poly feito para a Lorena (5 anos), com exploração, decoração, falas e atividades ilustradas para ajudar na leitura.
 
+## Versão 5.1 • Mapa novo da vila
+
+- **Mapa.** Castelo no alto e no centro, lago no meio, alameda com a fonte ligando os dois, lojas dos dois lados, bosque a oeste, parque e festa a leste, vale e casas da família ao sul. Toda a geometria mora em `js/planta51.js`: água, ruas, pontes, prédios, moradores, placas, árvores e viagens. Para mudar a vila, mude ali.
+- **Ruas.** Todas saem de um desenho só (`js/estradas.js`): terra em mel com encontros em curva, guia e soleira entre terra e pedra, calçadão em volta do lago, rotatórias e cabeceiras de ponte.
+- **Bairros.** Vitrines nas lojas, clareira com fogueira, pista de dança, parquinho, patos e barco no lago, girassóis e um detalhe próprio em cada casa (`js/recantos51.js`).
+- **Partida salva.** Na primeira abertura, os enfeites do jardim andam junto com o bairro ou voltam para a mochila. A horta não muda.
+- **O que a família quer** (`js/pedidos51.js`). Três parentes por dia pedem uma coisa pelo desenho. Cinco corações dão uma caixa.
+- **Aquário** (`js/aquario51.js`) e **Coleções** com prêmios (`js/colecoes51.js`).
+- **Bolsa nova**, prévia antes de comprar nas lojas, descanso de dia na cama e a Mamãe Ro em um lugar só (`js/polir51.js`).
+- **Fluidez.** Bonecos e casas são preparados na tela de abertura. As capas dos jogos viraram arquivos separados.
+
 ## Versão 5.0 • Castelo novo, ruas novas e um cãozinho
 
 - **Castelo.** O salão do trono fica no meio, da entrada até o fundo, com arcos para o quarto da Lorena, o quarto do Papai e da Mamãe, a cozinha e o banheiro. A partida salva muda de planta uma única vez, com todos os móveis. O que não couber vai para a mochila (`js/palacio.js`).
@@ -40,7 +51,7 @@ Jogo infantil em low poly feito para a Lorena (5 anos), com exploração, decora
 - **Tela e fluidez.** No celular deitado, a instrução vai para o lado e o tabuleiro ocupa a altura toda. Os tabuleiros desenham no ritmo da tela e reduzem sozinhos em aparelhos lentos (`Ritmo47`). A vila baixa a resolução só se os quadros caírem por alguns segundos.
 - **Jogos mais completos.** Bolo e frascos chegam a cinco peças, a casa ganhou a janelinha do sótão, o aro do Kurt se move a partir do nível 3 e o Otto defende sem marca nos níveis 4 e 5. Brincadeiras de um gesto só ganharam rodadas com novo sorteio (`RODADAS47` no `index.html`).
 - O pacote Android é `br.lorena.mundo.v47` e instala ao lado do 4.6. Use **Menu → Ajustes → Progresso → Guardar cópia** no antigo e **Abrir cópia** no novo.
-- `scripts/catalogo.cjs` ainda cobre só os 63 jogos da 4.5. As miniaturas da 4.6 e da 4.7 já estão nos arquivos `catalogo.webp` e `niveis.webp`. Não rode o script sem adaptá-lo.
+- `scripts/catalogo.cjs` ainda cobre só os 63 jogos da 4.5. As miniaturas de todos os jogos ficam em `assets/ui/jogos/` (capa) e `assets/ui/niveis/` (tira de cinco níveis), um arquivo por jogo. Não rode o script sem adaptá-lo.
 
 ## Versão 4.5 • Passeio a pé
 

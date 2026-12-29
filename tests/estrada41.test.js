@@ -1,16 +1,16 @@
 const suite=require('node:test'),assert=require('node:assert/strict');
-const city=require('node:fs').readFileSync('js/passeios.js','utf8');
+const city=['planta51','passeios'].map(f=>require('node:fs').readFileSync('js/'+f+'.js','utf8')).join('\n');
 const {frame,gate,aperture,lanes}=new Function('Vista',city+';return Estrada41')({angle:.493});
 
 suite('A caminhonete sai e estaciona na mesma orientação, com uma volta separada',()=>{
  for(const t of [-1,34,36,39,73])assert.equal(frame(t),null);
  for(const t of [0,72.999]){
    const p=frame(t);
-   assert(Math.hypot(p.x-34.5,p.y-20.5)<.001);
+   assert(Math.hypot(p.x-6.5,p.y-30.5)<.001);
    assert.equal(p.angle,.493);
    assert.equal(p.moving,false);
  }
- assert(frame(2).x<34 && frame(71).x>35);
+ assert(frame(2).x<6.5 && frame(71).x>6.5);
  assert.equal(aperture(null),0);
 });
 suite('Nos dois sentidos, portão totalmente aberto antes de chegar e fechado depois de passar',()=>{

@@ -8,7 +8,7 @@ const base=path.resolve(__dirname,'..');
 
 test('um recorte contínuo e o mesmo desenho em quatro blocos dão os mesmos pixels',()=>{
   const size=128;
-  for(const [x,y] of [[6,6],[24,12],[30,18],[24,30],[36,30],[42,36],[48,18]]){
+  for(const [x,y] of [[6,6],[24,12],[36,18],[24,30],[42,30],[54,48],[48,18]]){
     const left=x*64-size,top=y*64-size;
     const whole=land.raster(left,top,2*size,2*size);
     assert.ok(whole.every(p=>p>>>24===255));
@@ -24,13 +24,16 @@ test('um recorte contínuo e o mesmo desenho em quatro blocos dão os mesmos pix
 
 test('o lago tem areia em toda a costa seca e se une ao rio',()=>{
   for(let d=0;d<360;d++){
-    const a=d*Math.PI/180,x=31+10.5*Math.cos(a),y=36+5.2*Math.sin(a);
+    const a=d*Math.PI/180,x=42.5+11.5*Math.cos(a),y=40+6*Math.sin(a);
     assert.ok(Math.abs(land.lake(x,y))<1e-9);
     assert.ok(land.fields(x,y)[1]<-.7);
   }
-  for(let y=.5;y<36;y+=.25)assert.ok(land.water(38,y)<0);
-  for(const [x,y] of [[28.5,30.5],[29.5,30.5],[36.5,16.5],[39.5,17.5]])assert.ok(land.water(x,y)>0);
-  for(const [x,y] of [[28.5,31.5],[29.5,35.5],[37.5,16.5],[38.5,17.5]])assert.ok(land.water(x,y)<0);
+  // Do meio do lago até a borda de baixo o rio nunca seca nem encosta nas casas.
+  const {rio}=require('../js/planta51');
+  for(const [x,y] of rio)assert.ok(land.water(x,y)<0,x+','+y);
+  assert.ok(land.lake(rio[0][0],rio[0][1])<0&&rio.at(-1)[1]>85);
+  for(const [x,y] of [[42.5,32.5],[41.5,33.5],[49.5,80],[53.6,80],[38,10]])assert.ok(land.water(x,y)>0);
+  for(const [x,y] of [[42.5,34.5],[31.5,40],[52.5,52],[51.5,80]])assert.ok(land.water(x,y)<0);
 });
 
 test('geometria, âncoras e arquivos da vila correspondem às folhas de animação',()=>{

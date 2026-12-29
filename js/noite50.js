@@ -18,7 +18,7 @@ const Noite50=(()=>{
  }
  const perto=(x,y,campos)=>campos.some(([a,b,c,d])=>x>=a&&x<=c&&y>=b&&y<=d);
  // Lago, floresta, campo e bosque têm a noite mais cheia.
- const CAMPOS=[[18,26,42,43],[2,26,19,42],[42,27,57,42],[58,30,81,51]];
+ const CAMPOS=(typeof Planta51==='undefined'?require('./planta51'):Planta51).campos;
 
  function create(d){
    const {S,P}=d,rand=d.rand||Math.random;

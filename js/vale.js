@@ -1,11 +1,7 @@
 // A mesma posição guia o desenho, o toque e o último passo de cada passeio.
 const Vale=(()=>{
- const W=84,H=85;
- const regions=[
-  {n:'POMAR',e:'🍎',r:[2,52,24,69],go:[13,59],icon:'maca'},
-  {n:'MOINHO',e:'🌾',r:[25,52,54,69],go:[39,59],icon:'moinho'},
-  {n:'APIÁRIO',e:'🍯',r:[55,52,81,69],go:[66,59],icon:'mel'}
- ];
+ const {W,H}=Planta51;
+ const regions=Planta51.vale;
  const spots=[];
  function site(id,x,y,label,rise,radius=0,face=y+1,fruit){
    spots.push({id,x,y,label,rise,radius,face,fruit,key:id+'@'+x+','+y});
@@ -26,22 +22,13 @@ const Vale=(()=>{
  site('toalha',68,64,'PIQUENIQUE',22,1,65);
  // As placas ficam nos entroncamentos, fora das faixas de circulação.
  for(const [x,y,guide] of [
-   [10,15,['cocho','sementes','poco']],[12,57,['fruta','suco']],
+   [13,17,['cocho','sementes','poco']],[12,57,['fruta','suco']],
    [41,61,['trigo','moinho','forno','cesta']],[66,57,['colmeia','toalha']]
  ]){
    site('guia',x,y,'PASSEAR',22);
    spots[spots.length-1].guide=guide;
  }
- const decor=[
-  [7,51,'tree0'],[17,51,'tree1'],[23,51,'tree2'],[31,51,'tree7'],[42,51,'tree0'],[50,51,'tree3'],
-  [55,52,'tree1'],[59,52,'tree7'],[74,51,'tree1'],[79,53,'tree2'],
-  [4,61,'tree7'],[9,67,'tree2'],[16,68,'tree1'],[23,66,'tree7'],[32,67,'tree2'],
-  [36,62,'tree7'],[48,62,'tree0'],[49,66,'tree2'],[54,68,'tree7'],[58,63,'tree1'],[62,67,'tree2'],
-  [72,67,'tree1'],[78,62,'tree7'],[76,66,'tree0'],[61,60,'banco'],[76,59,'banco'],
-  [26,54,'espantalho'],[32,62,'espantalho'],[37,57,'feno'],[49,56,'feno'],[38,63,'banco'],[45,63,'flores'],
-  [16,57,'cesta'],[25,61,'feno'],[4,54,'cesta'],[51,58,'placa'],[12,52,'flores'],[36,50,'flores'],[66,51,'flores'],
-  [20,56,'flores'],[75,57,'flores'],[59,61,'flores'],[54,59,'tree7'],[53,63,'tree1']
- ];
+ const decor=Planta51.enfeites;
  const goods={
   'g:pera':['🍐','PERA',1],'g:laranja':['🍊','LARANJA',1],'g:trigo':['🌾','TRIGO',1],
   'g:farinha':['🌾','FARINHA',2],'g:mel':['🍯','MEL',3],'g:leite':['🥛','LEITE',2],

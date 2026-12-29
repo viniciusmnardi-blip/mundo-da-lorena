@@ -34,14 +34,8 @@ const Arquitetura=(()=>{
    }
    return {rect,border,oval,poly,gem,flower,compass};
  }
- const fountain=Object.freeze({x:49*16,y:15*16});
- const streets=[
-   [40,10.9,79,19,[[40,16,2,2],[44,17.6,2,1.5],[57,17.9,2,1.2],[78,16,1.3,2]]],
-   [39.97,23.92,55.17,27,[[44,23.85,2,3.27],[51,26,2,1.15]]],
-   [59.4,24.93,79.1,28,[[59.2,25,1.48,3],[78,25,1.48,3]]],
-   [59.5,37.9,79.1,40.28,[[59.2,38,1.5,2],[78,37,1.4,2.8],[67,39,2,1.15],[64,36.76,3,1.32]]],
-   [37.2,56.98,48.4,60.86,[[37,58,1.3,2],[47,58,1.5,2],[42,60,1,1]]]
- ];
+ const fountain=Object.freeze({x:Planta51.largo.x*16,y:Planta51.largo.y*16});
+ const streets=Planta51.calcadas;
  function streetscape(c){
    c.save();c.scale(1/16,1/16);
    const {rect,border,oval,gem,compass,poly,flower}=kit(c);
@@ -58,12 +52,12 @@ const Arquitetura=(()=>{
      border(x+3.63,y+3.63,w-7.26,h-7.26,rad-3,'#cc8d7e',1);
      c.restore();
    };
-   for(const [l,t,r,b,open]of streets){
+   for(const [l,t,r,b,open,frieze]of streets){
      const x=l*16,y=t*16,w=(r-l)*16,h=(b-t)*16;
      paving(x,y,w,h,10,false);
      // Calçadas de cantaria. As bordas mais largas da praça delimitam
      // as vitrines. O friso de ladrilhos muda de cor em cada rua.
-     const market=t<12,frieze=market?'#b45f60':t<24?'#56968b':t<26?'#ad706f':t<40?'#74839f':'#ab704c';
+     const market=t<12;
      const band=market?14:6.35,n=Math.round((w-12)/(market?13:9)),step=(w-12)/n;
      for(const side of [-1,1]){
        c.save();c.translate(x,side<0?y:y+h);if(side>0)c.scale(1,-1);
@@ -86,7 +80,7 @@ const Arquitetura=(()=>{
      }
      if(market){
        // Alameda central rebaixada: paralelepípedos rosados entre duas guias.
-       const ax=42.3*16,ay=13.1*16,aw=35.4*16,ah=3.8*16;
+       const ax=(l+1.5)*16,ay=12.85*16,aw=(r-l-3)*16,ah=3.25*16;
        rect(ax-3.4,ay-2.2,aw+7.4,ah+6,15,'#8f554b4d');
        rect(ax-3.2,ay-3.2,aw+6.4,ah+6.4,15,'#c48d79');
        rect(ax-3.2,ay-3.6,aw+6.4,ah+6.1,15,'#fff3dc');
@@ -97,29 +91,10 @@ const Arquitetura=(()=>{
        // A guia do fundo e a da esquerda fazem sombra no calçamento.
        rect(ax,ay,aw,1.9,0,'#7a3f4a2e');rect(ax,ay,1.9,ah,0,'#7a3f4a2e');
        c.restore();
-       for(let i=1;i<35;i++)for(const y of [ay-3.4,ay+ah+.6])rect(ax+i*16-.3,y,.6,2,.2,'#dcae95');
-       // Anéis de pedra em leque ao redor da fonte.
-       const {x:fx,y:fy}=fountain;
-       oval(fx+1.2,fy+1.8,47.2,47.2,'#8f554b55');oval(fx,fy,46.8,46.8,'#c48d79');oval(fx,fy-.5,46.2,46.2,'#fff3dc');
-       for(const [de,ate,n,tons] of [[38.6,44,44,['#f1b8a4','#f7cfb8','#eaa99a','#f4c3b0']],[32.4,37.8,36,['#fff0d6','#fbdcc0','#ffe9cd']]]){
-         oval(fx,fy,ate+.7,ate+.7,'#b97f70');
-         for(let i=0;i<n;i++){
-           const a=i*Math.PI*2/n,b=a+Math.PI*2/n-.75/de,meio=(a+b)/2;
-           const arco=(r0,r1,k)=>{c.beginPath();c.arc(fx,fy,r1,a,b);c.arc(fx,fy,r0,b,a,true);c.closePath();c.fillStyle=k;c.fill()};
-           arco(de,ate,tons[(i*5+(i%3))%tons.length]);
-           // Quina clara nas pedras viradas para a luz, escura nas opostas.
-           const l=-Math.cos(meio)*.55-Math.sin(meio)*.83;
-           arco(l>0?ate-.9:de,l>0?ate:de+.9,l>0?'#fffaf0b0':'#fffaf070');
-         }
-         oval(fx,fy,de,de,'#fff3dc');
-       }
-       for(let i=0;i<8;i++){
-         const a=i*Math.PI/4+Math.PI/8,x=fx+Math.cos(a)*41.3,y=fy+Math.sin(a)*41.3;
-         oval(x,y,3.5,3.5,'#b9685f');oval(x,y,3,3,cream);flower(x,y,1.25,'#e2637f');
-       }
-       // Três pequenos mosaicos repetem o motivo da rosa dos ventos da fonte.
-       for(const center of [56.5,62.5,68.5,74.5]){
-         const a=center*16,b=15*16;
+       for(let i=1;i<r-l-3;i++)for(const y of [ay-3.4,ay+ah+.6])rect(ax+i*16-.3,y,.6,2,.2,'#dcae95');
+       // Pequenos mosaicos entre as vitrines repetem o motivo da rosa dos ventos da fonte.
+       for(let center=l+4.5;center<r-3;center+=6.5){
+         const a=center*16,b=14.47*16;
          for(const [r,color] of [[14,'#d4957b'],[13.2,cream],[11.7,'#ebb58d'],[10.7,'#ffdfb8']])oval(a,b,r,r,color);
          c.save();c.translate(a,b);
          for(let i=0;i<8;i++){
@@ -136,17 +111,42 @@ const Arquitetura=(()=>{
        for(const [q,z,g,k] of tiras){rect(q+.5,z+.7,g,k,.8,'#9a62554d');rect(q,z,g,k,.8,'#fff3dc')}
      }
    }
+   // Rotatória da fonte: disco de pedra que recebe a alameda e a Rua de Baixo.
+   {
+     const {x:fx,y:fy}=fountain,R=Planta51.largo.r*16;
+     oval(fx+.6,fy+1.8,R+2.6,R+2.6,'#8f554b55');oval(fx,fy,R+2.2,R+2.2,'#c48d79');oval(fx,fy-.6,R+1.8,R+1.8,'#fff3dc');
+     c.beginPath();c.arc(fx,fy,R-1.4,0,Math.PI*2);c.fillStyle=Ruas.piso(c,'rosa',16);c.fill();
+     Ruas.manchas(c,fx-R*.7,fy-R*.7,R*1.4,R*1.4,9,733,16);
+     // Anéis de pedra em leque ao redor da fonte.
+     oval(fx+1.2,fy+1.8,47.2,47.2,'#8f554b55');oval(fx,fy,46.8,46.8,'#c48d79');oval(fx,fy-.5,46.2,46.2,'#fff3dc');
+     for(const [de,ate,n,tons] of [[38.6,44,44,['#f1b8a4','#f7cfb8','#eaa99a','#f4c3b0']],[32.4,37.8,36,['#fff0d6','#fbdcc0','#ffe9cd']]]){
+       oval(fx,fy,ate+.7,ate+.7,'#b97f70');
+       for(let i=0;i<n;i++){
+         const a=i*Math.PI*2/n,b=a+Math.PI*2/n-.75/de,meio=(a+b)/2;
+         const arco=(r0,r1,k)=>{c.beginPath();c.arc(fx,fy,r1,a,b);c.arc(fx,fy,r0,b,a,true);c.closePath();c.fillStyle=k;c.fill()};
+         arco(de,ate,tons[(i*5+(i%3))%tons.length]);
+         // Quina clara nas pedras viradas para a luz, escura nas opostas.
+         const l=-Math.cos(meio)*.55-Math.sin(meio)*.83;
+         arco(l>0?ate-.9:de,l>0?ate:de+.9,l>0?'#fffaf0b0':'#fffaf070');
+       }
+       oval(fx,fy,de,de,'#fff3dc');
+     }
+     for(let i=0;i<8;i++){
+       const a=i*Math.PI/4+Math.PI/8,x=fx+Math.cos(a)*41.3,y=fy+Math.sin(a)*41.3;
+       oval(x,y,3.5,3.5,'#b9685f');oval(x,y,3,3,cream);flower(x,y,1.25,'#e2637f');
+     }
+   }
    // O chão já recebe a inclinação da câmera. O círculo precisa nascer redondo.
    compass(fountain.x,fountain.y,32,1);
    // Jardim de entrada. O eixo do mosaico coincide com a maçaneta dupla.
-   c.save();c.translate(28.5*16,12*16);
-   paving(-105,-2,210,64,17,true);
-   rect(-25,1,50,63,2,'#be706c');
-   rect(-24.3,1,48.6,63,1,cream);
-   rect(-21.8,0,43.6,64,1,'#d39273');
-   for(let j=0;j<6;j++)for(let i=0;i<3;i++)rect(-20.77+i*14,j*10.76,13.65,10.41,.38,(i+j)%2?'#ffead3':'#fff0da');
+   c.save();c.translate(Planta51.MEIO*16,12*16);
+   paving(-120,-2,240,97,17,true);
+   rect(-25,1,50,95,2,'#be706c');
+   rect(-24.3,1,48.6,95,1,cream);
+   rect(-21.8,0,43.6,96,1,'#d39273');
+   for(let j=0;j<9;j++)for(let i=0;i<3;i++)rect(-20.77+i*14,j*10.76,13.65,10.41,.38,(i+j)%2?'#ffead3':'#fff0da');
    for(const s of [-1,1]){
-     for(let j=0;j<3;j++)gem(s*23,13+j*19,1,1.52,rose);
+     for(let j=0;j<5;j++)gem(s*23,13+j*18.6,1,1.52,rose);
      {
        const x=s*68-30,v=5;
        rect(x,v+2,60,12,6,'#ba8160');rect(x,v,60,12,6,cream);rect(x+1,v+1,58,9,5,'#588b57');
@@ -154,7 +154,9 @@ const Arquitetura=(()=>{
        rect(x+1,v+1,58,5.4,3,'#739f59');
      }
    }
-   compass(0,37,21.3,.87);
+   compass(0,54,21.3,1);
+   // Dois canteiros-mosaico nas alas da praça, um espelho do outro.
+   for(const s of [-1,1]){compass(s*74,58,17,1);for(const v of [32,84])gem(s*74,v,3.4,3.4,'#d97a80')}
    // Três degraus baixos e uma esplanada contínua até a rua.
    for(let i=0;i<3;i++){
      const w=30-i*2.35,y=11-i*4.1;
@@ -171,7 +173,7 @@ const Arquitetura=(()=>{
      if(b.id==='castelo')continue;
      const {door:[x,y]}=b;
      c.save();c.translate(x*16+8,y*16);
-     const walk={floricultura:64,galinheiro:112,casinha:29,escola:32,arvore:36,cogumelo:16,conservatorio:16}[b.id]||0;
+     const walk={galinheiro:80}[b.id]||0;
      if(walk){
        rect(-9.25,-1,18.5,walk+1,2,'#d7a679');
        for(let n=0;n<walk;n+=8)for(const k of [-1,1])
@@ -288,6 +290,46 @@ const Arquitetura=(()=>{
    for(const s of [-1,1])gem(s*10,8,1.6,1.9,'#ffdf91');
    c.restore();
  }
+ // Tapetes com figura. A forma comprada na loja é a mesma que fica no chão.
+ const formas51={
+   tapeteredondo(c){
+     const {oval,flower,gem}=kit(c);
+     oval(0,1,23.4,17.6,'#63345240');oval(0,0,23.4,17.4,'#fff1dc');
+     for(let i=0;i<20;i++)oval(Math.cos(i*.3142)*22.3,Math.sin(i*.3142)*16.4,2.1,1.8,i%2?'#f58bb0':'#ffc3d6');
+     oval(0,0,20.8,15.2,'#ee7ba3');oval(0,0,18.6,13.4,'#ffd6e2');oval(0,0,13.4,9.6,'#f59cbb');oval(0,0,12,8.5,'#fff3e6');
+     for(let i=0;i<8;i++)gem(Math.cos(i*.7854)*16,Math.sin(i*.7854)*11.5,1.4,1.5,'#e2567f');
+     flower(0,0,4.2,'#ee6a94');
+   },
+   tapetecoracao(c){
+     const traco=(k,q)=>{
+       c.save();c.scale(q,q*.94);c.beginPath();c.moveTo(0,15.5);
+       c.bezierCurveTo(-23,1,-17,-15.5,-7.5,-13.5);c.bezierCurveTo(-3.4,-12.8,-1,-10.5,0,-7.4);
+       c.bezierCurveTo(1,-10.5,3.4,-12.8,7.5,-13.5);c.bezierCurveTo(17,-15.5,23,1,0,15.5);
+       c.closePath();c.fillStyle=k;c.fill();c.restore();
+     };
+     c.translate(0,1);traco('#63345240',1.02);c.translate(0,-1);
+     traco('#fff1dc',1);traco('#e4487a',.9);traco('#ffc9d8',.8);traco('#f2739a',.73);
+     c.fillStyle='#ffffff8c';c.beginPath();c.ellipse(-6.4,-6.6,3.1,1.7,-.6,0,7);c.fill();
+   },
+   tapetenuvem(c){
+     const {oval}=kit(c),bolhas=[[-14,3,8.4,7.4],[-6,-4.6,9.4,8.4],[6,-5.6,9.6,8.6],[14.4,2,8.4,7.6],[4.5,5,10.4,8.2],[-5,5.4,10,8]];
+     for(const [q,k,dy] of [[1.3,'#63345233',1],[1.3,'#7fb9e6',0],[.55,'#e8f6ff',0],[-.5,'#ffffff',-.5]])for(const [x,y,a,b] of bolhas)oval(x,y+dy,a+q,b+q,k);
+     for(const [x,y,k] of [[-11,3,'#ff9fbd'],[11,3,'#ff9fbd']])oval(x,y,2.3,1.5,k);
+     c.strokeStyle='#5b6d9b';c.lineWidth=1.05;c.lineCap='round';
+     for(const x of [-5.6,5.6]){c.beginPath();c.arc(x,0,2.3,.3,Math.PI-.3);c.stroke()}
+     c.beginPath();c.arc(0,2.4,2.3,.35,Math.PI-.35);c.stroke();
+   },
+   tapeteurso(c){
+     const {oval}=kit(c),pelo='#c78854',claro='#f6d9ae',escuro='#6a3b2e';
+     oval(0,1.2,19.6,14.6,'#63345240');
+     for(const d of [-1,1]){oval(d*13.6,-11,6.4,5.4,escuro);oval(d*13.6,-11,5.6,4.6,pelo);oval(d*13.6,-10.6,3.2,2.6,'#f4a9a0')}
+     oval(0,0,19.6,14.4,escuro);oval(0,0,18.7,13.5,pelo);oval(0,-1.5,17,11,'#d59a63');
+     oval(0,4.6,8.6,6,claro);oval(0,2,3.1,2.1,escuro);oval(-.9,1.4,.9,.5,'#fff');
+     for(const d of [-1,1]){oval(d*7.6,-2.6,1.9,2.3,escuro);oval(d*7.6-.6,-3.4,.65,.7,'#fff');oval(d*12,3.6,2.8,1.8,'#f09a8c')}
+     c.strokeStyle=escuro;c.lineWidth=1;c.lineCap='round';
+     for(const d of [-1,1]){c.beginPath();c.arc(d*2,5.2,2,.3,Math.PI-.3);c.stroke()}
+   }
+ };
  function rug(c,id,x,y,items,angle){
    const {rect,gem,border,oval}=kit(c);
    if(id==='tapetereal'&&!angle){
@@ -305,6 +347,9 @@ const Arquitetura=(()=>{
        rect(0,14,32,2,0,gold);for(let j=1;j<32;j+=2)rect(j,15,1,3,.4,'#e7a753');
      }
      c.restore();return true;
+   }
+   if(formas51[id]){
+     c.save();c.translate(x*16+(id==='tapetecoracao'?16:24),(y+1)*16-(id==='tapetecoracao'?15:18));c.rotate(angle);formas51[id](c);c.restore();return true;
    }
    const color={coroaReal:'#cb7482',paleta:'#f1cc96',madreperola:'#eeacaa',folhinha:'#589c78',lunar:'#7561ab'}[id];
    if(!color)return false;

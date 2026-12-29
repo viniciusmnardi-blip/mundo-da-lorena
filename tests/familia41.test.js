@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 
 function village(){
-  const src=['volume','familia','passeios','bairro','vida36'].map(f=>fs.readFileSync('js/'+f+'.js','utf8')).join('\n');
+  const src=['planta51','volume','familia','passeios','bairro','vida36'].map(f=>fs.readFileSync('js/'+f+'.js','utf8')).join('\n');
   const {F,P,B,V,Vista}=vm.runInNewContext(src+';({F:Familia,P:Passeios,B:Bairro,V:Vida36,Vista})');
   const ground=Array.from({length:86},()=>Array(92).fill('s'));
   const s={light:'auto',day34:1200},n=Object.fromEntries(F.residents.map(a=>[a.id,{...a,fx:a.hx+.5,fy:a.hy+.5,talk:0}]));
@@ -18,7 +18,7 @@ function village(){
 
 test('Visitas • o espaço projetado permite escolher os dois lados da conversa',()=>{
   const {at,n,Vista}=village();
-  for(const [t,id,friend] of [[57,'vini','airton'],[150,'ro','vi'],[215,'vitorio','airton'],[360,'vitorio','vi'],[419,'ro','juh'],[421,'vini','vitorio'],[760,'vi','juh'],[860,'airton','vini'],[944,'ro','airton']]){
+  for(const [t,id,friend] of [[57,'vini','airton'],[172,'ro','airton'],[168,'vitorio','vi'],[245,'vi','juh'],[358,'vitorio','vi'],[372,'airton','vini'],[425,'ro','juh'],[697,'ro','airton'],[770,'vi','juh'],[972,'vini','airton']]){
     at(t);
     const u=n[id],v=n[friend],p=Vista.point((u.fx-v.fx)*16,(u.fy-v.fy)*16);
     assert.ok(u.chat&&v.chat,id+' '+friend+' '+t);
@@ -29,7 +29,7 @@ test('Visitas • o espaço projetado permite escolher os dois lados da conversa
 });
 test('Visitas • após a conversa as visitas voltam ao trabalho, mesmo após salto do relógio',()=>{
   const {at,n}=village();
-  at(415);assert.ok(n.ro.chat&&n.vini.chat);
+  at(425);assert.ok(n.ro.chat&&n.juh.chat);at(946);assert.ok(n.vini.chat||n.vini.walk);at(425);
   at(473);
   for(const id of ['airton','vini','vitorio','ro','juh','vi']){
     assert.ok(!n[id].chat);

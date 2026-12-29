@@ -117,7 +117,9 @@ const Progresso=(()=>{
    check(out.tinta46===null||nat(out.tinta46,5));
    if(typeof Diario47!=='undefined')Object.assign(out,Diario47.validar(v.figuras47,v.hoje47,v.arte47,Object.keys(out.levels).concat(Object.keys(out.done),v.hoje47?.m?.map?.(m=>typeof m?.[1]==='string'&&token(m[1])?m[1]:'')||[])));
    if(typeof Partida48!=='undefined')out.estrelas48=Partida48.validar(v.estrelas48);
-   out.curta48=v.curta48===true;out.empe48=v.empe48===true;out.suite49=v.suite49===true;out.planta50=v.planta50===true;out.vez48=nat(v.vez48,600)?v.vez48:0;
+   out.curta48=v.curta48===true;out.empe48=v.empe48===true;out.suite49=v.suite49===true;out.planta50=v.planta50===true;
+   // Cópia de antes da planta nova: os enfeites do jardim mudam de lugar ao abrir.
+   out.planta51=v.planta51===true;out.vez48=nat(v.vez48,600)?v.vez48:0;
    out.lastGame40=v.lastGame40??null;
    check(out.lastGame40===null||token(out.lastGame40));
    out.wings38=list(v.wings38??[],6,i=>nat(i,5));
@@ -128,6 +130,10 @@ const Progresso=(()=>{
    out.amigo50=['una','joe','otto','aila','teslinha'].includes(v.amigo50)?v.amigo50:null;
    out.tesouros50=Array.isArray(v.tesouros50)?[...new Set(v.tesouros50.filter(k=>nat(k,7)))]:[];
    out.vagalumes50=nat(v.vagalumes50,5)?v.vagalumes50:0;out.noites50=nat(v.noites50)?v.noites50:0;
+   // Pedidos da família, aquário e prêmios das coleções.
+   if(typeof Pedidos51!=='undefined')Object.assign(out,Pedidos51.validar(v.pedidos51,v.carinho51));
+   if(typeof Aquario51!=='undefined')out.peixes51=Aquario51.validar(v.peixes51,v);
+   if(typeof Colecoes51!=='undefined')out.premios51=Colecoes51.lista(v.premios51);
    out.skyStamps=list(v.skyStamps||[],5,k=>['sol','neve','chuva','brisa','petalas'].includes(k));
    const valley=v.vale||{ready:{},order:0,baked:null};
    const {ready,order,baked}=valley;

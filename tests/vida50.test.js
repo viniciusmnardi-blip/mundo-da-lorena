@@ -7,7 +7,7 @@ const comum=()=>({save:nada,say:nada,toast:nada,SFX,addParts:nada,burst:nada,set
 
 // Vila de verdade (família, rotina e passeios dos cães) com ruas livres e um muro.
 function vila(extra={}){
- const code=['familia','vida36','bairro','passeios'].map(id=>fs.readFileSync(path.join(__dirname,'..','js',id+'.js'),'utf8')).join('\n');
+ const code=['planta51','familia','vida36','bairro','passeios'].map(id=>fs.readFileSync(path.join(__dirname,'..','js',id+'.js'),'utf8')).join('\n');
  const {Familia,Vida36,Bairro,Passeios}=vm.runInNewContext(code+';({Familia,Vida36,Bairro,Passeios})',{Vista:{angle:.47}});
  const S={light:'auto',day34:1200,stars:3,...extra},grid=Array.from({length:82},()=>Array(80).fill('p'));
  const NPCS=Familia.residents.map(n=>({...n,fx:n.hx+.5,fy:n.hy+.5})),muro=new Set();

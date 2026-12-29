@@ -1,5 +1,5 @@
 # Leia android/ATUALIZAR.md. Aumente "numero" a cada publicação.
-numero=5000
-versao=5.0
+numero=5100
+versao=5.1
 nativo=1
-notas=O castelo tem um salão com o trono e portas para os quartos. Os móveis olham para dentro da sala. A vila ganhou ruas novas, um cãozinho que acha tesouros, vaga-lumes à noite e uma fonte dos desejos.
+notas=A vila ganhou um mapa novo: castelo no alto, lago no meio e cada bairro com a sua cara. A família faz pedidos, a pesca enche um aquário, há coleções com prêmios e uma bolsa nova.
