@@ -1,0 +1,17 @@
+/* Passeio com o cão e a coleção de tesouros no cartão dele */
+#modal .family29 .cfg .passear50{display:inline-flex;align-items:center;gap:9px;min-height:58px;padding:6px 22px 6px 14px;font-size:22px}
+.passear50 svg{width:34px;height:34px;flex:none;fill:#fff;filter:drop-shadow(0 2px #0003)}
+#modal .family29 .cfg .casa50{min-height:52px}
+.cao50{display:flex;align-items:center;gap:10px;padding:0 10px 8px}
+#modal .family29 .cao50 .choices29{flex:0 0 172px;padding:4px;display:block}
+#modal .cao50 .choices29 .gcard{width:100%}
+.tesouros50{flex:1;min-width:0;background:#fff8e6;border:3px solid #edcfa9;border-radius:20px;padding:6px 8px 9px;text-align:center;color:#8b3560;font-size:15px}
+.tesouros50>div{display:grid;grid-template-columns:repeat(8,minmax(44px,1fr));gap:5px;margin-top:4px}
+.tesouros50 button{min-height:52px;aspect-ratio:1;padding:2px;border-radius:14px;border:2px dashed #dcc0a6;background:#f3e6d6;touch-action:manipulation}
+.tesouros50 button canvas{width:100%;height:100%;display:block;filter:brightness(0);opacity:.17}
+.tesouros50 .tem50{border:3px solid #f3b94e;background:radial-gradient(circle at 50% 40%,#fff3cc,#ffcf70);box-shadow:0 3px #dba24a}
+.tesouros50 .tem50 canvas{filter:none;opacity:1}
+.tesouros50 .pula50{animation:pula50 .4s}
+@keyframes pula50{40%{transform:translateY(-7px) scale(1.08)}}
+@media(max-width:700px){.cao50{flex-direction:column;align-items:stretch}#modal .family29 .cao50 .choices29{flex:none}.tesouros50>div{grid-template-columns:repeat(4,minmax(44px,1fr))}}
+@media(min-width:700px){#modal #caes50{grid-template-columns:repeat(5,minmax(0,1fr))}}

@@ -1,6 +1,69 @@
 # O Maravilhoso Mundo da Lorena
 
-Jogo infantil em low poly feito para a Lorena (4 anos), com exploração, decoração, falas e atividades ilustradas para ajudar na leitura.
+Jogo infantil em low poly feito para a Lorena (5 anos), com exploração, decoração, falas e atividades ilustradas para ajudar na leitura.
+
+## Versão 5.0 • Castelo novo, ruas novas e um cãozinho
+
+- **Castelo.** O salão do trono fica no meio, da entrada até o fundo, com arcos para o quarto da Lorena, o quarto do Papai e da Mamãe, a cozinha e o banheiro. A partida salva muda de planta uma única vez, com todos os móveis. O que não couber vai para a mochila (`js/palacio.js`).
+- **Móveis para o lado certo.** Nas lojas, casas, escola e no castelo, cada peça encosta na parede e olha para dentro. Um móvel novo já chega virado. O que a criança girou fica como está. As regras ficam em `js/orienta50.js`.
+- **Ruas.** Praça de pedra em volta da fonte, paralelepípedos, meio-fio, faixas de pedestre, desenhos de giz e bandeirinhas (`Ruas`, em `js/parque.js`).
+- **Vila com vida.** Um cãozinho passeia junto e acha oito tesouros (`js/amigo50.js`). À noite há vaga-lumes e estrela cadente (`js/noite50.js`). A fonte da praça realiza desejos (`js/fonte50.js`).
+- **Interface.** Mapa e destinos em uma tela só, missões em cartões, abas de roupa sempre à vista, ajustes da criança separados do em **Para os adultos** e molduras refeitas (`js/interface50.css`).
+- **Correções.** Um toque não compra mais nada por acidente ao abrir a loja. Andar para o lado não puxa a Lolo para dentro das portas. A janela de girar não cobre mais o móvel. O mapa abre mais rápido.
+
+## Versão 4.9 • O quarto do Papai e da Mamãe
+
+- O castelo ganhou um quinto cômodo. A cama do casal muda para lá, com abajures, guarda-roupa, penteadeira, fliperama, tapete da lua e os retratos dos dois na parede. No menu de cômodos, toque em **Papai e Mamãe**.
+- Os móveis chegam uma única vez e podem mudar de lugar como os outros. Partidas e cópias antigas continuam valendo.
+
+## Versão 4.8 • Tela cheia, partidas completas e boa noite
+
+- **Tela maior.** O tabuleiro vai de ponta a ponta. A lateral guarda só o essencial: sair, mãozinha, quem convida, a dica e o nível. O cenário continua além do tabuleiro (`js/tela48.js`, `js/tela48.css`). No Android, as barras do sistema somem e a tela deita sozinha durante os jogos. Dá para desligar em **Ajustes → Para os adultos → Minijogos**.
+- **Partidas completas.** Cada partida tem de uma a quatro rodadas, cada vez mais difíceis, e fecha com um **desafio surpresa**: O Pedido, Copos Mágicos, Siga as Luzes, O Diferente, Esteira ou Quantos Ficaram?. As regras ficam em `js/partida48.js` e `js/desafios48.js`. **Ajustes → Para os adultos → Minijogos → Curtinha** volta à rodada única.
+- **Três estrelas** por nível: terminar, errar pouco e fazer sem erro nenhum. Aparecem na vitória e na escolha do nível.
+- **Mais fundo em alguns jogos.** Na Balança, a partir do nível 3, é preciso somar grupos. No Pintor da vila, cada fileira pede uma cor. O Banho dos cães termina com um enfeite escolhido pela criança e traz outro cãozinho a cada rodada.
+- **Retratos.** Um arquivo por pessoa em `assets/ui/rosto`, lido na abertura, com novas tentativas. Enquanto a foto não chega, aparece o boneco.
+- **Noite no castelo.** O Papai Vini e a Mamãe Ro dormem juntos na cama do quarto quando anoitece. Quando a Lorena dorme, o relógio da vila vai para as 7:30 e as plantas regadas crescem.
+
+## Versão 4.7.1 • Atualizar sem instalar
+
+- No Android, **Menu → Ajustes → Procurar atualização** baixa só o que mudou no jogo, sem instalar outro APK. A partida continua guardada. Se a versão nova não abrir, o aplicativo volta sozinho para a anterior.
+- O pacote passa a ser fixo: `br.lorena.mundo.app`. Ele instala ao lado das versões de teste, então leve a partida uma última vez com **Guardar cópia** e **Abrir cópia**.
+- Para publicar, veja `android/ATUALIZAR.md`.
+
+## Versão 4.7 • Mãozinha, festa e missões
+
+- **Oito jogos novos**, com cinco níveis e narração: Quebra-cabeça (com a capa da família), Sorveteria, Voo do Unicórnio, Fogos de Ano-Novo, Livro de Colorir, Chuva de Frutas, Labirinto e Bandinha. São 75 jogos e 25 aventuras de três etapas.
+- **Mãozinha.** O botão roxo mostra o próximo gesto em qualquer jogo. Se a criança parar por alguns segundos, a mão aparece sozinha. Cada módulo exporta `gesto(g)`, e `js/guia47.js` desenha o movimento.
+- **Missões de hoje.** A estrela embaixo da mochila abre três convites por dia. Cada um vale uma figurinha do álbum de 30. As três juntas dão cinco moedas. As regras estão em `js/diario47.js`.
+- **Controles.** Segure ou arraste o dedo no chão e a Lolo segue. Um toque que escorrega até 22 px ainda conta como toque. A caminhada escorrega nas quinas e acelera quando a direção fica pressionada. Controle Bluetooth: direcional para andar, A para agir, B para pular ou voltar.
+- **Tela e fluidez.** No celular deitado, a instrução vai para o lado e o tabuleiro ocupa a altura toda. Os tabuleiros desenham no ritmo da tela e reduzem sozinhos em aparelhos lentos (`Ritmo47`). A vila baixa a resolução só se os quadros caírem por alguns segundos.
+- **Jogos mais completos.** Bolo e frascos chegam a cinco peças, a casa ganhou a janelinha do sótão, o aro do Kurt se move a partir do nível 3 e o Otto defende sem marca nos níveis 4 e 5. Brincadeiras de um gesto só ganharam rodadas com novo sorteio (`RODADAS47` no `index.html`).
+- O pacote Android é `br.lorena.mundo.v47` e instala ao lado do 4.6. Use **Menu → Ajustes → Progresso → Guardar cópia** no antigo e **Abrir cópia** no novo.
+- `scripts/catalogo.cjs` ainda cobre só os 63 jogos da 4.5. As miniaturas da 4.6 e da 4.7 já estão nos arquivos `catalogo.webp` e `niveis.webp`. Não rode o script sem adaptá-lo.
+
+## Versão 4.5 • Passeio a pé
+
+- No mapa da vila, escolha **A pé** e toque em um destino ou em uma casa. As pegadas mostram as próximas curvas e a barra acompanha a caminhada. Use o direcional ou o botão com o destino para parar. **Viajar** mantém a chegada direta.
+- Ao fechar uma brincadeira aberta pelo catálogo, o jogo volta ao mesmo tema e ponto da lista. **Outro jogo** procura uma atividade ainda não concluída naquele tema, depois nas outras categorias. O botão desaparece ao completar o álbum. As aventuras mantêm a sequência das três etapas.
+- Na lanterna do Vovô Airton, o retrato também mostra o tempo de iluminação. A estrela voa para o placar quando o bichinho é encontrado.
+- Nos níveis seguintes à introdução, há cortinas para abrir, velas para acender, zíper para puxar e borrifadores para apertar. Siga o molde na Chuva de açúcar. Na Batedeira e no disco da festa, mova o dedo em círculo.
+- Em Letras, leve a carta à inicial certa e levante a bandeira. Em Olhe o céu, abra o guarda-chuva, estenda o toldo ou termine o boneco de neve. Em Comidinha, sirva água depois da refeição a partir do nível 3. Bolhas alterna números e grupos de pontos.
+- A estrela orienta a busca de sombras. Observe qual amigo entrou em cada casinha. A torre e a ponte mostram a posição de encaixe enquanto a peça está na mão. A balança deixa de mostrar a mesma fruta na bandeja e no prato.
+- As 15 novas falas usam o arquivo de voz da versão 4.5. O jogo preserva os identificadores de atividades, as fases e o formato da partida salva.
+
+Para testar as regras, execute `node --test`. Para atualizar o catálogo, instale `@napi-rs/canvas` e execute `node scripts/catalogo.cjs`. Para gerar o arquivo portátil, execute `python3 scripts/portatil.py`. O HTML fica em `build/Jogar-Lorena-4.5.html`.
+
+## Versão 4.4 • A lanterna do Vovô Airton
+
+A vila continua com 63 brincadeiras. Sete delas ganharam novas ações nos cinco níveis. As peças em 3D usam a câmera ortográfica e a iluminação da vila. A versão preserva os identificadores das partidas anteriores.
+
+- Em **Jogos → Descobrir → Lanterna**, encaixe a pilha e ligue a lanterna. Segure a luz no animal do cartão até preencher o círculo. Nos próximos níveis, afaste as folhas, puxe o zíper, gire a roda da ponte e leve a chave ao cadeado. Conduza a estrela de um ponto ao outro. O grupo aguarda no último ponto alcançado se você levantar o dedo.
+- Em **Jogos → Pilotar**, a Pista do Max ganhou uma parada no box. Conecte o cabo, dê carga na bateria e, a partir do segundo nível, levante a cancela. Na Entrega pelo ar com o Tio Alexandre, combine o símbolo da casa, alinhe o drone e baixe o presente. No último nível, observe o vento.
+- Em **Jogos → Cozinha**, sirva o chá da Mamãe Ro e conte as xícaras. Na cozinha da Vovó Jô, ajuste o relógio do forno e decore o bolo ou a pizza. No pão, dobre a massa e regule o forno. Nas rosquinhas da Tia Lê, experimente os moldes e os enfeites.
+- Toque no texto para ouvir a orientação de novo. Use **Ver gesto** ou **?** na lanterna para ver uma demonstração. Deite a tela para deixar as instruções ao lado do tabuleiro em celulares largos.
+
+O catálogo usa as 315 miniaturas criadas por `node scripts/catalogo.cjs`. A versão portátil pode ser recriada com `python3 scripts/portatil.py` na raiz. Ela contém as imagens e o áudio do jogo. As fontes locais do aparelho são usadas sem rede. Os testes de regras e eventos de toque rodam com `node --test`.
 
 ## Versão 4.3 • Cada um tem sua brincadeira
 

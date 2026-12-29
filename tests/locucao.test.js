@@ -100,3 +100,23 @@ test('Guia falado • gestos específicos e misturas a partir do segundo nível'
   ['Esfregue a areia na estrela.','cavar43']
  ])assert.equal(Locucao39.key(line),id);
 });
+
+test('As 26 orientações da 4.4 chamam a gravação correta e a massa pronta começa pelo molde',()=>{
+ const clips=Object.entries(Falas39).filter(([,v])=>v[0]==='guia44');
+ assert.equal(clips.length,26);
+ for(const [id,row] of clips)assert.equal(Locucao39.key(row[3]),id);
+ for(let i=1;i<=5;i++)assert.equal(Locucao39.guide('rosquinhas',i),i<3?'furar':'farinha');
+ const B=require('../js/bosque44'),g=B.make(()=>.29,5);
+ const check=()=>assert.ok(Locucao39.key(B.prompt(g)),B.prompt(g));
+ check();g.n++;check();g.n++;
+ for(const p of g.queue){g.queue[0]=p;check()}
+ for(const task of ['leaves','tent','bridge','chest','walk']){g.task=task;check()}
+});
+test('Passeio e brincadeiras • as 15 orientações novas usam a gravação correspondente',()=>{
+ const ids='chuva45 sol45 neve45 bandeira45 agua45 sombra45 casa45 cortina45 velas45 roupa45 perfume45 passeio45 cheguei45 caminho45 troca45'.split(' ');
+ for(const id of ids){
+   const [file,,,text]=Falas39[id];
+   assert.equal(file,'guia45');
+   assert.equal(Locucao39.key(text),id);
+ }
+});

@@ -508,6 +508,7 @@ const Autos43=(()=>{
        const turn=current(),area=body(),g=create(id,turn.level);
        area.innerHTML='<button class="say" id="sayLine"></button><canvas class="bath42 auto43" aria-label="'+desc+'"></canvas><div class="bathStep42" role="status"></div>';
        const board=area.querySelector('.auto43'),label=area.querySelector('.bathStep42');
+       turn.gesto=()=>({el:board,p:gesto(g)});
        board.width=1080;board.height=720;
        const c=board.getContext('2d');c.scale(1.5,1.5);
        let last=null,was='',stopped=false,dirty=true;
@@ -516,13 +517,13 @@ const Autos43=(()=>{
          const tip=prompt(g),state=stepInfo(g);
          if(label.textContent!==state)label.textContent=state;
          if(!g.done&&was!==tip){setLine(tip,tip);was=tip}
-         draw(c,g);dirty=false;
+         Ritmo47.medir(()=>draw(c,g));dirty=false;
          if(g.done){stopped=true;success(thanks)}
        }
        function frame(now){
          if(!live())return;
          if(paused()||document.hidden){last=null;g.hold=null}
-         else if(dirty||last===null||now-last>=39){
+         else if(dirty||last===null||now-last>=Ritmo47.intervalo(!!g.hold||g.exiting||g.stars.length>0)){
            tick(g,last===null?0:Math.min(.1,(now-last)/1000));last=now;redraw();
          }
          if(live())requestAnimationFrame(frame);
@@ -545,7 +546,14 @@ const Autos43=(()=>{
      }};
    }
  }
- return {keys,create,model,showroom,props,inProp,floor,prompt,draw,tick,down,move,release,cover,install,
+ function gesto(g){
+   if(g.done||g.exiting||g.phase===3)return null;
+   if(g.id==='patio43'){const h=hint(g);return h?[[h.x,h.y],[h.x+h.dx*step,h.y+h.dy*step]]:null}
+   if(g.phase===0){const c=g.choices.find(p=>p.cap===g.cap);return [[c.x,c.y],hub]}
+   if(g.phase===1)return [[524,220],bolt(g,g.tight)];
+   return g.air>g.goal?[valve]:[press,[press[0],press[1]+90]];
+ }
+ return {gesto,keys,create,model,showroom,props,inProp,floor,prompt,draw,tick,down,move,release,cover,install,
    hint,center,bounds,step,bolt,hub,press,valve};
 })();
 if(typeof module!=='undefined')module.exports=Autos43;

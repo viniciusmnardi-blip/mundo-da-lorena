@@ -38,12 +38,14 @@ for(let level=1;level<=5;level++){
      for(let n=0;n<g.total;n++){
        assert.equal(g.side,n%2);
        const correct=A.thread(g,g.order[n]),wrong=A.thread(g,(g.order[n]+1)%g.options);
-       const end=[A.goalX(g),342-36*n];
+       const end=[A.goalX(g),342-29*n];
        drag(g,wrong,end);incorrect(g,n);
        drag(g,correct,[360,220]);incorrect(g,n);
+       drag(g,correct,[end[0],28]);incorrect(g,n);
        abort(g,correct,end);assert.equal(g.mode,'move');
        drag(g,correct,end);assert.equal(g.mode,'beat');assert.equal(g.n,n);
        drag(g,[360,104],[360,125]);incorrect(g,n);
+       drag(g,[360,162],[360,173]);incorrect(g,n);
        abort(g,[360,104],[360,280]);assert.equal(g.mode,'beat');assert.equal(g.n,n);
        drag(g,[360,104],[360,280]);assert.equal(g.n,n+1);
      }
@@ -87,7 +89,7 @@ for(let level=1;level<=5;level++){
        abort(g,origin,center);assert.equal(g.mode,'move');assert.equal(g.n,n);
        drag(g,origin,[229,260]);assert.equal(g.hit,false);
        wait(g,1.6);incorrect(g,n);
-       drag(g,origin,center);
+       drag(g,origin,A.hoop(g));
        assert.equal(g.mode,'fly');assert.equal(g.hit,true,'centro '+center);
        wait(g,.75);assert.equal(g.n,n);
        A.down(g,...origin,7);assert.equal(g.touch,null);
@@ -199,7 +201,7 @@ function screen(){
    Bonecos:{pet:id=>id},Interiores:{model:id=>id},
    Objetos:{model:id=>id,fit:(c,...args)=>record('model',...args)}
  };
- vm.runInNewContext(fs.readFileSync(require.resolve('../js/amigos43'),'utf8'),context);
+ vm.runInNewContext(fs.readFileSync(require.resolve('../js/guia47'),'utf8')+'\n'+fs.readFileSync(require.resolve('../js/amigos43'),'utf8'),context);
  const api=context.module.exports;
  api.install({GAMES,G15,body:()=>area,current:()=>sim.current,paused:()=>sim.paused,
    setLine:line=>sim.lines.push(line),success:()=>sim.wins++});

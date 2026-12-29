@@ -94,8 +94,8 @@ const Mesa42=(()=>{
    const pic=k=>'<img alt="" src="'+Vale.url(k==='ovo'?'ovo':key(k))+'">';
    function nearest(origin){
      if(!inCastle())return;
-     const room=Palacio.room(origin?.gx??P.fx-.5);
-     const items=S.castleItems.filter(a=>a.id==='mesa'&&Palacio.room(a.gx)===room);
+     const room=origin?Palacio.room(origin.gx,origin.gy):Palacio.room(P.fx-.5,P.fy);
+     const items=S.castleItems.filter(a=>a.id==='mesa'&&Palacio.room(a.gx,a.gy)===room);
      return items.find(a=>facing(a,P.pose?.it)>=0)||items.sort((a,b)=>distance(a,b,P))[0];
    }
    function eat(k,it=nearest(),slot=null){

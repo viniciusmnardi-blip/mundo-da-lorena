@@ -1,0 +1,41 @@
+name: Publicar atualização
+# Mudou versao.txt no ramo main: testa, monta o pacote e cria a publicação.
+# O botão "Procurar atualização" do aplicativo lê a publicação mais recente.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['versao.txt']
+permissions:
+  contents: write
+concurrency: publicar
+jobs:
+  publicar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Testes do jogo
+        run: node --test
+      - name: Montar o pacote
+        run: python3 scripts/publicar.py pacote
+      - name: Montar o APK desta versão
+        env:
+          CHAVE_B64: ${{ secrets.LORENA_CHAVE_B64 }}
+          LORENA_SENHA: ${{ secrets.LORENA_SENHA }}
+        run: |
+          # Só quando o APK desta versão foi registrado em android/bases e a chave está nos segredos.
+          numero="$(sed -n 's/^numero=//p' versao.txt)"
+          if [ -f "android/bases/$numero.txt" ] && [ -n "$CHAVE_B64" ]; then
+            base64 -d <<<"$CHAVE_B64" > "$RUNNER_TEMP/chave.p12"
+            [ -f "$ANDROID_HOME/platforms/android-35/android.jar" ] || "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35"
+            LORENA_CHAVE="$RUNNER_TEMP/chave.p12" bash android/build.sh
+            cp build/Mundo-da-Lorena.apk build/publicar/
+          fi
+      - name: Criar a publicação
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          versao="$(sed -n 's/^versao=//p' versao.txt)"
+          sed -n 's/^notas=//p' versao.txt > "$RUNNER_TEMP/notas.txt"
+          gh release create "v$versao" build/publicar/* --target "$GITHUB_SHA" --title "Mundo da Lorena $versao" --notes-file "$RUNNER_TEMP/notas.txt" --latest

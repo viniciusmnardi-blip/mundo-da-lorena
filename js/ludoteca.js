@@ -120,6 +120,8 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
           if(carry){
             const target=place(...coords(e));
             if(landing!==target){
+              // Só redesenha quando a peça entra ou sai da área de encaixe.
+              if(target||landing){motion++;b.preview?.(target)}
               landing=target;b.style.filter=target?'drop-shadow(0 0 7px #0ead86)':'';
             }
           }
@@ -131,6 +133,7 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
       };
       const reset=(snapBack=false)=>{
         if(snapBack&&drag?.moved)b.animate?.([{transform:b.style.transform,opacity:.55},{transform:'none',opacity:1}],{duration:240,easing:'ease-out'});
+        if(landing&&active())b.preview?.(false);
         drag=null;landing=null;picked=null;
         for(const key of ['transform','zIndex','filter','background','borderColor','boxShadow'])b.style[key]='';
       };
@@ -139,7 +142,7 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
         if(drag?.id!==e.pointerId)return;
         const moved=Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>14;
         if(!moved||!active()||b.disabled){reset();return}
-        const [x,y]=coords(e),valid=carry?place(x,y):x>=-18&&x<=778&&y>=-18&&y<=408;
+        const [x,y]=coords(e),valid=carry?place(x,y):b.accept?b.accept(x,y):x>=-18&&x<=778&&y>=-18&&y<=408;
         reset(!valid);
         b.block=true;setTimeout(()=>b.block=false,320);
         if(valid)b.play();
@@ -168,43 +171,67 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
         if(seq!==motion||session()!==g||!art.isConnected)return;
         start??=now;
         const u=paused()||document.hidden?1:Math.min(1,(now-start)/ms);
-        if(last===undefined||now-last>=31||u===1){paint(u*(2-u));last=now}
+        if(last===undefined||now-last>=Ritmo47.intervalo(true)||u===1){paint(u*(2-u));last=now}
         if(u<1)requestAnimationFrame(glide);
       }
       paint(0);requestAnimationFrame(glide);
     }
-    build({level,animate,dragPreview,art,active,controls,c,base,rect,toy,label,hint,miss,win,button,choose,panel,board,demo});
+    // A mãozinha usa as mesmas peças e as mesmas medidas da brincadeira.
+    const meio=b=>{const r=b.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};
+    const cena=(x,y)=>{const r=art.getBoundingClientRect();return [r.left+x*r.width/760,r.top+y*r.height/390]};
+    const ensinar=fn=>{if(!demo&&g)g.gesto=()=>{const p=fn({meio,cena});return p&&{cliente:true,p}}};
+    build({ensinar,level,animate,dragPreview,art,active,controls,c,base,rect,toy,label,hint,miss,win,button,choose,panel,board,demo});
   }
  }
- game('torre','TORRE','Monte do maior para o menor.','torre',({level,animate,base,rect,hint,miss,win,button,choose,demo,toy})=>{
+ game('torre','TORRE','Monte do maior para o menor.','torre',({ensinar,level,animate,c,base,rect,hint,miss,win,button,choose,demo,toy})=>{
    const sizes=level>1?Array.from({length:Math.min(6,level+2)},(_,i)=>i+1):choose([[1,3,4],[2,3,5],[1,2,5],[2,4,5]]),colors=shuffle(['#ea5e7a','#6356ba','#3289cc']);
    const count=sizes.length,h=Math.min(73,248/count);
    let n=demo?count:0;
-   function draw(u=1){
-    base();toy('carrinho',79,282,142);toy('trem',669,256,153);rect(150,305,460,35,16,'#b06954');rect(369,54,22,257,11,'#945238');
+   function draw(u=1,held=0){
+    base();
+    for(const [x,y,w] of [[79,326,71],[669,313,75],[380,341,237]]){
+      c.beginPath();c.ellipse(x,y,w,16,0,0,Math.PI*2);c.fillStyle='#40735556';c.fill();
+    }
+    toy('carrinho',79,273,142);toy('trem',669,256,153);
+    rect(150,306,460,39,16,'#994b42');rect(150,301,460,32,16,'#d28359');
+    rect(162,306,436,8,4,'#ffd999');rect(367,53,26,257,12,'#945238');rect(372,57,7,251,4,'#e7985d');
     for(let j=0;j<count;j++){
-     const w=80+sizes[count-1-j]*55,y=315-(j+1)*h-(j===n-1?116*(1-u):0);
+     const w=80+sizes[count-1-j]*55,baseY=315-(j+1)*h;
+     const y=baseY-(j===n-1?Math.min(108,baseY-8)*(1-u):0),x=380-w/2;
      if(j>=n){
-       if(level<5)rect(380-w/2,y,w,h-4,16,'#fff8');
-       if(j===n)for(let i=-2;i<=2;i++)rect(374+i*20,y+h/2-6,12,12,6,'#ffbb48');
+       if(level<5||j===n)rect(x,y,w,h-4,16,j===n?'#fffde9cd':'#fff7');
+       if(j===n){
+         if(held){
+           const width=80+held*55;
+           rect(380-width/2,y+2,width,h-8,14,'#2cbabeb3');
+         }
+         for(let i=-2;i<=2;i++)rect(374+i*20,y+h/2-8,12,12,6,held?'#fff9c2':'#fbad2e');
+       }
        continue;
      }
-     rect(380-w/2,y,w,h+1,16,colors[j%3]);rect(388-w/2,y+6,w-16,10,6,'#ffffff75')
+     rect(x,y,w,h+1,16,colors[j%3]);rect(x,y,w,h+1,16,'#4324514d');
+     rect(x,y,w,h-7,15,colors[j%3]);rect(x+9,y+5,w-18,10,6,'#ffffff75');
+     rect(x+17,y+17,16,h-29,8,'#ffffff30');
     }
+    if(n===count&&u>.6)guideStar(c,380,39,26*(u-.6)/.4);
    }
    draw();hint('Arraste a peça maior até a torre.');
+   const pecas=new Map();
+   ensinar(({meio,cena})=>n<count&&[meio(pecas.get(sizes[count-1-n])),cena(380,220)]);
    for(const v of shuffle(sizes)){
      const b=button('Peça de tamanho '+v,'',el=>{
        if(v!==sizes[count-1-n])return miss(el,'Qual é a mais comprida que sobrou?');
        el.disabled=true;n++;SFX.pop();animate(draw);
        if(n===count)win('Do maior para o menor!',el);else hint(n===count-1?'Falta a pequenininha.':'Agora, a maior que sobrou.');
      },'<i class="peca21" style="width:'+(14+v*14)+'%;background:'+colors[(count-1-sizes.indexOf(v))%3]+'"></i>');
-     b.className='stack21';
+     pecas.set(v,b);b.className='stack21';b.preview=over=>draw(1,over?v:0);
    }
  });
- game('balanca','BALANÇA','Deixe a mesma quantidade dos dois lados.','balanca',({level,animate,dragPreview,board,c,base,toy,label,rect,choose,button,hint,miss,win})=>{
-   const [n,a]=level===1?choose([[2,0],[3,1],[3,2]]):[level+2,choose([1,2])],fruit=shuffle(['maca','pera','laranja'])[0];
-   const groups=shuffle(Array.from({length:Math.max(3,level+1)},(_,i)=>i+1));
+ game('balanca','BALANÇA','Deixe a mesma quantidade dos dois lados.','balanca',({ensinar,level,animate,dragPreview,board,c,base,toy,label,rect,choose,button,hint,miss,win})=>{
+   const [n,a]=choose([[[2,0],[3,1],[2,1],[4,2],[3,2]],[[4,1],[5,2],[3,1],[4,2]],[[5,1],[6,3],[6,2],[5,2]],[[6,1],[7,3],[7,4],[6,2]],[[7,1],[8,3],[8,5],[9,4],[7,2]]][level-1]),fruit=shuffle(['maca','pera','laranja'])[0];
+   // A partir do nível 3 não existe um grupo exato: é preciso somar dois ou mais.
+   const somar=level>=3&&n-a>=2;let cur=a;
+   const groups=shuffle(Array.from({length:Math.max(3,level+1)},(_,i)=>i+1).filter(k=>!somar||k!==n-a).slice(0,5));
    const spacing=Math.min(198,731/groups.length),groupX=i=>380+(i-(groups.length-1)/2)*spacing;
    const find=(x,y)=>y>=272&&y<404?groups.findIndex((_,j)=>Math.abs(groupX(j)-x)<spacing/2):-1;
    const plate=(x,y)=>x>=442&&x<=756&&y<=211&&y>=0;
@@ -215,9 +242,9 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
        toy(fruit,x+((i%3)-(len-1)*.5)*gap,y+(i>=3?-h:h),Math.min(gap,36));
      }
    }
-   function draw(b=a,u=1,selected=-1,hand=null){
+   function draw(b=cur,u=1,selected=-1,hand=null,de=cur){
     base('#ffe2ac','#eca474');rect(266,234,228,25,12,'#824956');rect(345,145,70,98,17,'#92475b');
-    const angle=(Math.sign(a-n)*(1-u)+Math.sign(b-n)*u)*.175+.026*Math.sin(u*2*Math.PI);
+    const angle=(Math.sign(de-n)*(1-u)+Math.sign(b-n)*u)*.175+.026*Math.sin(u*2*Math.PI);
     const cos=Math.cos(angle),sin=Math.sin(angle);
     rect(313,14,134,65,21,b===n?'#a5f6cb':'#fff6dd');label(b===n?'=':n>b?'>':'<',380,64,55);
     c.save();c.translate(380,146);c.rotate(angle);
@@ -228,7 +255,7 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
       rect(x-139,y-13,278,25,14,'#854c48');
       rect(x-139,y-17,278,20,10,k>0&&hand&&plate(hand.x,hand.y)?'#69dfa8':'#ffe598');
       for(let i=0;i<q;i++){
-        const start=k===1&&i>=a&&selected>=0;
+        const start=k===1&&i>=de&&selected>=0;
         const X=x+(i-(q-1)/2)*Math.min(66,250/q),w=Math.min(65,254/q);
         const Y=y-16-w*.49;
         const t=start?u:1,sx=hand?.x??groupX(selected),sy=hand?hand.y-25:321;
@@ -243,41 +270,48 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
       if(i===selected&&hand)return;
       lot(x,312,q,width-9);label(q,x,369,25);
     });
-    if(hand)lot(hand.x,hand.y-25,groups[selected],136);
+    if(hand&&b===de)lot(hand.x,hand.y-25,groups[selected],136);
    }
    let dropped;
    dragPreview((x,y,ox,oy)=>{
      const i=find(ox,oy);
-     if(i<0)draw();else draw(a,1,i,{x,y});
+     if(i<0)draw();else draw(cur,1,i,{x,y});
    });
    board((x,y,dx,dy)=>{
      const i=find(x-dx,y-dy);dropped=null;
      if(i<0)return -1;
      if(Math.hypot(dx,dy)<=35||!plate(x,y)){
-       animate(u=>draw(a,1,i,{x:groupX(i)+(585-groupX(i))*.26*Math.sin(Math.PI*u),y:349-70*Math.sin(Math.PI*u)}),490);
+       animate(u=>draw(cur,1,i,{x:groupX(i)+(585-groupX(i))*.26*Math.sin(Math.PI*u),y:349-70*Math.sin(Math.PI*u)}),490);
        return -1;
      }
      dropped={x,y};
      return i;
    });
-   draw();hint('Arraste o grupo que falta para o prato da direita.');
+   draw();hint(somar?'Junte dois ou mais grupos até ficar igual.':'Arraste o grupo que falta para o prato da direita.');
+   ensinar(({cena})=>{
+     const falta=n-cur,q=groups.includes(falta)?falta:Math.max(...groups.filter(k=>k<falta));
+     return falta>0&&[cena(groupX(groups.indexOf(q)),320),cena(600,150)];
+   });
    groups.forEach((j,i)=>button(j===1?'1 fruta':j+' frutas','',b=>{
     const from=dropped;dropped=null;
-    const amount=a+j,correct=amount===n;
+    const de=cur,amount=de+j,correct=amount===n;
     if(correct){
-      animate(u=>draw(amount,u,i,from),560);
+      cur=amount;animate(u=>draw(amount,u,i,from,de),560);
       win('Equilíbrio! Os dois lados têm '+n+'.',b);
+    }else if(somar&&amount<n){
+      cur=amount;animate(u=>draw(amount,u,i,from,de),560);
+      hint(n-amount===1?'Falta 1! Escolha mais um grupo.':'Faltam '+(n-amount)+'! Escolha mais um grupo.');
     }else{
       // Volta ao peso inicial dentro do intervalo de tentativa, sem timer atrasado.
       animate(u=>{
         const phase=Math.min(1,u*2.8,(1-u)*6);
-        if(!phase)draw();else draw(amount,phase,i,from);
+        if(!phase)draw();else draw(amount,phase,i,from,de);
       },1050);
       miss(b,amount>n?'Ficou pesado. Escolha um grupo menor.':'Faltou um pouco. Escolha um grupo maior.');
     }
    },'<div class="lote21">'+('<img alt="" src="'+url(fruit)+'">').repeat(j)+'</div><b>'+j+'</b>'));
  });
- game('trilha','ROBÔ','Puxe a alavanca azul ou deslize o dedo pelo caminho.','robo',({level,animate,c,art,active,controls,demo,base,toy,rect,hint,miss,win,button,choose,board})=>{
+ game('trilha','ROBÔ','Puxe a alavanca azul ou deslize o dedo pelo caminho.','robo',({ensinar,level,animate,c,art,active,controls,demo,base,toy,rect,hint,miss,win,button,choose,board})=>{
    // As pedras nunca separam o começo e o fim.
    const [start,end,rocks]=level===1?choose([[6,2,[4,8]],[8,0,[5,1]],[0,8,[3,4]],[2,6,[1,7]],[3,5,[4,8]],[7,1,[4,5]]]):
      [null,null,[8,6,[7,4]],[12,3,[4,5,9,10]],[12,0,[4,5,6,10]],[20,0,[5,6,7,8,16,17,18,19]]][level];
@@ -330,6 +364,18 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
     disc(602+leverX,186+leverY,45,'#69e7f0');disc(587+leverX,167+leverY,12,'#d7ffff');
    }
    draw();hint('Mova a alavanca ou deslize pelo caminho.');
+   // Busca em largura. A mão mostra só o próximo passo do caminho mais curto.
+   ensinar(({cena})=>{
+     if(moving||pos===end)return null;
+     const de=new Map([[end,end]]),fila=[end];
+     for(const q of fila)for(const d of [-1,-width,width,1]){
+       const k=q+d;
+       if(k<0||k>=size||Math.abs(k%width-q%width)>1||rocks.includes(k)||de.has(k))continue;
+       de.set(k,q);fila.push(k);
+     }
+     const vai=de.get(pos),ponto=j=>cena(left+j%width*step,top+Math.floor(j/width)*step);
+     return [ponto(pos),ponto(vai)];
+   });
    if(!demo){
      let finger=null,dir=-1,repeat,anchor,lever=false,advanced=false;
      const point=e=>{const r=art.getBoundingClientRect();return [(e.clientX-r.left)*760/r.width-602,(e.clientY-r.top)*390/r.height-193]};
@@ -400,12 +446,12 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
      },'<b class="seta21">'+arrow+'</b>');
    }
  });
- game('ponte','PONTE','Complete o caminho sem deixar buracos.','ponte',({level,animate,dragPreview,base,toy,rect,label,hint,miss,win,button,board})=>{
-   const n=level+1,span=Math.max(5,n),unit=435/span;let falta=n;
+ game('ponte','PONTE','Complete o caminho sem deixar buracos.','ponte',({ensinar,choose,level,animate,dragPreview,base,toy,rect,label,hint,miss,win,button,board})=>{
+   const n=level+1+choose([0,1,level>1?2:1,0]),span=Math.max(5,n),unit=435/span;let falta=n;
    function draw(u=1,added=0,preview=0){
     base('#ace2f9','#8bd492');rect(162,0,436,390,0,'#40bed7');
     for(let j=0;j<18;j++)rect(175+j*141%346,12+j*131%359,62,5,3,'#c7f9ff');
-    for(let side of [27,682]){toy('flor',side,61,67);toy('pedra',side,335,75)}
+    for(let side of [54,690]){toy('flor',side,61,67);toy('pedra',side,335,75)}
     for(let k of [119,288])rect(132,k,496,9,5,'#996345');
     for(let x of [138,603])for(let y of [100,262]){rect(x-14,y,29,60,8,'#824937');rect(x-14,y,29,17,7,'#ffc681')}
     toy('peixe',212+(n-falta-added+added*u)*288/n,60-12*Math.sin(Math.PI*u),87);
@@ -414,7 +460,7 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
       const index=i-(span-falta),placed=index<0,selected=index>=0&&index<preview;
       const dy=placed&&index>=-added?-96*Math.max(0,1-u*2+(index+added)*.12):0;
       rect(x,145+dy,unit-5,129,10,placed?'#b76643':'#2a8daf');
-      rect(x,138+dy,unit-5,121,10,placed?'#ffbc72':selected?'#ffe68c':'#92dcef');
+      rect(x,138+dy,unit-5,121,10,placed?'#ffbc72':selected?(preview>falta?'#ff9a92':'#ffe68c'):'#92dcef');
       if(placed){
         for(let y of [152,235])rect(x+unit/2-8,y+dy,11,11,5,'#74474e');
         for(let j=0;j<3;j++)rect(x+11+j*(unit-26)/3,177+j*8+dy,5,39-j*2,3,'#ef9959');
@@ -424,6 +470,8 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
     toy('convidado_coelho',80+546*across,182-44*Math.abs(Math.sin(3*Math.PI*across)),139);toy('cenoura',704,200,66);
    }
    draw();hint('Arraste as tábuas para os espaços azuis.');
+   const pranchas=[];
+   ensinar(({meio,cena})=>falta&&[meio(pranchas[Math.min(3,falta)-1]),cena(165+unit*(span-falta+Math.min(3,falta)/2),205)]);
    function planks(x,y,ox,oy){
      const hole=(x,y)=>x>=165+unit*(span-falta)&&x<600&&y>115&&y<292;
      if(!hole(ox,oy)||Math.abs(x-ox)<33)return 0;
@@ -435,60 +483,155 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
      if(dx===null)return x>=147+unit*(span-falta)&&x<629&&y>97&&y<321?1:-1;
      return planks(x,y,x-dx,y-dy)-1;
    });
-   for(let i of [1,2,3])button(i===1?'1 tábua':i+' tábuas','',el=>{
-     if(i>falta)return miss(el,'É comprida demais. Conte os espaços azuis.');
-     falta-=i;animate(u=>draw(u,i),falta?380:960);SFX.pop();
-     if(!falta)win('O coelho atravessou!',el);else hint('Falta completar '+falta+(falta===1?' espaço.':' espaços.'));
-   },'<div class="ponte21">'+'<i></i>'.repeat(i)+'</div>');
+   for(let i of [1,2,3]){
+     const plank=button(i===1?'1 tábua':i+' tábuas','',el=>{
+       if(i>falta)return miss(el,'É comprida demais. Conte os espaços azuis.');
+       falta-=i;animate(u=>draw(u,i),falta?380:960);SFX.pop();
+       if(!falta)win('O coelho atravessou!',el);else hint('Falta completar '+falta+(falta===1?' espaço.':' espaços.'));
+     },'<div class="ponte21">'+'<i></i>'.repeat(i)+'</div>');
+     pranchas.push(plank);plank.preview=over=>draw(1,0,over?i:0);
+   }
  });
 
- game('sombras','SOMBRAS','Observe o contorno e descubra o brinquedo.','aviao',({level,animate,base,toy,rect,hint,miss,win,button,choose})=>{
-   const answer=choose(figuras),options=shuffle([answer,...shuffle(figuras.filter(v=>v!==answer)).slice(0,Math.min(5,level+1))]);
-   function draw(done,u=1){
-     base('#695397','#b36195');rect(171,24,418,340,50,'#fff6df');
-     for(let j=0;j<12;j++){const x=j<6?0:603;rect(x+j%6*21,0,33,370,16,j%2?'#d3597e':'#b74770');rect(x+j%6*21,185,33,25,9,'#f9b64b')}
-     const w=311*(1+.14*Math.sin(u*Math.PI));toy(answer,380,191,w,w,!done,(level===5?-.84:.14)+Math.round((1-u)*6)*.3);
+ // As estrelas têm a mesma posição no teatro e no cartão do esconde-esconde.
+ function guideStar(c,x,y,r){
+   c.save();c.translate(x,y);c.lineJoin='round';c.beginPath();
+   for(let i=0;i<10;i++){
+     const a=i*Math.PI/5-Math.PI/2,d=i%2?r*.51:r;
+     c.lineTo(d*Math.cos(a),d*Math.sin(a));
    }
-   draw(false);hint('Qual peça tem esta sombra?');
-   for(const fig of options)button(nome(fig),fig,b=>{
-    if(fig!==answer)return miss(b,'Olhe o contorno por fora.');
-    animate(u=>draw(true,u));win('Você encontrou! '+nome(answer)+'!',b);
-   });
+   c.closePath();c.lineWidth=8;c.strokeStyle='#fff6d4';c.stroke();
+   c.lineWidth=3;c.strokeStyle='#d57c22';c.stroke();c.fillStyle='#ffc638';c.fill();
+   c.restore();
+ }
+ game('sombras','SOMBRAS','Observe o contorno e descubra o brinquedo.','aviao',({ensinar,level,c,animate,toy,rect,hint,miss,win,button,choose,demo})=>{
+   const answer=choose(figuras),total=[1,2,2,3,3][level-1];
+   const choices=[answer,...shuffle(figuras.filter(v=>v!==answer)).slice(0,Math.min(5,level+1))];
+   // Embaralhamentos independentes para a ordem da estrela, o palco e a bandeja.
+   const actors=choices.slice(0,total),stage=demo?actors.slice():shuffle(actors.slice()),options=shuffle(choices.slice());
+   const width=total===1?424:total===2?271:200,space=width+9;
+   const size=total===1?256:total===2?200:168;
+   const line=total===1?'Qual peça tem esta sombra?':'Ache a sombra que está com a estrela.';
+   let n=0;
+   function draw(u=1,arrived=-1){
+     rect(0,0,760,390,0,'#4d365e');
+     // Cortinas e luzes ficam atrás dos nichos, inclusive em telas pequenas.
+     for(let i=0;i<24;i++){
+       const x=32*i-4;rect(x,0,34,371,13,i%2?'#b33766':'#d75871');
+       rect(x+4,0,4,367,2,'#ff93ab4c');
+     }
+     rect(0,319,760,71,0,'#7e4142');
+     rect(0,318,760,27,0,'#e6934e');rect(0,316,760,7,1,'#ffe297');
+     for(let i=0;i<17;i++)rect(17+i*45,357,12,12,6,i%2?'#ffe292':'#fff7dc');
+     for(let j=0;j<total;j++){
+       const key=stage[j],index=actors.indexOf(key),x=380+space*(j-(total-1)/2);
+       const done=index<n,focus=index===n,lit=arrived===index;
+       const y=total===1?169:202;
+       const tile=x-width/2;
+       rect(tile,30,width,296,35,'#602f4e');rect(tile,22,width,294,35,done?'#43b69d':focus?'#ffbf49':'#865282');
+       rect(tile+7,29,width-14,280,30,done?'#cbf4df':focus?'#fff6d8':'#ffe9df');
+       if(total>1){
+         if(focus)guideStar(c,x,68,30);
+         else if(done){
+           rect(x-23,44,46,46,23,'#228875');c.save();c.strokeStyle='#fff';c.lineWidth=7;c.lineCap=c.lineJoin='round';
+           c.beginPath();c.moveTo(x-10,67);c.lineTo(x-2,75);c.lineTo(x+12,58);c.stroke();c.restore();
+         }else rect(x-7,61,14,14,7,'#c68c9c');
+       }
+       // Mesmo ângulo do botão no final da rotação. Só a figura descoberta se move.
+       const angle=level===5?(j%2?-.72:.82):level>=3?(j%2?.49:-.36):.14;
+       const rot=!done?angle:lit?angle+(.14-angle)*Math.round(u*6)/6:.14;
+       const z=(lit?1+.09*Math.sin(Math.PI*u):1)*size;
+       toy(key,x,y-(lit?18*Math.sin(Math.PI*u):0),z,z,!done,rot);
+       if(lit&&u<1)for(let k=0;k<7;k++){
+         const a=k*2*Math.PI/7,r=size*.49;
+         guideStar(c,x+r*Math.cos(a),y+.81*r*Math.sin(a),6+4*Math.sin(Math.PI*u));
+       }
+     }
+   }
+   draw();hint(line);
+   const fotos={};
+   ensinar(({meio,cena})=>n<total&&[meio(fotos[actors[n]]),cena(380+space*(stage.indexOf(actors[n])-(total-1)/2),190)]);
+   for(const fig of options){
+     const pick=button(nome(fig),fig,b=>{
+       if(fig!==actors[n])return miss(b,'Olhe o contorno por fora.');
+       b.disabled=true;const at=n++;SFX.pop();
+       animate(u=>draw(u,at),540);
+       if(n===total)win('Você encontrou! '+nome(fig)+'!',b);
+       else hint(line);
+     });
+     fotos[fig]=pick;
+     // Ao arrastar, solte sobre o nicho aceso. Também funciona por toque.
+     pick.accept=(x,y)=>y>=0&&y<349&&Math.abs(x-380-space*(stage.indexOf(actors[n])-(total-1)/2))<=width/2+18;
+   }
  });
- game('visita','ESCONDEU','Veja em qual casinha o bichinho entrou.','casinha',({level,animate,c,base,toy,rect,label,hint,miss,win,button,choose,panel,board})=>{
-   const count=level+2,ans=choose(Array.from({length:count},(_,i)=>i)),animal=shuffle(figuras.slice(4,7))[0],homes=shuffle(['boutique','gelato','estufa','doceria','casinha','moveis','floricultura']).slice(0,count);
-   const checked=new Set();
-   function draw(show,u=1){
-    base();rect(0,301,760,61,20,'#f6d08b');
-    for(let j=0;j<count;j++){
-     const x=760*(j+.5)/count;
-     Objetos.fit(c,VilaPoly.frame(homes[j]),x,150,706/count,220);
-     const revealing=show&&j===ans;
-     if(!revealing||u<.3){
-       rect(x-29,253,58,59,21,checked.has(j)?'#d9c3a5':'#fff9d2');
-       label(j+1,x,298);
-       if(checked.has(j))rect(x-18,305,36,5,2,'#b07059');
+ game('visita','ESCONDEU','Veja em qual casinha o bichinho entrou.','casinha',({ensinar,level,animate,c,base,toy,rect,label,hint,miss,win,button,choose,panel,board,demo})=>{
+   const count=level+2,total=[1,2,2,3,3][level-1],lots=Array.from({length:count},(_,i)=>i);
+   const first=choose(lots.slice()),houses=[first,...shuffle(lots.filter(k=>k!==first)).slice(0,total-1)];
+   const animals=shuffle(figuras.slice(4,7)).slice(0,total);
+   const homes=shuffle(['boutique','gelato','estufa','doceria','casinha','moveis','floricultura']).slice(0,count);
+   const checked=new Set(),buttons=[];
+   const xHouse=j=>760*(j+.5)/count,numberY=334;
+   const looking=total>1?'Toque na casa do bichinho da figura.':'Em qual casa ele entrou?';
+   let n=0,tries=0;
+   function draw(remember=false,u=1){
+     base('#9edbff','#7ed08b');
+     rect(0,290,760,88,0,'#e9ac6d');rect(0,286,760,81,0,'#ffdea0');
+     for(let j=0;j<11;j++)rect(20+j*72,358,23,4,2,'#e3ac73');
+     const ready=n===total;
+     for(let j=0;j<count;j++){
+       const x=xHouse(j),index=houses.indexOf(j),found=index>=0&&index<n;
+       const side=Math.min(708/count,183);
+       c.save();c.beginPath();c.ellipse(x,262,side*.47,side*.087,0,0,Math.PI*2);c.fillStyle='#5c665630';c.fill();c.restore();
+       Objetos.fit(c,VilaPoly.frame(homes[j]),x,259-side*.44,side,side);
+       if(index>=0&&(found||remember)){
+         const a=found?(index===n-1&&!remember?u:1):u;
+         if(a>.01)toy(animals[index],x,191+73*a-26*Math.sin(a*Math.PI),Math.min(97,637/count)*(.35+.65*a));
+       }
+       rect(x-30,numberY-29,60,56,20,found?'#17876f':checked.has(j)?'#c9a289':'#af6849');
+       rect(x-30,numberY-34,60,56,20,found?'#b9fce0':checked.has(j)?'#dec6ac':'#fff9d2');
+       label(j+1,x,numberY+7,37);
+       if(checked.has(j))rect(x-16,numberY+13,32,5,2,'#af725c');
+       if(tries>=2&&j===houses[n]&&!remember)guideStar(c,x,277,19);
      }
-     if(revealing&&u>0){
-       toy(animal,x,178+90*u-50*Math.sin(u*Math.PI),Math.min(133,690/count)*(.35+.65*u));
-       rect(x-22,323,44,42,15,'#ffe78c');label(j+1,x,355,32);
+     if(!remember&&!ready){
+       rect(279,11,202,92,31,'#875780');rect(279,6,202,91,31,'#fffcdf');
+       guideStar(c,313,51,20);toy(animals[n],379,50,83);
+       label('?',447,65,41);
      }
-    }
+     if(ready)for(let i=0;i<total;i++)guideStar(c,380+(i-(total-1)/2)*60,56,25);
    }
-
-   draw(true);hint('Onde está o '+nome(animal)+'? Guarde bem.');
-   button('Esconder','',()=>{
-    animate(u=>draw(u<1,1-u),530);panel.innerHTML='';hint('Em qual casa ele entrou?');board(x=>1+Math.min(count-1,Math.max(0,Math.floor(x*count/760))));
-    for(let j=0;j<count;j++)button('Casa '+(j+1),'',b=>{
-     if(j!==ans){
-       checked.add(j);b.disabled=true;draw(false);
-       return miss(b,'Essa casa está vazia. Tente outro telhado.');
-     }
-     animate(u=>draw(true,u));win('Achou o '+nome(animal)+'!',b);
-    },'<b>'+(j+1)+'</b>');
+   draw(true);hint(total>1?'Guarde a casa de cada bichinho.':'Onde está o '+nome(animals[0])+'? Guarde bem.');
+   const hide=()=>animate(u=>u<1?draw(true,1-u):draw(),550);
+   let escondido=false;
+   const esconder=button('Esconder','',()=>{
+     escondido=true;
+     hide();panel.innerHTML='';hint(looking);
+     board((x,y,dx,dy)=>{
+       if(Math.hypot(dx,dy)>65||x<0||x>=760||y<0||y>390)return -1;
+       if(y<=103&&x>=270&&x<=490){
+         // Toque no retrato para rever as casinhas, sem apagar os acertos.
+         animate(t=>t<1?draw(true,Math.min(1,t*5,(1-t)*9)):draw(),2200);
+         return -1;
+       }
+       if(y<104)return -1;
+       return 1+Math.floor(x*count/760);
+     });
+     for(let j=0;j<count;j++)buttons[j]=button('Casa '+(j+1),'',b=>{
+       if(j!==houses[n]){
+         checked.add(j);tries++;b.disabled=true;animate(()=>draw(),1);
+         return miss(b,total>1?'Procure o bichinho da figura em outra casa.':'Essa casa está vazia. Tente outro telhado.');
+       }
+       n++;tries=0;checked.clear();SFX.pop();
+       // Uma casa descartada para o primeiro amigo pode ser a do próximo.
+       buttons.forEach((el,i)=>el.disabled=houses.slice(0,n).includes(i));
+       animate(u=>draw(false,u),450);
+       if(n===total)win('Achou o '+nome(animals[n-1])+'!',b);
+       else hint(looking);
+     },'<b>'+(j+1)+'</b>');
    },'<b>ESCONDER</b>');
+   ensinar(({meio,cena})=>n<total&&[escondido?cena(xHouse(houses[n]),230):meio(esconder)]);
  });
- game('metade','PIQUENIQUE','Reparta o lanche igualmente entre os amigos.','biscoito',({level,animate,dragPreview,base,toy,label,hint,miss,win,button,rect,board})=>{
+ game('metade','PIQUENIQUE','Reparta o lanche igualmente entre os amigos.','biscoito',({ensinar,level,animate,dragPreview,base,toy,label,hint,miss,win,button,rect,board})=>{
    const total=2*level,snack=shuffle(['biscoito','maca','morango'])[0];
    const friends=shuffle(['convidado_coelho','convidado_pato','convidado_gato','convidado_unicornio']).slice(0,2),count=[0,0];
    const plate=(x,y)=>y>=132&&y<=348&&x>=30&&x<=730?(x<308?0:x>452?1:-1):-1;
@@ -537,6 +680,7 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
      return plate(x,y);
    });
    draw();hint('Arraste o lanche do meio até o prato de cada amigo.');
+   ensinar(({cena})=>left()&&[cena(...source(left()-1)),cena(count[0]<=count[1]?179:581,245)]);
    friends.forEach((id,k)=>button('Dar para o '+nome(id),id,b=>{
     const from=dropped||source(left()-1);dropped=null;
     if(count[k]>count[1-k])return miss(b,'Agora é a vez do outro amigo.');
@@ -544,7 +688,7 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
     if(!left())win('Cada amigo ganhou '+count[0]+'!',b);
    }));
  });
- game('ritmo','JARDIM','Colha os itens iguais ao modelo e leve à cesta.','flor',({level,animate,dragPreview,board,base,toy,label,rect,choose,hint,miss,win,button,panel,demo})=>{
+ game('ritmo','JARDIM','Colha os itens iguais ao modelo e leve à cesta.','flor',({ensinar,level,animate,dragPreview,board,base,toy,label,rect,choose,hint,miss,win,button,panel,demo})=>{
    const garden=['flor','girassol','cogumelo','morango','folhinha'];
    const names=['flor','girassol','cogumelo','morango','folha'];
    const target=choose(garden.slice(0,Math.min(5,level+2))),qty=level+1;
@@ -603,6 +747,7 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
      return i;
    });
    draw();hint('Arraste para a cesta o que combina com a placa.');
+   ensinar(({cena})=>taken.size<qty&&[cena(...at(list.findIndex((k,i)=>k===target&&!taken.has(i)))),cena(638,220)]);
    if(!demo)panel.classList.add('flores21');
    list.forEach((id,j)=>{
      button(names[garden.indexOf(id)],id,b=>{
@@ -614,7 +759,7 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
    });
  });
  // Vitral • cada contorno define ao mesmo tempo o molde, a peça e o encaixe.
- game('vitral','JANELA MÁGICA','Segure a peça, arraste e solte no lugar.','janela',({level,c,art,rect,animate,dragPreview,hint,miss,win,board,demo})=>{
+ game('vitral','JANELA MÁGICA','Segure a peça, arraste e solte no lugar.','janela',({ensinar,level,c,art,rect,animate,dragPreview,hint,miss,win,board,demo})=>{
    const pink=['#ff98cb','#e63582'],sun=['#fff69b','#ff9628'],sky=['#6ce9ff','#2986df'],
      mint=['#8ff3c6','#0ab2a0'],violet=['#dfbaff','#9957de'],peach=['#ffbf7d','#fb6b59'];
    // As peças têm o mesmo sentido na bandeja e no vidro. O reflexo nunca
@@ -806,6 +951,7 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
      return -1;
    });
    draw();hint('Segure a peça, arraste e solte no lugar.');
+   ensinar(({cena})=>{const p=parts.find(p=>!p.done);return p&&[cena(p.tx,p.ty),cena(p.x,p.y)]});
  });
  return {cover,surprise,demos};
 }

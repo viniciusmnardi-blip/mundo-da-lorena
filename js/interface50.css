@@ -1,0 +1,106 @@
+/* Interface 5.0. Carrega por último. */
+/*1 moldura*/
+.mbox{border-image:url(../assets/ui/moldura.png) 20 / 20px stretch!important;border-radius:22px!important;background:#fff2da padding-box!important}
+/*3 mapa*/
+@media(max-height:440px) and (orientation:landscape){
+ #modal .mapa21 .inside20{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:5px 14px;padding:2px 6px}
+ #modal .mapa21 .mtitle{flex-wrap:nowrap;white-space:nowrap;font-size:20px;margin:0!important;padding:0!important}
+ #modal .mapa21 .mtitle .cbtn{height:48px;min-width:48px;border-width:3px;border-radius:14px;box-shadow:0 3px var(--lilasE)}
+ #modal .mapa21 .how45{margin:0 34px 0 0}
+ #modal .mapa21 .how45 button{min-height:48px;min-width:84px;padding:0 12px;white-space:nowrap}
+ #modal .mapa21 .atlas21{grid-column:1/-1;align-items:stretch;gap:10px}
+ #modal .mapa21:has(.how45) #mapw,#modal .mapa21 #mapw{width:calc(100vh - 128px);flex:none}
+ #modal .mapa21 #viagens21{flex:1;width:auto;grid-template-columns:repeat(4,minmax(0,1fr))}
+ #modal .mapa21 #viagens21 button{min-height:50px;font-size:12px}
+ #modal .mapa21 #viagens21 img{height:28px;width:32px}
+}
+/*4 decorar*/
+@media(max-height:420px){
+ #decor .dhint{display:block;position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);white-space:nowrap;font-size:14px;padding:4px 14px;border-radius:14px;background:#fff8e5;border:2px solid #954d60;color:#722947;pointer-events:none}
+ #decor .dside .sbtn{height:74px;width:58px}
+ #decor .dside .sbtn b{font-size:11px}
+ #decor #roomStyle{flex-direction:row}
+ #decor .sbtn.ok b{color:#1d4a10}
+}
+/*5 jogos*/
+@media(max-height:440px) and (min-width:740px){
+ #modal .games15 .head40{display:flex;align-items:center;gap:8px;margin:0 30px 5px 0}
+ #modal .games15 .topics40{order:-1;flex:1;margin:0;gap:4px}
+ #modal .games15 .topics40 button{min-height:48px;padding:0}
+ #modal .games15 .topics40 span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #modal .games15 .topics40 img{width:32px;height:32px}
+ #modal .head40 .toolbar40{margin:0;gap:5px}
+ #modal .head40 .toolbar40 button{min-height:48px;margin:0}
+}
+/*6 loja*/
+@media(max-height:440px){
+ #modal .shophead{padding:2px 12px;margin-bottom:6px}
+ #modal .shophead .sk,#modal .shophead .sk canvas{height:44px;width:40px}
+ #modal #skp .rosto43{width:42px;margin:1px}
+ #modal .shophead>div:last-child{display:flex;align-items:center;gap:14px;flex:1;justify-content:space-between}
+}
+.shophead{background:color-mix(in srgb,var(--sc) 62%,#5b2a4f)!important}
+.tabs button.on{background:#a83561}
+#modal .shop .scard>canvas:first-child,#modal .shop .scard>img:first-child{height:70px!important;object-fit:contain}
+/*7 roupas*/
+.head19 #dx{order:3}
+.dwrap .tabs19{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}
+.dwrap .tabs19 button{min-height:48px;padding:0 2px;font-size:clamp(13px,1.5vw,18px)}
+/*8 missões*/
+@media(max-height:440px){
+ body #modal .mbox.missoes47:not(.wide){width:min(94vw,700px)}
+ #modal .lista47{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #modal .missao47{flex-direction:column;text-align:center;gap:6px;padding:7px;position:relative;justify-content:flex-start}
+ #modal .missao47 .tab30.capa21,#modal .missao47 .vila47{width:100%;height:112px;aspect-ratio:auto}
+ #modal .missao47 i{position:absolute;right:8px;top:6px}
+ #modal .missao47:not(.ok47) i{display:none}
+ #modal #album47{height:52px;font-size:19px}
+}
+/*9 presentes*/
+@media(max-height:480px) and (min-width:740px){#modal .prizes25{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}#modal .prizes25 .prize25{width:auto;padding-inline:2px}}
+/*10 comodos*/
+#modal .rooms18{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+@media(max-height:550px){#modal .rooms18 button{min-height:84px}}
+/*11 nivel*/
+@media(max-height:440px){.path42 .actions42 button{min-height:52px!important;min-width:52px}}
+.path42 .next42:not(.fala49){display:none}
+/*12 hud*/
+#side #menuBtn,#side #bag36,#side #hoje47{width:54px;height:52px}
+#side #menuBtn .icon18{transform:scale(1.25)}
+#side #bag36 .icon18{transform:scale(1.15)}
+@media(max-height:530px){#controls #abtns{transform:scale(.8)}}
+body #zoomBtns button{background:#fff5dc;color:#8a5530;width:48px;height:48px}
+/*13 vitoria*/
+#screen.jogo47:has(.win) #fundo48{opacity:.1}
+#screen .win h1{color:#b52e74}
+@media(max-height:530px){#screen .win .roundbtn.more{width:76px!important;height:76px!important}}
+
+/*14 ajustes*/
+#modal .principal50{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#modal .principal50 .cbtn{min-height:64px;margin:0;padding:4px 6px;font-size:15px}
+#modal .visao50{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#modal .visao50 .cbtn{min-height:52px;margin:0;padding:4px 2px;font-size:13px}
+#adultos50{margin:14px 0 4px;border:2px solid #e0c7a4;border-radius:18px;background:#fffaf0;padding:0 10px}
+#adultos50>summary{min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:15px;color:#7a4a35;cursor:pointer;list-style:none}
+#adultos50>summary::-webkit-details-marker{display:none}
+#adultos50>summary::after{content:'▾';font-size:20px}
+#adultos50[open]>summary::after{content:'▴'}
+#adultos50[open]{padding-bottom:12px}
+@media(max-width:560px){#modal .principal50{grid-template-columns:repeat(2,minmax(0,1fr))}#modal .visao50{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/*15 album*/
+.album47 button:not(.tem47) canvas,.album47 button:not(.tem47) img{filter:brightness(0);opacity:.17}
+.album47 button:not(.tem47) b{font-size:20px}
+/*12b presente ganho*/
+#screen .wextra{display:flex;align-items:center;justify-content:center;gap:8px}
+
+/*16 girar sem tapar o móvel*/
+#modal:has(.embaixo50){align-items:flex-end;padding-bottom:max(env(safe-area-inset-bottom),12px)}
+/*17 prévia da roupa*/
+@media(max-height:520px){
+ #modal .fitting32 .mtitle{font-size:20px;margin:0 26px 4px}
+ #modal .fitting32 #mirror32 canvas{height:min(144px,34vh);width:auto}
+ #modal .fitting32 .cfg{flex-wrap:nowrap}
+ #modal .fitting32 .cbtn{height:46px;min-height:46px}
+}
+/*18 morador com um ou dois jogos*/
+#modal .choices29{justify-content:center;grid-template-columns:repeat(auto-fit,minmax(min(138px,40%),236px))}

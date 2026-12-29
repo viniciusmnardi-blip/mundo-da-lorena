@@ -355,6 +355,7 @@ const Banho42=(()=>{
      const board=area.querySelector('.bath42'),label=area.querySelector('.bathStep42');
      const bg=document.createElement('canvas');bg.width=board.width=1080;bg.height=board.height=720;
      const b=bg.getContext('2d'),c=board.getContext('2d');b.scale(1.5,1.5);c.scale(1.5,1.5);room(b,g);
+     turn.gesto=()=>({el:board,p:gesto(g)});
      let was='',last=null,stopped=false,dirty=true;
      const live=()=>current()===turn&&!stopped&&area.isConnected;
      function redraw(){
@@ -364,13 +365,13 @@ const Banho42=(()=>{
        const status=g.finished?'Banho completo!':(g.step+1)+' de 6  ·  '+steps[g.step]+(count?'  '+count:'');
        if(label.textContent!==status)label.textContent=status;
        if(tip!==was){was=tip;if(!g.finished)setLine(tip,tip)}
-       paint(c,g,appearance,bg);dirty=false;
+       Ritmo47.medir(()=>paint(c,g,appearance,bg));dirty=false;
        if(g.finished){stopped=true;success('Tudo pronto!')}
      }
      function loop(now){
        if(!live())return;
        if(paused()||document.hidden){last=null;g.touch=null}
-       else if(dirty||last===null||now-last>39){
+       else if(dirty||last===null||now-last>=Ritmo47.intervalo(!!g.touch||g.running||g.flashes.length>0)){
          tick(g,last===null?0:Math.min(.1,(now-last)/1000));last=now;redraw();
        }
        if(live())requestAnimationFrame(loop);
@@ -404,6 +405,14 @@ const Banho42=(()=>{
    }
    return cards.get(key);
  }
- return {create,slots,spots,tick,down,stroke,release,prompt,paint,cover,install};
+ function gesto(g){
+   if(g.finished||g.running)return null;
+   if(!g.step)return [[120,182]];
+   if(g.step===1){const [x,y]=slots(g).find(p=>p[2]===g.needs[g.toys.length]);return [[x,y],[360,276]]}
+   if(g.step===5)return [[438,110],[286,110]];
+   const falta=spots(g).filter((_,i)=>!g.done.has(i));
+   return g.step===2?Guia47.esfregar(falta[0],40,3):Guia47.passar(falta,40);
+ }
+ return {gesto,create,slots,spots,tick,down,stroke,release,prompt,paint,cover,install};
 })();
 if(typeof module!=='undefined')module.exports=Banho42;

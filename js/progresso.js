@@ -80,7 +80,7 @@ const Progresso=(()=>{
    out.levels=dict(v.levels===undefined?{}:v.levels,(_,level)=>nat(level,5));
    out.presentes25=dict(v.presentes25||{},(k,b)=>has(items,k)&&b===true);
    out.treeT=dict(v.treeT,(_,v)=>nat(v));out.forage=dict(v.forage,(_,v)=>nat(v));
-   const inBounds=(x,y,castle)=>nat(x,castle?50:w-1)&&nat(y,castle?20:h-1);
+   const inBounds=(x,y,castle)=>nat(x,castle?63:w-1)&&nat(y,castle?20:h-1);
    function list(arr,n,valid){check(Array.isArray(arr)&&arr.length<=n&&arr.every(valid));return arr}
    out.eggs=list(v.eggs,3,q=>inBounds(q.x,q.y,false));
    out.field=dict(v.field,(key,a)=>{
@@ -89,34 +89,45 @@ const Progresso=(()=>{
    });
    out.rooms={};
    for(const r of rooms){
-     const {wall,floor}=v.rooms[r.id];check(nat(wall,5)&&nat(floor,5));
+     // Cópias antigas não têm os cômodos construídos depois.
+     const {wall,floor}=v.rooms[r.id]??r;check(nat(wall,5)&&nat(floor,5));
      out.rooms[r.id]={wall,floor};
    }
    const piece=(o,castle)=>has(items,o.id)&&inBounds(o.gx,o.gy,castle)&&nat(o.rot??0,3)&&
      (o.plates42===undefined||castle&&Mesa42.valid(o));
    out.castleItems=list(v.castleItems,2142,o=>piece(o,true));
    // Uma cópia antiga pode trazer móveis da ala desativada.
+   const fundo=v.planta50===true?3:13;
    out.castleItems=out.castleItems.filter(it=>{
-     if(it.gy>=13)return true;
+     if(it.gy>=fundo)return true;
      out.inv[it.id]=(out.inv[it.id]||0)+1;return false;
    });
    out.garden=list(v.garden,w*h,o=>piece(o,false));
    out.boxes=list(v.boxes,4096,b=>has(items,b.id)&&['casa','jardim'].includes(b.scope)&&
      (b.gx==null||inBounds(b.gx,b.gy,b.scope==='casa')));
    for(const b of out.boxes){
-     delete b.opening;if(b.scope==='casa'&&b.gy<13)b.gx=b.gy=null;
+     delete b.opening;if(b.scope==='casa'&&b.gy<fundo)b.gx=b.gy=null;
    }
    delete out.inHand;
    if(typeof v.inHand==='string'&&has(goods,v.inHand)&&goods[v.inHand][2]>0&&out.bag[v.inHand])out.inHand=v.inHand;
    delete out.held20;
    if(v.held20){check(has(items,v.held20));out.held20=v.held20}
    out.entregas40=v.entregas40??0;check(nat(out.entregas40,3));
+   out.tinta46=v.tinta46??null;
+   check(out.tinta46===null||nat(out.tinta46,5));
+   if(typeof Diario47!=='undefined')Object.assign(out,Diario47.validar(v.figuras47,v.hoje47,v.arte47,Object.keys(out.levels).concat(Object.keys(out.done),v.hoje47?.m?.map?.(m=>typeof m?.[1]==='string'&&token(m[1])?m[1]:'')||[])));
+   if(typeof Partida48!=='undefined')out.estrelas48=Partida48.validar(v.estrelas48);
+   out.curta48=v.curta48===true;out.empe48=v.empe48===true;out.suite49=v.suite49===true;out.planta50=v.planta50===true;out.vez48=nat(v.vez48,600)?v.vez48:0;
    out.lastGame40=v.lastGame40??null;
    check(out.lastGame40===null||token(out.lastGame40));
    out.wings38=list(v.wings38??[],6,i=>nat(i,5));
    check(new Set(out.wings38).size===out.wings38.length);
    out.friend38=v.friend38??-1;
    check(out.friend38===-1||out.wings38.includes(out.friend38));
+   // Amigo que passeia, tesouros, pote e fonte. Um valor estranho volta ao começo.
+   out.amigo50=['una','joe','otto','aila','teslinha'].includes(v.amigo50)?v.amigo50:null;
+   out.tesouros50=Array.isArray(v.tesouros50)?[...new Set(v.tesouros50.filter(k=>nat(k,7)))]:[];
+   out.vagalumes50=nat(v.vagalumes50,5)?v.vagalumes50:0;out.noites50=nat(v.noites50)?v.noites50:0;
    out.skyStamps=list(v.skyStamps||[],5,k=>['sol','neve','chuva','brisa','petalas'].includes(k));
    const valley=v.vale||{ready:{},order:0,baked:null};
    const {ready,order,baked}=valley;

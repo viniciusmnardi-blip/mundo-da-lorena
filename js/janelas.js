@@ -18,7 +18,10 @@ const Janelas=(()=>{
      return p;
    }
    const showroom=shop&&id==='autos';
-   const tx=showroom?96:shop?80:center(x,4,192),ty=showroom?88:shop?80:272;
+   const tx=showroom?96:shop?80:center(x,3,192);
+   // No salão, a vista mostra a porta e o trono. Nos cômodos, centraliza a sala inteira.
+   const f=clamp((y-150)/110,0,1),q=f*f*(3-2*f),lado=Math.min(1,Math.abs(tx-304)/208);
+   const ty=showroom?88:shop?80:(172+44*q)*(1-lado)+(126+146*q)*lado;
    const follow=[.04,0,.36,.64,.86][zoom]||0;
    const v=Vista.point(tx-x,ty-y);
    return [x+v.x*(1-follow)-w/2,y+v.y*(1-follow)-18-(h+top-bottom)/2];

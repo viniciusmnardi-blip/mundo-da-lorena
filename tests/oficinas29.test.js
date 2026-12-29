@@ -2,7 +2,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
-const O=vm.runInNewContext(['pilotos','bancada','padaria','cuidados','obra','missoes','oficinas29'].map(f=>fs.readFileSync('js/'+f+'.js','utf8')).join('\n')+';Oficinas29',{Familia:{dogs:['una','joe','kurt']}});
+const O=vm.runInNewContext(['guia47','pilotos','bancada','padaria','cuidados','obra','bosque44','missoes','oficinas29'].map(f=>fs.readFileSync('js/'+f+'.js','utf8')).join('\n')+';Oficinas29',{Familia:{dogs:['una','joe','kurt']}});
 for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família • '+O.catalog[id][0]+' exige o gesto de cada etapa e só termina uma vez',()=>{
  for(let variation=0;variation<20;variation++){
    let seed=(variation+1)*54377;
@@ -32,10 +32,8 @@ for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família 
        for(let i=1;i<4;i++){assert.equal(g.phase,i);sweep(g.spots)}
        break;
      case 'encaixe':
-       for(const [k,p] of [[0,[196,202]],[1,[357,245]],[2,[518,202]]]){
-         tap(from(k),p);
-       }break;
-     case 'parede':sweep(O.spots(g));break;
+       while(!g.decorate&&!g.won)tap(...O.gesto(g));break;
+     case 'parede':for(let i=0;i<9&&!g.won;i++){const p=O.gesto(g);p.length>1?sweep(p):tap(p[0])}break;
      case 'hortinha':
        tap([141,278],[360,275]);tap([599,278],[241,259]);
        for(const point of [...g.bugs])tap(point,[602,190]);
@@ -44,7 +42,9 @@ for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família 
      case 'discos':
        for(const x of Array.from({length:g.beats},(_,j)=>360+213*g.direction(j)))tap([340,240],[x,241]);
        break;
-     case 'batedeira':case 'perfumaria':case 'camadas':
+     case 'perfumaria':case 'camadas':
+       while(!g.decorate&&!g.won)tap(...O.gesto(g));break;
+     case 'batedeira':
        for(let n=0;n<3;n++){
          const k=id==='camadas'?2-n:n;
          tap(from(k),id==='perfumaria'?[141+219*k,188]:[360,190]);
@@ -55,10 +55,19 @@ for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família 
      case 'acucar':sweep(O.spots(g));break;
      case 'pao':case 'rosquinhas':
        for(const step of g.steps){
-         const p=[step==='calda'?174+g.orderColor*186:360,407];
+         const item=step==='calda'?g.orderColor:step==='furar'&&level>1?g.shape:level>=3?g.pantry.indexOf(step):-1;
+         const p=[item<0?360:174+item*186,407];
          if(step==='mexer')sweep(Array.from({length:24},(_,i)=>[360+92*Math.cos(i*.3),187+60*Math.sin(i*.3)]));
          else if(step==='cortar')for(const x of [306,414])tap([x,134],[x,265]);
          else if(step==='abrir')tap(p,[360,130]);
+         else if(step==='dobrar')for(const side of g.folds){
+           if(side===0)tap([360,273],[360,168]);else tap([360+side*137,204],[360-side*35,204]);
+         }
+         else if(step==='painel')tap([144,384],[g.heat,384]);
+         else if(step==='enfeites')for(const [j,a] of g.decor.entries()){
+           const angle=(j+.5)*Math.PI*2/3;
+           tap([174+186*a,407],[360+93*Math.sin(angle),206+67*Math.cos(angle)]);
+         }
          else if(['manteiga','graos'].includes(step))tap([217,204],[505,204]);
          else if(['fios','calda','confeitos'].includes(step)){
            sweep([p,...Array.from({length:17},(_,j)=>[360+95*Math.cos(j*Math.PI/8),206+69*Math.sin(j*Math.PI/8)])]);
@@ -69,7 +78,7 @@ for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família 
        }break;
      case 'vestir':tap(supply(g.value),[360,237]);break;
      case 'circuito':for(const [j,k] of g.order.entries())tap(supply(k),[360+422*((j+.5)/g.order.length-.5),172]);break;
-     case 'banhoPet':for(let step=0;step<3;step++)sweep(O.spots(g));break;
+     case 'banhoPet':for(let step=0;step<3;step++)sweep(O.spots(g));tap(O.gesto(g)[0]);break;
      case 'fios':{
        const y=i=>236+(i-(g.plugs.length-1)*.5)*86;
        for(const i of g.plugs){
@@ -88,7 +97,12 @@ for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família 
          act([360,407],'start');act([p.x,p.y],'move');
          for(let j=0;j<6;j++)if(O.step(g,.09)==='win')wins++;
          act([p.x,p.y],'end');
+         if(g.task==='leaves')tap([360,237],[544,237]);
+         if(g.task==='tent')tap([360,160],[360,332]);
+         if(g.task==='bridge')sweep(Array.from({length:17},(_,i)=>[368+70*Math.cos(i*.36),324+70*Math.sin(i*.36)]));
+         if(g.task==='chest')tap([162,335],[460,294]);
        }
+       if(g.task==='walk')sweep(g.journey);
        break;
      }
      case 'pulseira':
@@ -107,6 +121,15 @@ for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família 
    if(g.details){
      assert.equal(g.decorate,true);
      for(const [i,k] of g.details.pattern.entries())tap(supply(k),g.details.points[i]);
+   }
+   if(g.final45){
+     assert.equal(g.won,false);
+     const pts=g.final45.points;
+     for(const [x,y] of pts){
+       if(id==='vestir')tap([x,y],[x,y-211]);
+       else if(id==='encaixe')tap([x,y],[x,y+162]);
+       else tap([x,y]);
+     }
    }
    assert.equal(g.won,true,id+' nível '+level);assert.equal(wins,1,id);
    tap([360,238]);assert.equal(wins,1);
@@ -386,10 +409,12 @@ test('Pintura • a segunda tinta preserva os trechos da primeira e permite reto
  const tap=(x,y)=>{O.act(g,x,y,'start');O.act(g,x,y,'end')};
  const p=O.spots(g);
  const swipe=([x,y])=>{O.act(g,x-18,y,'start');O.act(g,x+18,y,'end')};
- swipe(p[0]);tap(563,404);swipe(p.at(-1));
- assert.equal(g.patches[0],0);assert.equal(g.patches.at(-1),1);
- assert.equal(g.strokes[0].at(-1),0);assert.equal(g.strokes.at(-1).at(-1),1);
- swipe(p[0]);assert.equal(g.patches[0],1);
+ // Cada fileira pede uma cor. A tinta errada não conta e a certa não é coberta depois.
+ swipe(p.at(-1));assert.equal(g.patches.length,0);
+ swipe(p[0]);tap(563,404);tap(563,404);swipe(p.at(-1));
+ assert.equal(g.patches[0],0);assert.equal(g.patches.at(-1),2);
+ assert.equal(g.strokes[0].at(-1),0);assert.equal(g.strokes.at(-1).at(-1),2);
+ swipe(p[0]);assert.equal(g.patches[0],0);
 });
 test('Fios • arrastar da direita, cancelar, bloquear dois toques e reconhecer a cor em ambas as pontas',()=>{
  for(let level=1;level<=5;level++){
@@ -443,8 +468,8 @@ test('Tocar a peça ou o alvo sem arrastar não conta como ação, nem com peque
    }
  }
 });
-test('Oficina • cada acabamento vai da bandeja até o desenho antes de encerrar',()=>{
- for(const id of ['vestir','encaixe','camadas','perfumaria']){
+test('Provador • cada acessório vai da bandeja até o desenho antes de fechar o zíper',()=>{
+ for(const id of ['vestir']){
    const g=O.create(id,()=>.21,5);
    g.decorate=true;
    for(const [i,k] of g.details.pattern.entries()){
@@ -455,6 +480,8 @@ test('Oficina • cada acabamento vai da bandeja até o desenho antes de encerra
      O.act(g,...a,'start');O.act(g,...b,'end');
      assert.equal(g.details.at,i+1);
    }
+   assert.equal(g.won,false);assert.match(O.prompt(g),/zíper/);
+   O.act(g,360,337,'start');O.act(g,360,121,'end');
    assert.equal(g.won,true);
  }
 });
@@ -512,9 +539,9 @@ test('Tinta • arrastar do pote até a parede pinta com a cor escolhida no mesm
    const x=g.wall?443:563;
    assert.equal(O.act(g,x,407,'start'),'pick');
    const paint=g.value;
-   const [u,v]=g.wall?g.spots[0]:O.spots(g)[0];
+   const alvo=g.wall?0:O.spots(g).length/2,[u,v]=g.wall?g.spots[0]:O.spots(g)[alvo];
    O.act(g,u,v,'move');O.act(g,u,v,'end');
-   assert.equal((g.wall?g.colors:g.patches)[0],paint);
+   assert.equal((g.wall?g.colors:g.patches)[alvo],paint);
    assert.ok(!g.won);
  }
 });
@@ -570,4 +597,87 @@ test('Pulseira • depois da última peça, o coração e o botão de fechar fun
    O.act(g,...end,'start');O.act(g,0,0,'cancel');assert.equal(O.act(g,...end,'end'),undefined);
    assert.equal(g.won,false);assert.equal(move(end),'win');assert.equal(move(end),undefined);
  }
+});
+
+function montarOficina(id,level){
+ const g=O.create(id,()=>.36,level),supply=i=>[141+219*i,394];
+ const tap=(a,b=a,end='end')=>{
+   O.act(g,...a,'start');O.act(g,...b,'move');return O.act(g,...b,end);
+ };
+ if(id==='vestir'){
+   tap(supply(g.value),[360,237]);
+   for(const [i,k] of g.details.pattern.entries())tap(supply(k),g.details.points[i]);
+ }else if(id!=='batedeira'){
+   while(!g.decorate)tap(...O.gesto(g));
+ }else{
+   for(let a=0;a<3;a++){
+     const k=id==='camadas'?2-a:a;
+     tap(supply(g.order.indexOf(k)),id==='perfumaria'?[141+219*k,188]:id==='encaixe'?[[196,202],[357,245],[518,202]][k]:[360,190]);
+   }
+ }
+ assert.equal(g.won,false);
+ return {g,tap};
+}
+test('Provador e casinha • soltar cedo, inverter ou cancelar o gesto não puxa o zíper nem as cordinhas',()=>{
+ for(let level=2;level<=5;level++)for(const id of ['vestir','encaixe']){
+   const {g,tap}=montarOficina(id,level);
+   const points=g.final45.points;
+   assert.equal(points.length,id==='encaixe'&&level>3?2:1);
+   const dy=id==='vestir'?-212:150;
+   for(const [x,y] of points.slice().reverse()){
+     const n=g.final45.at;
+     for(const d of [0,dy*.28,-dy*.7])assert.equal(tap([x,y],[x,y+d]),'miss');
+     tap([x,y],[x,y+dy],'cancel');
+     assert.equal(g.drag,null);assert.equal(g.final45.at,n);
+     assert.equal(tap([x,y],[x,y+dy]),n+1===points.length?'win':'ok');
+     assert.equal(tap([x,y],[x,y+dy]),g.won?undefined:'miss');
+   }
+   assert.ok(g.won);
+ }
+});
+test('Bolo e perfume • velinhas em qualquer ordem, jatos na sequência do pedido, vitória só uma vez',()=>{
+ for(let level=2;level<=5;level++)for(const id of ['camadas','perfumaria']){
+   const {g,tap}=montarOficina(id,level);
+   const pts=g.final45.points.slice();
+   if(id==='camadas')pts.reverse();
+   assert.equal(pts.length,id==='camadas'?level:level-1);
+   for(const [i,p] of pts.entries()){
+     assert.equal(tap([122,383],p),'miss');
+     tap(p,p,'cancel');assert.equal(g.final45.at,i);
+     if(id==='perfumaria')assert.equal(tap([p[0]===146?360:146,170]),'miss');
+     assert.equal(tap(p),i<pts.length-1?'ok':'win');
+     assert.equal(tap(p),g.won?undefined:'miss');
+   }
+   assert.ok(g.won);
+ }
+});
+test('Disco e batedeira • atravessar o centro ou tremer a mão não completa uma volta',()=>{
+ const d=O.create('discos',()=>.31,1);
+ O.act(d,220,241,'start');assert.equal(O.act(d,500,241,'end'),'miss');assert.equal(d.n,0);
+ const {g}=montarOficina('batedeira',5);
+ const point=a=>[352+81*Math.cos(a),226+81*Math.sin(a)];
+ O.act(g,...point(0),'start');
+ for(let i=0;i<240;i++)O.act(g,...point(.06*(i%2)),'move');
+ assert.equal(O.act(g,...point(0),'end'),'miss');assert.equal(g.angle,0);
+ for(let i=0;i<5&&!g.won;i++){
+   O.act(g,...point(0),'start');
+   for(let j=1;j<=14;j++)O.act(g,...point(-.2*j),'move');
+   O.act(g,...point(-2.8),'end');
+ }
+ assert.ok(g.won);
+});
+
+test('Açúcar • os quatro moldes têm desenhos diferentes e uma passada reta não cobre o bolo',()=>{
+ const desenhos=new Set();
+ for(let level=2;level<=5;level++){
+   const g=O.create('acucar',()=>.38,level),pts=O.spots(g);
+   desenhos.add(JSON.stringify(pts));
+   O.act(g,144,227,'start');O.act(g,560,227,'end');
+   assert.ok(!g.won&&g.marked.size<pts.length);
+   for(const [x,y] of pts){
+     O.act(g,x-26,y,'start');O.act(g,x+26,y,'end');
+   }
+   assert.equal(g.won,true);
+ }
+ assert.equal(desenhos.size,4);
 });

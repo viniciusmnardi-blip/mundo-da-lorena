@@ -296,7 +296,7 @@ const Objetos=(()=>{
     else if(id==='fogao'||id==='fliper'){box(0,5.4,3,11,2,h-6,uva,.88);box(0,6.6,h-6,9,.56,1,menta)}
     else{box(0,5.4,1,1,1,h-2,cedro);for(let k of k2)ball(k*2,6,10,1,1,1,ouro)}
   }else if(['banheira','vasoSanitario'].includes(id)){box(0,0,0,24,14,8,creme,3,menta);post(9,0,6,.83,5,ouro)}
-  else if(id==='espelho'){ball(0,0,12,8,2,12,mel);ball(0,1.3,12,7,1.53,10,0x94dfed);placa(0)}
+  else if(id==='espelho'){ball(0,0,12,8,2,12,mel);ball(0,1.3,12,7,1.53,10,0x94dfed);placa(0);ball(0,-.9,12,6.5,1.4,10,creme);ball(0,-2,12,2,.6,2.6,ros)}
   else if(id==='livros'||id==='torre'||id==='ponte'){for(let i=0;i<4;i++)box(0,0,i*3.23,20-i*3,9,3.23,cores[i],.72)}
   else if(id==='balanca'){post(0,0,0,4,1.4,cedro);post(0,0,1,1,13,ouro);box(0,0,13,18,1,1,mel);for(let k of k2){post(7*k,0,7,.43,6,cedro);cone(k*7,0,5,2,4,2,ouro)}}
   else if(id==='coroa'||id==='manequim'){post(0,0,0,6,3,ouro);roda(6,5,(x,y,j)=>cone(x,y,3,1.8,.12,4,ouro));if(id==='manequim'){cone(0,0,3,7,2,14,ros);post(0,0,16,2,4,creme)}}

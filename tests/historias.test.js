@@ -34,7 +34,11 @@ for(const id of H.keys)test('Cena • '+id+' permite concluir e pontua uma únic
      each(line.length-1,j=>drag(...line[j],...line[j+1]));break;
    }
    case 'bolhas':each(g.seq.length,j=>drag(...g.points[g.seq.indexOf(j)]));break;
-   case 'correio':each(level,()=>drag(360,391,side(g.v),190));break;
+   case 'correio':each(level,()=>{
+     const x=side(g.v);
+     drag(360,391,x,190);
+     if(level>=2){assert.ok(g.raise);drag(x+66,250,x+66,114)}
+   });break;
    case 'palavras':case 'silabas':
      g.parts.forEach((p,j)=>match(g.tiles.findIndex((t,k)=>p===t&&!g.marked.has(k)),g.parts.length,side(j,g.parts.length),238));
      if(id==='silabas'&&level>=2){
@@ -64,7 +68,12 @@ for(const id of H.keys)test('Cena • '+id+' permite concluir e pontua uma únic
      const j=g.lineup?.[k]??k,m=g.a.indexOf(j);
      if(id==='formas')each((4-g.turns[m])%4,()=>drag(side(m,g.list.length),399));
      match(m,g.list.length,side(j,g.list.length),164);
-   });break;
+   });
+   if(id==='bichos'&&level>=3){
+     assert.equal(g.phase,'water');
+     each(g.list.length,j=>drag(360,398,side(j,g.list.length),246));
+   }
+   break;
    case 'arrumar':
      if(level>=2)drag(360,240,613,354);
      drag(99,249,360,104);drag(360,335,360,169);
@@ -79,16 +88,34 @@ for(const id of H.keys)test('Cena • '+id+' permite concluir e pontua uma únic
        match(j,g.list.length,side(['maca pera laranja','bola trem robo','bule xicara colher'].findIndex(row=>row.split(' ').includes(k))),164)});
      break;
    case 'mover':each(g.points.length-1,j=>drag(...g.points[j],...g.points[j+1]));break;
-   case 'cha':each(g.total,k=>drag(360,393,side(k,g.total),226));answer();break;
+   case 'cha':
+     each(g.total,k=>drag(360,393,side(k,g.total),226));
+     if(level>=2){
+       assert.equal(g.phase,'fruit');
+       g.flavors.forEach((k,j)=>match(k,3,side(j,g.flavors.length),173));
+     }
+     assert.equal(g.phase,'pour');
+     g.orders.forEach((k,j)=>match(k,g.flavors.length,side(j,g.total),222));
+     if(level>=3){
+       assert.equal(g.phase,'snack');
+       g.snacks.forEach((k,j)=>{if(k!==-1)match(k,3,side(j,g.total),222)});
+     }
+     assert.equal(g.phase,'count');answer();break;
    case 'contas':each(g.two,j=>g.minus?drag(360-Math.min(54,275/(g.one-j))*(g.one-j-1),207,360,397):drag(side(j,g.two),394,360,200));answer();break;
    case 'cultivar':
      drag(134,332,360,256);drag(585,289,360,249);
      g.flowers.forEach((goal,k)=>drag(...(k?g.flowers[k-1]:[140,145]),...goal));
      if(level>=3){assert.equal(g.home,true);drag(...g.flowers.at(-1),96,342)}
      break;
-   case 'sequencia':each(g.seq.length-4,k=>drag(side(g.a[g.seq[4+k]]),399,...g.neck[4+k]));break;
+   case 'sequencia':for(const k of g.gaps)drag(side(g.a[g.seq[k]]),399,...g.neck[k]);break;
    case 'musica':g.seq.forEach(k=>drag(156+204*k,293));break;
-   case 'tempo':each(level,()=>drag(side(g.v),399,360,190));break;
+   case 'tempo':each(level,()=>{
+     drag(side(g.kit.indexOf(g.v)),399,360,190);
+     if(level>=2){
+       assert.equal(g.phase,'weather');
+       drag(...[[489,335,489,168],[496,133,496,301],[155,377,541,162]][g.v]);
+     }
+   });break;
    case 'lavar':
      drag(360,69);if(level>=4)drag(360,69);drag(105,382);
      for(let step=0;step<3;step++){
@@ -104,7 +131,22 @@ for(const id of H.keys)test('Cena • '+id+' permite concluir e pontua uma únic
      for(let t=.38;t<16&&g.phase==='mexer';t+=.38)send(360+104*Math.cos(t),228+94*Math.sin(t),'move');
      send(464,228,'end');
      if(g.phase==='forma')for(const p of [[235,250],[360,191],[485,250]])drag(360,410,...p);
+     if(g.rec.id==='pizza'){
+       assert.equal(g.phase,'pizza');
+       g.toppings.forEach(([x,y,k])=>match(k,2,x,y));
+     }
+     assert.equal(g.phase,'forno');
      drag(145,277,483,237);
+     if(level>=2){
+       assert.equal(g.phase,'tempo');
+       send(166,141,'start');
+       for(let t=.3;t<5.1&&g.phase==='tempo';t+=.3)send(166+91*Math.sin(t),232-91*Math.cos(t),'move');
+       send(166,141,'end');
+       if(g.rec.steps.includes('enfeite')){
+         assert.equal(g.phase,'cream');
+         for(const p of g.cream)if(g.phase==='cream')drag(360,401,...p);
+       }
+     }
      if(g.phase==='enfeite')for(const p of [[264,174],[360,139],[456,174]])drag(360,419,...p);
      drag(360,232);break;
    }
@@ -332,4 +374,132 @@ test('Presentes • só abre as duas fitas na direção indicada, e ainda falta 
  pull(211,241,509,241);assert.equal(g.ribbons.length,1);
  pull(360,120,360,370);assert.equal(g.ribbons.length,0);
  assert.equal(g.n,0);assert.equal(g.won,false);assert.match(H.prompt(g),/item dourado/);
+});
+
+test('Chá • só o sabor e o lanche pedidos vão para cada lugar, inclusive soltando no balão',()=>{
+ const g=H.create('cha',()=>.34,5);
+ const x=(k,n=3)=>360+(k-(n-1)/2)*Math.min(218,655/n);
+ const drag=(a,b,c=a,d=b)=>{H.act(g,a,b,'start');return H.act(g,c,d,'end')};
+ for(let i=g.total-1;i>=0;i--)drag(360,399,x(i,g.total),222);
+ assert.equal(g.phase,'fruit');
+ assert.equal(g.flavors.length,2);
+ assert.equal(drag(x(g.flavors[0]),399,x(1,2),173),'chosen');
+ assert.equal(g.steeped.size,0);
+ assert.ok(g.guide);
+ for(const i of [1,0])drag(x(g.flavors[i]),399,x(i,2),173);
+ assert.equal(g.phase,'pour');
+ const drink=g.orders[0],a=x(0,g.total);
+ assert.equal(drag(x(1-drink,2),399,a,222),'chosen');
+ H.act(g,x(drink,2),399,'start');H.act(g,a,222,'move');H.act(g,0,0,'cancel');
+ assert.equal(g.filled.size,0);
+ drag(x(drink,2),399,a+36,139);
+ drag(x(drink,2),399,a,222);
+ assert.equal(g.filled.size,1);
+ g.orders.forEach((k,j)=>{if(j)drag(x(k,2),399,x(j,g.total),222)});
+ assert.equal(g.phase,'snack');
+ const i=g.snacks.findIndex(k=>k>=0);
+ drag(x((g.snacks[i]+1)%3),399,x(i,g.total),222);
+ assert.equal(g.served.size,0);
+ g.snacks.forEach((k,j)=>{if(k>-1)drag(x(k),399,x(j,g.total)+36,139)});
+ assert.equal(g.served.size,3);
+ assert.equal(g.phase,'count');
+ assert.equal(drag(x(g.opts.findIndex(k=>k!==g.total)),399),'miss');
+ assert.equal(g.won,false);
+ assert.equal(drag(x(g.opts.indexOf(g.total)),399),'win');
+});
+test('Forno • o botão retoma o giro após soltar e não salta para a estrela',()=>{
+ const g=H.create('cozinhar',()=>0,5);g.phase='tempo';
+ const orbit=(a,kind)=>H.act(g,166+91*Math.sin(a),232-91*Math.cos(a),kind);
+ orbit(g.goal,'start');orbit(g.goal,'end');
+ orbit(0,'start');orbit(g.goal,'end');
+ assert.equal(g.dial,0);
+ orbit(0,'start');orbit(.7,'move');orbit(1.4,'end');
+ assert.ok(Math.abs(g.dial-1.4)<.01);assert.ok(g.guide);
+ orbit(g.dial,'start');orbit(2.1,'move');H.act(g,0,0,'cancel');
+ assert.equal(g.drag,null);
+ assert.ok(Math.abs(g.dial-2.1)<.01);
+ orbit(g.dial,'start');orbit(3.2,'move');orbit(4.1,'end');
+ orbit(g.goal,'start');orbit(g.goal,'end');
+ assert.equal(g.phase,'tempo');
+ orbit(g.dial,'start');assert.equal(orbit(g.goal,'end'),'wait');
+ assert.equal(g.phase,'assando');
+});
+test('Pizza • não troca ingredientes nem conta a mesma marca duas vezes',()=>{
+ const g=H.create('cozinhar',()=>0,4);g.phase='pizza';
+ const [x,y]=g.toppings[0];
+ const place=a=>{H.act(g,a,399,'start');return H.act(g,x,y,'end')};
+ assert.equal(place(469),'chosen');assert.equal(g.marked.size,0);
+ assert.equal(place(251),'ok');assert.equal(place(251),'chosen');
+ assert.equal(g.marked.size,1);
+});
+test('Creme • um único traço pode passar por muitas estrelas, mesmo com poucos eventos',()=>{
+ const g=H.create('cozinhar',()=>0,5);g.phase='cream';
+ const put=(k,kind)=>H.act(g,...g.cream[k],kind);
+ put(0,'start');put(2,'end');assert.equal(g.flourishes.size,0);
+ H.act(g,360,401,'start');put(0,'move');put(2,'move');
+ assert.ok(g.flourishes.has(1));
+ H.act(g,0,0,'cancel');assert.equal(g.drag,null);assert.equal(g.phase,'cream');
+ H.act(g,360,401,'start');put(3,'move');put(5,'move');put(6,'end');
+ assert.equal(g.phase,'enfeite');assert.equal(g.flourishes.size,7);
+});
+
+test('Correio • a carta não sobe a bandeira e nem um toque ou gesto ao contrário confirma a entrega',()=>{
+ const g=H.create('correio',()=>.27,5);
+ const x=142+218*g.v;
+ const drag=(a,b,c,d)=>{H.act(g,a,b,'start');return H.act(g,c,d,'end')};
+ assert.equal(drag(360,391,x,79),'ok');
+ assert.equal(g.raise,true);assert.equal(g.n,0);assert.match(H.prompt(g),/bandeirinha/);
+ drag(x+66,250,x+66,250);drag(x+66,114,x+66,250);
+ assert.equal(g.n,0);assert.equal(g.raise,true);
+ H.act(g,x+66,250,'start');H.act(g,x+66,114,'move');H.act(g,0,0,'cancel');
+ assert.equal(g.n,0);
+ assert.equal(drag(x+66,250,x+66,114),'ok');
+ assert.equal(g.n,1);assert.equal(g.raise,false);assert.match(H.prompt(g),/carta/);
+});
+
+test('Clima • aceita o acessório na cabeça, exige o gesto correto e mantém a estação no cancelamento',()=>{
+ for(let i=0;i<3;i++){
+   const g=H.create('tempo',()=>i/3+.08,4);
+   const drag=(a,b,c,d)=>{H.act(g,a,b,'start');return H.act(g,c,d,'end')};
+   const x=142+218*g.kit.indexOf(i);
+   assert.equal(drag(x,399,360,64),'ok');assert.equal(g.phase,'weather');assert.equal(g.n,0);
+   const [a,b,c,d]=[[489,335,489,168],[496,133,496,301],[155,377,541,162]][i];
+   drag(a,b,a,b);drag(c,d,a,b);assert.equal(g.n,0);assert.equal(g.v,i);
+   H.act(g,a,b,'start');H.act(g,c,d,'move');H.act(g,0,0,'cancel');
+   assert.equal(g.phase,'weather');assert.equal(g.v,i);assert.equal(g.drag,null);
+   assert.equal(drag(a,b,c,d),'ok');assert.equal(g.n,1);assert.notEqual(g.v,i);
+   assert.equal(g.phase,'gear');assert.equal(new Set(g.kit).size,3);
+ }
+});
+
+test('Água dos bichinhos • numa só passada os quatro potes ficam cheios e o jogo pontua uma vez',()=>{
+ const g=H.create('bichos',()=>.38,5);
+ const x=i=>360+(i-1.5)*655/4;
+ for(const j of g.lineup){H.act(g,x(g.a.indexOf(j)),399,'start');H.act(g,x(j),174,'end')}
+ assert.equal(g.phase,'water');assert.ok(!g.won);assert.equal(g.watered.size,0);
+ H.act(g,x(0),246,'start');H.act(g,x(3),246,'end');assert.equal(g.watered.size,0);
+ H.act(g,360,398,'start');H.act(g,x(0),246,'move');assert.equal(g.watered.size,1);
+ assert.equal(H.act(g,x(0),246,'move'),undefined);
+ assert.equal(H.act(g,x(3),246,'move'),'win');assert.equal(g.watered.size,4);
+ assert.equal(H.act(g,x(3),246,'end'),undefined);
+});
+
+test('Colar • a primeira lacuna do nível 5 fica no início do fio e a peça exige a cor e o alvo corretos',()=>{
+ const g=H.create('sequencia',()=>.36,5);
+ const put=(k,slot)=>{H.act(g,142+218*k,399,'start');return H.act(g,...g.neck[slot],'end')};
+ const first=g.gaps[0],color=g.a[g.seq[first]];assert.equal(first,0);
+ assert.equal(put(color,g.gaps[1]),'chosen');assert.equal(g.n,0);
+ assert.equal(put((color+1)%3,first),'miss');assert.equal(g.placed.size,0);
+ assert.equal(put(color,first),'ok');assert.equal(g.n,1);assert.ok(g.placed.has(first));
+});
+
+test('Contas • arrastar do prato para um número não confirma uma resposta por engano',()=>{
+ const g=H.create('contas',()=>.16,1);
+ for(let i=0;i<g.two;i++){
+   H.act(g,360+(i-(g.two-1)*.5)*218,394,'start');H.act(g,360,203,'end')
+ }
+ const x=142+218*g.opts.indexOf(g.total);
+ H.act(g,360,201,'start');assert.equal(H.act(g,x,399,'end'),undefined);
+ assert.equal(g.won,false);
+ H.act(g,x,399,'start');assert.equal(H.act(g,x,399,'end'),'win');
 });

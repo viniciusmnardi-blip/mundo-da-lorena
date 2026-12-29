@@ -2,6 +2,8 @@
 // a mesma área lógica de 720 × 480 que o controle por toque.
 const Cuidados=(()=>{
  const pets={otto:['Otto',1,'#1289a4'],aila:['Aila',.99,'#e85991'],una:['Una',.91,'#ee578e'],joe:['Joe',.96,'#259dd4'],kurt:['Kurt',1.04,'#28496a'],teslinha:['Teslinha',.96,'#0b9b93']};
+ const LACOS=['#ee578e','#259dd4','#ffb52e','#8d63cf'];
+ const lugarLaco=i=>[180+i*120,422];
  const petOf=n=>n?.id==='debs'?'kurt':Object.hasOwn(pets,n?.ani)?n.ani:Object.hasOwn(pets,n?.id)?n.id:null;
  const tau=2*Math.PI,ice='#fffcf1',navy='#32516a',sky='#39b5ea',green='#158e83';
  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -26,7 +28,7 @@ const Cuidados=(()=>{
    if(g.hands)return ['Abra a torneira.','Pegue o sabonete.','Esfregue o sabão nas mãos.','Passe água nas duas mãos.','Passe a toalha nas gotinhas.','Mãos limpinhas!'][g.n];
    const [name]=pets[g.pet];
    return ['Passe a esponja nas manchas '+(g.pet==='una'||g.pet==='aila'?'da ':'do ')+name+'.',
-     'Passe o chuveirinho na espuma.','Passe a toalha onde está molhado.',name+' está de banho tomado!'][g.n];
+     'Passe o chuveirinho na espuma.','Passe a toalha onde está molhado.','Escolha um enfeite bem bonito.',name+' está de banho tomado!'][g.n];
  }
  // A distância até o segmento cobre também movimentos rápidos entre dois eventos.
  function sweep(ax,ay,bx,by,x,y){
@@ -41,6 +43,13 @@ const Cuidados=(()=>{
    const p=phase(g),ax=d.x,ay=d.y;
    d.x=x;d.y=y;
    if(kind==='end')g.drag=null;
+   // O cãozinho sai do banho com o enfeite que a criança escolher.
+   if(!g.hands&&p===3){
+     if(kind!=='end')return;
+     const i=LACOS.findIndex((_,i)=>Math.hypot(x-lugarLaco(i)[0],y-lugarLaco(i)[1])<60);
+     if(i<0)return y>360?'miss':undefined;
+     g.laco=LACOS[i];g.n++;g.change=g.clock;g.won=true;return 'win';
+   }
    // Nos últimos níveis a criança controla a água também durante a ensaboada.
    if(g.tapAction){
      if(kind!=='end')return;
@@ -90,7 +99,7 @@ const Cuidados=(()=>{
    }
    if(g.marked.size===g.spots.length){
      g.n++;g.change=g.clock;g.drag=null;g.bits.fill(0);g.marked.clear();
-     if(p===2){g.won=true;return 'win'}
+     if(p===2){if(!g.hands)return 'ok';g.won=true;return 'win'}
      if(g.hands){
        if(!p&&g.level>=4)g.tapAction='resume';
        if(p===1&&g.level>=2)g.tapAction='close';
@@ -206,7 +215,7 @@ const Cuidados=(()=>{
    }
    function dog(){
      const una=g.pet==='una',kurt=g.pet==='kurt',joe=g.pet==='joe',corgi=g.pet==='teslinha';
-     const [name,size,ribbon]=pets[g.pet];
+     const [name,size,fita]=pets[g.pet],ribbon=g.laco||fita;
      const bully=g.pet==='otto'||g.pet==='aila',otto=g.pet==='otto';
      const dark=corgi?'#d17925':bully?(otto?'#67778b':'#313849'):kurt?'#c67836':joe?'#472629':'#e1ccb7',tan=corgi?'#eea134':bully?(otto?'#8998ac':'#585e70'):kurt?'#efa84e':joe?'#603630':'#f4e8d7';
      const fur=corgi?'#ffc03f':bully?(otto?'#bac5d0':'#535e70'):kurt?'#ffc86d':joe?'#855235':'#fffef8',shadow=corgi?'#e5942c':bully?dark:kurt?'#da873e':joe?'#562e27':'#e7d9c9',honey=corgi?'#ffdc73':bully?(otto?'#d5dfec':'#8992a4'):kurt?'#ffe399':joe?'#ba8057':'#fffdf4';
@@ -402,7 +411,12 @@ const Cuidados=(()=>{
      box(46,374,633,94,43,'#347ea7');box(46,369,633,89,41,grad(369,94,'#91e7f1','#51b5d2'));
      box(26,367,669,32,16,'#bfedf4');box(26,362,669,27,14,ice);
      duck(98,348+3*Math.sin(t*4));
-     for(let i=0;i<3;i++){
+     if(p===3&&!cover)LACOS.forEach((cor,i)=>{
+       const [x,y]=lugarLaco(i),z=1+.05*Math.sin(t*4+i);
+       box(x-50,383,100,84,22,navy);box(x-50,378,100,84,22,ice);
+       local(x,y,0,z,()=>{path([[-4,0],[-36,-22],[-36,22]],cor);path([[4,0],[36,-22],[36,22]],cor);dot(0,0,11,cor);dot(0,0,6,'#ffd96a');dot(-24,-6,4,'#ffffffa0');dot(24,-6,4,'#ffffffa0')});
+     });
+     else for(let i=0;i<3;i++){
        const x=208+i*150,col=p===i?'#ffce3e':i<p?'#72e5ae':'#8bbccc';
        box(x-66,384,132,84,22,navy);box(x-66,379,132,84,22,col);box(x-60,385,120,71,17,ice);
        const y=422-(p===i?4*Math.sin(5*t):0);
@@ -460,5 +474,14 @@ const Cuidados=(()=>{
      }
    }
  }
- return {act,create,draw,prompt,petOf};
+
+ function gesto(g){
+   if(g.won||g.wait)return null;
+   const p=phase(g);
+   if(!g.hands&&p===3)return [lugarLaco((g.level+g.spots.length)%4)];
+   if(g.tapAction||p===-2)return [[360,69]];
+   if(p===-1)return [[105,382]];
+   return Guia47.passar(g.spots.filter((_,i)=>!g.marked.has(i)));
+ }
+ return {act,create,draw,prompt,petOf,gesto};
 })();

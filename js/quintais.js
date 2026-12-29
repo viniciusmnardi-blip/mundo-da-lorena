@@ -6,9 +6,9 @@ const Quintais=(()=>{
    [18,6,'roseira','ritmo','FLORES'],[48,29,'lousa','contas','CONTAR'],
    [70,30,'xilofone','musica','TOCAR'],[12,6,'caixa','cultivar','REGAR']
  ];
- function prop(name){
-   return get('quintal26'+name,()=>{
-     const m=mesh(Vista.angle),{box,ball,rod,post,cone}=m;
+ function prop(name,rot=0){
+   return get('quintal26'+name+(rot||''),()=>{
+     const m=mesh(Vista.angle-rot*Math.PI/2),{box,ball,rod,post,cone}=m;
      m.sun=true;
      const pair=[-1,1];
      function hedge(x,y,z,r,i){
@@ -281,10 +281,17 @@ const Quintais=(()=>{
      reeds(31+10.42*Math.cos(a),36+5.14*Math.sin(a),i);
 
  }
+ // Quem senta no banco olha para a rua, a trilha ou a água mais próxima.
+ const lados=new Map();
+ function bench(x,y,terrain){
+   const k=x+','+y;
+   if(!lados.has(k))lados.set(k,Orienta50.caminho(x,y,(i,j)=>'psbaw'.includes(terrain(i,j))));
+   return prop('banco',lados.get(k));
+ }
  function landscape(objects,blocked,reserve,terrain){
    const add=(x,y,id,obstacle=true)=>{
      if(obstacle&&(blocked.has(x+','+y)||terrain(x,y)!=='g'))return;
-     const X=x*16+8,Y=y*16+10,model=()=>prop(id);
+     const X=x*16+8,Y=y*16+10,model=id==='banco'?()=>bench(x,y,terrain):()=>prop(id);
      if(obstacle)reserve(x,y);
      objects.push({base:Y,x0:X-17,y0:Y-58,x1:X+17,y1:Y+3,model,
        draw:c=>put(c,model(),X,Y)});
@@ -342,5 +349,5 @@ const Quintais=(()=>{
        if(a<0||b<0||a*384+384>w||b*224+224>h)c.drawImage(vista,a*384,b*224,384,224);
    c.restore();
  }
- return {landscape,meadows,prop,activities,tree,species,tuft,borders,shell};
+ return {landscape,meadows,prop,bench,activities,tree,species,tuft,borders,shell};
 })();

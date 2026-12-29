@@ -154,8 +154,11 @@ const Volume=((Math)=>{
    }
    return im;
  }
- const cache=new Map();let pixels=0;
+ const cache=new Map();let pixels=0,leves=0;
+ // O mapa mostra tudo pequeno: guarda cópias leves à parte e não expulsa os desenhos da vila.
+ function leve(fn){leves++;try{return fn()}finally{leves--}}
  function get(key,fn,s=4){
+   if(leves){key='mapa~'+key;s=Math.min(s,1.6)}
    let cv=cache.get(key);
    if(cv){cache.delete(key);cache.set(key,cv);return cv}
    const geometry=fn();if(!geometry)return null;cv=render(geometry,s);
@@ -178,7 +181,7 @@ const Volume=((Math)=>{
    }
    c.restore();
  }
- return {mesh,render,get,put,shadow,shade,css,mix,pi,tau,proj};
+ return {mesh,render,get,leve,put,shadow,shade,css,mix,pi,tau,proj};
 })(Math);
 
 // A inclinação do terreno é a mesma que a das malhas. Só o chão recebe

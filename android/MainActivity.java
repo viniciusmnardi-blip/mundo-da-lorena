@@ -2,6 +2,7 @@ package br.lorena.mundo;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.ByteArrayOutputStream;
@@ -17,12 +18,26 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.Locale;
 
-// Aplicativo local sem permissão de internet. Só serve arquivos do próprio APK.
+// O jogo roda sem rede: o WebView só recebe arquivos do APK ou do pacote já baixado.
+// A internet é usada apenas por Atualizador, quando alguém toca no botão de atualizar.
 public final class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private WebView game;
     private volatile TextToSpeech voice;
     private volatile boolean ready, active;
+    private static final String PUBLICACOES="https://github.com/viniciusmnardi-blip/mundo-da-lorena/releases/";
+    private static final int NATIVO=1;
+    private Atualizador pacotes;
+    private String versaoApk="";
+    private volatile Atualizador.Info novidade;
+    private final java.util.concurrent.atomic.AtomicBoolean ocupado=new java.util.concurrent.atomic.AtomicBoolean();
+    private final android.os.Handler relogio=new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable vigia=()->{
+        // O jogo novo não chegou a abrir: volta sozinho para o que funcionava.
+        if (isDestroyed() || !pacotes.testando()) return;
+        try {pacotes.reverter();} catch (IOException ignored) {}
+        abrirJogo();
+    };
 
     private static WebResourceResponse blocked() {
         return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", null,
@@ -47,8 +62,108 @@ public final class MainActivity extends Activity {
         else if(file.endsWith(".png")) type="image/png";
         else return blocked();
         try {
-            return new WebResourceResponse(type, type.startsWith("image/")||type.startsWith("audio/")?null:"UTF-8", getAssets().open(file));
+            return new WebResourceResponse(type, type.startsWith("image/")||type.startsWith("audio/")?null:"UTF-8", abrirArquivo(file));
         } catch(IOException ignored) { return blocked(); }
+    }
+
+    private InputStream abrirArquivo(String file) throws IOException {
+        InputStream in=pacotes.abrir(file);
+        return in==null?getAssets().open(file):in;
+    }
+    private void abrirJogo() {
+        relogio.removeCallbacks(vigia);
+        game.clearCache(true);
+        game.loadUrl("https://"+HOST+"/index.html");
+        if (pacotes.testando()) relogio.postDelayed(vigia,30000);
+    }
+
+    // O jogo só pede. Endereço, conferência e gravação ficam no Atualizador.
+    public final class Atualiza {
+        @JavascriptInterface public String versao() { return pacotes.versao(versaoApk); }
+        @JavascriptInterface public void pronto() {
+            runOnUiThread(()->{relogio.removeCallbacks(vigia);pacotes.confirmar();});
+        }
+        @JavascriptInterface public void verificar() {
+            tarefa(()->{
+                novidade=null;
+                Atualizador.Info i=pacotes.consultar();
+                if (i==null) {avisar("atual",null,0,0);return;}
+                novidade=i;
+                avisar(pacotes.precisaApk(i)?"apk":"nova",i,0,i.tamanho);
+            });
+        }
+        @JavascriptInterface public void baixar() {
+            Atualizador.Info i=novidade;
+            if (i!=null) tarefa(()->{
+                pacotes.baixar(i,(feito,total)->avisar("baixando",i,feito,total));
+                avisar("pronta",i,i.tamanho,i.tamanho);
+            });
+        }
+        @JavascriptInterface public void aplicar() {
+            Atualizador.Info i=novidade;
+            if (i==null || ocupado.get()) return;
+            runOnUiThread(()->{
+                try {pacotes.aplicar(i.numero);novidade=null;abrirJogo();}
+                catch (IOException ex) {avisar("erro-pacote",null,0,0);}
+            });
+        }
+        @JavascriptInterface public void pagina() {
+            runOnUiThread(()->{
+                try {startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(PUBLICACOES+"latest")));}
+                catch (RuntimeException ex) {avisar("erro-rede",null,0,0);}
+            });
+        }
+    }
+    private interface Trabalho { void fazer() throws IOException; }
+    private void tarefa(Trabalho t) {
+        if (!ocupado.compareAndSet(false,true)) return;
+        new Thread(()->{
+            String erro=null;
+            try {t.fazer();}
+            catch (Atualizador.Falha ex) {erro=ex.motivo;}
+            catch (IOException | RuntimeException ex) {erro="rede";}
+            finally {ocupado.set(false);}
+            if (erro!=null) avisar("erro-"+erro,null,0,0);
+        },"lorena-atualiza").start();
+    }
+    private void avisar(String estado,Atualizador.Info i,long feito,long total) {
+        String dados="{}";
+        try {
+            org.json.JSONObject o=new org.json.JSONObject().put("feito",feito).put("total",total);
+            if (i!=null) o.put("versao",i.versao).put("notas",i.notas);
+            dados=o.toString();
+        } catch (org.json.JSONException ignored) {}
+        String js="window.lorenaAtualiza && window.lorenaAtualiza('"+estado+"',"+org.json.JSONObject.quote(dados)+")";
+        runOnUiThread(()->{if (!isDestroyed() && !isFinishing()) game.evaluateJavascript(js,null);});
+    }
+
+    // Os minijogos aproveitam melhor a tela deitada. Ao sair, o aparelho volta ao normal.
+    public final class Tela {
+        @JavascriptInterface public void jogo(boolean aberto) {
+            runOnUiThread(()->{
+                if (isDestroyed() || isFinishing()) return;
+                setRequestedOrientation(aberto?ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE:ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+            });
+        }
+    }
+
+    // Sem barras do sistema, o jogo ganha altura e um toque na borda não fecha nada.
+    // Elas aparecem por um instante ao deslizar da borda para dentro.
+    @SuppressWarnings("deprecation")
+    private void telaCheia() {
+        android.view.Window w=getWindow();
+        if (android.os.Build.VERSION.SDK_INT>=30) {
+            w.setDecorFitsSystemWindows(false);
+            android.view.WindowInsetsController barras=w.getDecorView().getWindowInsetsController();
+            if (barras==null) return;
+            barras.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            barras.hide(android.view.WindowInsets.Type.systemBars());
+        } else w.getDecorView().setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY |
+            android.view.View.SYSTEM_UI_FLAG_FULLSCREEN | android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION);
+    }
+    @Override public void onWindowFocusChanged(boolean foco) {
+        super.onWindowFocusChanged(foco);
+        if (foco) telaCheia();
     }
 
     // Apenas texto. A voz deve estar instalada no aparelho e funcionar sem rede.
@@ -135,6 +250,12 @@ public final class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        java.util.Properties meu=new java.util.Properties();
+        try (InputStream in=getAssets().open("versao.txt")) {meu.load(new java.io.InputStreamReader(in,StandardCharsets.UTF_8));}
+        catch (IOException ignored) {}
+        versaoApk=meu.getProperty("versao","");
+        pacotes=new Atualizador(new java.io.File(getFilesDir(),"pacotes"),PUBLICACOES,Atualizador.inteiro(meu,"numero"),NATIVO);
+        pacotes.iniciar();
         game=new WebView(this);
         // No Android 15, o WebView ocupa inclusive a área da barra de status.
         // O contêiner reserva espaço real para as barras e o recorte da câmera.
@@ -190,7 +311,9 @@ public final class MainActivity extends Activity {
         });
         game.addJavascriptInterface(new Copies(),"LorenaArquivos");
         game.addJavascriptInterface(new Speaker(),"LorenaVoz");
-        game.loadUrl("https://"+HOST+"/index.html");
+        game.addJavascriptInterface(new Atualiza(),"LorenaAtualiza");
+        game.addJavascriptInterface(new Tela(),"LorenaTela");
+        abrirJogo();
     }
 
     // Voltar fecha primeiro a atividade, o menu ou a ação em andamento.
@@ -213,6 +336,7 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onDestroy() {
         ready=false;
+        relogio.removeCallbacks(vigia);
         if (voice!=null) { voice.shutdown();voice=null; }
         game.destroy();
         super.onDestroy();

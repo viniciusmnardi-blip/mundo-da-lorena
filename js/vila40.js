@@ -2,12 +2,12 @@
 const Vila40=(()=>{
  const themes=[
    ['todos','Todos','estrela',[]],
-   ['arte','Criar','pincel',['vitral','pintar','formas','costura','vestir','pulseira','sequencia','musica','discos','tear43']],
-   ['receita','Cozinha','bolo',['pao','batedeira','camadas','acucar','rosquinhas','cozinhar','metade','cha']],
-   ['letras','ABC e 123','letra_A',['correio','palavras','silabas','estrelas','contas','frutas','balanca','mover']],
+   ['arte','Criar','pincel',['vitral','pintar','formas','costura','vestir','pulseira','sequencia','musica','discos','tear43','colorir47','fogos47','banda47']],
+   ['receita','Cozinha','bolo',['pao','batedeira','camadas','acucar','rosquinhas','cozinhar','metade','cha','sorvete47']],
+   ['letras','ABC e 123','letra_A',['correio','palavras','silabas','estrelas','contas','frutas','balanca','mover','cesta47']],
    ['afeto','Cuidar','ursinho',['banhoPet','banho42','bichos','visita','lavar','arrumar','guardar','perfumaria','hortinha','cultivar','ritmo','tempo','bolhas','busca43','agil43','gol43','tesouro43','lacos43']],
-   ['viagem','Pilotar','carrinho',['voo','pista','trilha','garagem','entregas','carga','circuito','patio43','pneus43','vias43']],
-   ['obra','Descobrir','casinha',['tijolos','encaixe','parede','ponte','torre','fios','luz','sombras','memoria']]
+   ['viagem','Pilotar','carrinho',['voo','pista','trilha','garagem','entregas','carga','circuito','patio43','pneus43','vias43','lavagem46','pintura46','adesivos46','voa47']],
+   ['obra','Descobrir','casinha',['tijolos','encaixe','parede','ponte','torre','fios','luz','sombras','memoria','herois46','quebra47','labirinto47']]
  ];
  function group(key){return themes.find(a=>a[0]===key)||themes[0]}
  const shops=[

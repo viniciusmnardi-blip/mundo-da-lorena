@@ -3,7 +3,7 @@ const Familia=(()=>{
  const profiles={};
  function person(id,name,cor,hairColor,hair,extras,games,line,x,y,scale=1.12){
    const look={skin:0,cor,hair,hairColor,crown:'nada',shoes:'marrom',smile:true,...extras};
-   profiles[id]={id,name,look,line,games,scale,hx:x,hy:y,fixed:true,family:true,kid:id==='max'};
+   profiles[id]={id,name,look,line,games,scale,hx:x,hy:y,fixed:true,family:true,kid:id==='max'||id==='romeu'};
  }
  person('vini','Papai Vini',0x292939,'castanho','curto',{boy:true,beard:.72,eye:0x447592,fone:true},['circuito','torre','contas'],'Vamos montar um brinquedo?',31,14);
  person('ro','Mamãe Ro',0x865438,'mel','longo',{acc:'colar',dress:'babado'},['vestir','cha','arrumar'],'Vamos combinar as roupas?',25,14);
@@ -11,7 +11,10 @@ const Familia=(()=>{
  person('vi','Tio Vitorinho',0x2a7471,'preto','curto',{boy:true,beard:1.1,glass:'sun'},['tijolos','encaixe','parede','ponte'],'Duas pessoas estão me ajudando na obra. Vamos construir?',20,22,1.27);
  person('jo','Vovó Jô',0xffefdd,'cinza','longo',{acc:'colar',neck:'pedra',ear:'perola'},['pao','batedeira','camadas','acucar','cozinhar'],'Hoje tem pão quentinho e bolo!');
  person('airton','Vovô Airton',0x302e38,'prata','curto',{acc:'oculos',boy:true},['fios','luz'],'Eu cuido do poste. Vamos acender a lanterna de brinquedo?',40,13);
- person('japa','Tio Japa',0xc2c2bc,'preto','curto',{boy:true,fone:true},['discos','estrelas'],'Vamos tocar juntos na festa?',74,41);
+ person('matheus','Tio Matheus',0xff862d,'castanho','curto',{boy:true,beard:.77,fone:true,shoes:'branco'},['discos'],'Vamos girar o disco juntos?',73,41,1.17);
+ person('barbara','Tia Bárbara',0x784332,'mel','longo',{fone:true,dress:'macacao',acc:'colar',ear:'perola',shoes:'branco'},['estrelas'],'Vamos iluminar a festa com estrelas?',75,41,1.13);
+ person('romeu','Primo Romeuzinho',0x2468dd,'loiro','curto',{boy:true,shoes:'botas'},['herois46'],'Vamos brincar com os meus super-heróis?',72,43,.82);
+ person('japa','Tio Japa',0x312f54,'preto','curto',{boy:true,shoes:'verde'},['pintura46','adesivos46','lavagem46'],'Olha a pista de drift! Vamos cuidar dos carros?',5,49,1.14);
  person('alexandre','Tio Alexandre',0x2e3042,'castanho','curto',{boy:true,pad:true,eye:0x578597},['voo','trilha'],'Olhe o voo do meu drone!',49,43,1.18);
  person('max','Priminho Max',0x262235,'cafe','curto',{boy:true,pad:true,max:true},['pista','formas'],'Vrum, vrum! Vamos brincar?',52,43,.76);
  person('mariana','Tia Mariana',0xfff5e6,'preto','longo',{xadrez:true,crown:'laco',ear:'perola'},['costura','pulseira','tear43','pintar'],'Vamos costurar um vestido?');
@@ -45,12 +48,12 @@ const Familia=(()=>{
  attendant('bombons','Confeiteiro',1,0xfff8df,'curto','ruivo',{boy:true,apron:0x95486a,chef:true});
  attendant('gelato','Perfumista',0,0x7671b8,'longo','cafe',{ear:'gota'});
  attendant('boutique','Modista',1,0xb43571,'coque','ruivo',{acc:'colar'});
- const places={vini:[31,15],ro:[25,15],juh:[10,17],vi:[20,23],airton:[40,14],japa:[74,43],alexandre:[49,44],max:[52,44],vitorio:[32,23],una:[26,15],joe:[30,15],otto:[26,15],aila:[31,15],teslinha:[29,15]};
+ const places={vini:[31,15],ro:[25,15],juh:[10,17],vi:[20,23],airton:[40,14],japa:[4,50],matheus:[73,43],barbara:[75,43],romeu:[72,44],alexandre:[49,44],max:[52,44],vitorio:[32,23],una:[26,15],joe:[30,15],otto:[26,15],aila:[31,15],teslinha:[29,15]};
  const petGames={una:['banhoPet'],joe:['lacos43'],kurt:['busca43'],otto:['gol43'],aila:['agil43'],teslinha:['tesouro43']};
  const residents=Object.values(profiles).filter(n=>n.hx!=null).map(n=>({...n}));
  for(const [id,hx] of [['una',23],['joe',33],['otto',26],['aila',31],['teslinha',29]])residents.push({id,ani:id,name:id[0].toUpperCase()+id.slice(1),hx,hy:15,family:true,games:petGames[id],line:'Vamos cuidar de mim?'});
  const patches=[
-  ['obra',23,20,2,1,'vi'],['pickup',34,20,1,1,'vitorio'],['mesaDJ',74,42,1,0,'japa'],
+  ['obra',23,20,2,1,'vi'],['pickup',34,20,1,1,'vitorio'],['mesaDJ',74,42,1,0,'matheus'],
   ['poste',40,12,0,0,'airton'],['aula',8,18,0,0,'juh']
  ];
  // O canteiro de demonstração tem estoque separado, sem gastar as sementes da Lorena.
@@ -66,7 +69,8 @@ const Familia=(()=>{
    // corpo, giro do pescoço, elevação do rosto, período e defasagem
    vini:[.42,.19,.49,9,2], ro:[-.88,-.24,.49,8,4],
    vi:[-1.31,-.25,.55,10,1], juh:[.55,.19,.42,12,8],
-   airton:[.57,.27,.76,11,4], japa:[-.22,.15,.28,7,3],
+   airton:[.57,.27,.76,11,4], japa:[-.25,-.15,.38,7,3],
+   matheus:[-.19,.17,.33,5,2],barbara:[.12,-.31,.29,5,4],romeu:[-.68,.21,.45,5,2],
    alexandre:[.47,.21,.79,8,1], max:[-1.18,-.34,.35,6,4],
    otto:[.89,.1,.3,7,1], aila:[-.74,.1,.4,6,3],teslinha:[.67,0,0,6,2],balcao:[-.42,.2,.54,7,2],
    vitorio:[-1.13,-.27,.55,9,5], una:[-.96,0,0,7,2], joe:[.7,0,0,9,6],
@@ -79,13 +83,17 @@ const Familia=(()=>{
  function gesture(n,t){
    if(n.ani||n.walk||n.swim||n.night||n.threshold)return '';
    if(n.action)return n.action;
+   if(!n.chat){
+     if(n.id==='matheus'||n.id==='barbara')return 'dj';
+     if(n.id==='romeu')return 'herois';
+     if(n.id==='japa')return 'pit';
+   }
    if(n.talk>0)return '';
    if(n.chat){
      const speaking=(Math.floor(t/3.4)%2===0)===n.flip;
      return speaking?(t%3.4<1.47?'speak':''):(t%3.4<.98?'nod':'');
    }
    if(n.cover&&!n.inside)return '';
-   if(n.id==='japa')return t%11<8?'dj':'';
    if(n.id==='vitorio')return t%12<5.2?'dance':'';
    if(n.id==='vi')return t%13<1.84?'speak':'';
    if(n.id==='airton')return t%16<2.4?'wave':'';
@@ -103,6 +111,14 @@ const Familia=(()=>{
    const pose=poses[n.attendant?'balcao':n.shop||n.id];if(!pose)return null;
    const [body,turn,lift,period,offset]=pose;
    const dx=player.fx-n.fx,dy=player.fy-n.fy,r2=dx*dx+dy*dy;
+   // A dupla acompanha a música sem soltar a mesa ao se aproximar alguém.
+   if(!n.night&&['matheus','barbara','japa','romeu'].includes(n.id)){
+     const visit=r2<9||n.talk>0;
+     const glance=(t+offset)%period<1.85;
+     if(visit)return {body,turn:dx>0?-.32:.26,lift:n.kid?.69:.51};
+     if(n.id==='romeu')return {body,turn:glance?-turn:turn,lift:glance?.5:.23};
+     return {body,turn:glance?-turn:turn,lift:glance?.49:lift};
+   }
    if(r2>.04&&r2<6.25){
      // Olhar para a criança nas proximidades sem girar as pernas durante a caminhada.
      const step=Math.PI/6,dir=Math.round(Math.atan2(-dx,dy)/step)*step;
@@ -209,14 +225,37 @@ const Familia=(()=>{
        box(22,0,10,2,17,3,c);box(-23.4,0,3,2,20,1.8,0x9394a5);
      },big?1:id==='sedan'?.83:.33);
     }else if(id==='mesaDJ'){
-     box(0,0,0,35,11,10,ink,1);box(0,0,10,36,12,1,blue,.36);
+     const night=0x3c2c5e,vinyl=0x241d38,plum=0x7c55ad;
+     box(0,0,0,40,13,10,night,1);
+     box(0,0,.4,40.6,13.6,1,plum,.3);
+     box(0,0,9.3,41,14,1.6,plum,.44);
+     box(0,0,10.8,40.3,13.3,1,blue,.36);
      for(const a of [-1,1]){
-       box(a*19,-2,0,9,10,21,ink,.7);
-       for(const z of [6,15])rod([a*19,2,z],[a*19,4,z],3.46,blue,10);
-       post(9*a,0,11,4.85,.67,ink,16);post(9*a,0,11.67,2,.7,a<0?colors[0]:colors[1]);
-       for(let j=0;j<3;j++){rod([a*20,-4,16],[a*(20+j*3),-4,30+j*4],.18,iv);ball(a*(20+j*3),-4,30+j*4,3.7,3.9,4.86,colors[j+(a>0?1:0)])}
+       const x=a*23.6,col=a<0?0xff8972:0x61ece5;
+       box(x,0,0,9.2,11,19.6,ink,.92);
+       box(x,0,19.3,9.3,11.1,1,col,.3);
+       for(const z of [5.4,14]){
+         rod([x,5.5,z],[x,5.9,z],3.86,vinyl,14);
+         rod([x,5.9,z],[x,6.1,z],3.37,plum,14);
+         rod([x,6.1,z],[x,6.44,z],2.85,ink,14);
+         rod([x,6.44,z],[x,6.68,z],1.68,col,12);
+       }
+       post(11*a,0,11.7,5.43,.56,col,24);
+       post(11*a,0,12.2,5.07,.5,vinyl,24);
+       post(11*a,0,12.63,2.28,.38,col,16);
+       post(11*a,0,13,.52,.25,iv,12);
+       for(let j=0;j<3;j++){
+         box(a*(.84+j*1.62),-.45,11.78,.58,5.2,.25,night);
+         box(a*(.84+j*1.62),.42-1.71*Math.sin(j+a),12,1.35,1.8,.52,iv,.16);
+         post(a*(.84+j*1.62),-4.26,11.75,.66,.71,colors[j],8);
+         const u=a*((a>0?34:26)+j*3.3),h=29+j*4.6;
+         rod([x,-3,19],[u,-3,h],.16,iv);
+         cone(u,-3,h-.71,1,.3,1.48,colors[j+(a>0?1:0)]);
+         ball(u,-3,h+3.6,3.91,3.82,4.87,colors[j+(a>0?1:0)]);
+         ball(u-1.04,.64,h+5.22,.81,.62,.93,iv);
+       }
      }
-     for(let j=0;j<8;j++)box(j*3.6-12.6,5.6,2,2.1,1,3+2.4*Math.sin(j),colors[j%4]);
+     for(let j=0;j<12;j++)box(j*3-16.5,6.6,2,2.1,1,3.6+2.4*Math.sin(j),colors[j%4]);
     }else if(id==='drone'){
      for(const i of [-1,1])for(const j of [-1,1]){
        rod([0,0,2],[i*6,j*5,3],.8,ink);post(i*6,j*5,3,1.25,1.5,0xf67c50);
@@ -305,6 +344,21 @@ const Familia=(()=>{
      }
    },1);
  }
+ // O tampo fica à frente dos DJs na ordem de desenho. As mãos se apoiam sobre os discos.
+ function scratch46(a,t){
+   const phase=(Math.floor(6*t)+(a>0?2:0))%4;
+   return Volume.get('scratch46/'+a+'/'+phase,()=>{
+     const m=Volume.mesh(Vista.angle),skin=0xffc092;
+     const u=[1,.35,-1,-.35][phase];
+     const wrist=[a*(a>0?11.6:10.88),-7.3+u*.7,13.25];
+     const palm=[a*(10.93+1.28*u),-2.01-u*.88,13.9];
+     m.rod(wrist,palm,1.56,skin,8,1.43);
+     m.ball(...palm,1.68,1.87,1.26,skin);
+     m.ball(palm[0]-a*1.12,palm[1]-.24,13.95,.84,1.02,.81,skin);
+     if(a>0)m.rod(wrist,[wrist[0],wrist[1]+1.26,13.5],1.65,0x312b49,8);
+     return m;
+   },5);
+ }
  function scenery(c,t,add,music,work=()=>true,wet=false){
    if(wet&&work('vi'))add(22*16,21*16,()=>Volume.put(c,prop('tenda36'),22*16,21*16),27,92,129);
    for(const [id,gx,gy] of patches){
@@ -329,18 +383,29 @@ const Familia=(()=>{
            c.restore();
          }
        }
-       if(id==='mesaDJ'&&work('japa')&&music){
-         for(let i=0;i<5;i++){
-           c.fillStyle=['#f99077','#ffda80','#56dac8'][i%3];
-           c.fillRect(x-10+4.22*i,y+2,1.6,-2.5-Math.sin(2.75*t+i)*1.05);
+       if(id==='mesaDJ'&&(work('matheus')||work('barbara'))){
+         // As luzes, os dois discos e o painel compartilham o pulso da dupla.
+         c.save();c.translate(x,y);
+         for(const a of [-1,1]){
+           const v=Vista.point(a*11,0);
+           c.save();c.translate(v.x,v.y-10.5);c.scale(1,.6);c.rotate(t*3.4*a);
+           c.fillStyle='#fff6ce';c.fillRect(2.8,-.32,1.81,.64);c.restore();
+           if(work(a>0?'barbara':'matheus'))Volume.put(c,scratch46(a,t),0,1);
          }
+         for(let j=0;j<12;j++){
+           const v=Vista.point(j*3-16.5,7.25),beat=Math.sin(t*6+j*.72);
+           c.fillStyle=['#ffab88','#ffe489','#74ffda','#cfacff'][j%4];
+           c.fillRect(v.x-.85,v.y-1.58,1.7,-(3.1+beat*2.15));
+         }
+         if(music)notes(c,-5,-22,t);
+         c.restore();
        }
-       if(music&&(id==='pickup'&&work('vitorio')||id==='mesaDJ'&&work('japa')))notes(c,x+9,y-20,t);
+       if(music&&id==='pickup'&&work('vitorio'))notes(c,x+9,y-20,t);
        if(id==='poste'){
          c.fillStyle='#fff0a6';c.globalAlpha=.29+.04*Math.sin(t*1.1);
          c.beginPath();c.arc(x,y-20,5.8,0,6.3);c.fill();c.globalAlpha=1;
        }
-     },0,id==='obra'?82:54,id==='obra'?122:85);
+     },0,id==='obra'?82:id==='mesaDJ'?79:54,id==='obra'?122:85);
    }
    if(work('vi'))for(let i=0;i<2;i++){
      const x=23.5*16+(i?1:-1)*23,y=21.85*16;

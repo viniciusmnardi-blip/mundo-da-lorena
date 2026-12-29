@@ -9,6 +9,7 @@ function puzzle(level,reverse=false){
    getBoundingClientRect:()=>({width:380,height:195,left:53,top:37}),
    getContext:()=>pen,setAttribute(k,v){this[k]=v}})};
  const ctx=vm.createContext({document,Objetos:{},requestAnimationFrame:fn=>anim.push(fn)});
+ vm.runInContext(fs.readFileSync(require.resolve('../js/guia47'),'utf8'),ctx);
  vm.runInContext(fs.readFileSync(require.resolve('../js/ludoteca'),'utf8'),ctx);
  const area={isConnected:true,querySelector:()=>({appendChild:b=>board=b,classList:{add:noop}})};
  ctx.Ludoteca({GAMES:games,G15:{},body:()=>area,session:()=>live?g:null,shuffle:a=>reverse?a.slice().reverse():a.slice(),

@@ -93,7 +93,7 @@ const Vida36=(()=>{
      }
    }
    const indoors=[],parents=new Map();
-   for(const id of ['vini','ro'])if(who[id])parents.set(id,{...who[id],inside:true,walk:false,cover:true,fx:id==='ro'?16.5:21.5,fy:17.5});
+   for(const id of ['vini','ro'])if(who[id])parents.set(id,{...who[id],inside:true,walk:false,cover:true,fx:id==='ro'?16.5:21.5,fy:8.5});
    const sheltersInUse=new Map();
    // Em uma mudança gradual, sair da água pela margem e buscar a porta.
    // Na seleção instantânea pela janela, mostrar o destino imediatamente.

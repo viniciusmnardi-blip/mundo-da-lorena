@@ -1,3 +1,4 @@
+require('../js/guia47.js');
 const test=require('node:test'),assert=require('node:assert/strict');
 const A=require('../js/autos43.js');
 function swipe(g,from,to=from,id=1){

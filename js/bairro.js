@@ -2,16 +2,18 @@
 // permanece separado e é verificado pela Rotina com o relógio do aparelho.
 const Bairro=(()=>{
  const homes=[
-   ['hortela',9,'Hortelã',['juh','vi'],4,0,'planta','cavalete','hortinha','tijolos'],
-   ['canela',21,'Canela',['jo','airton'],3,3,'louceiro','luminaria','pao','luz'],
-   ['melodia',33,'Melodia',['japa','eduarda'],1,1,'piano','espelho','discos','perfumaria'],
-   ['cometa',45,'Cometa',['alexandre','mariana','max'],2,4,'caixaT','trem','voo','pista'],
-   ['cedro',57,'Cedro',['vitorio'],5,0,'estante','poltrona','carga','vias43'],
-   ['amora',69,'Amora',['le','debs'],0,2,'vasos','ursinho','rosquinhas','garagem']
+   // Os dois últimos móveis são [id, x, y da frente, largura, profundidade]: o que tem
+   // frente bonita fica no fundo ou à esquerda; na beira direita, o que olha para dentro.
+   ['hortela',9,'Hortelã',['juh','vi'],4,0,['planta',0,5],['cavalete',9,2],'hortinha','tijolos'],
+   ['canela',21,'Canela',['jo','airton'],3,3,['louceiro',0,5,1,2],['luminaria',8,2],'pao','luz'],
+   ['melodia',33,'Melodia',['japa','eduarda'],1,1,['piano',0,5,1,2],['espelho',9,2],'discos','perfumaria'],
+   ['cometa',45,'Cometa',['alexandre','mariana','max'],2,4,['caixaT',0,5,1,2],['trem',9,6,1,2],'voo','pista'],
+   ['cedro',57,'Cedro',['vitorio'],5,0,['estante',0,5,1,2],['poltrona',9,5],'carga','vias43'],
+   ['amora',69,'Amora',['le','debs'],0,2,['vasos',9,5],['ursinho',0,5],'rosquinhas','garagem']
  ].map(([id,x,name,ids,wall,floor,a,b,first,second])=>({
    id,x,y:77,name,ids,wall,floor,first,second,
    beds:ids.map((id,j)=>({id,x:ids.length===1?5:ids.length===2?3+4*j:2+3*j})),
-   extras:[[a,0,5],[b,8,6]]
+   extras:[a,b]
  }));
  const of=Object.fromEntries(homes.flatMap(h=>h.ids.map(id=>[id,h])));
  const palace={id:'castelo',x:28,y:12,name:'Castelo'};
@@ -64,13 +66,13 @@ const Bairro=(()=>{
    return [];
  }
  function schedule(G,block,residents,street,doors,state,extra){
-   const members=Object.keys(of).filter(id=>id!=='kurt'),routes=new Map();
+   const members=Object.keys(of).filter(id=>id!=='kurt'&&id!=='japa'),routes=new Map();
    const walkers=[],away=new Set(),sleep=new Set(),entrances=new Set();
    const stores=new Map(Object.entries(Familia.stores).map(([shop,[id]])=>[id,shop]));
    const trips=Passeios.outings(street);
    const debsPath=doors.autos?route(G,block,doors.autos,[69,16]):[];
    trips.path=debsPath;
-   const nightly=[['airton',42,16],['japa',28,16],['mariana',55,25]].map(([id,x,y],i)=>({
+   const nightly=[['airton',42,16],['eduarda',28,16],['mariana',55,25]].map(([id,x,y],i)=>({
      id,x,y,phase:i*137.5,actor:{...Familia.profiles[id],alpha:1,night:true,action:''}
    }));
    function stroll(h,time){
@@ -190,7 +192,7 @@ const Bairro=(()=>{
    const props=h.beds.map(b=>['cama',b.x-1,3,2,2,b.id]);
    props.push(...h.extras);
    if(h.id==='amora')props.push(['pufe',6,5,1,1,'kurt']);
-   if(h.id==='cedro')props.push(['planta',1,3]);
+   if(h.id==='cedro')props.push(['planta',0,2]);
    return {home:h,props,n:'CASA '+h.name.toUpperCase(),greet:'Bem-vinda à Casa '+h.name+'!',wall:WALLS[h.wall],floor:FLOORS[h.floor],keeper:null};
  }
  function sleeper(c,obj,t){
@@ -207,6 +209,52 @@ const Bairro=(()=>{
    }
    c.restore();
  }
- return {homes,of,advance,dark,hour,clock,route,schedule,interior,sleeper};
+ // Papai Vini e Mamãe Ro, lado a lado na cama do castelo, sob o mesmo cobertor.
+ const CASAL=['vini','ro'];
+ function couple(c,part,asleep,t){
+   const a=part.angle,s=part.size,lx=[Math.cos(a),.6*Math.sin(a)],ly=[-Math.sin(a),.6*Math.cos(a)];
+   const deitados=CASAL.filter(id=>asleep.has(id));
+   // Quem está mais ao fundo é desenhado primeiro.
+   const lugares=deitados.map(id=>{const k=id==='vini'?-8.6:8.6;return {id,u:part.u+(lx[0]*k+ly[0]*9)*s,v:part.v+(lx[1]*k+ly[1]*9)*s}}).sort((p,q)=>p.v-q.v);
+   for(const {id,u,v} of lugares){
+     const p=Familia.profiles[id];
+     Volume.put(c,Bonecos.person(id,{...p.look,pad:false,fone:false,traje:'pijama'},a,0,'lie'),u,v-8.6*s+Math.sin(t*2+(id==='ro'?1.6:0))*.22,s*.84);
+   }
+   Volume.put(c,Interiores.model(deitados.length?'cobertorCasal':'camaCasalFeita',a),part.u,part.v,s);
+   if(!deitados.length)return;
+   c.save();c.textAlign='center';c.lineWidth=1.5;
+   for(let i=0;i<4;i++){
+     const z=(t*.42+i*.25)%1,l=lugares[i%lugares.length];
+     c.globalAlpha=Math.sin(z*Math.PI);
+     const x=l.u+4*Math.sin(5*z+i)-ly[0]*18*s,y=l.v-ly[1]*18*s-17-z*15;
+     c.font='bold '+(5+4*z)+'px sans-serif';c.fillStyle=i===3?'#e4507f':'#664080';c.strokeStyle='#fff6d7';
+     c.strokeText(i===3?'♥':'z',x,y);c.fillText(i===3?'♥':'z',x,y);
+   }
+   c.restore();
+ }
+ // A cama vai para o quarto do casal. Sem espaço, procura outro cômodo.
+ function bedSpot(occupied,salas){
+   const livre=(x,y)=>{for(let i=x;i<x+3;i++)for(let j=y;j>y-3;j--)if(occupied(i,j))return false;return true};
+   const junto=(x,y)=>{let n=0;for(let i=x-1;i<x+4;i++)for(let j=y-3;j<y+2;j++)if((i<x||i>x+2||j<y-2||j>y)&&occupied(i,j,true))n++;return n};
+   let best=null;
+   for(const r of salas){
+     for(let y=r.y0+2;y<=r.y1;y++)for(let x=r.x;x<=r.x+9;x++){
+       if(!livre(x,y))continue;
+       const fundo=y===r.y0+2;
+       const nota=(fundo?Math.abs(x-r.x-4)*.3:(r.y1-y)*2+(x-r.x)*.8)+junto(x,y)*.25;
+       if(!best||nota<best.nota)best={gx:x,gy:y,rot:0,nota};
+     }
+     if(best)break;
+   }
+   return best&&{gx:best.gx,gy:best.gy,rot:best.rot};
+ }
+ // Dormir leva o relógio da vila para as sete e meia da próxima manhã.
+ const MANHA=7.5*150;
+ function wake(s){
+   const passou=wrap(MANHA-(s.light&&s.light!=='auto'?hour(s)*150:s.day34??1200))||3600;
+   s.day34=MANHA;s.light='auto';
+   return passou;
+ }
+ return {homes,of,advance,dark,hour,clock,route,schedule,interior,sleeper,couple,bedSpot,wake,CASAL};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=Bairro;

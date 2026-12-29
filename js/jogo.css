@@ -590,7 +590,7 @@ body #modal .mbox.vale24{width:min(94vw,494px);text-align:center;color:#633951}
 #screen .picks21 button{position:relative}
 #screen .picks21 button img{pointer-events:none}
 
-#modal .tab30.capa21{aspect-ratio:3/2;background-image:url(../assets/ui/catalogo.webp?v=43);background-size:700% 900%;background-repeat:no-repeat}
+#modal .tab30.capa21{aspect-ratio:3/2;background-image:url(../assets/ui/catalogo.webp?v=47);background-size:700% 1100%;background-repeat:no-repeat}
 #modal .intro18 .capa21{height:auto;aspect-ratio:auto}
 
 /* Escolha e avanço sem perder o jogo atual. */
@@ -633,7 +633,7 @@ body #modal .mbox.vale24{width:min(94vw,494px);text-align:center;color:#633951}
 #modal .levels31 button{display:block;min-width:0;width:100%;height:auto;padding:2px 2px 4px;border:2px solid #dfa9a7;color:#77334c;background:#fff6e1;border-radius:11px;line-height:1.1;box-shadow:none}
 #modal .levels31 button[aria-pressed=true]{border-color:#008378;color:#135e58;background:#c3ffea;box-shadow:0 2px 0 #347065}
 #modal .levels31 button:disabled{opacity:.78;filter:saturate(.65)}
-#modal .levels31 button span{display:block;width:100%;aspect-ratio:3/2;background:url(../assets/ui/niveis.webp?v=43) no-repeat;background-size:1000% 3200%;border-radius:7px;margin-bottom:4px}
+#modal .levels31 button span{display:block;width:100%;aspect-ratio:3/2;background:url(../assets/ui/niveis.webp?v=47) no-repeat;background-size:1000% 3800%;border-radius:7px;margin-bottom:4px}
 #modal .levels31 b{display:block;font-size:clamp(10px,1.7vmin,14px)}
 @media(max-height:510px) and (orientation:landscape){
  #modal .intro18 .levels31{max-width:min(100%,76vh);margin:6px auto}
@@ -952,4 +952,100 @@ body #modal .mbox.path42{width:min(96vw,528px)}
  #modal .family29 .choices29{padding:8px 5px 14px;gap:9px}
  #modal .family29 .gcard b{font-size:clamp(12px,3.6vw,17px);line-height:1.12}
  #modal .family29 .rosto43{width:clamp(74px,23vw,102px)}
+}
+
+/* Mantenha o tabuleiro parado quando a próxima dica ocupa duas linhas. */
+@media (orientation:portrait) and (max-width:560px) {
+ #screen #gbody:has(.touch29) .say#sayLine{font-size:clamp(17px,5vw,21px);min-height:3.9em;display:grid;place-content:center}
+}
+
+/* As instruções ficam ao lado do tabuleiro quando a tela é larga. */
+#screen #gbody .mentor44{flex:none;align-items:center;justify-content:center;display:flex;flex-direction:column;gap:10px;width:min(98cqw,820px)}
+#screen #gbody .mentor44 #sayLine{position:relative;justify-content:center;max-width:100%;padding:5px 27px;min-height:3.4em;line-height:1.14;font-size:clamp(16px,4.7cqw,22px)}
+#screen #gbody .mentor44 #sayLine:after{content:""!important;display:block;right:5px;top:50%;transform:translateY(-50%);width:19px;height:19px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 24'%3E%3Cpath fill='%23844074' d='M2 8h5l7-6v20l-7-6H2Z'/%3E%3Cpath fill='none' stroke='%23844074' stroke-width='2.3' stroke-linecap='round' d='M18 8Q22 12 18 16M21 4Q29 12 21 20'/%3E%3C/svg%3E")}
+#screen #gbody .mentor44 + .touch29{width:min(97cqw,calc(148cqh - 133px))}
+#screen #gbody .who44{display:none;align-items:center;flex-direction:column;gap:0}
+#screen #gbody .who44 .rosto43{width:clamp(75px,14cqh,126px)}
+#screen #gbody .who44 b{margin-top:-6px;z-index:1;font-size:clamp(14px,2.6cqh,20px);border-radius:20px;padding:3px 17px;color:#fffdf8;background:#844074;box-shadow:0 3px #6126531a}
+#screen #gbody #see44{display:none;gap:7px;align-items:center;justify-content:center;color:#534679;font-weight:800;font-size:18px;border:2px solid #c5b8e8;background:#fffaf9;border-radius:26px;min-height:44px;padding:4px 15px;cursor:pointer;box-shadow:0 3px #b6a7d2}
+#screen #gbody #see44 b{color:white;background:#6551a4;width:25px;line-height:25px;border-radius:50%}
+#screen #gbody #see44:active{transform:translateY(2px);box-shadow:none}
+@container (min-height:450px) and (max-aspect-ratio: 1/1){
+ #screen #gbody .who44{display:flex}
+ #screen #gbody .mentor44 + .touch29{width:min(98cqw,calc(124cqh - 214px))}
+}
+@container (min-height:550px) and (max-aspect-ratio: 1/1){
+ #screen #gbody #see44{display:flex;margin-block:2px 7px}
+ #screen #gbody .mentor44 + .touch29{width:min(98cqw,calc(124cqh - 268px))}
+}
+@media (min-aspect-ratio: 8/5) {
+ #screen #gbody:has(.mentor44){flex-direction:row;gap:2cqw}
+ #screen #gbody .mentor44{width:25cqw;gap:min(3cqh,15px)}
+ #screen #gbody .mentor44 #sayLine{width:100%;font-size:clamp(14px,2.15cqw,24px);padding:8px 21px 8px 9px;min-height:5.2em}
+ #screen #gbody .mentor44 #sayLine:after{right:2px;width:16px;height:16px}
+ #screen #gbody .mentor44 + .touch29{width:min(70cqw,145cqh);max-height:97cqh}
+ @container (min-height:253px) and (min-width:570px){
+  #screen #gbody .who44{display:flex}
+  #screen #gbody .who44 .rosto43{width:clamp(58px,22cqh,139px)}
+ }
+ @container (min-height:321px) and (min-width:570px){
+  #screen #gbody #see44{display:flex}
+ }
+}
+
+/* 4.5 • mapa e destino da caminhada */
+#modal .how45{
+ display:flex;justify-content:center;gap:5px;width:fit-content;margin:3px auto 9px;
+ padding:3px;border-radius:27px;background:#f8dac2
+}
+#modal .how45 button{
+ min-height:43px;min-width:97px;border-radius:23px;padding:0 15px;
+ font-size:16px;font-weight:900;background:#fff8e8;color:#733a54
+}
+#modal .how45 button[aria-pressed=true]{color:white;background:#12766d;box-shadow:inset 0 -3px #12504d}
+#walk45{
+ position:fixed;z-index:10;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);
+ display:flex;align-items:center;gap:7px;padding:3px 12px 6px;min-height:48px;
+ max-width:min(300px,100vw - 190px);overflow:hidden;white-space:nowrap;
+ color:white;background:#11685f;font-weight:900;font-size:16px;
+ border:3px solid #fffae7;border-radius:26px;box-shadow:0 4px #113f464f;touch-action:manipulation
+}
+#walk45 svg{width:26px;flex:none}
+#walk45 span{overflow:hidden;text-overflow:ellipsis}
+#walk45 b{font-size:23px;line-height:1}
+#walk45 i{position:absolute;inset:auto 0 0;height:5px;background:#ffd878;transform-origin:left;transition:transform .13s linear}
+body:has(#walk45:not(.hidden)) #placeName{visibility:hidden}
+@media(max-width:590px){
+ #walk45{top:calc(65px + env(safe-area-inset-top));max-width:78vw}
+}
+@media(orientation:landscape) and (max-height:650px){
+ #modal .mapa21:has(.how45) #mapw{width:min(45%,max(140px,calc(98vh - 155px)))}
+ #modal .how45{margin:0 auto 4px}
+}
+@media(orientation:portrait) and (max-height:800px){
+ #modal .mapa21:has(.how45) #mapw{width:min(100%,max(173px,calc(108vh - 410px)))}
+}
+/* O cartão é opcional. As ações de nível e de saída vêm antes. */
+#screen .win:has(.other45){max-width:96cqw;max-height:98cqh;overflow-y:auto;padding:5px 7px 9px}
+#screen .win:has(.other45)>*{flex-shrink:0}
+#screen .other45{
+ display:flex;align-items:center;gap:10px;width:min(306px,87cqw);padding:5px 11px 5px 5px;
+ color:#7c4059;background:#fff8e6;border:3px solid #fff;border-radius:21px;
+ box-shadow:0 4px #9e526644;font-size:12px;font-weight:900;line-height:1.12;text-align:left
+}
+#screen .other45 .tab30.capa21{
+ display:block;flex:none;width:80px;aspect-ratio:3/2;border-radius:14px;
+ background-image:url(../assets/ui/catalogo.webp?v=47);background-size:700% 1100%;background-repeat:no-repeat
+}
+#screen .other45 b{display:block;color:#12685d;font-size:16px;margin-top:2px}
+#screen .other45 strong{margin-left:auto;font-size:31px;color:#186f69}
+@container (max-height:440px){
+ #screen .win:has(.other45){gap:4px;padding-top:1px}
+ #screen .win:has(.other45) .wbig{display:none}
+ #screen .win:has(.other45) .wstars{font-size:18px;line-height:1.1}
+ #screen .win:has(.other45) h1{font-size:clamp(18px,7.2cqh,25px);margin:0}
+ #screen .win:has(.other45) .wextra{font-size:13px}
+ #screen .win:has(.other45) .roundbtn{width:clamp(46px,19cqh,64px);height:clamp(46px,19cqh,64px)}
+ #screen .other45 .tab30.capa21{width:57px}
+ #screen .other45 b{font-size:14px}
 }

@@ -67,8 +67,13 @@ const Amigos43=(()=>{
  const rack=(g,i)=>[360+(i-(g.options-1)*.5)*118,405];
  const thread=(g,k)=>[g.side?597:123,240+(k-(g.options-1)/2)*91];
  const goalX=g=>g.side?82:638;
- const rowY=g=>342-g.n*36;
- const hoop=g=>[425+((g.seed+g.n*3+g.level)%5)*52,326+((g.n+g.level)%3)*27];
+ // Reserve espaço para o pente percorrer a última fileira do nível 5.
+ const rowY=g=>342-g.n*29;
+ // A partir do nível 3 o aro passeia. Ele para no instante em que a bola sai.
+ const vaivem=g=>g.level<3?0:g.passeio??Math.sin(g.time*(.7+g.level*.12))*(g.level*13);
+ const hoop=g=>[clamp(425+((g.seed+g.n*3+g.level)%5)*52+vaivem(g),395,650),326+((g.n+g.level)%3)*27];
+ // Nos dois últimos níveis a marca do gol some: é preciso olhar a bola.
+ const surpresa=g=>g.level>=4&&!g.play;
  const launch=(g,x,y)=>[clamp(x,223,681),clamp(y,255,410)];
  function create(id,level=1,random=Math.random){
    const seed=Math.floor(random()*7),g={id,level,seed,n:0,time:0,since:0,total:level+1,win:false,touch:null,at:0,wrong:0,flash:null,mode:'move',side:0};
@@ -98,6 +103,7 @@ const Amigos43=(()=>{
    if(id==='tear43')return mode==='beat'?'Puxe o pente para baixo.':'Passe o fio '+colors[g.order[n]]+' até a seta.';
    if(id==='busca43')return mode==='fly'?'Vai, Kurt!':'Arraste a bola até o aro e solte.';
    if(id==='agil43')return mode==='run'?'Muito bem, Aila!':['Pule a barra.','Passe por baixo.','Contorne os cones.'][hurdle(g)];
+   if(id==='gol43'&&surpresa(g))return 'Siga a bola com o Otto!';
    if(id==='gol43')return !g.play&&Math.abs(g.player-g.aim)<62?'Já está na marca! Toque no Otto.':!g.play?'Leve o Otto até a marca no gol.':'Defenda a bola com o Otto!';
    if(id==='lacos43')return mode==='color'?'Escolha a cor do lenço do modelo.':mode==='gift'?'Leve o lenço até o Joe.':'Copie os desenhos nos mesmos lugares.';
    return mode==='dig'?'Esfregue a areia na estrela.':g.distance<130?'Está perto! Continue procurando.':'Deslize a lupa seguindo as patinhas.';
@@ -151,11 +157,11 @@ const Amigos43=(()=>{
    const tap=dist(p.ox,p.oy,x,y)<34;
    if(g.id==='tear43'){
      if(g.mode==='beat'){
-       if(Math.abs(p.ox-360)<190&&Math.abs(p.oy-104)<66&&y>170){
+       if(Math.abs(p.ox-360)<190&&Math.abs(p.oy-104)<66&&y-p.oy>=44){
          advance(g,360,rowY(g));g.side=1-g.side;
        }else fail(g,'Puxe a barra de madeira para baixo.');
      }else if(p.k!==g.order[g.n])fail(g,'Comece pelo novelo que está brilhando.');
-     else if(Math.abs(x-goalX(g))>100)fail(g,'Leve o fio até o outro lado.');
+     else if(Math.abs(x-goalX(g))>100||Math.abs(y-rowY(g))>86)fail(g,'Leve o fio até o outro lado.');
      else{g.mode='beat';flash(g,goalX(g),rowY(g))}
    }else if(g.id==='vias43'&&tap){
      if(x<115&&dist(x,y,68,cell(g,0)[1])<80){
@@ -169,6 +175,7 @@ const Amigos43=(()=>{
    }else if(g.id==='busca43'){
      if(p.bad||tap)return fail(g,'Comece na bola listrada.');
      const arrival=launch(g,x,y);
+     g.passeio=vaivem(g);
      g.hit=dist(...arrival,...hoop(g))<=g.radius;
      g.end=g.hit?hoop(g):arrival;g.mode='fly';g.at=g.time;
    }else if(g.id==='agil43'&&tap){
@@ -185,7 +192,7 @@ const Amigos43=(()=>{
        if(i<0||p.k!==g.pattern[i])return fail(g,'Arraste a figura até a marca igual.');
        g.placed.add(i);flash(g,...mark(g,i));
        if(g.placed.size===g.total)g.mode='gift';
-     }else if(g.mode==='gift'&&dist(p.ox,p.oy,355,222)<163&&dist(x,y,587,242)<114)g.win=true;
+     }else if(g.mode==='gift'&&dist(p.ox,p.oy,355,222)<163&&dist(x,y,587,242)<114){g.win=true;flash(g,360,333)}
    }
  }
  function tick(g,dt){
@@ -193,12 +200,12 @@ const Amigos43=(()=>{
    g.time+=dt;const t=g.time-g.at;
    if(g.mode==='drive'&&t>(g.route.length+1)*.24){g.win=true;flash(g,631,332)}
    if(g.mode==='fly'&&t>=1.45){
-     g.mode='move';if(g.hit)advance(g,...g.end);else fail(g,'Mire no centro do aro.');
+     g.mode='move';g.passeio=undefined;if(g.hit)advance(g,...g.end);else fail(g,'Mire no centro do aro.');
    }
    if(g.mode==='run'&&t>=1.1){advance(g,280,187)}
    if(g.id==='gol43'&&g.play){
      g.delay+=dt;
-     if(g.delay>.44)g.fly=Math.min(1,g.fly+dt/(2.35-g.level*.22));
+     if(g.delay>.44)g.fly=Math.min(1,g.fly+dt/(2.4-g.level*.19));
      if(g.fly>=1){
        if(Math.abs(g.player-g.aim)<=84)advance(g,g.aim,159);
        else fail(g,'Siga a linha da bola até o gol.');
@@ -272,14 +279,17 @@ const Amigos43=(()=>{
      for(let i=0;i<18;i++)line(205+i*18.3,73,205+i*18.3,393,6,'#ebcfb5');
      for(let i=0;i<n+(mode==='beat');i++){
        const y=rowY({...g,n:i});
-       box(190,y-15,340,33,7,palette[g.order[i]]);
+       box(190,y-14,340,28,7,palette[g.order[i]]);
        for(let j=i%2;j<18;j+=2)line(205+j*18.3,y-14,205+j*18.3,y+13,7,'#fff6dabe');
      }
-     const by=mode==='beat'&&p?clamp(p.y,104,rowY(g)-15):104;
+     const by=mode==='beat'&&p?clamp(104+p.y-p.oy,104,rowY(g)-15):104;
      for(let i=0;i<18;i++)line(205+i*18.3,by,205+i*18.3,by+37,8,'#ffd691');
      box(176,by-16,368,40,12,'#ae5847');box(176,by-22,368,37,12,'#ffcf7a');
      for(const i of [197,523])dot(i,by-3,7,'#9c5242');
-     if(!win&&mode==='beat')arrow(360,by+38,Math.PI/2,.93);
+     if(!win&&mode==='beat'){
+       if(!p){trail(360,146,360,rowY(g));for(const x of [235,485])halo(x,100,23)}
+       arrow(360,by+38,Math.PI/2,.93);
+     }
      if(!win&&mode==='move'){
        const q=g.order[n],dir=g.side?-1:1,end=goalX(g),y=rowY(g);
        for(let k=0;k<g.options;k++){
@@ -328,16 +338,22 @@ const Amigos43=(()=>{
      for(let i=0;i<6;i++)line(88,56+25*i,635,56+25*i,2,'#ffffff55');
      for(let x of [84,636])line(x,53,x,209,16,cream);line(84,48,636,48,16,cream);
      if(!win){
-       for(let i=0;i<15;i++)dot(...ballAt(g,i/14),5,cream);
-       halo(g.aim,166,31);star(g.aim,166,22,sun);
+       if(surpresa(g))halo(g.player,145,74);
+       else if(level<4){
+         for(let i=0;i<15;i++)dot(...ballAt(g,i/14),5,cream);
+         halo(g.aim,166,31);star(g.aim,166,22,sun);
+       }
      }
      dot(g.player,201,70,'#304f6277',15);dog(g.player,145,150,0,g.play?1:0);
      if(!g.play&&!win){
-       if(Math.abs(g.player-g.aim)<62){
+       if(surpresa(g)||Math.abs(g.player-g.aim)<62){
          halo(g.player,145,70);arrow(g.player,247,-Math.PI/2);
        }else arrow(g.player,231,g.player>g.aim?Math.PI:0);
      }
-     ball(...ballAt(g),32,t);
+     if(win){
+       ball(g.player+53,203,32,t);
+       for(const s of [-1,1])star(g.player+s*91,106,22,sun);
+     }else ball(...ballAt(g),32,t);
    }else if(id==='agil43'){
      lawn();box(0,165,720,158,0,'#e9bf79');line(0,173,720,173,6,cream);line(0,314,720,314,6,cream);
      const frac=mode==='run'?clamp((t-g.at)/1.1,0,1):0;
@@ -353,23 +369,36 @@ const Amigos43=(()=>{
          });
        },0,scale);
      }
-     const k=hurdle(g),z=Math.sin(Math.PI*frac);
-     obstacle(k,390-388*frac,240,1.18);
-     if(n+1<g.total)obstacle(hurdle({...g,n:n+1}),778-388*frac,240,1.18);
-     if(!frac)arrow(390,112,[-1.57,1.57,0][k],.85);
-     dot(197,274,87,'#80524155',17);
-     local(197,225-(k===0?145:k===2?70:0)*z,()=>{
-       c.scale(1,k===1?1-z*.55:1);dog(0,0,165,-1.28,Math.floor(t*5)%2)
-     });
-     for(let j=0;j<3;j++){
-       const x=180+j*180;
-       box(x-72,345,144,117,24,'#956849');box(x-72,338,144,117,24,cream);
-       obstacle(j,x,381,.55);txt(['PULAR','ABAIXAR','DESVIAR'][j],x,430,21);
-       if(idle&&j===k&&!frac)halo(x,376,37);
+     function finish(x){
+       for(let i=0;i<3;i++)for(let j=0;j<8;j++)box(x+i*17,176+j*17,18,18,0,(i+j)%2?ink:cream);
+     }
+     if(win){
+       finish(209);
+       box(214,35,292,64,25,cream);txt('CHEGADA!',360,70,38);
+       for(let j=-1;j<=1;j++)star(360+84*j,386+Math.abs(j)*22,35,sun);
+       dot(360,308,113,'#80524155',21);dog(360,219,217,0,1);
+     }else{
+       const k=hurdle(g),z=Math.sin(Math.PI*frac);
+       // Os cones passam na frente da Aila quando ela faz a curva pelo fundo.
+       if(k!==2)obstacle(k,390-388*frac,240,1.18);
+       if(n+1<g.total)obstacle(hurdle({...g,n:n+1}),778-388*frac,240,1.18);
+       else finish(630-385*frac);
+       if(!frac)arrow(390,112,[-1.57,1.57,0][k],.85);
+       dot(197,274-(k===2?86*z:0),87-30*z,'#80524155',17-6*z);
+       local(197,225-(k===0?137:k===2?91:0)*z,()=>{
+         c.scale(1,k===1?1-z*.55:1);dog(0,0,165,-1.28,Math.floor(t*5)%2)
+       },0,k===2?1-.26*z:1);
+       if(k===2)obstacle(k,390-388*frac,240,1.18);
+       for(let j=0;j<3;j++){
+         const x=180+j*180;
+         box(x-72,345,144,117,24,'#956849');box(x-72,338,144,117,24,cream);
+         obstacle(j,x,381,.55);txt(['PULAR','ABAIXAR','DESVIAR'][j],x,430,21);
+         if((idle||frac)&&j===k)halo(x,376,37);
+       }
      }
    }else if(id==='busca43'){
      lawn();dot(361,358,398,'#eace8b',101);
-     const [x,y]=hoop(g),f=mode==='fly'?clamp((t-g.at)/.77,0,1):0;
+     const [x,y]=win?g.end:hoop(g),age=mode==='fly'?t-g.at:0,f=clamp(age/.77,0,1);
      dot(x,y,g.radius+10,cream,g.radius*.63);dot(x,y,g.radius+4,jade,g.radius*.56);dot(x,y,g.radius-6,'#82dc99',g.radius*.45);star(x,y,20,cream);
      const [a,b]=p&&!p.bad?launch(g,p.x,p.y):g.end||[x,y];
      const target=mode==='fly'?g.end:p?[a,b]:[x,y];
@@ -379,9 +408,15 @@ const Amigos43=(()=>{
        if(p)ring(a,b,22,dist(a,b,x,y)<=g.radius?jade:'#bc5260');
        halo(157,346,50);arrow(250,370,0,.83);
      }
-     const run=mode==='fly'&&g.hit?Math.sin(Math.PI*(t-g.at)/1.45):0;
-     dog(127+(x-127)*run,211+run*(y-271),154,run?-1.32:0,Math.floor(t*5)%2);
-     ball(...arc(f),33,f*8);
+     // A bola alcança o aro em 0,77 s. Na volta ela acompanha o focinho
+     // e termina exatamente na marca de onde parte o próximo lançamento.
+     const back=clamp((age-.77)/.68,0,1);
+     const run=g.hit?Math.sin(Math.PI*.5*(back?1-back:f)):0;
+     const dx=127+(x-127)*run,dy=211+run*(y-271);
+     dog(dx,dy,154,run?(back?1.32:-1.32):0,Math.floor(t*5)%2);
+     if(g.hit&&back)ball(dx+30*back-65*Math.sin(Math.PI*back),dy+60+75*back,33,8+back*4);
+     else ball(...arc(f),33,f*8);
+     if(win)for(let j=0;j<3;j++)star(65+60*j,j===1?59:82,22,sun);
    }else if(id==='tesouro43'){
      box(0,0,720,480,0,'#80d5dc');dot(487,235,450,'#fff9d5',358);dot(512,233,464,'#f7d487',355);
      for(let j=1;j<132;j++)dot(169+j*137%552,61+j*65%413,2+j%4,j%2?'#eebb65':'#ffedbb',2);
@@ -404,7 +439,11 @@ const Amigos43=(()=>{
      }else{dot(400,243,99,cream);badge(400,243,4,2.65)}
    }else if(id==='lacos43'){
      box(0,0,720,480,0,'#fad6e0');for(let j=0;j<112;j++)dot(j*97%720,j*71%480,4,'#ffffff68');
-     dog(603,209,189,0,Math.floor(t*2)%2);
+     if(win){
+       dot(360,226,209,cream);dot(360,226,195,'#ffe4c9');
+       for(const s of [-1,1])for(let i=0;i<3;i++)star(360+s*(207+i%2*49),103+104*i,24,sun);
+     }
+     dog(win?360:603,win?174:209,win?249:189,0,Math.floor(t*2)%2);
      function scarf(x,y,z,model){
        local(x,y,()=>{
          box(-147,-84,294,187,26,'#c47084');box(-147,-92,294,187,26,mode==='color'&&!model?cream:palette[g.tint]);
@@ -414,8 +453,11 @@ const Amigos43=(()=>{
          }
        },0,z)
      }
-     box(15,94,175,192,19,cream);scarf(102,171,.54,true);txt('MODELO',102,253,24);
-     if(mode!=='gift'||!p)scarf(win?601:355,win?274:225,win?.52:1,false);
+     if(win)scarf(360,327,.61,false);
+     else{
+       box(15,94,175,192,19,cream);scarf(102,171,.54,true);txt('MODELO',102,253,24);
+       if(mode!=='gift'||!p)scarf(355,225,1,false);
+     }
      if(!win&&mode==='gift'){arrow(481,106,0);if(p)scarf(p.x,p.y,.69,false)}
      if(mode!=='gift'){
        for(let i=0;i<g.options;i++){
@@ -459,6 +501,7 @@ const Amigos43=(()=>{
        const turn=current(),g=create(id,turn.level),area=body();
        area.innerHTML='<button class="say" id="sayLine"></button><canvas class="bath42 friend43" aria-label="'+desc+'"></canvas><div class="bathStep42" role="status"></div>';
        const board=area.querySelector('.friend43'),label=area.querySelector('.bathStep42');
+       turn.gesto=()=>({el:board,p:gesto(g)});
        board.width=1080;board.height=720;
        const ctx=board.getContext('2d');
        let done=false,prev='',last=null,dirty=true;
@@ -470,7 +513,7 @@ const Amigos43=(()=>{
            id==='lacos43'?['Cor','Estampas','Entregar'][['color','stamp','gift'].indexOf(g.mode)]:
            ({agil43:'Obstáculos',gol43:'Defesas',tesouro43:'Tesouros',busca43:'Bolas',tear43:'Fios'})[id]+'  '+g.n+' / '+g.total;
          if(label.textContent!==status)label.textContent=status;
-         draw(ctx,g);dirty=false;
+         Ritmo47.medir(()=>draw(ctx,g));dirty=false;
          if(g.win){done=true;success('Conseguiu!')}
        }
        function input(e,fn,cancel=false){
@@ -490,7 +533,7 @@ const Amigos43=(()=>{
        function frame(now){
          if(!live())return;
          if(paused()||document.hidden){last=null;cancelTouch(g)}
-         else if(last===null||dirty||now-last>37){
+         else if(last===null||dirty||now-last>=Ritmo47.intervalo(!!g.touch||g.mode!=='move'||g.play)){
            tick(g,last===null?0:Math.min(.1,(now-last)/1000));last=now;refresh()
          }
          if(live())requestAnimationFrame(frame)
@@ -499,6 +542,26 @@ const Amigos43=(()=>{
      }};
    }
  }
- return {keys,catalog,create,hint,draw,cover,install,down,move,up,tick,cell,hoop,thread,goal,rack,mark,hurdle,goalX};
+ function gesto(g){
+   const {id,n,mode}=g;
+   if(g.win||['drive','fly','run'].includes(mode))return null;
+   if(id==='tear43')return mode==='beat'?[[360,104],[360,202]]:[thread(g,g.order[n]),[goalX(g),rowY(g)]];
+   if(id==='vias43'){
+     if(g.ready)return [[68,cell(g,0)[1]]];
+     // Se a ligação parou numa ponta fixa, gire a vizinha que ainda está solta.
+     const solta=i=>g.road[i]&&!g.road[i].locked;
+     const i=solta(g.gap)?g.gap:g.road.findIndex((_,j)=>solta(j)&&!g.route.includes(j));
+     return [cell(g,i)];
+   }
+   if(id==='busca43')return [[157,346],hoop(g)];
+   if(id==='gol43')return g.play?null:!surpresa(g)&&Math.abs(g.player-g.aim)<62?[[g.player,145]]:[[g.player,150],[g.aim,150]];
+   if(id==='agil43')return [[180+hurdle(g)*180,392]];
+   if(id==='tesouro43')return mode==='dig'?Guia47.esfregar(goal(g),42,8):[g.probe,goal(g)];
+   if(mode==='color')return [rack(g,g.tint)];
+   if(mode==='gift')return [[355,222],[587,242]];
+   const i=g.pattern.findIndex((_,j)=>!g.placed.has(j));
+   return [rack(g,g.pattern[i]),mark(g,i)];
+ }
+ return {gesto,keys,catalog,create,hint,draw,cover,install,down,move,up,tick,cell,hoop,thread,goal,rack,mark,hurdle,goalX};
 })();
 if(typeof module!=='undefined')module.exports=Amigos43;

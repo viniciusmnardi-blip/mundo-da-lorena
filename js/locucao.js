@@ -7,12 +7,15 @@ const Locucao39=(()=>{
    batedeira:'farinha',rosquinhas:'farinha',discos:'disco42'
  };
  function guide(id,level=1){
+   if(id==='rosquinhas'&&level<=2)return 'furar';
    if(id==='pintar'&&level>1)return 'misturar43';
    if(id==='arrumar'&&level===1)return 'ajuda';
    const key=intro[id]||id;
    if(Object.hasOwn(Falas39,key))return key;
  }
  const phrases=[
+  [/^Faltam? \d+! Escolha mais um grupo/,'maisGrupo48'],[/^Muito bem! Fic(aram|ou) /,'isso48'],[/^Boa noite, Lorena!/,'dormir48'],[/^Bom dia! Um novo dia começou/,'bomDia48'],
+  [/^Segure o foguete /,'segurarFogo47'],[/^Desvie das nuvens/,'voaNuvem47'],[/^Olha o céu/,'legal'],[/^Pegue .+ com a cesta\./,'cesta47'],
   [/^Toque na torneira para encher/,'torneira42'],[/^Leve o patinho até a água/,'patinho42'],
   [/^Leve (o barco|a bola|a estrela) até a água/,'ajuda'],
   [/^Passe a esponja nas estrelinhas/,'esponja42'],[/^Deslize a ducha/,'ducha'],

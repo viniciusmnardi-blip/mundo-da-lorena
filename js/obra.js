@@ -342,5 +342,14 @@ const Obra=(()=>{
      else text(i+1,x,31,24,ink);
    }
  }
- return {create,act,draw,prompt};
+
+ function gesto(g){
+   if(g.won)return null;
+   if(!g.phase){
+     const i=g.level===5?g.n:g.wall.findIndex((_,i)=>g.bands[i]===g.bands[g.n]&&!g.marked.has(i));
+     return [[360,398],g.wall[i]];
+   }
+   return Guia47.passar(g.spots.filter((_,i)=>!g.covered.has(i)));
+ }
+ return {create,act,draw,prompt,gesto};
 })();

@@ -5,7 +5,7 @@ const Interiores=(()=>{
  const ivory='#fff2d4',light='#fffaf2',timber='#9f5744',gold='#d79445';
  const tint=(v,t)=>Volume.css(Volume.shade(v,t));
  const themes={quarto:'#ca497d',trono:'#b02752',cozinha:'#cf764a',banho:'#2b9a98',
-   brinquedos:'#9653b5',biblioteca:'#5270ab'};
+   casal:'#5566bd',brinquedos:'#9653b5',biblioteca:'#5270ab'};
  const color=id=>themes[id]||Arquitetura.displays[id]?.[2]||'#5da475';
  function plane(c,fn){c.save();Vista.ground(c,0,0);fn();c.restore()}
  function face(c,x,y,h,col,axis=A){
@@ -30,7 +30,7 @@ const Interiores=(()=>{
  // O lote e o piso compartilham a cota zero, o eixo da porta e a câmera.
  function lot(castle,id){
    if(!castle&&id==='autos')return Autos43.showroom;
-   return castle?{w:816,h:336,x:304}:{w:160,h:128,x:80};
+   return castle?{w:608,h:336,x:304}:{w:160,h:128,x:80};
  }
  // Só o jardim imóvel vai para o cache. A margem permite andar sem redesenhar a cada passo.
  const terrain=document.createElement('canvas');
@@ -94,7 +94,7 @@ const Interiores=(()=>{
      if(castle&&t+dh>roadY-2)compass(X,roadY+21,18,1);
      for(const a of lots)path(a.x-13,a.y-4,26,roadY-a.y+6,0);
      // Jardins externos e sombra de contato. Nunca há uma outra cidade sob o piso.
-     const y=castle?199:24;
+     const y=castle?40:24;
      for(const i of [7,4,1])rect(-3-i,y-i,W+6+i*2,H-y+i+1,4+i,'#224e4133');
      for(const sign of [-1,1]){
        const a=sign<0?0:X+30,b=sign<0?X-30:W;
@@ -103,7 +103,7 @@ const Interiores=(()=>{
      }
      // Poças e folhas são parte do chão. Desenhá-las depois das árvores cobriria as copas.
      if(climate!=='sol')Ceu.ground(g,l,t,dw,dh,0,{event:climate,mix:1},
-       (u,v)=>u<-11||u>W+11||v<(castle?175:0)||v>H+8);
+       (u,v)=>u<-11||u>W+11||v<(castle?16:0)||v>H+8);
      const shade=g.createLinearGradient(0,H,0,H+8);
      shade.addColorStop(0,'#70393654');shade.addColorStop(1,'#48284100');
      rect(0,H,X-17,8,0,shade);rect(X+17,H,W-X-17,8,0,shade);
@@ -112,7 +112,8 @@ const Interiores=(()=>{
    function plant(x,y,kind,s=1){
      const p=point(x,y);
      if(p.x<x0-72||p.x>x0+sw+36||p.y<y0-18||p.y>y0+sh+68)return;
-     const im=Objetos.model(kind,kind.startsWith('tree')?0:Vista.angle);
+     // O banco fica do outro lado da rua, olhando para ela.
+     const im=Objetos.model(kind,kind.startsWith('tree')?0:Vista.angle-(kind==='banco'?Math.PI:0));
      props.push({...p,im,s});
    }
    for(const sign of [-1,1]){
@@ -128,7 +129,7 @@ const Interiores=(()=>{
    const trees=forest?[2,3,6,7]:farm?[0,4,7,0]:[1,7,3,1,4];
    for(let j=Math.floor((t-80)/52);j<(t+dh+90)/52;j++)for(let i=Math.floor((l-52)/58);i<(l+dw+58)/58;i++){
      const x=i*58+mix(i,j)*25,y=j*52+mix(j,i)*23;
-     if(y>H-5&&y<H+149||x>-39&&x<W+41&&y>(castle?162:-13)&&y<H+103)continue;
+     if(y>H-5&&y<H+149||x>-39&&x<W+41&&y>(castle?4:-13)&&y<H+103)continue;
      if(lots.some(a=>Math.abs(a.x-x)<67&&y>a.y-89&&y<roadY))continue;
      const r=mix(i,j+31);
      plant(x,y,r<.21?'arbusto':'tree'+trees[Math.floor(r*trees.length)],.78+.39*mix(i+7,j));
@@ -163,9 +164,9 @@ const Interiores=(()=>{
    const {w:W,h:H,x:X}=lot(castle,rooms[0]?.id);
    const {rect,poly}=Arquitetura.kit(c);
    plane(c,()=>{
-     const edgeY=castle?205:29;rect(-2,edgeY,W+4,H-edgeY,1,'#d59d76');
+     const edgeY=castle?45:29;rect(-2,edgeY,W+4,H-edgeY,1,'#d59d76');
      for(const r of rooms){
-       const x=r.x*16,y=r.y*16,w=castle?192:W,h=castle?160:H;
+       const x=r.x*16,y=r.y*16,w=castle?192:W,h=castle?r.h:H;
        if(!visible(x,y,w,h))continue;
        const im=getRoom(r.id),sy=im.height*32/h;
        c.drawImage(im,0,sy,im.width,im.height-sy,x,y+32,w,h-32);
@@ -184,13 +185,14 @@ const Interiores=(()=>{
        for(const dx of [-14,1])poly(g,p.x+dx,p.y,p.x+dx+13,p.y,p.x+dx+32,p.y+66,p.x+dx+19,p.y+66);
      }
      if(castle){
-       for(const gx of Palacio.passages)threshold(c,16*gx,160,32,48,true,gx>25?'#52a79a':'#c06166');
-       for(const [x,y] of sides)threshold(c,x-8,y+96,16,32,false,'#b77562');
+       for(const x of [200,408])rect(x-8,48,16,H-48,0,'#e2b48f');
+       for(const [x,y,id] of portas)threshold(c,x-8,y-16,16,32,false,color(id));
      }
      flat();Arquitetura.mat(c,X-16,H-16);
    });
  }
- const sides=[[200,176],[408,176],[616,176]];
+ // Meio de cada porta do salão, em medidas do piso.
+ const portas=typeof Palacio==='undefined'?[]:Palacio.openings.map(([x,y,id])=>[x*16,y*16,id]);
  function threshold(c,x,y,w,h,vertical,col){
    const {rect,poly,gem}=Arquitetura.kit(c);
    c.save();c.translate(x+w/2,y+h/2);
@@ -219,25 +221,49 @@ const Interiores=(()=>{
    block(c,-1,H-1.8,X-17,2.6,1.65);block(c,X+18,H-1.8,W-X-17,2.6,1.65);
    for(const i of [-1,1])jamb(X+i*19,H,gold);
    if(castle){
-     for(const [x,y]of sides){
-       block(c,x-8,y+32,12,64,6);block(c,x-8,y+128,16,32,6);
-       for(const j of [93,131])jamb(x,y+j,'#c47e65');
-     }
-     for(const g of Palacio.passages)for(const i of [-1,1]){
-       const u=16*(g+1)+i*18;
-       jamb(u,204,g>25?'#71c2b4':'#b32753');
-     }
+     // Paredes baixas dos dois lados do salão. A abertura de cada porta fica livre.
+     for(const x of [200,408])for(const [de,ate] of [[44,112],[144,272],[304,336]])block(c,x-6,de,12,ate-de,8);
    }
  }
- function walls(c,rooms,castle,getRoom,panes,t,state,dark,py,visible,rear=false){
+ // Portal com a placa do cômodo. É desenhado junto com as pessoas: quem passa fica embaixo dele.
+ const placas={quarto:'lua',cozinha:'cupcake',banho:'banheira'};
+ function portal(c,x,y,id){
+   const {oval,rect,gem}=Arquitetura.kit(c),k=color(id),L=48,A=54,meio=point(x,y);
+   for(const s of [-1,1]){const p=point(x,y+s*20);oval(p.x,p.y,6.4,3.3,'#6b3a4430')}
+   // Moldura em arco no plano da parede. O vão é recortado com a regra par-ímpar.
+   const arco=(l,h,r,t)=>{c.moveTo(L/2-l,h);c.lineTo(L/2-l,r);c.bezierCurveTo(L/2-l,t+2,L/2-l*.55,t,L/2,t);c.bezierCurveTo(L/2+l*.55,t,L/2+l,t+2,L/2+l,r);c.lineTo(L/2+l,h);c.closePath()};
+   const anel=(l,r,t,cor,l2,r2,t2)=>{c.beginPath();arco(l,A,r,t);arco(l2,A,r2,t2);c.fillStyle=cor;c.fill('evenodd')};
+   for(const [dx,claro] of [[-3.4,false],[0,true]])face(c,x+dx,y-L/2,A,()=>{
+     anel(23.6,20,1,claro?'#b9735c':'#9c5a4b',15.4,24,10);
+     if(!claro)return;
+     anel(22.8,20.2,1.8,ivory,16.2,23.6,9.2);
+     anel(20.6,21.4,4.2,k,18.2,22.6,6.8);
+     anel(16.9,23.4,8.6,gold,15.9,23.8,9.8);
+     for(const u of [0,40.6]){rect(u,A-6,7.6,6,1.2,'#b9735c');rect(u+.5,A-5.6,6.6,4.6,1,light);rect(u+.4,24,6.8,2.3,.8,gold)}
+     for(const u of [3.7,44.3])for(const v of [31,40])gem(u,v,1.3,2,k);
+   },B);
+   // A placa olha para a tela, para o desenho não ficar torto.
+   const X=meio.x,Y=meio.y-A+3;
+   oval(X,Y+1.2,10,10,'#7a3d3a50');oval(X,Y,9.8,9.8,timber);oval(X,Y,9,9,ivory);oval(X,Y,7.7,7.7,tint(k,.74));
+   if(id==='casal'){
+     c.fillStyle='#e4507f';c.beginPath();c.moveTo(X,Y+5);c.bezierCurveTo(X-9,Y-1.5,X-3.2,Y-7,X,Y-2.6);c.bezierCurveTo(X+3.2,Y-7,X+9,Y-1.5,X,Y+5);c.fill();
+     return;
+   }
+   const lolo=id==='quarto'&&typeof Retratos48!=='undefined'&&Retratos48.imagem('lorena');
+   if(lolo){c.save();c.beginPath();c.arc(X,Y,8.2,0,Math.PI*2);c.clip();c.drawImage(lolo,X-8.4,Y-8.4,16.8,16.8);c.restore()}
+   else Objetos.fit(c,Objetos.model(placas[id]),X,Y,12.6,12.6);
+ }
+ function walls(c,rooms,castle,getRoom,panes,t,state,dark,py,visible,rear=false,alto=false){
    const {w:W,h:H}=lot(castle,rooms[0]?.id);
    const {rect,border,gem,oval,poly}=Arquitetura.kit(c);
    const back=44;
    for(const r of rooms){
-     if((castle&&r.y===0)!==rear)continue;
+     // Cozinha e banheiro ficam na frente: a parede deles só sobe para quem está lá dentro.
+     const frente=castle&&r.y===11;
+     if(castle&&frente!==rear)continue;
      const x=r.x*16,y=r.y*16+32,w=castle?192:W,id=r.id;
      if(!visible(x,y-44,w,70))continue;
-     const im=getRoom(id),h=r.y?back:44;
+     const im=getRoom(id),h=frente&&!alto?9:back;
      let start=x;
      const open=r.y?Palacio.passages.filter(a=>16*a>=x&&16*a<x+w):[];
      for(const end of [...open.map(a=>a*16),x+w]){
@@ -248,18 +274,36 @@ const Interiores=(()=>{
            const off=start-x;
            c.beginPath();c.rect(0,0,len,h);c.clip();
            c.translate(-off,0);
-           c.drawImage(im,0,0,im.width,im.height*31/(castle?160:H),0,0,w,44);
+           c.drawImage(im,0,0,im.width,im.height*31/(castle?r.h:H),0,0,w,44);
            if(h>36){
              for(const p of panes)if(p.id===id&&p.x>x+off&&p.x<end){
                const X=p.x-x;
                c.save();c.translate(X,h-p.lift);Janelas.draw(c,{...p,x:0,y:0},t,state,dark,false);c.restore();
              }
              const a=color(id);
+             if(frente)[['cozinha','bolo','bule'],['banho','barquinho42','sabonete']].filter(q=>q[0]===id).forEach(([,...q])=>q.forEach((o,i)=>{
+               const X=i?w-46:46;
+               rect(X-12,6,24,20,3,timber);rect(X-11,6.8,22,18.2,2.4,ivory);rect(X-9.6,8,19.2,15.8,1.8,tint(a,.62));
+               Objetos.fit(c,Objetos.model(o),X,16,14,13);
+             }));
              if(r.label){
                const emblem=Arquitetura.displays[id][0];
                rect(w/2-8,1.5,16,10.8,2.5,timber);rect(w/2-7.3,2.2,14.6,9.4,1.9,ivory);
                Objetos.fit(c,id==='autos'?Autos43.model('hatch',0):Objetos.model(emblem),w/2,6.4,12,8.4);
                VilaPoly.nameplate(c,id,r.label,w/2,14.8,38.8);
+             }else if(id==='casal'){
+               // Os retratos dos donos do quarto, lado a lado.
+               rect(w/2-23,1.6,46,23,5,timber);rect(w/2-22,2.4,44,21.2,4.4,ivory);
+               ['vini','ro'].forEach((quem,i)=>{
+                 const X=w/2+(i?10.6:-10.6);
+                 oval(X,13.1,9.6,9.6,gold);oval(X,13.1,8.9,8.9,'#fff6e6');
+                 c.save();c.beginPath();c.arc(X,13.1,8.5,0,Math.PI*2);c.clip();
+                 const f=typeof Retratos48!=='undefined'&&Retratos48.imagem(quem);
+                 if(f)c.drawImage(f,X-8.5,4.6,17,17);
+                 else Objetos.fit(c,Bonecos.person(quem,Familia.profiles[quem].look),X,17,17,24);
+                 c.restore();
+               });
+               c.fillStyle='#e4507f';c.beginPath();c.moveTo(w/2,7.7);c.bezierCurveTo(w/2-5,3.5,w/2-1.6,1.3,w/2,3.7);c.bezierCurveTo(w/2+1.6,1.3,w/2+5,3.5,w/2,7.7);c.fill();
              }else if(id!=='trono'){
                const X=w/2;
                rect(X-14,6,28,21,4,timber);rect(X-13,6.8,26,19.2,3.6,ivory);
@@ -279,7 +323,19 @@ const Interiores=(()=>{
        start=end+32;
      }
      // Retorno da parede à esquerda e pilastras. Sem verga sobre a passagem.
-     const d=castle?64:H-32,cap=Math.min(h,castle?24:38);
+     if(id==='trono'||!castle&&!studios.includes(id)){
+       const k=color(id);
+       for(const a of [-1,1]){
+         const X=x+w*.5+a*(castle?20:24);
+         face(c,X,y,h,()=>{
+           if(h<34)return;
+           poly(k,-5,2,5,2,5,21,0,26,-5,21);rect(-6,1.6,12,1.75,.4,gold);
+           if(castle)Arquitetura.crown(c,0,15,.65);else gem(0,14,3,5,ivory);
+         });
+       }
+     }
+     if(castle&&r.x)continue;
+     const d=castle?r.h-32:H-32,cap=castle?24:Math.min(h,38);
      block(c,x-4,y-4,4,d+4,cap,color(id));
      face(c,x,y,cap,()=>{
        rect(0,0,d,cap,0,tint(color(id),.37));
@@ -301,23 +357,9 @@ const Interiores=(()=>{
          }
        },B);
      }
-     if(id==='trono'||!castle&&!studios.includes(id)){
-       const k=color(id);
-       for(const a of [-1,1]){
-         const X=x+w*.5+a*(castle?20:24);
-         face(c,X,y,h,()=>{
-           if(h<34)return;
-           poly(k,-5,2,5,2,5,21,0,26,-5,21);rect(-6,1.6,12,1.75,.4,gold);
-           if(castle)Arquitetura.crown(c,0,15,.65);else gem(0,14,3,5,ivory);
-         });
-       }
-     }
    }
    if(rear)return;
-   const edgeY=castle?208:32;block(c,W-1,edgeY,4,H-edgeY,4);
-   if(castle){
-     block(c,-4,271,5,34,4);block(c,-4,304,5,32,4);
-   }
+   const edgeY=castle?48:32;block(c,W-1,edgeY,4,H-edgeY,4);
  }
  function rug(c,it,w,d,list){
    const {rect,border,gem,oval}=Arquitetura.kit(c);
@@ -338,7 +380,7 @@ const Interiores=(()=>{
  }
  const wood=0x9d553e,edge=0xe19b58,white=0xfff3dc,brass=0xffbe47,rose=0xd3456a,
    mint=0x54b69e,blue=0x6295d2,berry=0x832a56,ink=0x513552,pink=0xf791a9;
- const pair=[-1,1],paints=[rose,brass,mint,blue,pink,0xac74c1];
+ const pi4=Math.PI/4,pair=[-1,1],paints=[rose,brass,mint,blue,pink,0xac74c1];
  // As mesas de atividade preservam o corredor livre nas duas laterais.
  const studios=['escola','casinha','cogumelo','arvore','conservatorio'];
  function workshop(m,id){
@@ -472,6 +514,12 @@ const Interiores=(()=>{
      ball(x+1.42,y,z+1,.71,.39,.74,edge,6,3);
    };
    const fruit=(x,y,z,k)=>{ball(x,y,z,1.6,1.42,1.57,k);rod([x,y,z+1],[x+1,y,z+2.45],.5,mint)};
+   // Costas forradas: quem fica na beira da sala mostra este lado para a câmera.
+   const costas=(y,z,w,h,k,joia=brass)=>{
+     box(0,y,z,w,.5,h,k,.2);box(0,y-.28,z+1,w-2,.4,h-2,Volume.shade(k,.3),.16);
+     for(const s of pair)ball(s*w*.27,y-.5,z+h/2,.7,.35,.7,joia,6,3);
+     group(0,y-.46,z+h/2,0,()=>box(0,0,-1.5,3,.5,3,joia,.2),Math.min(1,h/7),0,pi4);
+   };
    const handle=(x,y,z)=>{post(x,y,z,.28,4,brass);btn(x,y,z);btn(x,y,z+4)};
    if(['livros','estante','louceiro','prateleira_sementes','toalhas'].includes(id)){
      const w=id==='toalhas'?14:25;
@@ -495,6 +543,7 @@ const Interiores=(()=>{
        }
      }
      box(0,0,24,w+2.25,12,1.37,wood,.44,edge);
+     costas(-5.8,2,w-2.6,20.6,edge,id==='toalhas'||id==='louceiro'?mint:rose);
    }else if(['mesa','bancada','fruteiraReal','pia','lavabo','penteadeira','piano','fogao','forno'].includes(id)){
      const piano=id==='piano',oven=['fogao','forno'].includes(id),desk=id==='penteadeira';
      const w=id==='lavabo'?16:24,k=piano?ink:oven?rose:desk?pink:mint;
@@ -503,6 +552,7 @@ const Interiores=(()=>{
        for(const i of pair){
          box(i*(w-2)/4,5.6,2,w*.5-1.7,.5,7.9,white,.22);box(i*(w-2)/4,6,2.5,w*.5-2.7,.6,6.9,piano?ink:Volume.shade(k,.35),.2);
          btn(i*1.8,6.54,7);
+         box(i*(w-2)/4,-5.6,2.2,w*.5-2.2,.5,6.6,Volume.shade(k,.24),.2);
        }
      }
      box(0,0,9.2,w+1,13,2,edge,.5);box(0,0,10.7,w+1.6,13.4,1.44,piano?ink:white,.52);
@@ -515,6 +565,7 @@ const Interiores=(()=>{
        ball(0,-1,14.43,3.1,2.7,2.65,mint);post(0,-1,16.8,2,.53,white);btn(0,-1,17.63);
        rod([1,-1,14],[5,-1,16.3],1.4,mint,7,.75);
      }else if(piano){
+       costas(-6.15,12,21,8,berry);
        box(0,-3,11,24,6,10,ink,.64);box(0,-3,21,25,6.7,1,wood,.29);
        for(let i=-8;i<=8;i++){
          box(i*1.3,3,12.11,1.19,5,.65,white,.1);
@@ -529,6 +580,7 @@ const Interiores=(()=>{
        for(const i of pair)box(-5+i*4,0,15,3,1.5,1,wood,.3);
      }else if(desk){
        for(const [r,k,y]of [[9.5,edge,-4],[8.6,white,-3.4],[7.7,0x80d2dc,-2.9]])ball(0,y,21,r,1,r*1.1,k,18,9);
+       ball(0,-4.6,21,8,.8,8.8,white,18,9);ball(0,-5.2,21,2.2,.5,2.6,rose,8,5);
        for(const a of pair){post(a*9,1,12,1.5,2.7,rose);btn(a*9,1,15);for(const z of [17,21,25])btn(a*8.45,-2.65,z,white)}
        rod([-5,-1.71,21],[-.5,-1.71,27],.44,white);
      }else if(id==='lavabo'||id==='pia'){
@@ -566,6 +618,7 @@ const Interiores=(()=>{
    }else if(['geladeira','guardaroupa','lavadora'].includes(id)){
      const tall=id!=='lavadora',closet=id==='guardaroupa',h=closet?26:tall?23:15,w=closet?25:15;
      const paint=closet?pink:tall?mint:0x83ccc9;
+     costas(-6.05,2.4,w-3,h-5,closet?pink:Volume.shade(paint,-.12),closet?rose:white);
      box(0,0,0,w,12,h,closet?edge:paint,1.2);box(0,0,0,w+.44,12.2,1.65,closet?wood:blue,.36);
      if(closet){
        for(const a of pair){
@@ -609,6 +662,7 @@ const Interiores=(()=>{
      foot(w/2-2,5);box(0,0,3,w,13,4,wood,.82);
      box(0,-5.7,6,w,3,h-5,throne?brass:edge,.97);
      box(0,-4.73,6,w-2,3,h-6,k,1.28);
+     costas(-7.25,7.4,w-3.4,h-8.2,k,throne?brass:white);
      if(throne){
        ball(0,-5.68,h,10.4,1.79,5,brass,14,7);ball(0,-4.75,h,9,1.74,4,k,14,7);
        for(const i of [-1,0,1]){
@@ -634,7 +688,7 @@ const Interiores=(()=>{
      for(const a of pair){
        for(const b of pair)rod([a*11,b*5,0],[a*11,0,22],1.12,edge);
        if(theatre){
-         box(0,-1.8,4,20,1,17,ink);
+         box(0,-1.8,4,20,1,17,ink);if(a>0)costas(-2.5,4.4,19,15.4,rose);
          for(let i=0;i<3;i++)post((7+i*1.82)*a,.21,4,1.42,17,i%2?rose:berry);
          ball(a*4,.25,10,2.31,2.4,2.3,a>0?brass:pink);
          for(const j of pair)btn(a*4+j*1.4,.26,11.8);
@@ -672,6 +726,7 @@ const Interiores=(()=>{
      }
    }else if(id==='fliper'||id==='cavalete'){
      if(id==='fliper'){
+       costas(-6.05,3,12,17,blue);
        box(0,-1,0,15,10,23,ink,.91);box(0,4,10,14,2,11,blue,.4);
        box(0,5.2,11,12,.46,9,ink);box(0,4,21,14,4,3,rose,.57);
        box(0,5,8,15,5,2,pink,.55);post(-4,5,10,.44,2,brass);btn(-4,5,12,rose);
@@ -690,7 +745,7 @@ const Interiores=(()=>{
      }
      box(0,0,3,22.5,39,4,wood,1.12);box(0,0,5,23.3,39.7,2,edge,.55);
      box(0,0,7,22.5,39,4.6,white,1.98);
-     box(0,-18.5,5,22,2.3,14,edge,.74);
+     box(0,-18.5,5,22,2.3,14,edge,.74);costas(-19.75,6.4,18,9.6,pink,white);
      ball(0,-18.5,18,10,1.3,5.63,brass,14,7);
      ball(0,-17.9,17,9.54,1.7,5.42,rose,14,7);
      for(const k of pair){
@@ -708,6 +763,27 @@ const Interiores=(()=>{
      box(0,-4,9.1,23.9,5.2,4.7,pink,1.46);
      box(0,-1.84,12.65,23,1.35,.96,white,.35);
      for(let i=-5;i<=5;i++)ball(2*i,18.8,10.96,1.1,.56,.94,white);
+   }else if(id==='camaCasal'){
+     // Cama larga do Papai Vini e da Mamãe Ro. Cada um tem o seu travesseiro.
+     for(const x of pair)for(const y of pair){
+       post(17.4*x,18*y,0,1.3,y<0?26:9,edge);ball(17.4*x,18*y,y<0?26:9,1.6,1.6,1.7,brass);
+     }
+     box(0,0,3,36.6,39,4,wood,1.12);box(0,0,5,37.4,39.7,2,edge,.55);
+     box(0,0,7,36.6,39,4.6,white,1.98);
+     box(0,-18.5,5,35,2.3,15,edge,.74);costas(-19.75,6.4,31,10,blue,white);
+     for(const k of pair){ball(k*8.6,-18.3,19,8.4,1.5,5.2,brass,14,7);ball(k*8.6,-17.7,18.4,7.9,1.8,4.9,blue,14,7)}
+     for(const k of pair)ball(k*1.7,-16.6,23,2.3,1.4,1.9,rose);cone(0,-16.6,18.6,.2,3.6,3.6,rose,4);
+     for(const k of pair){
+       box(8.7*k,-11.4,10.8,14.6,8.4,3,k<0?blue:pink,1.42);
+       box(8.7*k,-11,11.55,13.4,7,2.8,white,1.31);
+     }
+   }else if(id==='cobertorCasal'||id==='camaCasalFeita'){
+     const up=id==='cobertorCasal'?2.6:0;
+     box(0,6.42,8.1,37.6,25.6,4.75+up,0x5b6fc4,1.67);
+     for(let i=-2;i<=2;i++)for(let j=0;j<3;j++)
+       ball(i*7,j*7+.6,12.95+up,1.15,1.1,.3,(i+j)%2?0xffd86b:0xaebcf5,7,3);
+     box(0,-4.6,9.1,37.9,4.4,4.9+up,0xc9d3ff,1.46);
+     for(let i=-8;i<=8;i++)ball(2.1*i,18.8,10.96,1.1,.56,.94,white);
    }else if(id==='cavalinho'){
      for(const a of pair){
        for(let i=-2;i<2;i++)rod([i*5,a*3,.56+i*i*.57],[(i+1)*5,a*3,.56+(i+1)**2*.57],.86,wood);
@@ -731,6 +807,8 @@ const Interiores=(()=>{
        face([[a*13,-6,0],[a*13,6,0],[a*11,6,3],[a*11,-6,3]],white);
        for(let j=-2;j<=2;j++)ball(a*7,j*2.44,10,.86,.83,.9,white);
      }
+     // O pano do fundo fecha a cabana: de qualquer lado ela parece abrigar alguém.
+     face([[-13,-6,0],[13,-6,0],[0,-6,20]],berry);
      box(0,0,0,24,12,1.5,blue,.63);box(0,0,1.5,10,8,2.55,pink,1.1);
      rod([0,-6,20],[0,7,20],.8,brass);
    }else if(id==='bagunca'||id==='caixaT'||id==='pilha_caixas'){
@@ -745,7 +823,7 @@ const Interiores=(()=>{
        }
      }else{
        box(0,0,1,22,11,9,mint,.87);box(0,0,9,23,12,2,edge,.5);
-       box(0,0,11,20.2,9.6,.3,ink);box(0,-5.4,10,22,1,7,edge,.58);
+       box(0,0,11,20.2,9.6,.3,ink);box(0,-5.4,10,22,1,7,edge,.58);costas(-6,11,18.6,5,white,rose);
        for(let i=-1;i<=1;i++){ball(i*5.7,0,12.6,3.18,3.1,3.12,paints[i+1]);btn(i*6,5.56,5,white)}
        for(const a of pair)btn(a*1.9,0,15,brass);
      }
@@ -800,5 +878,5 @@ const Interiores=(()=>{
        x-(left%1)/k,y-(top%1)/k,(Math.ceil(w*k)+1)/k,(Math.ceil(h*k)+1)/k);
    }else c.drawImage(q.cv,left,top,w*k,h*k,x,y,w,h);
  }
- return {layer,lot,garden,shadow,floor,walls,doors,face,plane,color,model,desk,goods,rug};
+ return {portal,portas,layer,lot,garden,shadow,floor,walls,doors,face,plane,color,model,desk,goods,rug};
 })();

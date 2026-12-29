@@ -1,18 +1,21 @@
-/* Cada cômodo usa coordenadas fixas. A ala original mantém a posição dos itens salvos. */
+/* Um salão central leva até o trono. Os quatro cômodos têm porta para ele, dois de cada lado. */
 const Palacio=(()=>{
+  // x, y: canto da parede. y0, y1: linhas livres do piso. h: altura do desenho, com a parede.
   const rooms=[
-    ['quarto','QUARTO','🛏️',0,0,0,0],['trono','TRONO','👑',13,0,1,5],
-    ['cozinha','COZINHA','🍰',26,0,3,1],['banho','BANHEIRO','🫧',39,0,4,2]
-  ].map(([id,n,i,x,y,wall,floor])=>({id,n,i,x,y,wall,floor}));
+    ['quarto','QUARTO','🛏️',0,1,0,0,11],['trono','SALÃO','👑',13,1,1,5,20],
+    ['casal','PAPAI E MAMÃE','💙',26,1,2,3,11],
+    ['cozinha','COZINHA','🍰',0,11,3,1,20],['banho','BANHEIRO','🫧',26,11,4,2,20]
+  ].map(([id,n,i,x,y,wall,floor,y1])=>({id,n,i,x,y,wall,floor,y0:y+2,y1,h:id==='trono'?320:y1===11?192:160}));
   const index=Object.fromEntries(rooms.map(r=>[r.id,r]));
-  // Mantemos as coordenadas originais dos quatro cômodos da frente.
-  for(const r of rooms)r.y=11;
-  function room(x){return rooms[Math.min(3,Math.max(0,Math.floor((x+.5)/13)))]}
-  const passages=[],openings=[[12.5,18],[25.5,18],[38.5,18]];
-  const inWater=()=>false,passage=()=>false;
-  const wall=(x,y)=>y<13||y>20||[12,25,38].includes(x)&&![17,18].includes(y);
-  const reserved=(x,y)=>wall(x,y)||((x%13===0||x%13>=11)&&[17,18].includes(y))||
-      x===8&&y===18||((x===18||x===19)&&y>=19);
+  const room=(x,y=19)=>index[x<12.5?y<12.5?'quarto':'cozinha':x<25.5?'trono':y<12.5?'casal':'banho'];
+  const divisas=[12,25],portas=[7,17],bagunca=[8,8];
+  // Meio de cada soleira e o cômodo a que ela leva.
+  const openings=[[12.5,8,'quarto'],[25.5,8,'casal'],[12.5,18,'cozinha'],[25.5,18,'banho']];
+  const naPorta=y=>portas.some(p=>y===p||y===p+1);
+  const inWater=()=>false,passage=()=>false,passages=[];
+  const wall=(x,y)=>y<3||y>20||divisas.includes(x)&&!naPorta(y)||y===12&&(x<12||x>25);
+  const reserved=(x,y)=>wall(x,y)||x>=11&&x<=13&&naPorta(y)||x>=24&&x<=26&&naPorta(y)||
+      x===bagunca[0]&&y===bagunca[1]||((x===18||x===19)&&y>=19);
   function guide(x,y,dx,dy,sp){
     for(const [cx,cy]of openings){
       const u=cx-x,v=cy-y;
@@ -21,8 +24,59 @@ const Palacio=(()=>{
     return {x:0,y:0};
   }
   function doorway(x,y,px){
-    if([12,25,38].includes(x)&&[17,18].includes(y))return [px<x+.5?x+1:x-1,y];
+    if(divisas.includes(x)&&naPorta(y))return [px<x+.5?x+1:x-1,y];
     return null;
+  }
+
+  // Até a versão 4.9 os cômodos ficavam em fila. Partidas antigas passam por essa planta
+  // antes de cada móvel ir para o lugar correspondente na planta nova.
+  const fila=(()=>{
+    const ids=['quarto','trono','cozinha','banho','casal'],divs=[12,25,38,51];
+    const sala=x=>Math.min(4,Math.max(0,Math.floor((x+.5)/13)));
+    const muro=(x,y)=>y<13||y>20||divs.includes(x)&&![17,18].includes(y);
+    const livreDe=(x,y)=>muro(x,y)||((x%13===0||x%13>=11)&&[17,18].includes(y))||
+      x===8&&y===18||((x===18||x===19)&&y>=19);
+    return {ids,sala,reserved:livreDe,room:x=>({x:13*sala(x),y:11})};
+  })();
+  function salao(S,items,occ,fw,fh,girar){
+    if(S.planta50)return false;
+    const itens=S.castleItems,flat=o=>!!items[o.id]?.flat,postos=[];
+    const caixas=S.boxes.filter(b=>b.scope==='casa'&&b.gx!=null);
+    const destino=o=>{const r=index[fila.ids[fila.sala(o.gx)]];return {r,gx:r.x+o.gx-13*fila.sala(o.gx),gy:r.y0+o.gy-13}};
+    const guardar=o=>{S.inv[o.id]=(S.inv[o.id]||0)+1};
+    function cabe(it,r,x,y){
+      const w=fw(it),h=fh(it);
+      if(x<r.x||x+w>r.x+12||y>r.y1||y-h+1<r.y0)return false;
+      for(let i=x;i<x+w;i++)for(let j=y;j>y-h;j--)
+        if(reserved(i,j)||!flat(it)&&r.id==='trono'&&it.id!=='trono'&&i>=17&&i<=20||
+           postos.some(o=>flat(o)===flat(it)&&occ(o,i,j)))return false;
+      return true;
+    }
+    // Primeiro o trono, no fim do tapete. Depois o resto, no canto equivalente.
+    const lista=itens.filter(o=>items[o.id]).sort((a,b)=>(b.id==='trono')-(a.id==='trono'));
+    let coroado=false;
+    for(const o of lista){
+      let {r,gx,gy}=destino(o);const it={...o,gx,gy};
+      // A passadeira nova já vem no piso do salão. Os pedaços da antiga vão para a mochila.
+      if(o.id==='tapetereal'&&r.id==='trono'){guardar(o);continue}
+      if(o.id==='trono'&&!coroado){r=index.trono;Object.assign(it,{gx:18,gy:5,rot:0});coroado=true}
+      const w=fw(it),h=fh(it);let best=null;
+      for(let y=r.y0+h-1;y<=r.y1;y++)for(let x=r.x;x<=r.x+12-w;x++){
+        const d=Math.abs(x-it.gx)+1.6*Math.abs(y-it.gy);
+        if((!best||d<best.d)&&cabe(it,r,x,y))best={x,y,d};
+      }
+      if(!best){guardar(o);continue}
+      postos.push(Object.assign(o,{gx:best.x,gy:best.y,rot:it.rot||0}));
+    }
+    S.castleItems=[...postos,...itens.filter(o=>!items[o.id])];
+    for(const b of caixas){const d=destino(b);b.gx=d.gx;b.gy=d.gy;b.room=d.r.id;if(reserved(b.gx,b.gy)||postos.some(o=>!flat(o)&&occ(o,b.gx,b.gy)))b.gx=b.gy=null}
+    // Castiçais e plantas acompanham o tapete do salão novo.
+    for(const [id,x,y] of [['castical',15,10],['castical',22,10],['castical',15,15],['castical',22,15],['planta',14,20],['planta',23,20]]){
+      const it={id,gx:x,gy:y,rot:0};
+      if(items[id]&&cabe(it,index.trono,x,y)){postos.push(it);S.castleItems.push(it)}
+    }
+    girar?.(S.castleItems,index,reserved);
+    S.planta50=true;return true;
   }
   // A geometria de uma peça é mantida. Ao mudar de ala uma peça só
   // muda de lugar dentro da sala se cobrir uma nova passagem.
@@ -31,7 +85,7 @@ const Palacio=(()=>{
     const shift=y=>y+(y>=11?-11:11);
     const list=S.castleItems,boxes=S.boxes.filter(b=>b.scope==='casa'&&b.gx!=null);
     for(const obj of [...list,...boxes])obj.gy=shift(obj.gy);
-    for(const b of boxes)if(reserved(b.gx,b.gy))b.gx=b.gy=null;
+    for(const b of boxes)if(fila.reserved(b.gx,b.gy))b.gx=b.gy=null;
     for(const it of list.slice()){
       if(it.gy<13){
         list.splice(list.indexOf(it),1);S.inv[it.id]=(S.inv[it.id]||0)+1;continue;
@@ -40,14 +94,14 @@ const Palacio=(()=>{
       const w=fw(it),h=fh(it);
       function free(x,y,check){
         for(let i=x;i<x+w;i++)for(let j=y;j>y-h;j--){
-          if(reserved(i,j))return false;
+          if(fila.reserved(i,j))return false;
           if(check&&(list.some(o=>o!==it&&!!items[o.id]?.flat===!!items[it.id].flat&&occ(o,i,j))||
             boxes.some(b=>b.gx===i&&b.gy===j)))return false;
         }
         return true;
       }
       if(free(it.gx,it.gy,false))continue;
-      const r=room(it.gx,it.gy);let best;
+      const r=fila.room(it.gx);let best;
       for(let y=r.y+1+h;y<r.y+10;y++)for(let x=r.x;x<=r.x+12-w;x++){
         const score=Math.abs(x-it.gx)+2*Math.abs(y-it.gy);
         if((!best||score<best.score)&&free(x,y,true))best={x,y,score};
@@ -108,7 +162,7 @@ const Palacio=(()=>{
       const {w,h,flat}=items[id];
       let open=true;
       for(let x=gx;x<gx+w;x++)for(let y=gy;y>gy-h;y--){
-        if(reserved(x,y+(y>=11?-11:11))||S.castleItems.some(o=>occ(o,x,y))||
+        if(fila.reserved(x,y+(y>=11?-11:11))||S.castleItems.some(o=>occ(o,x,y))||
            S.boxes.some(b=>b.scope==='casa'&&b.gx===x&&b.gy===y))open=false;
         // Numa casa salva, não fechar um vão entre outros móveis.
         if(!flat&&from18&&S.castleItems.some(o=>items[o.id]?.b&&
@@ -121,10 +175,29 @@ const Palacio=(()=>{
     S.decor19=true;
   }
 
+  // O quarto do Papai Vini e da Mamãe Ro chega mobiliado uma única vez. Depois disso, os
+  // móveis são como os outros: podem mudar de lugar ou de cômodo.
+  const CASAL=[['camaCasal',56,15],['castical',55,13],['castical',59,13],['guardaroupa',52,13],['penteadeira',61,13],['lunar',56,18],['poltrona',53,19],['fliper',63,15],['flores',60,20],['planta',54,13]];
+  function suite(S,items,occ){
+    if(S.suite49)return false;
+    const livre=(id,x,y)=>{
+      const {w=1,h=1,flat}=items[id];
+      for(let i=x;i<x+w;i++)for(let j=y;j>y-h;j--)if(fila.reserved(i,j)||S.castleItems.some(o=>o.id!=='camaCasal'&&!!items[o.id]?.flat===!!flat&&occ(o,i,j))||
+        S.boxes.some(b=>b.scope==='casa'&&b.gx===i&&b.gy===j))return false;
+      return true;
+    };
+    for(const [id,gx,gy] of CASAL){
+      if(!items[id]||!livre(id,gx,gy))continue;
+      if(id==='camaCasal'){S.castleItems=S.castleItems.filter(o=>o.id!==id);delete S.inv[id]}
+      S.castleItems.push({id,gx,gy,rot:0});
+    }
+    S.suite49=true;return true;
+  }
+
   // Os enfeites fixos são compostos junto com a textura do ambiente.
   const walls={
     quarto:[7,0,8,1,8,0,7],trono:[8,0,2,0,8],cozinha:[7,3,0,9,1],
-    banho:[8,0,4,0,7],biblioteca:[7,8,5,8,7],brinquedos:[8,0,6,0,8],
+    banho:[8,0,4,0,7],casal:[8,0,7,0,8],biblioteca:[7,8,5,8,7],brinquedos:[8,0,6,0,8],
     boutique:[7,8,2,8,0],moveis:[1,8,0,7,8],floricultura:[7,7,0,7,7],
     doceria:[9,8,1,8,9],pomar:[7,0,3,0,7],bombons:[9,0,2,0,9],
     estufa:[7,4,0,4,7],sucos:[3,7,0,7,3],gelato:[9,4,6,4,9],
@@ -172,6 +245,6 @@ const Palacio=(()=>{
     }
     for(const id of ['poltrona','pufe','cadeira','jardineira','globo','cavalete','harpa','livros','piano','caixaT','trem','fliper','tenda','casinhaD'])S.inv[id]=(S.inv[id]||0)+1;
   }
-  return {guide,openings,passage,passages,doorway,relocate,details,dressing,decorate,finishRoom,rooms,index,room,wall,reserved,inWater,furnish,furnishings,actions};
+  return {salao,bagunca,suite,guide,openings,passage,passages,doorway,relocate,details,dressing,decorate,finishRoom,rooms,index,room,wall,reserved,inWater,furnish,furnishings,actions};
 })();
 if(typeof module!=='undefined')module.exports=Palacio;

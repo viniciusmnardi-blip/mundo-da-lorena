@@ -41,10 +41,14 @@ for(const pet of ['una','joe','kurt','teslinha'])test('Banho • '+pet+' precisa
      assert.equal(C.act(g,...g.spots[0],'end'),undefined);
      assert.equal(g.marked.size,0);
      assert.ok(g.bits.every(b=>b===0));
-     assert.equal(g.won,n===2);
+     assert.equal(g.won,false);
    }
+   // Sai do banho só depois de escolher um enfeite.
+   assert.match(C.prompt(g),/enfeite/);const [laco]=C.gesto(g);
+   C.act(g,360,200,'start');assert.equal(C.act(g,360,200,'end'),undefined);assert.equal(g.won,false);
+   C.act(g,...laco,'start');assert.equal(C.act(g,...laco,'end'),'win');assert.ok(g.won&&g.laco);
    assert.equal(C.act(g,312,281,'start'),undefined);
-   assert.equal(g.n,3);
+   assert.equal(g.n,4);
  }
 });
 test('Toques sem deslocamento não retiram manchas e gestos curtos continuam de onde pararam',()=>{
@@ -63,6 +67,7 @@ test('Toques sem deslocamento não retiram manchas e gestos curtos continuam de 
        C.act(g,x-21,y,'start');C.act(g,x+21,y,'end');
      }
    }
+   if(pet){assert.equal(g.won,false);const [l]=C.gesto(g);C.act(g,...l,'start');C.act(g,...l,'end')}
    assert.ok(g.won);
  }
 });

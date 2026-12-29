@@ -1,0 +1,91 @@
+/* 4.8 • minijogos de ponta a ponta, com uma coluna lateral enxuta */
+canvas.rosto43{background:#fff9ef;object-fit:cover}
+#screen.jogo47{overflow:hidden;background:#fdeef4}
+#fundo48{position:absolute;inset:-6%;width:112%;height:112%;z-index:0;pointer-events:none;filter:blur(5px) brightness(1.05);opacity:1;image-rendering:auto}
+#screen.jogo47>:not(#fundo48):not(.feedback20):not(#mao47){position:relative;z-index:1}
+#screen.jogo47:has(.win) #fundo48{opacity:.3}
+#screen.jogo47 .gtitle{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#screen.jogo47:has(.win) #quem48{display:none}
+#screen.jogo47 #gbody,#screen.jogo47 .gbody:has(.mini21){background:none}
+#screen.jogo47 #gbody .who44{display:none!important}
+#screen.jogo47 #gbody .mentor44{display:contents}
+#quem48{flex:none;padding:0;border:0;background:none;touch-action:manipulation}
+#screen.jogo47 #quem48 .rosto43{width:50px;box-shadow:0 0 0 3px #fff,0 3px 7px #5a203c50}
+#quem48:active{transform:scale(.95)}
+#screen.jogo47 .prog{display:flex;align-items:center;gap:3px;font-size:0;background:#fffffff0;border-radius:20px;padding:3px 9px 3px 4px;letter-spacing:0;color:#853e60}
+#screen.jogo47 .prog .level31{font-size:12px;line-height:1;padding:5px 7px;margin:0 3px 0 0;white-space:nowrap}
+#screen.jogo47 .prog span{width:11px;height:11px;border-radius:50%;background:#eacfd9;filter:none;opacity:1;transition:background .3s}
+#screen.jogo47 .prog span.on{background:#ffb92e;box-shadow:inset 0 0 0 2px #e4930c}
+#screen.jogo47 #gbody:not(:has(.win))>.say,#screen.jogo47 #gbody .mentor44 #sayLine{box-sizing:border-box;border:0!important;border-radius:16px;background:#fffffff2;color:#5e2c49;font-weight:800;box-shadow:0 2px 8px #5a203c30;margin:0!important;text-wrap:balance}
+#screen.jogo47 #gbody .say#sayLine:after{content:none!important}
+#screen.jogo47 #gbody :is(.touch29,.bath42){border-radius:0;outline:0;box-shadow:none;max-height:none!important}
+#screen.jogo47 #gbody .stage21{border:0;border-radius:0;box-shadow:none}
+#screen.jogo47 #gbody .bathStep42{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* Deitado, no celular ou no tablet */
+@media (min-aspect-ratio:29/20){
+ #screen.jogo47{--lado:clamp(118px,15.5vw,190px);--e:max(8px,env(safe-area-inset-left));--sobra:calc(100cqw - var(--lado) - 8px);padding:0}
+ #screen.jogo47 .shead{position:absolute!important;z-index:3!important;left:var(--e);top:0;height:100%;width:var(--lado);display:block;pointer-events:none;min-height:0;padding:0;margin:0}
+ #screen.jogo47 .shead>*{pointer-events:auto;position:absolute}
+ #screen.jogo47 .xbtn{left:0;top:8px;width:clamp(46px,8vh,70px);height:clamp(46px,8vh,70px);margin:0}
+ #screen.jogo47 #dica47{right:4px;top:8px;width:clamp(46px,8vh,70px);height:clamp(46px,8vh,70px)}
+ #screen.jogo47 #quem48{left:calc(50% - clamp(29px,9.5vh,52px));top:clamp(62px,19vh,96px)}
+ #screen.jogo47 #quem48 .rosto43{width:clamp(58px,19vh,104px)}
+ #screen.jogo47 .prog{left:0;bottom:8px}
+ #screen.jogo47:has(.win) .shead{width:auto;right:8px;height:auto}
+ #screen.jogo47:has(.win) .prog{left:auto;right:0;top:12px;bottom:auto}
+ #screen.jogo47 #gbody:not(:has(.win)){position:absolute!important;inset:0 max(0px,env(safe-area-inset-right)) 0 0;height:auto;width:auto;padding:0;display:flex;align-items:center;justify-content:center;gap:0}
+ #screen.jogo47 #gbody:not(:has(.win))>.say,#screen.jogo47 #gbody .mentor44 #sayLine{position:absolute;z-index:2;left:var(--e);top:calc(clamp(62px,19vh,96px) + clamp(58px,19vh,104px) + 10px);width:var(--lado);max-width:var(--lado);min-height:0;max-height:calc(58vh - 44px);overflow:hidden;padding:9px 8px!important;font-size:clamp(13px,3.9vh,21px)!important;line-height:1.16!important;display:block;text-align:center}
+ #screen.jogo47 #gbody:not(:has(.win))>:not(.say):not(.mentor44),#screen.jogo47 #gbody .mentor44+*{margin-left:calc(var(--lado) + var(--e))}
+ #screen.jogo47 #gbody :is(.touch29,.mentor44 + .touch29,.bath42){width:min(calc(100cqw - var(--lado) - var(--e) - 6px),150cqh);height:auto}
+ /* O tabuleiro se mistura com o cenário nas laterais. */
+ #screen.jogo47 #gbody :is(.touch29,.bath42){-webkit-mask:linear-gradient(90deg,#0000,#000 9px calc(100% - 9px),#0000);mask:linear-gradient(90deg,#0000,#000 9px calc(100% - 9px),#0000)}
+ #screen.jogo47 #gbody .mini21{--larg:calc(100cqw - var(--lado) - var(--e) - 8px)}
+ #screen.jogo47 #gbody .mini21.robot35{width:min(var(--larg),194cqh)}
+ #screen.jogo47 #gbody .mini21:not(.robot35){width:var(--larg);display:grid;grid-template:auto auto/minmax(0,1fr);justify-items:center;gap:7px}
+ #screen.jogo47 #gbody .mini21:not(.robot35) .stage21{width:min(100%,calc((100cqh - clamp(60px,22cqh,150px) - 18px)*1.94))}
+ #screen.jogo47 #gbody .mini21:not(.robot35) .picks21{display:flex;justify-content:center;width:100%;gap:8px;padding-bottom:5px}
+ #screen.jogo47 #gbody .mini21:not(.robot35) .picks21 button{flex:1 1 0;height:clamp(60px,22cqh,150px);max-width:clamp(120px,26cqw,260px)}
+ #screen.jogo47 #gbody .mini21:not(.robot35) .picks21 button:only-child{max-width:340px}
+}
+/* Em pé: uma faixa fina em cima e o tabuleiro na largura toda */
+@media (max-aspect-ratio:29/20){
+ #screen.jogo47{padding-inline:0}
+ #screen.jogo47 .shead{padding:4px 10px;gap:9px;display:flex;align-items:center}
+ #screen.jogo47 #quem48{order:1}#screen.jogo47 .prog{order:2;margin-left:auto}#screen.jogo47 #dica47{order:3;width:46px;height:46px}
+ #screen.jogo47 #gbody{padding-inline:0;gap:10px}
+ #screen.jogo47 #gbody:not(:has(.win))>.say,#screen.jogo47 #gbody .mentor44 #sayLine{flex:none;width:auto;max-width:min(94vw,760px);min-height:0;padding:9px 16px!important;font-size:clamp(16px,4.6vmin,27px)!important;line-height:1.16!important;display:block;text-align:center}
+ #screen.jogo47 #gbody :is(.touch29,.mentor44 + .touch29,.bath42){width:min(100cqw,calc(150cqh - 105px))}
+ #screen.jogo47 #gbody .mini21{width:min(100cqw,calc(194cqh - 515px),1160px)}
+ #screen.jogo47 #gbody .mini21.robot35{width:min(100cqw,calc(194cqh - 120px))}
+ #screen.jogo47 #gbody .picks21{padding-inline:8px}
+}
+/* Desafio surpresa e estrelas */
+.surpresa48{position:absolute!important;z-index:40!important;inset:0;display:grid;place-content:center;justify-items:center;gap:2px;pointer-events:none;background:radial-gradient(circle,#7a57b8f2 0,#7a57b8c8 46%,#7a57b800 74%);animation:surpresa48 1.7s both;color:#fff;text-shadow:0 3px #4b2b52a0}
+.surpresa48 i{font-style:normal;font-size:clamp(54px,19vmin,120px);line-height:1;animation:pulo48 .5s ease-out 2}
+.surpresa48 b{font-size:clamp(24px,8vmin,54px);line-height:1.05}
+.surpresa48 span{font-weight:800;font-size:clamp(16px,5vmin,32px);color:#ffe28a}
+@keyframes surpresa48{0%{opacity:0;transform:scale(.7)}14%{opacity:1;transform:scale(1.04)}22%{transform:none}80%{opacity:1}100%{opacity:0;transform:scale(1.12)}}
+@keyframes pulo48{50%{transform:translateY(-14%) rotate(-7deg)}}
+#screen.jogo47 .prog span.caixa48{width:14px;height:14px;border-radius:4px;background:#cdb1ee;box-shadow:inset 0 0 0 2px #8d63cf}
+#screen.jogo47 .prog span.caixa48.on{background:#ffb92e;box-shadow:inset 0 0 0 2px #e4930c}
+.estrelas48{display:flex;gap:clamp(4px,1.6vmin,14px);line-height:1}
+.estrelas48 i{font-style:normal;font-size:clamp(38px,14.5vmin,92px);color:#ead3dc;-webkit-text-stroke:2px #d5b3c1}
+.estrelas48 i:nth-child(2){transform:translateY(-10%) scale(1.14)}
+.estrelas48 i.on{color:#ffc62f;-webkit-text-stroke:2px #e08f0a;animation:estrela48 .5s cubic-bezier(.3,1.7,.5,1) both}
+.estrelas48 i.on:nth-child(2){animation-delay:.22s}.estrelas48 i.on:nth-child(3){animation-delay:.44s}
+@keyframes estrela48{0%{opacity:0;transform:scale(2.2) rotate(-40deg)}}
+.nota48{position:absolute;left:3px;top:3px;font-style:normal;font-size:clamp(10px,2.7vmin,15px);line-height:1;background:#fffffff0;border-radius:9px;padding:2px 4px;letter-spacing:-1px}
+.nota48 u{text-decoration:none;color:#dfc8d2}.nota48 u.on{color:#f5a80c}
+.levels31 button{position:relative}
+.nota48:not(:has(.on)){display:none}
+@media (prefers-reduced-motion:reduce){.surpresa48 i,.estrelas48 i.on{animation:none}}
+@media (min-aspect-ratio:29/20){
+ #screen.jogo47 .prog{max-width:var(--lado);box-sizing:border-box;gap:2px;padding:3px 6px 3px 3px}
+ #screen.jogo47 .prog .level31{font-size:10px;padding:4px 5px;margin-right:2px}
+ #screen.jogo47 .prog span{width:9px;height:9px}#screen.jogo47 .prog span.caixa48{width:12px;height:12px}
+}
+@media (min-aspect-ratio:29/20) and (min-height:621px){
+ #screen.jogo47 .prog .level31{font-size:15px;padding:6px 8px}#screen.jogo47 .prog span{width:13px;height:13px}#screen.jogo47 .prog span.caixa48{width:16px;height:16px}
+ #screen.jogo47 #gbody:not(:has(.win))>.say,#screen.jogo47 #gbody .mentor44 #sayLine{font-size:clamp(19px,3.2vh,26px)!important;padding:13px 10px!important}
+}
