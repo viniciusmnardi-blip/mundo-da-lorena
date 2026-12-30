@@ -3,6 +3,8 @@ const Herois46=(()=>{
  const id='herois46',keys=[id],title='RESGATE NO CÉU',desc='Leve o herói até o cachorrinho e volte para casa.';
  const home=[95,314],pets=['teslinha','joe','una','otto','aila'];
  // Um caminho para chegar, outro para voltar, com o cachorro nos braços.
+ // Nuvens de chuva fora do caminho pontilhado. Quem corta caminho leva um susto e volta.
+ const chuva=[[],[],[[405,240]],[[430,250]],[]];
  const maps=[
   [[609,216,'dog']],
   [[273,148],[445,239],[609,158,'dog']],
@@ -13,10 +15,11 @@ const Herois46=(()=>{
  function create(level=1){
    const nodes=maps[level-1].map(([x,y,kind])=>({x,y,kind:kind||'star'}));
    nodes.push({x:home[0],y:home[1],kind:'home'});
-   return {level,nodes,i:0,x:home[0],y:home[1],time:0,at:-3,holding:null,dog:false,shield:false,win:false,flash:null,trail:[]};
+   return {level,nodes,i:0,x:home[0],y:home[1],time:0,at:-3,holding:null,dog:false,shield:false,win:false,flash:null,trail:[],erros:0,susto:-9,chama:-9,chuva:chuva[level-1]};
  }
  function hint(g){
    if(g.win)return 'Chegamos!';
+   if(g.time-g.susto<2.4)return 'Desvie das nuvens escuras!';
    const k=g.nodes[g.i].kind;
    if(k==='shield')return 'Pegue o escudo para atravessar a nuvem.';
    if(k==='home')return 'Agora, leve o cachorrinho para casa.';
@@ -24,9 +27,12 @@ const Herois46=(()=>{
    if(k==='cloud')return 'Passe pelo meio da nuvem com o escudo.';
    return desc;
  }
- function cancel(g){
-   g.holding=null;
-   g.x=g.i?g.nodes[g.i-1].x:home[0];g.y=g.i?g.nodes[g.i-1].y:home[1];
+ // Ao soltar, o herói volta voando (no tick) até o último ponto alcançado.
+ const base=g=>g.i?[g.nodes[g.i-1].x,g.nodes[g.i-1].y]:home;
+ function cancel(g){g.holding=null}
+ function trovao(g){
+   const nuvens=g.nodes.slice(g.i).filter(n=>n.kind==='cloud'&&!(g.shield&&n===g.nodes[g.i])).map(n=>[n.x,n.y]).concat(g.chuva);
+   return nuvens.find(([x,y])=>Math.hypot(g.x-x,g.y-y)<44);
  }
  // Detecta cruzamentos mesmo quando o tablet junta dois movimentos.
  function hit(ax,ay,bx,by,node){
@@ -37,7 +43,9 @@ const Herois46=(()=>{
  function act(g,x,y,mode,pointer=1){
    if(g.win)return;
    if(mode==='down'){
-     if(g.holding!==null||Math.hypot(x-g.x,y-g.y)>73)return;
+     if(g.holding!==null)return;
+     // Tocou longe: um anel mostra onde o herói está.
+     if(Math.hypot(x-g.x,y-g.y)>73){g.cade=g.time;return}
      g.holding=pointer;return 'take';
    }
    if(g.holding!==pointer)return;
@@ -52,11 +60,21 @@ const Herois46=(()=>{
      g.i++;g.at=g.time;g.flash=n;result='got';
      if(g.i===g.nodes.length){g.win=true;cancel(g);return 'win'}
    }
+   if(!result){
+     const [bx,by]=base(g),n=trovao(g);
+     if(n&&Math.hypot(n[0]-bx,n[1]-by)>60){g.susto=g.time;g.erros++;cancel(g);return 'ops'}
+     // Passou direto por outro amigo ou estrela: o alvo certo chama de novo.
+     if(g.time-g.chama>1&&g.nodes.slice(g.i+1).some(q=>q.kind!=='cloud'&&Math.hypot(g.x-q.x,g.y-q.y)<40))g.chama=g.time;
+   }
    if(mode==='up')cancel(g);
    return result;
  }
  function tick(g,dt){
    g.time+=dt;
+   if(g.holding===null&&!g.win){
+     const [bx,by]=base(g),d=Math.hypot(bx-g.x,by-g.y),k=Math.max(d*(1-Math.exp(-dt*7)),240*dt);
+     if(d<=k){g.x=bx;g.y=by}else{g.x+=(bx-g.x)/d*k;g.y+=(by-g.y)/d*k}
+   }
    if(g.holding!==null)g.trail.push({x:g.x,y:g.y,t:g.time});
    while(g.trail.length&&(g.time-g.trail[0].t>.38||g.trail.length>14))g.trail.shift();
  }
@@ -113,6 +131,17 @@ const Herois46=(()=>{
      c.save();c.setLineDash([3,13]);c.lineDashOffset=-t*21;
      c.beginPath();c.moveTo(x,y);c.lineTo(target.x,target.y);ring('#69447560',9);ring('#fffdef',5);c.restore();
    }
+   if(!g.win){
+     const q=(t-g.chama)/.8;
+     if(q>=0&&q<1){c.save();c.globalAlpha=1-q;c.beginPath();c.arc(target.x,target.y,50+58*q,0,period);ring('#fff9de',9);c.restore()}
+     const e=(t-(g.cade??-9))/.8;
+     if(e<1){c.save();c.globalAlpha=1-e;c.beginPath();c.arc(g.x,g.y,64+34*Math.sin(e*Math.PI),0,period);ring('#ffe14b',10);c.restore()}
+   }
+   function raio(x,y){
+     cloud(x,y,29,'#655990');cloud(x,y-6,27,'#847ac0');
+     c.beginPath();c.moveTo(x+5,y-18);c.lineTo(x-13,y+9);c.lineTo(x+1,y+9);c.lineTo(x-5,y+29);c.lineTo(x+17,y);c.lineTo(x+6,y);c.lineTo(x+13,y-18);fill('#ffef72');
+   }
+   if(!g.win)for(const [x,y]of g.chuva)raio(x+5*Math.sin(t*1.4),y+4*Math.sin(t*2));
    const dog=g.nodes.find(n=>n.kind==='dog');
    const fit=Objetos.fit;
    // Liberar a silhueta do herói na partida. A casinha é o destino da volta.
@@ -137,15 +166,18 @@ const Herois46=(()=>{
        c.beginPath();c.moveTo(x-27,y-18);c.lineTo(x,y-30);c.lineTo(x+27,y-18);c.quadraticCurveTo(x+28,y+12,x,y+30);c.quadraticCurveTo(x-28,y+12,x-27,y-18);
        fill('#1a90b6');ring('#ffed9a',5);star(x,y-2,16,'#ffdc3d');
      }else if(kind==='cloud'){
-       cloud(x,y,29,'#655990');cloud(x,y-6,27,'#847ac0');
-       c.beginPath();c.moveTo(x+5,y-18);c.lineTo(x-13,y+9);c.lineTo(x+1,y+9);c.lineTo(x-5,y+29);c.lineTo(x+17,y);c.lineTo(x+6,y);c.lineTo(x+13,y-18);fill('#ffef72');
+       raio(x,y);
      }
    }
    for(const p of g.trail)ball(p.x,p.y,Math.max(1,13-(t-p.t)*29),'#fff2a878');
-   const X=g.x,Y=g.y+(fly?-22:4*Math.sin(t*3));
-   const hero=Bonecos.heroi46((L-1)%4,g.dog?.42:-.42,fly?1:0);
+   const medo=t-g.susto,ops=medo<.7?1-medo/.7:0;
+   const X=g.x+Math.sin(medo*46)*7*ops,Y=g.y+(fly?-22:4*Math.sin(t*3));
+   // Quem voa é o próprio Romeuzinho, com a capa e a máscara dele.
+   const romeu=typeof Familia!=='undefined'&&Bonecos.person&&Familia.profiles.romeu?.look;
+   const hero=romeu?Bonecos.person('romeu',romeu,g.dog?-.5:.5,fly?1:0,fly||g.win?'wave':''):Bonecos.heroi46((L-1)%4,g.dog?.42:-.42,fly?1:0);
    if(g.shield){ball(X,Y,63,'#a2ffff69','#ecffff',4);ball(X+32,Y-41,7,'#fff')}
-   c.save();c.translate(X,Y);c.rotate(fly?(g.dog?-.39:.39):.04*Math.sin(t*3));fit(c,hero,0,0,101,118);c.restore();
+   c.save();c.translate(X,Y);c.rotate(ops?Math.sin(medo*20)*.5*ops:fly?(g.dog?-.39:.39):.04*Math.sin(t*3));fit(c,hero,0,0,101,118);c.restore();
+   if(ops)for(let i=0;i<5;i++)star(X+Math.cos(i*period/5+medo*6)*52,Y-34+Math.sin(i*period/5+medo*6)*17,8*ops+3,'#fff27a','#fff');
    if(g.dog)fit(c,Bonecos.pet(pets[L-1],.23),X+32,Y+22,62,58);
    if(g.flash&&t-g.at<.71){
      const p=(t-g.at)/.71;
@@ -171,6 +203,7 @@ const Herois46=(()=>{
      area.innerHTML='<button class="say" id="sayLine"></button><canvas class="bath42 rescue46" aria-label="'+desc+'"></canvas><div class="bathStep42"></div>';
      const cv=area.querySelector('.rescue46'),label=area.querySelector('.bathStep42');
      turn.gesto=()=>({el:cv,p:gesto(g)});
+     turn.tabuleiro=g;
      cv.width=1080;cv.height=720;const ctx=cv.getContext('2d');
      let done=false,last=null,prev='';
      const live=()=>!done&&turn===current()&&area.isConnected;
@@ -187,7 +220,8 @@ const Herois46=(()=>{
        e.preventDefault();
        const result=act(g,(e.clientX-r.left)*720/r.width,(e.clientY-r.top)*480/r.height,mode,e.pointerId);
        if(result==='take')cv.setPointerCapture?.(e.pointerId);
-       if(result==='got'||result==='win')refresh();
+       if(g.erros){turn.erros=(turn.erros||0)+g.erros;g.erros=0}
+       if(result==='got'||result==='win'||result==='ops')refresh();
      }
      for(const action of ['down','move','up','cancel'])cv['onpointer'+action]=e=>input(action,e);
      cv.onlostpointercapture=e=>{if(g.holding===e.pointerId)cancel(g)};

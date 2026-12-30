@@ -25,8 +25,10 @@ const Banho42=(()=>{
    // Só os brinquedos que já flutuam na banheira podem ter tinta.
    return out.concat(docks.slice(0,Math.min(g.toys.length,Math.max(0,g.level-3))));
  }
+ // Os brinquedos podem entrar na ordem que a criança quiser. A dica aponta um que falta.
+ const proximo=g=>g.needs.find(k=>!g.toys.includes(k));
  function prompt(g){
-   return ['Toque na torneira para encher a banheira.', 'Leve '+toys[g.needs[g.toys.length]]+' até a água.',
+   return ['Toque na torneira para encher a banheira.', 'Leve '+toys[proximo(g)]+' até a água.',
      'Passe a esponja nas estrelinhas de tinta.', 'Deslize a ducha sobre a espuma.',
      'Seque as gotinhas com a toalha.', 'Deslize o pente de uma ponta à outra.', 'Tudo pronto!'][g.step];
  }
@@ -47,10 +49,11 @@ const Banho42=(()=>{
    if(g.touch||g.running||g.finished)return;
    if(!g.step){
      if(dist(x,y,120,182)<69||dist(x,y,175,209)<36)g.running=true;
+     else g.chama=g.time;
      return;
    }
    if(g.step===1){
-     const target=slots(g).find(([a,b,k])=>dist(x,y,a,b)<56&&k===g.needs[g.toys.length]);
+     const target=slots(g).find(([a,b,k])=>dist(x,y,a,b)<56&&!g.toys.includes(k));
      if(target)g.touch={x,y,id,toy:target[2]};
      else g.hint=g.time-2;
      return;
@@ -143,16 +146,16 @@ const Banho42=(()=>{
    for(const [x,y,r] of [[72,110,24],[97,107,31],[120,118,19],[164,133,34]])oval(x,y,r,r*.7,'#fff9f3');
    box(116,17,12,140,3,'#fff8dc');box(54,82,138,10,4,'#fff8dc');
    c.restore();
-   box(504,145,197,13,5,'#91596550');box(499,133,205,17,6,'#b57b66');box(499,130,205,10,5,'#ffeaca');
-   for(const [x,y,k] of [[518,72,'#f88399'],[565,85,'#8f80d3']]){
+   box(480,71,157,13,5,'#91596550');box(475,59,165,17,6,'#b57b66');box(475,56,165,10,5,'#ffeaca');
+   for(const [x,y,k] of [[486,6,'#f88399'],[530,16,'#8f80d3']]){
      box(x+9,y-9,19,16,3,'#8c587b');box(x+9,y-14,29,7,3,'#fff5df');
-     box(x,y,37,132-y,10,k);box(x+5,y+6,6,132-y-13,3,'#ffffff66');star(x+21,y+26,11,'#fff4bb');
+     box(x,y,34,58-y,9,k);box(x+5,y+6,5,58-y-13,3,'#ffffff66');star(x+20,y+24,8,'#fff4bb');
    }
    for(let j=-2;j<=2;j++){
-     c.save();c.translate(651,100);c.rotate(j*.57);
+     c.save();c.translate(608,34);c.scale(.62,.62);c.rotate(j*.57);
      oval(0,-25,11,33,j%2?'#4cbe91':'#279883');line('#93e1af',2,[0,-2],[0,-42]);c.restore();
    }
-   poly('#ee7e5b',[624,92],[678,92],[671,131],[632,131]);box(621,88,59,11,5,'#ffb27b');
+   poly('#ee7e5b',[591,30],[625,30],[620,57],[596,57]);box(588,27,40,8,4,'#ffb27b');
    oval(360,416,288,51,'#b97d874d');oval(360,412,277,48,'#74bdbe');oval(360,412,254,41,'#ffefdc');oval(360,412,241,35,'#93d9d2');
  }
  function toy(c,k,x,y,time,r=1){
@@ -255,6 +258,8 @@ const Banho42=(()=>{
      const x=(j%2?537:15)+(j*71)%161,y=335-((t*24+j*98)%380);
      bubble(x+Math.sin(t+j)*8,y,6+(j*17)%13);
    }
+   // A Mamãe Ro cuida do banho: fica atrás da banheira e entrega a ferramenta da vez.
+   if(typeof Cenas52!=='undefined')Cenas52.gente(c,'ro',588,322,232,{yaw:-.4,t,act:n>1&&n<6?'carry':'',alegre:n===6||g.flashes.length>0,sombra:false});
    for(let a of [191,529]){oval(a,405,22,21,'#af6851');oval(a,399,21,21,'#ffbb55')}
    // Borda traseira e superfície com ondas.
    box(67,237,586,119,54,'#fff9ee');box(83,249,554,105,45,'#c4d9de');
@@ -268,7 +273,7 @@ const Banho42=(()=>{
      line(k,b,[120+a,253],[120+a,213+a],[133+a,203+a],[172+a,203+a],[179+a,212+a]);
    }
    box(163,207,32,14,6,'#a9694e');box(163,205,32,11,6,'#ffce66');
-   if(n===0&&!g.running)shine(120,182,43);
+   if(n===0&&!g.running)shine(120,182,43+Math.max(0,1-(t-(g.chama??-9))/.6)*20);
    for(let j=0;j<5;j++){const a=tau*j/5+(g.running?w*4:0);oval(120+Math.cos(a)*18,182+Math.sin(a)*18,14,14,'#db5076')}
    oval(120,182,18,18,'#ff8a90');oval(120,182,11,11,'#ffe899');
    if(g.running){
@@ -301,8 +306,8 @@ const Banho42=(()=>{
      box(94,354,532,114,37,'#9b685f45');box(94,349,532,111,37,'#fff4d6');
      for(const [x,y,k]of slots(g)){
        if(g.toys.includes(k)){oval(x,y,31,31,'#a4dcca');line('#fff9eb',7,[x-12,y],[x-2,y+11],[x+15,y-10]);continue}
-       const current=k===g.needs[g.toys.length];
-       oval(x,y,43,43,current?'#fff8b6':'#efdfca');if(current)shine(x,y,45);
+       const current=k===proximo(g);
+       oval(x,y,43,43,'#fff8b6');if(current)shine(x,y,45);
        if(k!==p?.toy)toy(c,k,x,y+(current?4*s:0),t);
      }
      const x=p?Math.max(134,Math.min(586,p.x)):docks[g.toys.length][0];
@@ -313,7 +318,7 @@ const Banho42=(()=>{
      if(p)toy(c,p.toy,p.x,p.y-13,t,1.1);
    }else{
      for(let j=0;j<6;j++){
-       const x=210+j*60,y=367;
+       const x=172+j*58,y=367;
        oval(x,y,18,18,j<n?'#24ad95':j===n?'#e58933':'#bcd4db');
        if(j<n)line('white',5,[x-8,y],[x-2,y+6],[x+8,y-5]);
        else if(j===n)star(x,y,12,'#fff3ad');else oval(x,y,8,8,'#edf9f8');
@@ -334,9 +339,9 @@ const Banho42=(()=>{
        const idle=(t-g.hint)%5,demo=!p&&idle>2.8;
        const point=list.find((a,i)=>!g.done.has(i))||list[0];
        const u=Math.min(1,(idle-2.8)/1.8);
-       const x=demo?(n===5?278+164*u:point[0]-26+52*u):624;
-       const y=demo?(n===5?86:point[1]-13):201;
-       if(!p&&!demo){oval(x,y,52,52,'#fff8db');shine(x,y,50)}
+       const x=demo?(n===5?278+164*u:point[0]-26+52*u):660;
+       const y=demo?(n===5?86:point[1]-13):216;
+       if(!p&&!demo){oval(x,y,46,46,'#fff8db');shine(x,y,44)}
        c.save();if(demo)c.globalAlpha=.68;
        tool(c,n,p?.x??x,(p?.y??y)+(n===3?15:p?-14:0),p?1:.8);c.restore();
      }else if(n===6)for(let j=0;j<9;j++)star(250+j*28,34+9*Math.sin(j+t*6),8+4*Math.cos(j+t*4),'#fff3a9',4);
@@ -356,6 +361,7 @@ const Banho42=(()=>{
      const bg=document.createElement('canvas');bg.width=board.width=1080;bg.height=board.height=720;
      const b=bg.getContext('2d'),c=board.getContext('2d');b.scale(1.5,1.5);c.scale(1.5,1.5);room(b,g);
      turn.gesto=()=>({el:board,p:gesto(g)});
+     turn.tabuleiro=g;
      let was='',last=null,stopped=false,dirty=true;
      const live=()=>current()===turn&&!stopped&&area.isConnected;
      function redraw(){
@@ -364,7 +370,7 @@ const Banho42=(()=>{
          g.step>=2&&g.step<=4?g.done.size+'/'+spots(g).length:'';
        const status=g.finished?'Banho completo!':(g.step+1)+' de 6  ·  '+steps[g.step]+(count?'  '+count:'');
        if(label.textContent!==status)label.textContent=status;
-       if(tip!==was){was=tip;if(!g.finished)setLine(tip,tip)}
+       if(tip!==was){was=tip;setLine(tip,tip,g.finished?false:tip)}
        Ritmo47.medir(()=>paint(c,g,appearance,bg));dirty=false;
        if(g.finished){stopped=true;success('Tudo pronto!')}
      }
@@ -408,7 +414,7 @@ const Banho42=(()=>{
  function gesto(g){
    if(g.finished||g.running)return null;
    if(!g.step)return [[120,182]];
-   if(g.step===1){const [x,y]=slots(g).find(p=>p[2]===g.needs[g.toys.length]);return [[x,y],[360,276]]}
+   if(g.step===1){const [x,y]=slots(g).find(p=>p[2]===proximo(g));return [[x,y],[360,276]]}
    if(g.step===5)return [[438,110],[286,110]];
    const falta=spots(g).filter((_,i)=>!g.done.has(i));
    return g.step===2?Guia47.esfregar(falta[0],40,3):Guia47.passar(falta,40);

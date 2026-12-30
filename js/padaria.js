@@ -132,6 +132,8 @@ const Padaria=(()=>{
  const fruit=i=>[360+89*Math.sin(i*tau/3),206+.73*88*Math.cos(i*tau/3)];
  const axis=i=>[360+95*Math.cos(i*pi/2),206+.73*95*Math.sin(i*pi/2)];
  const bread=i=>[239+i*121,205];
+ // Etapas em que se leva um objeto até o lugar. As outras são de esfregar, cortar ou apertar.
+ const leva=g=>{const k=g.steps[g.n];return !ringTask(k)&&!brush(k)&&!mixing(k)&&!button(k)&&k!=='cortar'&&k!=='abrir'};
  const seen=(mask,i)=>!!(mask&(1<<i));
  const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
  // O movimento pode ser feito em partes. O estado confirmado permanece ao
@@ -379,7 +381,6 @@ const Padaria=(()=>{
    const current=d||g.partial,preview=current?.stroke||0,start=g.startAt||0,active=!!g.wait,ring=g.ring;
    const t=preview||start+(1-start)*(g.grow||0),f=k==='calda'&&preview?current.pick:g.flavor;
    const clock=g.clock||0,wave=(Math.sin(clock*4)+1)*.5;
-   const guide=!d&&!active&&(clock-g.touchTime>2.5||clock-g.err<3.2);
    const done=a=>{const j=g.steps.indexOf(a);return j>=0&&j<n?1:k===a?t:0};
    const cap=x=>Math.min(1,Math.max(0,x)),s=t*t*(3-2*t),w=Math.sin(pi*t);
    const mix=(a,b,u)=>a+(b-a)*u;
@@ -428,7 +429,9 @@ const Padaria=(()=>{
      for(let j=0;j<13;j++)box(60*j,167,30,313,0,'#f3639154');
      for(let j=0;j<6;j++)box(0,167+60*j,720,30,0,'#f3639154');
    }
-   for(const side of [-1,1]){
+   // Do lado de dentro do balcão: a Vovó Jô no pão, a Tia Lê nas rosquinhas.
+   Gente52.pessoa(c,g,ring?'le':'jo',680,218,130,{yaw:-.5,corte:163,acao:'dj',capa:cover});
+   for(const side of [-1]){
      const x=360+side*317;
      box(x-36,161,72,12,6,'#985947');box(x-38,156,76,10,5,'#f4d9b2');
      if(ring){
@@ -461,19 +464,6 @@ const Padaria=(()=>{
        if(j===n)text(n+1,x,26,17,iv);
      }
    }
-   // Exemplo do gesto para quem ainda não lê. A ponta do indicador
-   // acompanha o trajeto, e a mão some no primeiro toque da criança.
-   function finger(x,y){
-     local(x,y,-.22,.91,()=>{
-       arc(0,0,15+wave*4,0,tau,iv,8);arc(0,0,15+wave*4,0,tau,mint,4);
-       for(const [size,col] of [[17,ink],[11,iv]]){
-         line(0,0,0,41,size,col);line(-14,24,0,43,size,col);
-         for(let i=1;i<=3;i++)line(i*10,9+i*4,i*9,42,size,col);
-         box(-size/2,24,27+size,31,10,col);
-       }
-       box(-2,48,31,13,5,mint);dot(22,54,3,iv);
-     });
-   }
    function halo(x,y,r){
      arc(x,y,r+4*wave,0,tau,iv,9);arc(x,y,r+4*wave,0,tau,'#ffb223',5);
    }
@@ -492,7 +482,6 @@ const Padaria=(()=>{
      line(144,384,575,384,24,ink);line(144,384,pos,384,14,mint);
      for(const mark of [356,470,573])if(mark>g.heat)dot(mark,384,6,iv);
      halo(g.heat,384,34);dot(g.heat,384,31,'#fff3b8');star(g.heat,384,28,'#ffac14');
-     if(guide)finger(mix(144,g.heat,clock*.64%1),384);
      if(pos+76<g.heat)for(let x=pos+55;x<g.heat-46;x+=32)path([[x-5,378],[x,384],[x-5,390]],iv,4);
      dot(pos,389,35,'#8f3355');dot(pos,382,35,ready?mint:berry);
      dot(pos,376,26,ready?'#40bfb1':'#ff8c95');
@@ -513,10 +502,6 @@ const Padaria=(()=>{
            }
          });
          halo(u,v,23);dot(u,v,20,mint);dot(u-3,v-4,8,iv);
-         if(guide){
-           const h=clock*.85%1;
-           finger(mix(a[0],b[0],h),mix(a[1],b[1],h));
-         }
        }
        box(214,358,292,97,40,iv);
        for(let j=0;j<g.folds.length;j++){
@@ -543,10 +528,6 @@ const Padaria=(()=>{
        put(c,'adorno',x,391,i,1.12);
        text(toppingNames[i],x,442,23,ink);
        if(used){dot(x+49,380,14,mint);path([[x+43,380],[x+48,385],[x+56,375]],iv,4)}
-     }
-     if(guide&&next>=0){
-       const [x,y]=decoration(next),z=clock*.69%1;
-       finger(mix(174+g.decor[next]*186,x,z),mix(392,y,z));
      }
      if(d&&d.pick>=0)put(c,'adorno',d.x,d.y-28,d.pick,1.26);
    }
@@ -793,7 +774,11 @@ const Padaria=(()=>{
    }
    for(let i=0;i<(choices?3:1);i++){
      const x=choices?174+i*186:360,a=ingredient(g,k,i);
-     slot(x,choices?85:147,i===needed,d?.pick===i);
+     // Nos dois últimos níveis quem conta a resposta é o cartão do pedido. O brilho na
+     // bandeja só aparece se ela parar para pensar ou errar.
+     const dica=i===needed&&(g.level<4||clock-g.touchTime>6||clock-g.err<3.2);
+     slot(x,choices?85:147,dica,d?.pick===i);
+     if(d?.pick===i&&d.moving)c.globalAlpha=.25;
      if(choices){
        tool(a,x,390,.74,k==='calda'?.24:0,i);
        const name=k==='calda'?['Morango','Chocolate','Uva'][i]:k==='furar'?shapeNames[i]:labels[a][0];
@@ -801,25 +786,8 @@ const Padaria=(()=>{
      }else if(k==='servir'){
        dot(x-76,405,57,'#5cb0b4',31);dot(x-76,401,54,'#fff',29);dot(x-76,401,44,'#91ded5',23);
        text('Servir',x+54,405,28,ink);
-     }else{tool(k,x-82,405,.85);text(labels[k][0],x+47,405,28,ink)}
-   }
-   if(guide){
-     const p=clock*.74%1,h=p*p*(3-2*p),a=choices?174+Math.max(0,needed)*186:278;
-     let x=mix(a,360,h),y=396-196*h;
-     if(ringTask(k)||k==='mexer'){
-       const lift=k==='calda'&&!g.partial;
-       const u=lift?(p-.25)/.75:p;
-       x=360+95*Math.cos(tau*u);y=(k==='mexer'?187:206)+68*Math.sin(tau*u);
-       if(lift&&p<.25){x=mix(a,455,4*p);y=390-184*4*p}
-     }else if(button(k)){x=282;y=399}
-     else if(k==='abrir'){x=360;y=280-148*h}
-     else if(k==='cortar'){x=seen(current?.mask,0)?414:306;y=138+131*h}
-     else if(brush(k)){x=230+260*h;y=205}
-     else if(k==='fruta'){
-       const b=fruit([0,1,2].find(i=>!seen(g.cherries,i))??0);
-       x=mix(a,b[0],h);y=mix(390,b[1],h);
-     }else if(k==='servir'){x=mix(360,284,h);y=206+190*h}
-     finger(x,y);
+     }else{tool(k,x-82,405,k==='abrir'?.62:.85);c.globalAlpha=1;text(labels[k][0],x+47,405,28,ink)}
+     c.globalAlpha=1;
    }
    if(d?.dish){
      // A miniatura acompanha a mão sem esconder o alvo sob o dedo.
@@ -844,7 +812,8 @@ const Padaria=(()=>{
    }
  }
 
- const caixa=(g,k,i)=>three(g,k)?[174+186*i,411]:[360,411];
+ // Com um utensílio só, a mãozinha aponta para o desenho dele, à esquerda do nome.
+ const caixa=(g,k,i)=>three(g,k)?[174+186*i,411]:[282,408];
  function gesto(g){
    if(g.won||g.wait)return null;
    const k=g.steps[g.n],quer=Math.max(0,requested(g,k)),centro=[360,206];
@@ -854,15 +823,15 @@ const Padaria=(()=>{
      case 'abrir':return [[360,288],[360,138]];
      case 'crescer':case 'assar':return [[360,411]];
      case 'cortar':return [0,1].filter(i=>!feito(i)).flatMap(i=>[[306+108*i,118],[306+108*i,266]]);
-     case 'graos':case 'manteiga':return [[360,411],...[0,1,2].filter(i=>!feito(i)).map(bread)];
+     case 'graos':case 'manteiga':return [[282,408],...[0,1,2].filter(i=>!feito(i)).map(bread)];
      case 'calda':case 'confeitos':case 'fios':return [caixa(g,k,quer),axis(1),axis(2),axis(3),axis(0),axis(1)];
-     case 'fruta':return [[360,411],fruit([0,1,2].find(i=>!feito(i)))];
-     case 'servir':return [centro,[360,411]];
+     case 'fruta':return [[282,408],fruit([0,1,2].find(i=>!feito(i)))];
+     case 'servir':return [centro,[284,406]];
      case 'dobrar':return foldPoints(g.folds[g.fold]);
      case 'painel':return [slider,[g.heat,slider[1]]];
      case 'enfeites':{const i=g.decor.findIndex((_,j)=>!seen(g.placed,j));return [caixa(g,k,g.decor[i]),decoration(i)]}
      default:return [caixa(g,k,quer),centro];
    }
  }
- return {has,create,act,prompt,resume,draw,gesto};
+ return {has,create,act,prompt,resume,draw,gesto,leva};
 })();

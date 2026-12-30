@@ -85,7 +85,7 @@ for(const id of H.keys)test('Cena • '+id+' permite concluir e pontua uma únic
      for(const r of [...g.ribbons])drag(...[[211,241,509,241],[509,241,211,241],[360,120,360,370]][r]);
      each(g.list.length,index=>{
        const j=g.lineup?.[index]??index,k=g.list[j];
-       match(j,g.list.length,side(['maca pera laranja','bola trem robo','bule xicara colher'].findIndex(row=>row.split(' ').includes(k))),164)});
+       match(j,g.list.length,side(['vestido blusa saia','chapéu gorro bone','sapato bota tenis'].findIndex(row=>row.split(' ').includes(k))),164)});
      break;
    case 'mover':each(g.points.length-1,j=>drag(...g.points[j],...g.points[j+1]));break;
    case 'cha':
@@ -103,7 +103,9 @@ for(const id of H.keys)test('Cena • '+id+' permite concluir e pontua uma únic
      assert.equal(g.phase,'count');answer();break;
    case 'contas':each(g.two,j=>g.minus?drag(360-Math.min(54,275/(g.one-j))*(g.one-j-1),207,360,397):drag(side(j,g.two),394,360,200));answer();break;
    case 'cultivar':
-     drag(134,332,360,256);drag(585,289,360,249);
+     drag(134,332,360,256);
+     // Regar é balançar (ou segurar) o regador em cima do vaso até a flor abrir.
+     send(585,289,'start');for(let j=0;j<16&&g.n===1;j++)send(j%2?430:300,215,'move');send(360,215,'end');assert.equal(g.n,3);
      g.flowers.forEach((goal,k)=>drag(...(k?g.flowers[k-1]:[140,145]),...goal));
      if(level>=3){assert.equal(g.home,true);drag(...g.flowers.at(-1),96,342)}
      break;
@@ -329,7 +331,7 @@ test('Memória • os pares de sombra, letra e contagem são complementares',()=
      assert.equal(pair.length,2);assert.notEqual(pair[0].other,pair[1].other);
      assert.equal(pair[0].amount,pair[1].amount);assert.equal(pair[0].letter,pair[1].letter);
    }
-   const tap=i=>{H.act(g,...g.grid.points[i],'start');return H.act(g,...g.grid.points[i],'end')};
+   const tap=i=>{const r=H.act(g,...g.grid.points[i],'start');H.act(g,...g.grid.points[i],'end');return r};
    const other=g.cards.findIndex(k=>k!==g.cards[0]);
    tap(0);assert.equal(tap(other),'miss');
    assert.equal(tap(g.cards.indexOf(g.cards[0],1)),undefined);

@@ -35,6 +35,9 @@ const Cuidados=(()=>{
    const dx=bx-ax,dy=by-ay,t=clamp(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1),0,1);
    return Math.hypot(ax+t*dx-x,ay+t*dy-y);
  }
+ // Tocar nas mãos antes da hora não é erro, só chama a atenção para o próximo passo.
+ // Erro é trocar a ordem: pegar o sabonete ou a toalha quando ainda não é a vez.
+ const forade=(g,x,y)=>!g.hands||Math.hypot(x-105,y-382)<80||Math.hypot(x-608,y-382)<80?'miss':'chosen';
  function act(g,x,y,kind){
    if(g.won||g.wait)return;
    if(kind==='cancel'){g.drag=null;return}
@@ -53,13 +56,13 @@ const Cuidados=(()=>{
    // Nos últimos níveis a criança controla a água também durante a ensaboada.
    if(g.tapAction){
      if(kind!=='end')return;
-     if(Math.hypot(d.ox-360,d.oy-69)>92||Math.hypot(x-360,y-69)>92)return 'miss';
+     if(Math.hypot(d.ox-360,d.oy-69)>92||Math.hypot(x-360,y-69)>92)return forade(g,x,y);
      g.tapAction=null;g.change=g.clock;return 'ok';
    }
    if(p<0){
      if(kind!=='end')return;
      const [X,Y]=p===-2?[360,69]:[105,382];
-     if(Math.hypot(d.ox-X,d.oy-Y)>97)return 'miss';
+     if(Math.hypot(d.ox-X,d.oy-Y)>97)return forade(g,x,y);
      if(p===-2&&g.level>=4)g.tapAction='pause';
      g.n++;g.change=g.clock;return 'ok';
    }
@@ -195,7 +198,7 @@ const Cuidados=(()=>{
        box(i*84-16,j*84-9,81,81,7,(i+j)%3===0?'#bdeae4':(i+j)%3===1?'#a7dfdf':'#b2e2e8');
      box(0,349,720,131,0,grad(349,140,'#f4b284','#ffe0ad'));
      for(let j=0;j<7;j++)line(j*117+20,351,j*129-15,480,3,'#e49b72');
-     if(hands)return;
+     if(hands)return typeof Roupas52==='undefined'?undefined:Roupas52.cenario(c,'pia');
      box(391,-72,205,211,21,'#72b4c3');box(387,-77,205,207,20,ice);
      box(400,-68,179,184,10,grad(0,121,'#71cbff','#f6f5bd'));
      dot(541,34,23,'#ffdc60');dot(449,52,35,ice,10);dot(450,42,18,ice);
@@ -401,7 +404,7 @@ const Cuidados=(()=>{
        }else if(state===1){
          bubble(x,y+1.8*Math.sin(i*1.8+t*6),12+((i*3+j*4)%7)*1.7);
        }else if(state===2){
-         dot(x,y,15,'#32649635',12);
+         dot(x,y,15,'#a9e4ff50',12);if(i%3===1){dot(x,y,5,'#46b4ec',4);dot(x-1,y-1,3,'#e6fbff',2)}
          if(i===0||i===3+j%3)drop(x,y+4*Math.sin(i+t*6),i?8:13);
        }
      });

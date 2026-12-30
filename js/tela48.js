@@ -38,23 +38,19 @@ const Retratos48=(()=>{
    if(!pintar(cv,f,boneco))f.espera.add(()=>pintar(cv,f));
    return cv;
  }
- return {IDS,foto,caminho,preparar:()=>IDS.forEach(carregar),definirFonte(fn){fonte=fn},pronto:id=>!!fotos.get(id)?.ok,imagem:id=>fotos.get(id)?.ok?fotos.get(id).img:null};
+ function busto(n,boneco){
+   const cv=document.createElement('canvas');cv.width=cv.height=LADO;cv.className='rosto43';cv.setAttribute('role','img');cv.setAttribute('aria-label',n.name||n.id);
+   const c=cv.getContext('2d'),im=boneco();c.fillStyle='#fff3e4';c.fillRect(0,0,LADO,LADO);
+   if(im){const k=LADO*.94/(im.height*.6);c.drawImage(im,(LADO-im.width*k)/2,LADO*.04,im.width*k,im.height*k)}
+   return cv;
+ }
+ return {IDS,foto,busto,caminho,preparar:()=>IDS.forEach(carregar),definirFonte(fn){fonte=fn},pronto:id=>!!fotos.get(id)?.ok,imagem:id=>fotos.get(id)?.ok?fotos.get(id).img:null};
 })();
 // Tela dos minijogos. O cenário do próprio tabuleiro, bem desfocado, ocupa a tela inteira
 // e a coluna lateral guarda só o necessário: sair, ajuda, quem convida, instrução e nível.
 const Tela48=(()=>{
- // Quem acompanha os jogos que ainda não tinham um rosto na tela.
- const COMPANHIA={frutas:'juh',bichos:'kurt',guardar:'ro',correio:'vitorio',cultivar:'juh',musica:'matheus',mover:'ro',tempo:'airton',sequencia:'mariana',
-  bolhas:'max',sombras:'alexandre',silabas:'jo',balanca:'le',visita:'una',palavras:'eduarda',vitral:'mariana',banho42:'ro',busca43:'kurt',gol43:'otto',agil43:'aila',
-  tesouro43:'teslinha',lacos43:'joe',quebra47:'lorena',sorvete47:'le',voa47:'barbara',fogos47:'vini',colorir47:'mariana',cesta47:'jo',labirinto47:'teslinha',banda47:'matheus'};
- const NOMES={una:'Una',joe:'Joe',kurt:'Kurt',otto:'Otto',aila:'Aila',teslinha:'Teslinha',lorena:'Lorena'};
- function anfitriao(id,pet){
-   if(id==='banhoPet'&&pet)return {id:pet,ani:pet,name:NOMES[pet]||pet};
-   const da=Object.values(Familia.profiles).find(p=>p.games.includes(id));
-   if(da)return da;
-   const c=COMPANHIA[id];
-   return Familia.profiles[c]||(c?{id:c,ani:c,name:NOMES[c]}:null);
- }
+ // Quem convida para cada jogo mora em js/familia.js, junto com o que cada um faz.
+ const anfitriao=(id,pet)=>Familia.anfitriao(id,pet);
  function montar(tela,foto,nome,ouvir){
    const fundo=document.createElement('canvas');fundo.id='fundo48';fundo.width=36;fundo.height=20;fundo.setAttribute('aria-hidden','true');
    tela.prepend(fundo);
@@ -69,12 +65,12 @@ const Tela48=(()=>{
  function cenario(tela,agora){
    const fundo=tela.querySelector('#fundo48');
    if(!fundo)return;
-   const cv=tela.querySelector('#gbody canvas:not(.rosto43)');
-   if(cv!==dono){dono=cv;pintadas=0;vez=0;area=null}
+   const quadro=tela.querySelector('#gbody canvas:not(.rosto43)'),cv=quadro?.lugar52?.()||quadro;
+   if(quadro!==dono){dono=quadro;pintadas=0;vez=0;area=null}
    if(!cv||!cv.width||agora-vez<(pintadas<4?60:520))return;
    vez=agora;
    if(!area||pintadas<4||pintadas%8===0){
-     const r=cv.getBoundingClientRect(),f=fundo.getBoundingClientRect();
+     const r=quadro.getBoundingClientRect(),f=fundo.getBoundingClientRect();
      if(!r.width||!f.width)return;
      const w=Math.max(40,Math.round(200*Math.min(1,f.width/f.height))),h=Math.max(40,Math.round(w*f.height/f.width));
      if(fundo.width!==w||fundo.height!==h){fundo.width=w;fundo.height=h}
@@ -106,6 +102,6 @@ const Tela48=(()=>{
    g.globalCompositeOperation='destination-in';g.fillStyle=luz;g.fillRect(0,0,LW,folha.height);
    c.drawImage(folha,0,0);
  }
- return {anfitriao,montar,cenario,COMPANHIA};
+ return {anfitriao,montar,cenario};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports={Retratos48,Tela48};

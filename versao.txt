@@ -1,5 +1,5 @@
 # Leia android/ATUALIZAR.md. Aumente "numero" a cada publicação.
-numero=5100
-versao=5.1
+numero=5200
+versao=5.2
 nativo=1
-notas=A vila ganhou um mapa novo: castelo no alto, lago no meio e cada bairro com a sua cara. A família faz pedidos, a pesca enche um aquário, há coleções com prêmios e uma bolsa nova.
+notas=Agora a Lorena dirige de verdade o drone e o carrinho, com acelerador e ré. Todos os minijogos ganharam sons e o cenário de quem convida, e o desafio surpresa também entra no tema.

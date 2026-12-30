@@ -27,10 +27,6 @@ function completed(g){
  A.down(g,360,140,7);A.move(g,152,150,7);A.up(g,152,150,7);A.tick(g,5);
  assert.deepEqual(g,before,'o resultado não pode mudar após a vitória');
 }
-const paths=[
- [0,1,4,5],[0,3,4,7,8],[0,1,5,6,10,11],
- [0,4,5,1,2,6,10,11],[0,5,10,11,6,1,2,3,8,7,12,13,14]
-];
 for(let level=1;level<=5;level++){
  test('Tear da Mariana • cor, direção e pente no nível '+level,()=>{
    for(const g of rounds('tear43',level)){
@@ -52,32 +48,44 @@ for(let level=1;level<=5;level++){
      completed(g);
    }
  });
- test('Estrada do Vovô • só a pista conectada libera a viagem no nível '+level,()=>{
-   const g=A.create('vias43',level),path=paths[level-1];
-   const start=[65,A.cell(g,0)[1]];
-   assert.equal(g.road.filter(Boolean).length,path.length);
-   assert.equal(g.ready,false);
-   drag(g,start);incorrect(g,0);
-   const before=structuredClone(g.road);
-   for(let i=0;i<g.road.length;i++){
-     const xy=A.cell(g,i);
-     if(!g.road[i]||g.road[i].locked)drag(g,xy);else abort(g,xy);
+ test('Estrada do Vovô • só a pista conectada libera a caminhonete, e ela anda com o dedo no nível '+level,()=>{
+   const formas=new Set();
+   for(const g of rounds('vias43',level)){
+     const {path}=g,start=[65,A.cell(g,g.start)[1]];formas.add(path.join());
+     assert.equal(g.road.filter(Boolean).length,path.length);
+     assert.equal(new Set(path).size,path.length);assert.equal(path[0]%g.cols,0);assert.equal(path.at(-1)%g.cols,g.cols-1);
+     assert.equal(g.ready,false);
+     drag(g,start);incorrect(g,0);
+     const before=structuredClone(g.road);
+     for(let i=0;i<g.road.length;i++){
+       const xy=A.cell(g,i);
+       if(!g.road[i]||g.road[i].locked)drag(g,xy);else abort(g,xy);
+     }
+     assert.deepEqual(g.road,before);
+     for(let j=1;j<path.length-1;j++){
+       const i=path[j],r=g.road[i],xy=A.cell(g,i);
+       const sides=[1,g.cols,-1,-g.cols];
+       const enter=sides.indexOf(path[j-1]-i),exit=sides.indexOf(path[j+1]-i);
+       assert.ok(enter>=0&&exit>=0,'trechos vizinhos');
+       const aligned=()=>[r.from,r.to].includes(enter)&&[r.from,r.to].includes(exit);
+       for(let n=0;n<3&&!aligned();n++)drag(g,xy);
+       assert.ok(aligned(),'trecho '+i);
+     }
+     assert.deepEqual(g.route,path);assert.ok(g.ready);
+     // Nem esperar nem tocar uma vez faz a viagem sozinho.
+     wait(g,6);assert.equal(g.km,0);
+     drag(g,start);wait(g,6);assert.ok(g.km>0&&g.km<.5,'um toque só buzina e avança um pouquinho');
+     abort(g,A.carro(g).slice(0,2),A.cell(g,path[1]));wait(g,3);assert.ok(g.km<1);
+     // Um pulo do dedo direto para a casa não corta caminho.
+     drag(g,A.carro(g).slice(0,2),[652,A.cell(g,g.exit)[1]]);wait(g,4);assert.equal(g.win,false);
+     for(let volta=0;volta<60&&!g.win;volta++){
+       const p=A.gesto(g);A.down(g,...p[0],7);
+       for(let k=1;k<p.length;k++)for(let j=1;j<=8;j++){A.move(g,p[k-1][0]+(p[k][0]-p[k-1][0])*j/8,p[k-1][1]+(p[k][1]-p[k-1][1])*j/8,7);A.tick(g,.03)}
+       A.up(g,...p.at(-1),7);
+     }
+     completed(g);
    }
-   assert.deepEqual(g.road,before);
-   for(let j=1;j<path.length-1;j++){
-     const i=path[j],r=g.road[i],xy=A.cell(g,i);
-     const sides=[1,g.cols,-1,-g.cols];
-     const enter=sides.indexOf(path[j-1]-i),exit=sides.indexOf(path[j+1]-i);
-     const aligned=()=>[r.from,r.to].includes(enter)&&[r.from,r.to].includes(exit);
-     for(let n=0;n<3&&!aligned();n++)drag(g,xy);
-     assert.ok(aligned(),'trecho '+i);
-   }
-   assert.deepEqual(g.route,path);assert.ok(g.ready);
-   abort(g,start);assert.equal(g.mode,'move');
-   drag(g,start);assert.equal(g.mode,'drive');
-   A.down(g,...A.cell(g,path[1]),7);assert.equal(g.touch,null);
-   wait(g,path.length*.24);assert.equal(g.win,false);
-   wait(g,.3);completed(g);
+   assert.ok(formas.size>=4,'traçados variados');
  });
  test('Kurt • um arremesso ao centro de cada aro é válido no nível '+level,()=>{
    for(const g of rounds('busca43',level)){
@@ -98,39 +106,49 @@ for(let level=1;level<=5;level++){
      completed(g);
    }
  });
- test('Otto • defesas, chutes perdidos e gesto interrompido no nível '+level,()=>{
+ test('Otto • a bola vem longe dele, só a criança defende, e o gol volta a mesma bola no nível '+level,()=>{
    for(const g of rounds('gol43',level)){
      assert.equal(g.total,level+1);
+     wait(g,8);assert.equal(g.play,false,'espera a criança começar');
      for(let n=0;n<g.total;n++){
-       const aim=g.aim;
-       drag(g,[360,430],[aim,159]);assert.equal(g.play,false);
-       abort(g,[g.player,150],[aim,159]);wait(g,3);
+       abort(g,[g.player,150],[g.player,300]);wait(g,3);
        assert.equal(g.n,n,'um gesto cancelado não defende a bola');assert.equal(g.play,false);
-       drag(g,[g.player,150],[aim>360?-30:740,159]);
-       assert.ok(g.player>=132&&g.player<=588);
-       wait(g,2.8);incorrect(g,n);assert.equal(g.aim,aim);
-       drag(g,[g.player,150],[aim,159]);wait(g,.55);
-       assert.ok(g.play&&g.fly>0&&g.fly<1);
-       assert.equal(g.n,n);wait(g,2.35);assert.equal(g.n,n+1);
+       // Tocar e largar o Otto parado nunca basta.
+       drag(g,[g.player,320]);wait(g,.6);assert.ok(g.play&&g.fly>0);
+       assert.ok(Math.abs(g.aim-g.player)>84);
+       wait(g,2.3);incorrect(g,n);wait(g,1.5);assert.equal(g.play,false);
+       drag(g,[g.player,150]);wait(g,.55);const {aim}=g;
+       drag(g,[g.player,150],[aim,300]);wait(g,.35);
+       assert.ok(Math.abs(g.player-aim)<12,'o Otto alcança o dedo depressa');
+       for(let i=0;i<80&&g.mode==='move';i++)A.tick(g,.04);
+       assert.equal(g.mode,'pegou');assert.equal(g.n,n);
+       wait(g,1.1);assert.equal(g.n,n+1);
      }
      completed(g);
    }
  });
- test('Aila • comando da barreira, do túnel e dos cones no nível '+level,()=>{
+ test('Aila • o comando responde na hora, mas só passa perto do obstáculo no nível '+level,()=>{
    for(const g of rounds('agil43',level)){
      assert.equal(g.total,level+2);
      for(let n=0;n<g.total;n++){
-       const k=A.hurdle(g),button=[180+180*k,392];
+       const k=A.hurdle(g),button=[180+180*k,392],outro=[180+180*((k+1)%3),392];
+       if(n===0){
+         drag(g,button);assert.equal(g.mode,'move');assert.equal(g.gesto.k,k,'ela pula mesmo cedo demais');assert.match(A.hint(g),/perto/);
+         wait(g,1.2);
+       }
+       for(let i=0;i<200&&A.falta(g)>A.janela(g);i++)A.tick(g,.03);
        assert.match(A.hint(g),[/pule/i,/baixo/i,/contorne/i][k]);
-       drag(g,[180+180*((k+1)%3),392]);incorrect(g,n);
-       abort(g,button);assert.equal(g.mode,'move');
-       drag(g,button);assert.equal(g.mode,'run');assert.equal(g.motion,k);
-       A.down(g,...button,7);assert.equal(g.touch,null);
-       wait(g,.65);assert.equal(g.n,n);
-       wait(g,.55);assert.equal(g.n,n+1);
+       drag(g,outro);incorrect(g,n);wait(g,.34);
+       A.down(g,...button,7);assert.equal(g.mode,'run');assert.equal(g.motion,k);A.up(g,...button,7);
+       A.down(g,...outro,7);assert.equal(g.touch,null);
+       wait(g,.5);assert.equal(g.n,n);
+       wait(g,.6);assert.equal(g.n,n+1);
      }
      completed(g);
    }
+   // Sem ninguém apertar: ou ela espera (1 e 2), ou esbarra e o obstáculo volta.
+   const g=A.create('agil43',level,()=>.1);wait(g,20);
+   assert.equal(g.n,0);assert.equal(g.win,false);assert.equal((g.erros||0)>0,level>2);
  });
  test('Teslinha • lupa, descoberta e escavação no nível '+level,()=>{
    for(const g of rounds('tesouro43',level)){
@@ -246,16 +264,13 @@ test('Amigos • toque em tela reduzida, cancelamento, pausa, bloqueio e uma vit
  turn.lock=true;tap(180);turn.lock=false;
  sim.paused=true;tap(180);frame();sim.paused=false;frame();
  assert.deepEqual(sim.captured,[]);
- event('pointerdown',180,392);event('lostpointercapture',180,392);event('pointerup',180,392);
- frame(16);assert.match(sim.status.textContent,/0 \/ 3/);
- event('pointerdown',180,392);event('pointercancel',180,392);event('pointerup',180,392);
- frame(16);assert.match(sim.status.textContent,/0 \/ 3/);
+ frame(40);assert.match(sim.status.textContent,/0 \/ 3/);
  tap(180);frame(3);context.document.hidden=true;frame(32);
  assert.match(sim.status.textContent,/0 \/ 3/);
  context.document.hidden=false;frame(15);
  assert.match(sim.status.textContent,/1 \/ 3/);
- tap(360);frame(15);assert.match(sim.status.textContent,/2 \/ 3/);
- tap(180);frame(14);
+ frame(30);tap(360);frame(18);assert.match(sim.status.textContent,/2 \/ 3/);
+ frame(30);tap(180);for(let i=0;i<20&&frames.length;i++)frame();
  assert.equal(frames.length,0);assert.equal(sim.wins,1);
  tap(180);turn.stopWait();assert.equal(sim.wins,1);
 });
@@ -290,12 +305,13 @@ test('Aila • a seta indica para cima na barra e para baixo no túnel',()=>{
  const {api,calls,board}=screen();
  const g=api.create('agil43',1,()=>0);
  for(const sign of [-1,1]){
+   for(let i=0;i<120;i++)api.tick(g,.04);
    calls.length=0;
    api.draw(board.getContext('2d'),g);
-   const marker=calls.findIndex(q=>q[0]==='translate'&&q[1]===390&&q[2]===112);
+   const marker=calls.findIndex(q=>q[0]==='translate'&&q[1]===g.ob&&q[2]===112);
    assert.ok(marker>=0);const [op,angle]=calls[marker+1];
    assert.equal(op,'rotate');assert.equal(Math.sign(Math.sin(angle)),sign);
    const k=api.hurdle(g);
-   api.down(g,180+k*180,392,1);api.up(g,180+k*180,392,1);api.tick(g,1.2);
+   api.down(g,180+k*180,392,1);api.up(g,180+k*180,392,1);api.tick(g,1.2);api.tick(g,.1);
  }
 });

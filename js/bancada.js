@@ -42,16 +42,27 @@ const Bancada=(()=>{
    box(0,0,720,192,0,'#bde6ee');
    for(let i=0;i<12;i++)dot(i*71,126,52+i%3*10,'#82bf85');
    box(0,149,720,331,0,'#c8de99');box(0,247,720,233,0,'#eac89b');
+   // Carga conferida, a caminhonete pega a estrada: abaixa, arranca e some no horizonte.
+   const parte=g.won?(g.fx?g.fx.u:1):0,ida=parte?Math.max(0,(parte-.16)/.84)**2:0,agacha=parte&&!ida?Math.sin(pi*parte/.16):0;
+   if(g.won)path([[318,149],[402,149],[620,480],[100,480]],'#d9a873');
+   c.save();
+   if(parte){
+     for(let j=0;j<10&&ida<1;j++)dot(360+(j-4.5)*46*(1-.5*ida),300-118*ida+18*Math.sin(j*3)-14*ida,(9+j%4*4)*Math.sin(pi*parte),iv);
+     c.translate(360,302-150*ida+7*agacha);c.scale(1-.8*ida,(1-.8*ida)*(1-.03*agacha));c.translate(-360,-302);
+   }
    dot(360,302,290,'#78545350',24);
    for(const x of [144,576]){
      box(x-31,204,62,111,17,'#342e44');
      for(let i=-2;i<3;i++)line(x+10*i,272,x+10*i,306,5,'#494457');
      const m=x<360?96:579;box(x-40,62,80,14,6,ink);box(m,40,45,44,10,ink);box(m+3,44,38,26,8,iv);
    }
+   if(!g.won)Gente52.pessoa(c,g,'vitorio',56,318,168,{yaw:.45,acao:'carry',capa:cover});
    path([[139,163],[181,26],[201,9],[519,9],[539,26],[581,163]],'#faf8ee');
    path([[173,100],[197,28],[523,28],[548,100]],ink);
    path([[188,90],[206,36],[514,36],[533,90]],'#54819b');
    for(const x of [231,412])path([[x,86],[x+34,36],[x+72,36],[x+38,86]],'#8acadd');
+   // Na hora de partir o Vovô Vitório aparece ao volante, pelo vidro de trás.
+   if(g.won){c.save();c.beginPath();c.rect(231,36,240,50);c.clip();Gente52.pessoa(c,g,'vitorio',268,150,118,{yaw:0,corte:88});c.restore()}
    box(297,32,126,66,7,ink);box(304,38,112,60,4,'#7db1c7');box(315,11,90,10,5,red);
    box(112,209,496,80,16,'#98a3b8');box(113,214,494,55,9,'#fcfaf1');
    path([[119,226],[163,86],[557,86],[601,226]],'#fffef7');
@@ -83,7 +94,8 @@ const Bancada=(()=>{
    for(let i=-6;i<=6;i++)line(360+28*i,244,360+32*i,282,7,'#c7d5e2');
    box(120,292,480,15,6,'#e9e8e2');box(309,293,102,10,4,ink);
    for(const x of [135,585]){const u=x<300?144:576;line(x,165,u,280,7,ink);dot(u,280,5,iv)}
-   box(9,9,100,53,22,iv);text(n+' / '+want,59,37,28);
+   c.restore();
+   box(1,9,95,53,22,iv);text(n+' / '+want,48,37,28);
    for(let i=0;i<want;i++){
      const y=36+i*55;
      dot(678,y,27,i===n?yellow:iv);
@@ -94,7 +106,10 @@ const Bancada=(()=>{
    for(const [i,[x,y]] of parcels.entries()){
      box(x-67,y-57,134,120,22,g.selected===i?'#abffe2':iv);parcel(x,y,i);
    }
-   for(const x of [524,641]){dot(x,401,50,ink);dot(x,394,50,x===524?'#e89350':teal)}
+   // O botão verde só acende quando a conta está certa. O de tirar, quando há o que tirar.
+   const pronto=n===want&&!cover,tira=n>0;
+   if(pronto&&!g.won){dot(641,397,62,iv);dot(641,397,58,yellow)}
+   for(const x of [524,641]){const vivo=x===524?tira:pronto||cover;dot(x,401,50,vivo?ink:'#8d8794');dot(x,394,50,!vivo?'#c4c6c4':x===524?'#e89350':teal)}
    path([[618,393],[634,411],[665,374]],iv,11);
    c.lineWidth=8;c.strokeStyle=iv;c.beginPath();c.arc(524,396,21,-2.38,1.84);c.stroke();
    path([[498,365],[498,390],[523,390]],iv);
@@ -138,6 +153,12 @@ const Bancada=(()=>{
      for(let j=0;j<4;j++){let i=j%2?-1:1;line(i*(33-5*j),30+j*18,i*(14-4*j),30+j*18,5,'#e76424')}
      c.restore();
    };
+   // Atrás da cerca, a plantação da Tia Juh. Ela cuida da terra e olha a cenoura nascer.
+   ['milho','tomate','girassol','milho','tomate','girassol','tomate'].forEach((muda,i)=>{
+     const x=[30,88,146,470,590,648,700][i];
+     Objetos.fit(c,Objetos.plant(muda,3),x,muda==='tomate'?188:158,74,muda==='tomate'?78:132);
+   });
+   Gente52.pessoa(c,g,'juh',g.level>=3&&g.n===3?186:236,238,158,{yaw:.4,acao:'act',capa:cover});
    for(let i=0;i<9;i++){
      let x=13+i*88;box(x,196,23,137,7,'#fff4c9');path([[x,197],[x+11,182],[x+23,197]],iv);
    }
@@ -153,7 +174,8 @@ const Bancada=(()=>{
      const lift=g.won?66+31*bend:g.n===3&&d&&!g.leaves.length&&!g.bugs.length?Math.min(90,Math.max(0,d.oy-d.y)):0;
      c.save();
      if(lift<40){c.beginPath();c.rect(0,0,720,285);c.clip()}
-     carrot(360,263-76*progress,.16+.82*progress,lift);c.restore();
+     const mola=g.n===2?g.mola||0:0;
+     carrot(360,263-76*progress-10*Math.sin(pi*mola),.16+.82*progress+.09*Math.sin(pi*mola),lift);c.restore();
      if(lift<40)dot(360,283,53,'#834530',12);
    }else if(g.n){
      const t=fx?.n===0?anim:1;
@@ -256,9 +278,13 @@ const Bancada=(()=>{
    }
    if(g.n===2){
      const t=g.grow||0;
+     // A terra pede o toque: um anel pulsa em volta e cada toque chove um pouco mais.
+     const pisca=.5+.5*Math.sin(t*62);
+     c.save();c.globalAlpha=.5+.5*pisca;c.lineWidth=7;c.strokeStyle=yellow;c.beginPath();c.ellipse(358,262,172+5*pisca,42+4*pisca,0,0,2*pi);c.stroke();c.restore();
+     if(g.mola)for(let j=0;j<11;j++)dot(276+j*17,112+(1-g.mola)*130+(j*37)%42,6,skyBlue,10);
      if(t<.4)for(let j=0;j<9;j++)dot(297+(j*41)%125,109+((t*574+j*46)%145),5,skyBlue,9);
      box(245,352,230,18,8,'#843a35');box(246,352,228*t,17,8,'#b9e87c');
-   }else{
+   }else if(g.n!==1||g.level===1){
      for(let i=0;i<4;i++)dot(294+i*44,357,11,i<=g.n?'#fff2ab':'#ad5845');
    }
  }
@@ -335,6 +361,7 @@ const Bancada=(()=>{
    const {box,dot,text,line,path,star}=Pilotos.paint(c);
    const {id,final45:q,drag:d,clock:t}=g;
    const live=d&&d.item>=0,age=t-(q.flash??-1),pulse=1+.06*Math.sin(4*t);
+   if(id==='perfumaria')Gente52.pessoa(c,g,'eduarda',256,330,226,{yaw:.15,corte:331,acao:'dj'});
    const progress=i=>q.filled.has(i)?1:live&&d.item===i?d.pull||0:0;
    function halo(x,y,r,col=yellow){
      dot(x,y,r*pulse+6,'#6636643b');dot(x,y,r*pulse+4,iv);dot(x,y,r*pulse,col);
@@ -354,11 +381,13 @@ const Bancada=(()=>{
    if(id==='camadas'){
      // O bolo aparece de perto. As velinhas de brinquedo podem acender em qualquer ordem.
      dot(360,407,299,'#9a495d60',53);dot(360,396,293,'#ffd78d',55);dot(360,385,293,iv,54);
-     for(let i=0;i<3;i++){
-       const r=273-i*14,y=376-i*59;
-       box(360-r,y-58,r*2,65,12,['#e8a043','#4487c0','#d74975'][i]);
+     // São as mesmas camadas, nas mesmas cores, que a criança acabou de empilhar.
+     const andares=g.pecas||3,alto=177/andares;
+     for(let i=0;i<andares;i++){
+       const r=273-i*42/andares,y=376-i*alto,k=andares-1-i;
+       box(360-r,y-alto+1,r*2,alto+6,12,['#d74975','#4487c0','#e8a043','#7656bb','#249783'][k]);
        dot(360,y,r,iv,32);
-       dot(360,y-9,r,['#f7bd64','#71bff0','#ff88a5'][i],33);
+       dot(360,y-9,r,['#ff88a5','#71bff0','#f7bd64','#a98be6','#5fd0b6'][k],33);
        for(let j=-5;j<=5;j++){
          const x=360+j*r*.182;
          dot(x,y+12-Math.abs(j)*3,9,iv,12);dot(x,y+10-Math.abs(j)*3,5,red);
@@ -440,7 +469,9 @@ const Bancada=(()=>{
        box(left,100,width,228,5,skyBlue);
        dot(mid,286,width*.49,'#60b570',38);
        const who=['teslinha','una','kurt','joe','aila','otto'][(i+g.level+g.value)%6];
-       Objetos.fit(c,Bonecos.pet(who,.17*(i?1:-1),1),mid,237,178,191);
+       // Na primeira janela está o Tio Vitorinho. Na outra, quem veio morar na casa.
+       if(!i)Gente52.pessoa(c,g,'vi',mid,392,262,{yaw:.1,corte:326});
+       else Objetos.fit(c,Bonecos.pet(who,.17,1),mid,237,178,191);
        const w=width*(.51-.43*v);
        for(const side of [-1,1]){
          const a=side===1?left+width-w:left,col=i?'#8060ba':'#cc527c';

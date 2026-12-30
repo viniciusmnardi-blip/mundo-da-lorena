@@ -2,6 +2,15 @@
 
 Jogo infantil em low poly feito para a Lorena (5 anos), com exploração, decoração, falas e atividades ilustradas para ajudar na leitura.
 
+## Versão 5.2 • Ela dirige, tudo tem som e cada jogo tem dono
+
+- **Carrinho e drone.** A alavanca dirige e o botão vermelho só acelera. O carrinho tem **ré**, freio com os dois pedais e uma vaga para estacionar a partir do nível 3. Bateria e presente são preparados antes de sair. O drone solta o presente em um botão próprio (`js/pilotos.js`, `js/cabine52.js`, `js/motor52.js`).
+- **Nada joga sozinho.** Voo do Unicórnio e Chuva de Frutas venciam sem toque. Otto, Aila e a Estrada do Vovô pediam um toque só. Agora dependem da criança.
+- **Sons.** 182 efeitos calculados no próprio jogo, sem arquivos de áudio (`js/sons52.js`), com um conjunto por minijogo e por desafio (`js/paleta52.js`). A vila ganhou passos por tipo de chão, água, pássaros e grilos. A vibração desliga em **Ajustes → Para os adultos**.
+- **Cada jogo tem dono.** Cenário, objetos, título e dica são do mundo de quem convida, que aparece trabalhando na cena (`js/roupas52.js`, `js/gente52.js`, `js/cenas52.js`). Professora, Fazendeira e Guia do Bosque ganharam jogos.
+- **Desafio surpresa no tema.** 27 cenários com 170 objetos novos (`js/mundos52.js`, `js/acervo52.js`).
+- **Mais claro.** Peça solta volta para casa, o erro mostra o lugar certo, cartões respondem inteiros e a volta depois do erro ficou mais rápida.
+
 ## Versão 5.1 • Mapa novo da vila
 
 - **Mapa.** Castelo no alto e no centro, lago no meio, alameda com a fonte ligando os dois, lojas dos dois lados, bosque a oeste, parque e festa a leste, vale e casas da família ao sul. Toda a geometria mora em `js/planta51.js`: água, ruas, pontes, prédios, moradores, placas, árvores e viagens. Para mudar a vila, mude ali.
@@ -143,7 +152,7 @@ Depois acesse http://localhost:8000. No celular, toque no destino para andar. No
 - A escola e as outras casas ao lado do castelo mantêm as fachadas opacas quando a Lorena passa por trás. Um recorte suave acompanha a personagem. A ordem das construções e dos jardins fica estável ao andar.
 - A vila, o lago e a horta, o castelo e a festa do Tio Japa têm quatro trilhas instrumentais originais. Os MP3 em `assets/sons/` substituem as gravações com canto. A narração em português do Brasil vem no aplicativo. A voz instalada no aparelho ainda lê frases variáveis, como uma conta ou uma letra sorteada. Toque na frase no alto de cada brincadeira para ouvir a pista novamente.
 - Na obra, arraste cada tijolo desde a bandeja, depois espalhe cimento, alise o reboco e pinte. Na padaria, mova os ingredientes, misture e faça os cortes e a cobertura com o dedo. No banho, percorra o pelo com a esponja, a água e a toalha. Na horta, arraste a semente e regue antes de colher.
-- No carrinho e no drone, segure o botão vermelho até o próximo marco. Solte para parar. Com o robô, puxe a alavanca ou deslize o dedo pelo caminho. As perguntas, escolhas e botões continuam respondendo ao toque.
+- No carrinho e no drone, a alavanca da esquerda escolhe a direção e o botão vermelho só acelera. O carrinho tem RÉ, o drone tem SOLTAR na entrega. A bateria e o presente são preparados antes de sair. No teclado: setas dirigem, espaço acelera e R dá ré ou solta. Com o robô, puxe a alavanca ou deslize o dedo pelo caminho. As perguntas, escolhas e botões continuam respondendo ao toque.
 - No navegador, abra a versão nova no mesmo perfil. No Android, a versão de teste `br.lorena.mundo.v39` instala ao lado das anteriores. Use Ajustes → Progresso → Guardar cópia no antigo e Abrir cópia no novo.
 
 ## Versão 3.8 • As cores da vila
@@ -158,7 +167,7 @@ Depois acesse http://localhost:8000. No celular, toque no destino para andar. No
 
 - **Jogos → Aventuras** abre 12 passeios de três jogos ilustrados. Cada passeio aproveita o progresso já feito, mesmo no modo livre. Depois de uma etapa, use **Seguir** para continuar ou **Subir nível** para uma versão mais difícil. Um passeio completo pode ser repetido. **Faltam** filtra as atividades ainda não concluídas.
 - **Na praça**, chegue perto dos passarinhos e da fonte. Os relógios da escola e da torre acompanham o mapa. As visitas, os passeios dos cachorros, a hora de nadar e a busca por abrigo têm novos trajetos e movimentos.
-- **Nas oficinas**, segure o botão vermelho até a próxima bandeira ou arco. Solte e aperte de novo para continuar. Use o outro dedo no controle azul para dirigir livremente. Na obra, a casa conserva as cores da pintura. A garagem reconhece passadas rápidas, a ponte permite arrastar tábuas em sequência e o piquenique permite servir cada amigo.
+- **Nas oficinas**, dirija o carrinho e o drone com a alavanca e os botões da direita. Na obra, a casa conserva as cores da pintura. A garagem reconhece passadas rápidas, a ponte permite arrastar tábuas em sequência e o piquenique permite servir cada amigo.
 - O jogo reutiliza o piso projetado e as posições dos reflexos no rio. Efeitos climáticos, movimento da água, horta e personagens continuam sendo desenhados separadamente. A decoração do castelo mantém a base em memória enquanto se deslocam móveis altos.
 - O navegador mantém a partida da 3.6 na mesma origem e no mesmo perfil. O APK de teste `br.lorena.mundo.v37` fica ao lado da versão anterior. Para continuar no Android, abra **Progresso → Guardar cópia** na versão anterior. Na nova, use **Progresso → Abrir cópia**, confira as moedas e confirme com a senha do responsável. Verifique a partida antes de apagar a versão antiga.
 - Rode `node --test` na raiz. O teste Android também verifica no emulador a obra, o banho, a navegação sem rede e o seletor de cópias.
@@ -219,7 +228,7 @@ Depois acesse http://localhost:8000. No celular, toque no destino para andar. No
 ## Versão 3.0 • Na pista com a família
 
 - Os 48 jogos usam ilustrações da partida. A galeria lê uma folha de miniaturas. Para gerá-la na raiz do projeto, rode `node scripts/catalogo.cjs` com `@napi-rs/canvas` instalado. Execute `node --test` para verificar os percursos, as receitas, o inventário e as interações.
-- Perto do lago, visite Alexandre e Max. Arraste o controle esquerdo para dirigir, segure o botão vermelho para acelerar e solte para frear. Tocar no caminho também funciona. Siga a ordem de 1 a 4.
+- Perto do lago, visite Alexandre e Max. Use a alavanca da esquerda para dirigir e segure o botão vermelho para acelerar. Siga a ordem das bandeiras ou dos arcos.
 - No jogo do Vovô Vitório, arraste cada caixa para a carroceria ou toque na caixa e no destino. Para corrigir, toque na carga ou na seta de voltar. Confirme no botão verde.
 - Em `js/historias.js` ficam as 21 cenas de aprendizado. `js/ludoteca.js` contém as oito experiências de inventores. `js/oficinas29.js`, `js/bancada.js` e `js/pilotos.js` cuidam da família e dos gestos.
 - O APK de teste 3.0 tem o identificador `br.lorena.mundo.v30`. Antes de remover o anterior, use **Menu → Ajustes → Progresso → Guardar cópia** nele. Depois escolha **Abrir cópia** no novo, confirme com o PIN e confira a mochila, as moedas e os presentes. Configure os horários de sono no novo aplicativo. O navegador conserva o progresso local no mesmo perfil.

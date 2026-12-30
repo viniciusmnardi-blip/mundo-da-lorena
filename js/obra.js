@@ -14,18 +14,20 @@ const Obra=(()=>{
        wall.push([x+width/2,320-(row+.5)*h]);sizes.push(width);bands.push(row);x+=width;
      }
    }
+   // Nas paredes altas a primeira fileira já vem pronta, para a obra não cansar.
+   const prontos=level>3?cols:0;
    const nx=level>3?5:4,ny=level===1?2:3;
    const spots=Array.from({length:nx*ny},(_,i)=>{
      const r=Math.floor(i/nx),j=r%2?nx-1-i%nx:i%nx;
      return [126+(j+.5)*468/nx,top+(r+.5)*(320-top)/ny];
    });
-   return {id:'tijolos',n:0,phase:0,level,rows,cols,h,w,top,wall,bands,sizes,spots,covered:new Set(),
-     marked:new Set(),value,colors:[],swipes:[],drag:null,won:false,clock:0,touch:0};
+   return {id:'tijolos',n:prontos,phase:0,level,rows,cols,h,w,top,wall,bands,sizes,spots,covered:new Set(),
+     marked:new Set(Array.from({length:prontos},(_,i)=>i)),value,colors:[],swipes:[],drag:null,won:false,clock:0,touch:0};
  }
  function prompt(g){
    if(!g.phase)return g.bands[g.n]===0?'Complete a fileira de baixo. Arraste os tijolos.':g.level===5?'Arraste os tijolos na ordem dos números.':
      'Arraste cada tijolo até a fileira acesa.';
-   return ['','Passe cimento sobre os tijolos.','Alise o reboco com a desempenadeira.','Escolha uma cor e passe o rolo.','Parede pronta!'][g.phase];
+   return ['','Passe cimento sobre os tijolos.','Alise o reboco da parede.','Escolha uma cor e passe o rolo.','Parede pronta!'][g.phase];
  }
  // A borda de cada espaço é generosa para meios tijolos em telas pequenas.
 // A prévia verde e o encaixe usam sempre o mesmo espaço livre mais próximo.
@@ -113,7 +115,7 @@ const Obra=(()=>{
    }
    for(let i=0;i<9;i++)dot(i*101,308,129,i%2?'#82c598':'#61b49a',120+40*Math.sin(i));
    box(0,286,720,194,0,'#a9d968');
-   for(const x of [48,670]){
+   for(const x of [48]){
      box(x-7,174,14,141,6,'#966349');
      for(let j=-1;j<=1;j++){
        const y=159+Math.abs(j)*41;
@@ -126,6 +128,10 @@ const Obra=(()=>{
      box(x-9,top-25,18,345-top,4,'#945240');box(x-7,top-24,9,345-top,3,'#cf9058');
      for(let j=0;j<6;j++)line(x-8,top+j*32,x+7,top+j*32,3,ivory);
    }
+   // O Tio Vitorinho trabalha ao lado do muro, entre cones, tijolos e capacete.
+   const K=Gente52.coisas(c);
+   Gente52.pessoa(c,g,'vi',683,364,172,{yaw:-.5,acao:'dj',capa:cover});
+   K.tijolos(38,372,.95);K.cone(92,398,.95);
    dot(360,333,295,'#664a5e44',23);
    box(99,316,522,24,7,'#53526a');box(97,312,525,17,5,'#9a9fa4');line(103,314,616,314,4,'#e4e2d8');
    function brick(x,y,w,h,i){

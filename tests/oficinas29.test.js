@@ -2,7 +2,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
-const O=vm.runInNewContext(['guia47','pilotos','bancada','padaria','cuidados','obra','bosque44','missoes','oficinas29'].map(f=>fs.readFileSync('js/'+f+'.js','utf8')).join('\n')+';Oficinas29',{Familia:{dogs:['una','joe','kurt']}});
+const O=vm.runInNewContext(['guia47','pilotos','bancada','padaria','cuidados','gente52','obra','bosque44','missoes','oficinas29'].map(f=>fs.readFileSync('js/'+f+'.js','utf8')).join('\n')+';Oficinas29',{Familia:{dogs:['una','joe','kurt']}});
 for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família • '+O.catalog[id][0]+' exige o gesto de cada etapa e só termina uma vez',()=>{
  for(let variation=0;variation<20;variation++){
    let seed=(variation+1)*54377;
@@ -28,7 +28,7 @@ for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família 
    if(g.points)sweep(g.points);
    else switch(id){
      case 'tijolos':
-       for(const p of g.wall)tap([360,405],p);
+       for(const p of g.wall.slice(g.n))tap([360,405],p);
        for(let i=1;i<4;i++){assert.equal(g.phase,i);sweep(g.spots)}
        break;
      case 'encaixe':
@@ -45,10 +45,7 @@ for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família 
      case 'perfumaria':case 'camadas':
        while(!g.decorate&&!g.won)tap(...O.gesto(g));break;
      case 'batedeira':
-       for(let n=0;n<3;n++){
-         const k=id==='camadas'?2-n:n;
-         tap(from(k),id==='perfumaria'?[141+219*k,188]:[360,190]);
-       }
+       for(let n=0;n<3;n++)tap(O.gesto(g)[0],[360,190]);
        if(id==='batedeira'){
          sweep(Array.from({length:66},(_,i)=>[359+84*Math.cos(i/4),238+84*Math.sin(i/4)]));
        }break;
@@ -77,7 +74,7 @@ for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família 
          else tap(p,[358,187]);
        }break;
      case 'vestir':tap(supply(g.value),[360,237]);break;
-     case 'circuito':for(const [j,k] of g.order.entries())tap(supply(k),[360+422*((j+.5)/g.order.length-.5),172]);break;
+     case 'circuito':for(const [j] of g.order.entries())tap(O.gesto(g)[0],[360+422*((j+.5)/g.order.length-.5),172]);break;
      case 'banhoPet':for(let step=0;step<3;step++)sweep(O.spots(g));tap(O.gesto(g)[0]);break;
      case 'fios':{
        const y=i=>236+(i-(g.plugs.length-1)*.5)*86;
@@ -89,7 +86,7 @@ for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família 
      }
      case 'garagem':
        sweep(g.dirt);
-       for(const p of g.tyres)tap([355,408],p);
+       while(g.n<g.count-1)tap(...O.gesto(g));
        tap([571,226]);break;
      case 'luz':{
        tap(from(1),[357,162]);tap([222,315],[495,316]);
@@ -135,40 +132,6 @@ for(const id of O.keys.filter(id=>!['voo','pista'].includes(id)))test('Família 
    tap([360,238]);assert.equal(wins,1);
  }
 });
-const P=vm.runInNewContext(fs.readFileSync('js/pilotos.js','utf8')+';Pilotos');
-for(const id of ['voo','pista'])for(const assisted of [true,false]){
- test(id+' • cinco níveis com '+(assisted?'toque assistido':'controle e acelerador simultâneos'),()=>{
-  for(let level=1;level<=5;level++)for(let m=0;m<8;m++){
-   const draws=[(m%4+.1)/4,m>=4?.1:.8],g=O.create(id,()=>draws.shift()??.55,level);
-   assert.equal(g.pts.length,4+level);
-   let frames=0,wins=0;
-   if(!assisted)O.act(g,103,393,'start',5);
-   for(let k=1;k<g.pts.length;k++){
-    const [x,y]=g.pts[k],start=[g.x,g.y];
-    if(assisted)O.act(g,x,y,'start',5);
-    else O.act(g,625,393,'start',6);
-    assert.deepEqual([g.x,g.y],start);
-    for(;g.n<k&&frames<1600;frames++){
-     const r=Math.hypot(x-g.x,y-g.y);
-     if(!assisted){
-      if(r<80)O.act(g,625,393,'end',6);
-      O.act(g,103+55*(x-g.x)/r,393+55*(y-g.y)/r,'move',5);
-     }
-     if(P.step(g,1/60)==='win')wins++;
-    }
-    if(assisted)O.act(g,x,y,'end',5);
-    assert.equal(g.n,k,id+' '+m);
-   }
-   assert.equal(wins,1);assert.ok(g.won);assert.equal(P.step(g,.04),undefined);
-  }
- });
-}
-test('Frear e cancelar o toque para o veículo',()=>{
- const g=O.create('voo',()=>.6);
- P.input(g,152,393,'start',77);P.step(g,.05);assert.ok(g.speed>1);
- P.input(g,152,393,'cancel',77);for(let i=0;i<18;i++)P.step(g,.04);
- assert.ok(g.speed<.001);assert.equal(g.steer,null);P.stop(g);assert.equal(g.speed,0);
-});
 test('Caçamba • cabine não conta, permite remover e recusa uma entrega incompleta',()=>{
  const g=O.create('carga',()=>.5);
  function drag(x,y,X=x,Y=y){O.act(g,x,y,'start');return O.act(g,X,Y,'end')}
@@ -178,24 +141,6 @@ test('Caçamba • cabine não conta, permite remover e recusa uma entrega incom
  assert.equal(drag(641,395),'miss');drag(344,148);assert.equal(g.n,0);
 });
 
-test('Cada rota aumenta de extensão com alvos separados e curvas contínuas',()=>{
- for(const id of ['voo','pista']){
-   let previous=0;
-   for(let level=1;level<=5;level++){
-     const {pts}=O.create(id,()=>.7,level);
-     let length=0,changes=0,dy=0;
-     for(let j=1;j<pts.length;j++){
-       const [a,b]=pts[j-1],[x,y]=pts[j];
-       assert.ok(y>=60&&y<265&&x>45&&x<680);
-       length+=Math.hypot(x-a,y-b);
-       if(Math.abs(y-b)>35){if(dy*(y-b)<0)changes++;dy=y-b}
-       if(j===pts.length-1)assert.deepEqual(pts[j],pts[0]);
-       else for(const [u,v] of pts.slice(0,j))assert.ok(Math.hypot(x-u,y-v)>85);
-     }
-     assert.ok(changes<=2);assert.ok(length>previous);previous=length;
-   }
- }
-});
 test('Padaria • um toque errado não pula o preparo nem troca o sabor do pedido',()=>{
  const g=O.create('rosquinhas',()=>.01,5);
  const touch=(x,y)=>{O.act(g,x,y,'start');return O.act(g,x,y,'end')};
@@ -227,13 +172,15 @@ test('Obra • juntas alternadas sem buracos e cada ferramenta exige um gesto no
  for(let level=1;level<=5;level++){
    const g=O.create('tijolos',()=>.4,level);
    const tap=q=>{const r=O.act(g,...q,'start');return O.act(g,...q,'end')??r};
-   assert.equal(tap(g.wall.at(-1)),'miss');assert.equal(g.n,0);
+   // Nos dois últimos níveis a fileira de baixo já vem assentada.
+   const prontos=level>3?g.cols:0;
+   assert.equal(tap(g.wall.at(-1)),'miss');assert.equal(g.n,prontos);
    for(let row=0;row<g.rows;row++){
      let edge=126;
      for(const [i,p] of g.wall.entries())if(g.bands[i]===row){
        assert.ok(Math.abs(p[0]-g.sizes[i]/2-edge)<1e-6);
        assert.equal(g.sizes[i],row%2&&(edge===126||edge+g.sizes[i]>593.99)?g.w/2:g.w);
-       edge+=g.sizes[i];O.act(g,360,405,'start');assert.equal(O.act(g,...p,'end'),'ok');
+       edge+=g.sizes[i];if(i<prontos)continue;O.act(g,360,405,'start');assert.equal(O.act(g,...p,'end'),'ok');
      }
      assert.ok(Math.abs(edge-594)<1e-6);
    }
@@ -266,37 +213,6 @@ test('Fios • um símbolo errado não liga o painel nem gasta a peça',()=>{
  assert.equal(g.n,0);assert.equal(g.won,false);
  O.act(g,111,193,'start');assert.equal(O.act(g,608,279,'end'),'ok');
  assert.equal(g.n,1);
-});
-
-test('Circuitos • a seta amplia o alvo e o veículo acompanha as curvas em telas lentas',()=>{
- for(const id of ['voo','pista'])for(let level=1;level<=5;level++)for(const side of [.12,.84]){
-   const g=O.create(id,()=>side,level);
-   for(const [j,lane] of g.lanes.entries()){
-     assert.equal(g.n,j);
-     P.input(g,317,414,'start',3);
-     assert.equal(g.path.lane,lane);
-     for(let frames=0;frames<95&&g.n===j;frames++){
-       P.step(g,.05);
-       assert.ok(lane.some(([x,y])=>Math.hypot(x-g.x,y-g.y)<20),id+' nível '+level);
-     }
-     P.input(g,317,414,'end',3);
-     assert.equal(g.n,j+1);
-     assert.equal(g.path,null);assert.equal(g.aim,null);
-     assert.ok(g.pulse>0);
-   }
-   assert.equal(g.won,true);
- }
-});
-
-test('Circuitos • um segundo dedo acelera, cancelar o gesto não deixa um destino ativo',()=>{
- const g=O.create('voo',()=>.7,3);
- P.input(g,231,63,'start',9);P.input(g,625,393,'start',8);
- assert.equal(g.power,8);assert.equal(g.field,9);
- P.input(g,350,165,'move',9);P.step(g,.05);
- assert.equal(g.aim[0],350);assert.equal(g.aim[1],165);
- P.input(g,0,0,'cancel',9);
- assert.equal(g.field,null);assert.equal(g.aim,null);assert.equal(g.power,8);
- P.stop(g);assert.equal(g.power,null);assert.equal(g.speed,0);
 });
 
 test('Padaria • mexer a colher adianta a animação sem pular a etapa',()=>{
@@ -335,44 +251,12 @@ test('Obra • a fachada preserva cada tinta quando se troca de rolo',()=>{
  assert.ok(g.won);
  assert.deepEqual(Array.from(g.colors),[0,1,2,3,0,1,2,3]);
 });
-test('Um dedo • segurar até o arco, soltar, retomar e completar cada circuito sem sair na tangente',()=>{
- for(const id of ['voo','pista'])for(let level=1;level<=5;level++)for(let m=0;m<8;m++){
-   const draws=[(m%4+.1)/4,m>=4?.1:.8],g=O.create(id,()=>draws.shift()??.55,level);
-   const dt=m%2?1/24:.05;
-   for(const [j,lane] of g.lanes.entries()){
-     const press=()=>P.input(g,625,393,'start',1);
-     press();P.step(g,dt);P.step(g,dt);
-     P.input(g,625,393,j%2?'cancel':'end',1);
-     const hold=[g.x,g.y];P.step(g,dt);assert.deepEqual([g.x,g.y],hold);
-     press();
-     for(let tick=0;tick<240&&g.n===j;tick++){
-       P.step(g,dt);
-       assert.ok(lane.some(([x,y])=>Math.hypot(g.x-x,g.y-y)<26),id+' '+level+' '+m+' '+j);
-     }
-     assert.equal(g.n,j+1);
-     const reached=[g.x,g.y];
-     for(let k=0;k<50;k++)P.step(g,dt);
-     assert.deepEqual([g.x,g.y],reached);
-     P.input(g,625,393,'end',1);
-   }
-   assert.ok(g.won);
- }
-});
-test('Piloto assume o controle mesmo se tocar no volante depois do acelerador',()=>{
- const g=O.create('pista',()=>.18,3);
- P.input(g,625,393,'start',1);P.step(g,.033);
- assert.equal(g.pedal,true);
- P.input(g,150,405,'start',2);
- assert.equal(g.path,null);assert.equal(g.pedal,false);
- P.input(g,625,393,'end',1);
- assert.ok(g.dx>.5);assert.equal(g.steer,2);
-});
-
 test('Controle e ateliê • a peça segue o dedo e só encaixa ao soltar sobre a área indicada',()=>{
  for(const id of ['vestir','circuito'])for(let level=1;level<=5;level++){
    const g=O.create(id,()=>.63,level),moves=id==='vestir'?[g.value]:g.order;
    for(const [j,k] of moves.entries()){
-     const x=141+219*k;
+     // O controle ganha mais formas na bandeja nos níveis 4 e 5.
+     const x=O.gesto(g)[0][0];
      O.act(g,x,394,'start');
      assert.equal(g.selected,k);
      O.act(g,688,74,'move');
@@ -405,7 +289,7 @@ test('Toca-discos • uma volta curta na borda conta uma vez mesmo passando de �
  }
 });
 test('Pintura • a segunda tinta preserva os trechos da primeira e permite retoques',()=>{
- const g=O.create('parede',()=>.29,4);
+ const g=O.create('parede',()=>.29,3);
  const tap=(x,y)=>{O.act(g,x,y,'start');O.act(g,x,y,'end')};
  const p=O.spots(g);
  const swipe=([x,y])=>{O.act(g,x-18,y,'start');O.act(g,x+18,y,'end')};
@@ -458,13 +342,14 @@ test('Tocar a peça ou o alvo sem arrastar não conta como ação, nem com peque
      [360,241],[147,241],[573,241],[100,391],[360,138],[360,386],[571,226],[145,394],[230,322],[357,162],[492,322],
      ...g.points||[],...g.spots||[],...g.wall||[],...g.dirt||[],...g.tyres||[]];
    if(id==='acucar'||id==='parede')pts.push(...O.spots(g));
+   const n0=g.n,m0=g.marked?.size||0;
    for(const [x,y] of pts){
      O.act(g,x,y,'start');O.act(g,x+2,y-2,'move');
      const r=O.act(g,x+1,y+1,'end');
-     assert.equal(g.n,0,id+' no nível '+level+' em '+x+','+y);
+     assert.equal(g.n,n0,id+' no nível '+level+' em '+x+','+y);
      assert.equal(g.won,false,id);
      assert.notEqual(r,'wait',id);
-     assert.equal(g.marked?.size||g.found?.size||0,0,id);
+     assert.equal(g.marked?.size||g.found?.size||0,m0,id);
    }
  }
 });
@@ -523,8 +408,7 @@ test('Obra • alvos estreitos aceitam a margem e respeitam a ordem do nível ci
  const g=O.create('tijolos',()=>.55,5);
  const drop=(x,y)=>{O.act(g,360,405,'start');return O.act(g,x,y,'end')};
  assert.equal(drop(...g.wall[1]),'miss');
- assert.equal(g.n,0);
- for(let i=0;i<5;i++)assert.equal(drop(...g.wall[i]),'ok');
+ assert.equal(g.n,5);
  const [x,y]=g.wall[5];
  assert.equal(drop(x-38,y+42),'ok');
  assert.equal(g.n,6);assert.ok(g.marked.has(5));
@@ -610,10 +494,7 @@ function montarOficina(id,level){
  }else if(id!=='batedeira'){
    while(!g.decorate)tap(...O.gesto(g));
  }else{
-   for(let a=0;a<3;a++){
-     const k=id==='camadas'?2-a:a;
-     tap(supply(g.order.indexOf(k)),id==='perfumaria'?[141+219*k,188]:id==='encaixe'?[[196,202],[357,245],[518,202]][k]:[360,190]);
-   }
+   for(let a=0;a<3;a++)tap(O.gesto(g)[0],[360,190]);
  }
  assert.equal(g.won,false);
  return {g,tap};

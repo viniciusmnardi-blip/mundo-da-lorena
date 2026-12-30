@@ -19,7 +19,7 @@ const Bosque44=(()=>{
    [[94,353],[186,230],[317,290],[433,159],[603,211]]
  ];
  const dist=(x,y,p)=>Math.hypot(x-p[0],y-p[1]),pos=i=>[145+i*215,394];
- const slot=[350,161],knob=[230,322],finish=[492,322],wheel=[368,324],key=[162,335],lock=[460,294],hintButton=[672,47];
+ const slot=[350,161],knob=[230,322],finish=[492,322],wheel=[368,324],key=[162,335],lock=[460,294];
  const spot=g=>g.queue[g.n-2];
  const theta=(x,y)=>Math.atan2(y-wheel[1],x-wheel[0]);
  const stage=g=>g.won?'won':!g.n?'battery':g.n===1?'switch':g.task||'seek';
@@ -84,12 +84,10 @@ const Bosque44=(()=>{
    const k=stage(g),journey=g.journey;
    if(kind==='start'){
      if(g.drag)return;
-     const help=dist(x,y,hintButton)<43;
-     if(help){g.help=g.clock;return}
      const d={ox:x,oy:y,x,y,pick:-1};g.touchTime=g.clock;
      if(k==='battery'){
        d.pick=g.order.findIndex((v,i)=>dist(x,y,pos(i))<88);
-       if(d.pick<0)return;
+       if(d.pick<0){g.help=g.clock;return}
      }
      if(k==='switch'&&dist(x,y,knob)>92||k==='leaves'&&dist(x,y,[360,237])>153||
        k==='tent'&&dist(x,y,[360,160])>85||k==='bridge'&&dist(x,y,wheel)>130||
@@ -289,6 +287,7 @@ const Bosque44=(()=>{
  function draw(c,g,cover=false){
    const {box,dot,star,glow,img,pet,ring,line,grad,label}=tools(c);
    const t=g.clock,d=cover?null:g.drag,k=cover?'seek':stage(g),level=g.level,goal=cover?g.queue[0]:spot(g);
+   // A mão que ensina o gesto é a mesma de todos os jogos (Guia47). Aqui só o facho e a trilha.
    const idle=t-Math.max(g.change,g.touchTime),demo=!cover&&!d&&!g.won&&(t-g.help<3.4||idle>4.6);
    const u=((t-(t-g.help<3.4?g.help:g.change))%1.75)/1.75;
    const ease=clamp((u-.12)*(k==='seek'?1.8:1.44)),pulse=1+.05*Math.cos(5*t);
@@ -302,27 +301,9 @@ const Bosque44=(()=>{
        for(const s of [-1,1])line(X,Y,X-17*Math.cos(a+s*.78),Y-17*Math.sin(a+s*.78),w,z);
      }
    }
-   function finger(x,y){
-     c.save();c.translate(x,y);c.rotate(-.27);
-     ring(0,0,20+7*Math.cos(9*t),'#fffcee9f',4);
-     for(const [v,col]of [[4,ink],[0,pearl]]){
-       box(-8-v,-6-v,16+2*v,48+v,8+v,col);
-       box(-10-v,17-v,44+2*v,38+2*v,11+v,col);
-       line(-21,25,-2,47,13+v*2,col);
-       for(let j=1;j<3;j++)box(j*11-7-v,9+j*3-v,14+2*v,30,7+v,col)
-     }
-     line(11,22,11,29,2,'#c79e88');line(23,26,23,32,2,'#c79e88');
-     c.restore();
-   }
    function guide(a,b){
      if(!demo)return;
      c.save();c.setLineDash([2,14]);line(...a,...b,6,pearl);c.restore();
-     finger(a[0]+(b[0]-a[0])*ease,a[1]+(b[1]-a[1])*ease);
-   }
-   function help(){
-     if(cover||g.won)return;
-     dot(...hintButton,32,ink);ring(...hintButton,30,'#b0cdf7',3);
-     label('?',672,50,39);
    }
    function lantern(x,y,width,lit,rot=0){
      c.save();c.translate(x,y);c.rotate(rot);
@@ -388,13 +369,13 @@ const Bosque44=(()=>{
          if(type===1){
            if(idle>1.55)halo(x,y-5,69);
            img('battery',x,y-5,118);
-         }else if(type===0)Objetos.fit(c,Objetos.model('bola'),x,y-5,93,93);
+         }else if(type===0)Gente52.coisas(c).lampada(x,y-7,1.45,false);
          else img('key',x,y-5,97)
        }
        if(d){
          if(g.order[d.pick]===1)img('battery',d.x,d.y,151);
          else if(g.order[d.pick]===2)img('key',d.x,d.y,106);
-         else Objetos.fit(c,Objetos.model('bola'),d.x,d.y,105,105);
+         else Gente52.coisas(c).lampada(d.x,d.y,1.6,false);
        }
        if(demo)guide(src,slot);
        else if(!d)arrow(349,292+6*Math.cos(t*4),349,238);
@@ -408,9 +389,11 @@ const Bosque44=(()=>{
        line(x,294,x,315,7,pearl);
        if(!d){halo(230,321,52);arrow(313,322,397,322);guide(knob,finish)}
      }
-     help();return
+     return
    }
    scene();
+   // O acampamento fica perto do poste que o Vovô Airton cuida.
+   Gente52.coisas(c).poste(690,266,176,k==='won'?1:.4,t);
    if(k==='walk'||k==='won'){
      const {journey}=g;
      const happy=k==='won',at=happy?journey.length-1:g.index;
@@ -423,6 +406,8 @@ const Bosque44=(()=>{
      }
      img('tent',...dest,180,162);glow(604,238,85,'#ffca5ab5');
      img('fire',572,280,74,74);
+     Gente52.coisas(c).poste(690,266,176,happy?1:.5,t);
+     if(!happy)Gente52.pessoa(c,g,'airton',662,306,104,{yaw:-.5,acao:'wave'});
      if(!happy){
        // Cada novo trecho traz a fila de amigos para perto da estrela.
        const hop=clamp((t-(g.hop??-2))/.38),arrive=at===0?0:at-1+hop;
@@ -441,13 +426,14 @@ const Bosque44=(()=>{
        glow(x,y,79,'#ffe892bf');star(x,y,49,ink);star(x,y,43,pearl);star(x,y,36,gold);
      }else{
        glow(360,298,296,'#ffe696dd');
+       Gente52.pessoa(c,g,'airton',Math.max(70,306-g.queue.length*54),338,176,{yaw:.3});
        g.queue.forEach((p,i)=>{
          const x=360+(i-(g.queue.length-1)/2)*108;
          dot(x,339,50,'#17375259',12);pet(p.type,x,282-16*Math.abs(Math.sin(t*5+i)),110,Math.floor(t*4)%2);
          star(x,194+9*Math.sin(t*3+i),22,gold)
        });
      }
-     cards();bugs();help();return
+     cards();bugs();return
    }
    if(k==='seek'){
      const ghost=demo?[357+(goal.x-357)*ease,405+(goal.y-405)*ease]:null;
@@ -496,15 +482,17 @@ const Bosque44=(()=>{
      }else if(mismatch){
        ring(68,58,46*pulse,gold,5);
      }
+     // Ele segura a lanterna junto com a criança.
+     Gente52.pessoa(c,g,'airton',300,474,116,{yaw:.5,acao:'carry',olha:.6,capa:cover});
      const a=on?dir:-Math.PI*.53+Math.sin(t*1.8)*.26;
      const cx=360+22*Math.cos(a),cy=442+22*Math.sin(a);
      lantern(cx,cy,143,on,a);
      if(!on)arrow(352,363,352,326+6*Math.sin(t*3),pearl);
-     help();return;
+     return;
    }
    // Primeiro plano das quatro ações de resgate.
    box(0,0,720,480,0,'#180e44a5');glow(360,234,275,'#ffd294c2');
-   cards();help();
+   cards();
    const tick=level>=4?1:0;
    if(k==='leaves'){
      const slide=clamp(Math.abs((d?.x||0)-(d?.ox||0))/139);
@@ -537,7 +525,6 @@ const Bosque44=(()=>{
      for(let i=0;i<8;i++){c.rotate(tau/8);line(0,0,0,93,13,'#ffad54');dot(0,93,10,'#ffdd91')}
      ring(0,0,69,'#c97536',17);ring(0,0,68,'#ffbd62',9);dot(0,0,26,gold);star(0,0,20,pearl);c.restore();
      ring(...wheel,106,cyan,8,Math.max(v,.02));arrow(459,258,480,304);arrow(272,391,252,347);
-     if(demo)finger(wheel[0]+70*Math.cos(tau*u),wheel[1]+70*Math.sin(tau*u));
    }else if(k==='chest'){
      const unlock=d?clamp((145-dist(d.x,d.y,lock))/92):0;
      glow(461,208,126+unlock*48,'#ffde608a');

@@ -1,6 +1,7 @@
 // As mesmas miniaturas que aparecem no mapa são as peças das brincadeiras.
 function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,paused}){
- const {model,fit,url}=Objetos;
+ const {fit}=Objetos,Cena=typeof Cenas52==='undefined'?null:Cenas52;
+ const model=(k,yaw)=>Cena?.modelo(k,yaw)||Objetos.model(k,yaw),url=k=>Cena?Cena.url(k):Objetos.url(k);
  const deck=new Map(),skins=new Map(),trips=[];
  // A capa é uma partida demonstrativa sem tocar no sorteio do jogador.
  const demos={};
@@ -23,8 +24,10 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
    if(trips.at(-1)===exclude&&trips.length>1)trips.unshift(trips.pop());
    return trips.pop();
  }
- const figuras=['robo','trem','aviao','bola','convidado_coelho','convidado_gato','convidado_pato','ursinho'];
- const nomes=['robô','trem','avião','bola','coelho','gato','pato','ursinho'];
+ // Coisas de luz do Vovô Airton, para as sombras, e os cachorros da família, para o esconde-esconde.
+ const figuras=['lampada','lanternamao','plugue','abajur','vela','lanterna','pilha','interruptor'];
+ const nomes=['lâmpada','lanterna','tomada','abajur','vela','poste','pilha','interruptor'];
+ const caes=['joe','kurt','otto','aila','teslinha'];
  function nome(id){return nomes[figuras.indexOf(id)]||id}
  function game(id,name,desc,ico,build){
   G15[id]=[name,desc,4];
@@ -93,6 +96,9 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
       for(let x of [140,620]){c.beginPath();c.ellipse(x,390,560,154,0,0,7);c.fill()}
       for(let i=0;i<36;i++)rect(i*71%760,275+i*37%110,8+(i%3)*6,5,2,'#fffad278');
     }
+    // Cenário e personagem de quem convida. Sem o módulo de cenas vale o campo simples.
+    const fundo=nome=>!!Cena&&Cena.fundo(c,nome);
+    const gente=(...a)=>Cena?.gente(c,...a);
     function toy(key,x,y,w,h=w,shade=false,yaw=.14){
       c.save();if(shade)c.filter='brightness(0.06)';
       fit(c,model(key,yaw),x,y,w,h);c.restore();
@@ -157,9 +163,10 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
       panel.appendChild(b);return b;
     }
     const level=g?.level||1;
-    const hint=s=>{if(!demo)setLine(s,s,id==='visita'?s:id)};
+    const hint=s=>{if(!demo)setLine(s,s,id==='visita'?'ler:'+s:id==='balanca'?'ler:'+id:id)};
     const miss=(b,s)=>{badTry(b,s);setLine(s,s,false)};
-    const win=(s,b)=>goodRound(s,b);
+    // A faixa conta o que aconteceu, em vez de repetir a instrução já cumprida.
+   const win=(s,b)=>{setLine(s,s,false);goodRound(s,b)};
     const choose=list=>demo?list[0]:drawBag(id+':'+level,list);
     // Uma única transição por tabuleiro. Outro toque já inicia o próximo movimento.
     let motion=0;
@@ -180,21 +187,20 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
     const meio=b=>{const r=b.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};
     const cena=(x,y)=>{const r=art.getBoundingClientRect();return [r.left+x*r.width/760,r.top+y*r.height/390]};
     const ensinar=fn=>{if(!demo&&g)g.gesto=()=>{const p=fn({meio,cena});return p&&{cliente:true,p}}};
-    build({ensinar,level,animate,dragPreview,art,active,controls,c,base,rect,toy,label,hint,miss,win,button,choose,panel,board,demo});
+    build({ensinar,level,animate,dragPreview,art,active,controls,c,base,fundo,gente,rect,toy,label,hint,miss,win,button,choose,panel,board,demo});
   }
  }
- game('torre','TORRE','Monte do maior para o menor.','torre',({ensinar,level,animate,c,base,rect,hint,miss,win,button,choose,demo,toy})=>{
+ game('torre','TORRE DE BLOCOS','Empilhe os blocos na sala de jogos do Papai Vini, do maior para o menor.','torre',({ensinar,level,animate,c,base,fundo,gente,rect,hint,miss,win,button,choose,demo,toy})=>{
    const sizes=level>1?Array.from({length:Math.min(6,level+2)},(_,i)=>i+1):choose([[1,3,4],[2,3,5],[1,2,5],[2,4,5]]),colors=shuffle(['#ea5e7a','#6356ba','#3289cc']);
    const count=sizes.length,h=Math.min(73,248/count);
-   let n=demo?count:0;
+   let n=demo?count:0,erro=null;
    function draw(u=1,held=0){
-    base();
-    for(const [x,y,w] of [[79,326,71],[669,313,75],[380,341,237]]){
-      c.beginPath();c.ellipse(x,y,w,16,0,0,Math.PI*2);c.fillStyle='#40735556';c.fill();
-    }
-    toy('carrinho',79,273,142);toy('trem',669,256,153);
-    rect(150,306,460,39,16,'#994b42');rect(150,301,460,32,16,'#d28359');
-    rect(162,306,436,8,4,'#ffd999');rect(367,53,26,257,12,'#945238');rect(372,57,7,251,4,'#e7985d');
+    if(!fundo('torre'))base();
+    gente('vini',92,372,196,{yaw:.45,alegre:n===count,t:n===count?u*1.4:0,erro:!!erro});
+    toy('ursinho',676,322,86);
+    // Base verde com pinos, como a dos blocos de montar.
+    for(let i=0;i<9;i++)rect(167+i*49,296,34,14,5,'#3ba06b');
+    rect(150,310,460,35,12,'#2c7f55');rect(150,304,460,30,12,'#48b67c');rect(162,308,436,6,3,'#a4ebc0');
     for(let j=0;j<count;j++){
      const w=80+sizes[count-1-j]*55,baseY=315-(j+1)*h;
      const y=baseY-(j===n-1?Math.min(108,baseY-8)*(1-u):0),x=380-w/2;
@@ -209,9 +215,17 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
        }
        continue;
      }
+     const pinos=Math.max(1,Math.round(w/46));
+     for(let i=0;i<pinos;i++){const px=x+w*(i+.5)/pinos-14;rect(px,y-9,28,16,5,colors[j%3]);rect(px,y-9,28,5,3,'#ffffff5e')}
      rect(x,y,w,h+1,16,colors[j%3]);rect(x,y,w,h+1,16,'#4324514d');
      rect(x,y,w,h-7,15,colors[j%3]);rect(x+9,y+5,w-18,10,6,'#ffffff75');
      rect(x+17,y+17,16,h-29,8,'#ffffff30');
+    }
+    if(erro){
+      // A peça curta pousa, sobra um vão aceso dos dois lados e ela escorrega de volta.
+      const w=80+erro.v*55,y=315-(n+1)*h,cai=Math.max(0,erro.u-.86)/.14;
+      c.save();c.globalAlpha=1-cai;c.translate(380+Math.sin(erro.u*34)*5*(1-erro.u),y+h/2+70*cai*cai);c.rotate(.22*cai);
+      rect(-w/2,-h/2+2,w,h-6,15,colors[(count-1-sizes.indexOf(erro.v))%3]);rect(-w/2+9,-h/2+7,w-18,9,6,'#ffffff75');c.restore();
     }
     if(n===count&&u>.6)guideStar(c,380,39,26*(u-.6)/.4);
    }
@@ -220,15 +234,19 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
    ensinar(({meio,cena})=>n<count&&[meio(pecas.get(sizes[count-1-n])),cena(380,220)]);
    for(const v of shuffle(sizes)){
      const b=button('Peça de tamanho '+v,'',el=>{
-       if(v!==sizes[count-1-n])return miss(el,'Qual é a mais comprida que sobrou?');
+       if(v!==sizes[count-1-n]){
+         animate(u=>{erro=u<1?{v,u}:null;draw()},1050);
+         return miss(el,'Qual é a mais comprida que sobrou?');
+       }
+       erro=null;
        el.disabled=true;n++;SFX.pop();animate(draw);
        if(n===count)win('Do maior para o menor!',el);else hint(n===count-1?'Falta a pequenininha.':'Agora, a maior que sobrou.');
-     },'<i class="peca21" style="width:'+(14+v*14)+'%;background:'+colors[(count-1-sizes.indexOf(v))%3]+'"></i>');
-     pecas.set(v,b);b.className='stack21';b.preview=over=>draw(1,over?v:0);
+     },'<i class="peca21 bloco52" style="width:'+(14+v*14)+'%;--cor:'+colors[(count-1-sizes.indexOf(v))%3]+';background-color:var(--cor)"></i>');
+     pecas.set(v,b);b.className='stack21';b.preview=over=>{erro=null;draw(1,over?v:0)};
    }
  });
- game('balanca','BALANÇA','Deixe a mesma quantidade dos dois lados.','balanca',({ensinar,level,animate,dragPreview,board,c,base,toy,label,rect,choose,button,hint,miss,win})=>{
-   const [n,a]=choose([[[2,0],[3,1],[2,1],[4,2],[3,2]],[[4,1],[5,2],[3,1],[4,2]],[[5,1],[6,3],[6,2],[5,2]],[[6,1],[7,3],[7,4],[6,2]],[[7,1],[8,3],[8,5],[9,4],[7,2]]][level-1]),fruit=shuffle(['maca','pera','laranja'])[0];
+ game('balanca','BALANÇA DA TIA LÊ','Ponha a mesma quantidade de rosquinhas dos dois lados.','rosquinha',({ensinar,level,animate,dragPreview,board,c,base,fundo,gente,toy,label,rect,choose,button,hint,miss,win})=>{
+   const [n,a]=choose([[[2,0],[3,1],[2,1],[4,2],[3,2]],[[4,1],[5,2],[3,1],[4,2]],[[5,1],[6,3],[6,2],[5,2]],[[6,1],[7,3],[7,4],[6,2]],[[7,1],[8,3],[8,5],[9,4],[7,2]]][level-1]),fruit=shuffle(['rosquinha','rosquinhaCacau','rosquinhaLimao'])[0];
    // A partir do nível 3 não existe um grupo exato: é preciso somar dois ou mais.
    const somar=level>=3&&n-a>=2;let cur=a;
    const groups=shuffle(Array.from({length:Math.max(3,level+1)},(_,i)=>i+1).filter(k=>!somar||k!==n-a).slice(0,5));
@@ -243,10 +261,14 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
      }
    }
    function draw(b=cur,u=1,selected=-1,hand=null,de=cur){
-    base('#ffe2ac','#eca474');rect(266,234,228,25,12,'#824956');rect(345,145,70,98,17,'#92475b');
+    if(!fundo('balcao'))base('#ffe2ac','#eca474');
+    // A Tia Lê espera atrás do balcão e comemora quando os pratos se igualam.
+    gente('le',380,190,188,{alegre:b===n&&selected>=0,t:u*1.3,erro:b>n&&selected>=0,sombra:false});
+    rect(0,150,760,240,0,'#f5b7c6');rect(0,146,760,14,0,'#fff7ea');rect(0,262,760,128,0,'#d9778f');rect(0,258,760,9,0,'#fff0dc');
+    rect(266,234,228,25,12,'#824956');rect(345,150,70,93,17,'#92475b');
     const angle=(Math.sign(de-n)*(1-u)+Math.sign(b-n)*u)*.175+.026*Math.sin(u*2*Math.PI);
     const cos=Math.cos(angle),sin=Math.sin(angle);
-    rect(313,14,134,65,21,b===n?'#a5f6cb':'#fff6dd');label(b===n?'=':n>b?'>':'<',380,64,55);
+    rect(352,196,56,44,15,b===n?'#a5f6cb':'#fff6dd');label(b===n?'=':n>b?'>':'<',380,231,38);
     c.save();c.translate(380,146);c.rotate(angle);
     rect(-251,-9,502,20,10,'#854c48');rect(-244,-8,488,4,2,'#efa589');
     c.restore();
@@ -287,12 +309,12 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
      dropped={x,y};
      return i;
    });
-   draw();hint(somar?'Junte dois ou mais grupos até ficar igual.':'Arraste o grupo que falta para o prato da direita.');
+   draw();hint(somar?'Junte dois ou mais grupos até ficar igual.':'Leve as rosquinhas que faltam para o prato da direita.');
    ensinar(({cena})=>{
      const falta=n-cur,q=groups.includes(falta)?falta:Math.max(...groups.filter(k=>k<falta));
      return falta>0&&[cena(groupX(groups.indexOf(q)),320),cena(600,150)];
    });
-   groups.forEach((j,i)=>button(j===1?'1 fruta':j+' frutas','',b=>{
+   groups.forEach((j,i)=>button(j===1?'1 rosquinha':j+' rosquinhas','',b=>{
     const from=dropped;dropped=null;
     const de=cur,amount=de+j,correct=amount===n;
     if(correct){
@@ -311,22 +333,26 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
     }
    },'<div class="lote21">'+('<img alt="" src="'+url(fruit)+'">').repeat(j)+'</div><b>'+j+'</b>'));
  });
- game('trilha','ROBÔ','Puxe a alavanca azul ou deslize o dedo pelo caminho.','robo',({ensinar,level,animate,c,art,active,controls,demo,base,toy,rect,hint,miss,win,button,choose,board})=>{
+ game('trilha','ROBÔ DAS ENTREGAS','Guie o robô voador do Tio Alexandre e entregue o pacote na casa.','robo',({ensinar,level,animate,fundo,gente,c,art,active,controls,demo,base,toy,rect,hint,miss,win,button,choose,board})=>{
    // As pedras nunca separam o começo e o fim.
-   const [start,end,rocks]=level===1?choose([[6,2,[4,8]],[8,0,[5,1]],[0,8,[3,4]],[2,6,[1,7]],[3,5,[4,8]],[7,1,[4,5]]]):
+   const base1=level===1?choose([[6,2,[4,8]],[8,0,[5,1]],[0,8,[3,4]],[2,6,[1,7]],[3,5,[4,8]],[7,1,[4,5]]]):
      [null,null,[8,6,[7,4]],[12,3,[4,5,9,10]],[12,0,[4,5,6,10]],[20,0,[5,6,7,8,16,17,18,19]]][level];
    const width=level<=2?3:level===5?5:4;
+   // O mesmo mapa aparece virado para os lados: caminho novo, mesma dificuldade.
+   const vira=level===1?0:choose([1,2,3,0]);
+   const giro=j=>{let x=j%width,y=Math.floor(j/width);if(vira&1)x=width-1-x;if(vira&2)y=width-1-y;return y*width+x};
+   const [start,end,rocks]=[giro(base1[0]),giro(base1[1]),base1[2].map(giro)];
    const size=width*width,step=366/width;
    const left=267-(width-1)*step/2,top=195-(width-1)*step/2;
    let pos=start,leverX=0,leverY=0,moving=false,bump=null;
    const visited=new Set([start]);
    function draw(u=1,from=pos){
-    base('#b9bfff','#7fcbbd');
+    if(!fundo('drone'))base('#b9bfff','#7fcbbd');
     for(let j=0;j<size;j++){
       const x=left+j%width*step,y=top+Math.floor(j/width)*step,r=step/2-3;
       rect(x-r,y-r+5,2*r,2*r,step*.18,'#6b947e');
       rect(x-r,y-r,2*r,2*r,step*.18,j===pos?'#fff1a0':visited.has(j)?'#b7eede':'#fff9e2');
-      const obj=j===end&&pos!==end?'presente':rocks.includes(j)?'pedra':null;
+      const obj=j===end&&pos!==end?'casinha':rocks.includes(j)?'pedra':null;
       if(obj){
         const shake=bump?.rock===j?Math.sin(bump.t*Math.PI):0;
         toy(obj,x,y-3-8*shake,step*(.78+.07*shake));
@@ -344,15 +370,19 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
     const x=left+step*(from%width*(1-u)+pos%width*u)+(bump?.dx||0);
     const y=top+step*(Math.floor(from/width)*(1-u)+Math.floor(pos/width)*u)+(bump?.dy||0);
     rect(x-step*.28,y+step*.23,step*.56,step*.12,9,'#523d5633');
-    toy('robo',x,y-3-29*Math.sin(Math.PI*u),step*.78);
+    // O robô voa com a hélice na cabeça e leva o pacote embaixo.
+    const ry=y-3-(pos===end&&u===1?8:0)-29*Math.sin(Math.PI*u),larg=step*(.3+.1*Math.abs(Math.cos(u*31+pos)));
+    if(pos!==end||u<1)toy('pacote',x,ry+step*.27,step*.36);
+    toy('robo',x,ry-step*.04,step*.66);
+    rect(x-2.5,ry-step*.47,5,step*.13,2,'#4a5b7c');rect(x-larg,ry-step*.49,larg*2,6,3,'#4a5b7cb8');rect(x-larg*.55,ry-step*.49,larg*1.1,6,3,'#7f95bd');
     if(pos===end){
       for(let k=0;k<9;k++){
         const angle=k*2*Math.PI/9,r=step*(.32+.39*u);
         rect(x-5+r*Math.cos(angle),y-5+r*Math.sin(angle),10,10,5,k%2?'#fd6491':'#ffb139');
       }
-      toy('presente',x+step*.18,y+step*.12,step*.45);
+      toy('casinha',x,y-step*.1,step*.72);toy('robo',x-step*.27,y+step*.18,step*.42);toy('pacote',x+step*.24,y+step*.24,step*.36);
     }
-    toy('tree1',31,161,113,194);toy('flor',42,297,66);
+    gente('alexandre',41,360,150,{yaw:.5,act:'act',alegre:pos===end,t:u*1.4,erro:!!bump});
     const disc=(x,y,r,k)=>rect(x-r,y-r,2*r,2*r,r,k);
     disc(602,204,131,'#343e61');disc(602,193,130,'#6a6e98');disc(602,193,112,'#393757');
     for(let i=0;i<4;i++){
@@ -380,11 +410,14 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
      let finger=null,dir=-1,repeat,anchor,lever=false,advanced=false;
      const point=e=>{const r=art.getBoundingClientRect();return [(e.clientX-r.left)*760/r.width-602,(e.clientY-r.top)*390/r.height-193]};
      const direction=(x,y)=>Math.abs(x)>Math.abs(y)?x<0?0:3:y<0?1:2;
-     const pulse=()=>{
+     // Segurar anda enquanto há caminho. Chegar à pedra segurando só para: não é erro.
+     const barrado=k=>{const d=[-1,-width,width,1][k],q=pos+d;return q<0||q>=size||Math.abs(q%width-pos%width)>1||rocks.includes(q)};
+     const pulse=(seguindo=false)=>{
        if(finger===null||dir<0||!active()||document.hidden)return;
+       if(seguindo===true&&barrado(dir))return;
        const old=pos;
        controls[dir].play();
-       if(old!==pos&&active())repeat=setTimeout(pulse,425);
+       if(old!==pos&&active())repeat=setTimeout(()=>pulse(true),425);
      };
      // No caminho, o dedo pode virar a esquina sem ser levantado.
      // Na alavanca, basta manter a direção para continuar andando.
@@ -432,6 +465,7 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
        const q=pos+d;
        const outside=q<0||q>=size||Math.abs(q%width-pos%width)>1;
        if(outside||rocks.includes(q)){
+         moving=false; // esta batida interrompe o passo anterior; sem isto a mãozinha não voltava mais
          const horizontal=Math.abs(d)===1;
          animate(u=>{
            const delta=Math.sin(2*Math.PI*u)*step*.14*Math.sign(d)*(1-u);
@@ -442,19 +476,17 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
        }
        const from=pos;pos=q;bump=null;visited.add(q);SFX.pop();moving=true;
        animate(u=>{moving=u<1;draw(u,from)},330);
-       if(pos===end)win('Chegou ao presente!',el);else hint('Guie o robô até o presente.');
+       if(pos===end)win('Entrega feita!',el);else hint('Leve o pacote até a casa.');
      },'<b class="seta21">'+arrow+'</b>');
    }
  });
- game('ponte','PONTE','Complete o caminho sem deixar buracos.','ponte',({ensinar,choose,level,animate,dragPreview,base,toy,rect,label,hint,miss,win,button,board})=>{
+ game('ponte','PONTE DA OBRA','Complete a ponte para o Tio Vitorinho atravessar com a obra.','ponte',({ensinar,choose,level,animate,dragPreview,base,fundo,gente,toy,rect,label,hint,miss,win,button,board})=>{
    const n=level+1+choose([0,1,level>1?2:1,0]),span=Math.max(5,n),unit=435/span;let falta=n;
    function draw(u=1,added=0,preview=0){
-    base('#ace2f9','#8bd492');rect(162,0,436,390,0,'#40bed7');
+    if(!fundo('obra'))base('#ace2f9','#8bd492');rect(154,0,452,390,0,'#a8703f');rect(162,0,436,390,0,'#40bed7');
     for(let j=0;j<18;j++)rect(175+j*141%346,12+j*131%359,62,5,3,'#c7f9ff');
-    for(let side of [54,690]){toy('flor',side,61,67);toy('pedra',side,335,75)}
     for(let k of [119,288])rect(132,k,496,9,5,'#996345');
     for(let x of [138,603])for(let y of [100,262]){rect(x-14,y,29,60,8,'#824937');rect(x-14,y,29,17,7,'#ffc681')}
-    toy('peixe',212+(n-falta-added+added*u)*288/n,60-12*Math.sin(Math.PI*u),87);
     for(let i=0;i<span;i++){
       const x=165+unit*i;
       const index=i-(span-falta),placed=index<0,selected=index>=0&&index<preview;
@@ -467,7 +499,10 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
       }else label(index+1,x+(unit-5)/2,211,36);
     }
     const across=falta?0:Math.max(0,(u-.36)/.64);
-    toy('convidado_coelho',80+546*across,182-44*Math.abs(Math.sin(3*Math.PI*across)),139);toy('cenoura',704,200,66);
+    // O tio atravessa com o capacete e leva os tijolos para a parede nova.
+    const px=78+548*across,salto=20*Math.abs(Math.sin(4*Math.PI*across));
+    gente('vi',px,262-salto,166,{yaw:across>0&&across<1?.9:.35,f:Math.floor(across*14)%2,act:across>0&&across<1?'walk':across===1?'':'carry',alegre:across===1,look:{helmet:true}});
+    if(across<1)toy('tijolos',px+38,206-salto,48);else toy('tijolos',706,230,72);
    }
    draw();hint('Arraste as tábuas para os espaços azuis.');
    const pranchas=[];
@@ -487,7 +522,7 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
      const plank=button(i===1?'1 tábua':i+' tábuas','',el=>{
        if(i>falta)return miss(el,'É comprida demais. Conte os espaços azuis.');
        falta-=i;animate(u=>draw(u,i),falta?380:960);SFX.pop();
-       if(!falta)win('O coelho atravessou!',el);else hint('Falta completar '+falta+(falta===1?' espaço.':' espaços.'));
+       if(!falta)win('O Tio Vitorinho atravessou!',el);else hint('Falta completar '+falta+(falta===1?' espaço.':' espaços.'));
      },'<div class="ponte21">'+'<i></i>'.repeat(i)+'</div>');
      pranchas.push(plank);plank.preview=over=>draw(1,0,over?i:0);
    }
@@ -504,38 +539,33 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
    c.lineWidth=3;c.strokeStyle='#d57c22';c.stroke();c.fillStyle='#ffc638';c.fill();
    c.restore();
  }
- game('sombras','SOMBRAS','Observe o contorno e descubra o brinquedo.','aviao',({ensinar,level,c,animate,toy,rect,hint,miss,win,button,choose,demo})=>{
+ game('sombras','LANTERNA DO VOVÔ','O Vovô Airton acendeu a lanterna. Descubra de quem é cada sombra na parede.','lanterna',({ensinar,level,c,animate,toy,fundo,gente,rect,hint,miss,win,button,choose,demo})=>{
    const answer=choose(figuras),total=[1,2,2,3,3][level-1];
    const choices=[answer,...shuffle(figuras.filter(v=>v!==answer)).slice(0,Math.min(5,level+1))];
    // Embaralhamentos independentes para a ordem da estrela, o palco e a bandeja.
    const actors=choices.slice(0,total),stage=demo?actors.slice():shuffle(actors.slice()),options=shuffle(choices.slice());
-   const width=total===1?424:total===2?271:200,space=width+9;
-   const size=total===1?256:total===2?200:168;
+   const width=total===1?400:total===2?262:186,space=width+7,meio0=446;
+   const size=total===1?236:total===2?190:156;
    const line=total===1?'Qual peça tem esta sombra?':'Ache a sombra que está com a estrela.';
-   let n=0;
+   let n=0,erro=null;
    function draw(u=1,arrived=-1){
-     rect(0,0,760,390,0,'#4d365e');
-     // Cortinas e luzes ficam atrás dos nichos, inclusive em telas pequenas.
-     for(let i=0;i<24;i++){
-       const x=32*i-4;rect(x,0,34,371,13,i%2?'#b33766':'#d75871');
-       rect(x+4,0,4,367,2,'#ff93ab4c');
-     }
-     rect(0,319,760,71,0,'#7e4142');
-     rect(0,318,760,27,0,'#e6934e');rect(0,316,760,7,1,'#ffe297');
-     for(let i=0;i<17;i++)rect(17+i*45,357,12,12,6,i%2?'#ffe292':'#fff7dc');
+     if(!fundo('sombras'))rect(0,0,760,390,0,'#3b3468');
+     // O facho sai da lanterna do vovô e ilumina a sombra da vez.
+     const foco=Math.min(n,total-1),fx=meio0+space*(stage.indexOf(actors[foco])-(total-1)/2);
+     c.save();c.globalAlpha=.34;c.fillStyle='#ffe9a0';c.beginPath();c.moveTo(136,268);c.lineTo(fx-width/2+8,34);c.lineTo(fx+width/2-8,304);c.lineTo(136,280);c.closePath();c.fill();c.restore();
      for(let j=0;j<total;j++){
-       const key=stage[j],index=actors.indexOf(key),x=380+space*(j-(total-1)/2);
+       const key=stage[j],index=actors.indexOf(key),x=meio0+space*(j-(total-1)/2);
        const done=index<n,focus=index===n,lit=arrived===index;
        const y=total===1?169:202;
        const tile=x-width/2;
-       rect(tile,30,width,296,35,'#602f4e');rect(tile,22,width,294,35,done?'#43b69d':focus?'#ffbf49':'#865282');
-       rect(tile+7,29,width-14,280,30,done?'#cbf4df':focus?'#fff6d8':'#ffe9df');
+       rect(tile,30,width,284,35,'#1f1c44');rect(tile,22,width,284,35,done?'#43b69d':focus?'#ffbf49':'#6a5f9c');
+       rect(tile+7,29,width-14,270,30,done?'#cbf4df':focus?'#fff3c0':'#b9b0d8');
        if(total>1){
          if(focus)guideStar(c,x,68,30);
          else if(done){
            rect(x-23,44,46,46,23,'#228875');c.save();c.strokeStyle='#fff';c.lineWidth=7;c.lineCap=c.lineJoin='round';
            c.beginPath();c.moveTo(x-10,67);c.lineTo(x-2,75);c.lineTo(x+12,58);c.stroke();c.restore();
-         }else rect(x-7,61,14,14,7,'#c68c9c');
+         }else rect(x-7,61,14,14,7,'#7a6fae');
        }
        // Mesmo ângulo do botão no final da rotação. Só a figura descoberta se move.
        const angle=level===5?(j%2?-.72:.82):level>=3?(j%2?.49:-.36):.14;
@@ -546,43 +576,58 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
          const a=k*2*Math.PI/7,r=size*.49;
          guideStar(c,x+r*Math.cos(a),y+.81*r*Math.sin(a),6+4*Math.sin(Math.PI*u));
        }
+       // O brinquedo errado aparece sobre a sombra: dá para ver o que sobra e o que falta.
+       if(erro&&focus){
+         const cai=Math.max(0,erro.u-.88)/.12;
+         c.save();c.globalAlpha=.82*(1-cai);
+         toy(erro.fig,x+6*Math.sin(erro.u*30)*(1-erro.u),y+60*cai*cai,size,size,false,angle);c.restore();
+       }
      }
+     gente('airton',72,378,196,{yaw:.7,act:'fish',alegre:n===total,t:u*1.4,erro:!!erro});
+     if(n<total)toy('lanternamao',118,272,62,62,false,-.2);
    }
    draw();hint(line);
    const fotos={};
-   ensinar(({meio,cena})=>n<total&&[meio(fotos[actors[n]]),cena(380+space*(stage.indexOf(actors[n])-(total-1)/2),190)]);
+   ensinar(({meio,cena})=>n<total&&[meio(fotos[actors[n]]),cena(meio0+space*(stage.indexOf(actors[n])-(total-1)/2),190)]);
    for(const fig of options){
      const pick=button(nome(fig),fig,b=>{
-       if(fig!==actors[n])return miss(b,'Olhe o contorno por fora.');
+       if(fig!==actors[n]){animate(u=>{erro=u<1?{fig,u}:null;draw()},1250);return miss(b,'Olhe o contorno por fora.')}
+       erro=null;
        b.disabled=true;const at=n++;SFX.pop();
        animate(u=>draw(u,at),540);
-       if(n===total)win('Você encontrou! '+nome(fig)+'!',b);
+       if(n===total)win('Isso! '+nome(fig)[0].toUpperCase()+nome(fig).slice(1)+'!',b);
        else hint(line);
      });
      fotos[fig]=pick;
      // Ao arrastar, solte sobre o nicho aceso. Também funciona por toque.
-     pick.accept=(x,y)=>y>=0&&y<349&&Math.abs(x-380-space*(stage.indexOf(actors[n])-(total-1)/2))<=width/2+18;
+     pick.accept=(x,y)=>y>=0&&y<349&&Math.abs(x-meio0-space*(stage.indexOf(actors[n])-(total-1)/2))<=width/2+18;
    }
  });
- game('visita','ESCONDEU','Veja em qual casinha o bichinho entrou.','casinha',({ensinar,level,animate,c,base,toy,rect,label,hint,miss,win,button,choose,panel,board,demo})=>{
+ game('visita','CASINHAS DA UNA','A Una brinca de esconder. Veja em qual casinha cada cachorro entrou.','casinha',({ensinar,level,animate,c,base,fundo,gente,toy,rect,label,hint,miss,win,button,choose,panel,board,demo})=>{
    const count=level+2,total=[1,2,2,3,3][level-1],lots=Array.from({length:count},(_,i)=>i);
    const first=choose(lots.slice()),houses=[first,...shuffle(lots.filter(k=>k!==first)).slice(0,total-1)];
-   const animals=shuffle(figuras.slice(4,7)).slice(0,total);
-   const homes=shuffle(['boutique','gelato','estufa','doceria','casinha','moveis','floricultura']).slice(0,count);
+   const amigos=shuffle(caes.slice()).slice(0,total),animals=amigos.map(k=>'convidado_'+k);
+   const quem=k=>Cena?Cena.NOME[k]:k;
+   const homes=shuffle(['azul','rosa','verde','roxo','ouro','coral','menta']).slice(0,count);
    const checked=new Set(),buttons=[];
    const xHouse=j=>760*(j+.5)/count,numberY=334;
-   const looking=total>1?'Toque na casa do bichinho da figura.':'Em qual casa ele entrou?';
-   let n=0,tries=0;
+   const looking=total>1?'Toque na casa do bichinho da figura.':'Em qual casinha entrou '+quem(amigos[0])+'?';
+   let n=0,tries=0,vazia=null;
    function draw(remember=false,u=1){
-     base('#9edbff','#7ed08b');
-     rect(0,290,760,88,0,'#e9ac6d');rect(0,286,760,81,0,'#ffdea0');
-     for(let j=0;j<11;j++)rect(20+j*72,358,23,4,2,'#e3ac73');
+     if(!fundo('caes')){
+       base('#9edbff','#7ed08b');
+       rect(0,290,760,88,0,'#e9ac6d');rect(0,286,760,81,0,'#ffdea0');
+     }
      const ready=n===total;
      for(let j=0;j<count;j++){
        const x=xHouse(j),index=houses.indexOf(j),found=index>=0&&index<n;
        const side=Math.min(708/count,183);
        c.save();c.beginPath();c.ellipse(x,262,side*.47,side*.087,0,0,Math.PI*2);c.fillStyle='#5c665630';c.fill();c.restore();
-       Objetos.fit(c,VilaPoly.frame(homes[j]),x,259-side*.44,side,side);
+       const abre=vazia?.j===j?vazia.u:1;
+       const hx=x+(abre<1?Math.sin(abre*36)*6*(1-abre):0);
+       if(Cena)toy('casinha_'+homes[j],hx,264-side*.44,side*.94);else Objetos.fit(c,VilaPoly.frame(homes[j]),hx,259-side*.44,side,side);
+       // Porta aberta e só poeirinha: não tem ninguém nesta casa.
+       if(abre<1)for(let k=0;k<5;k++)rect(x-34+k*15-9*abre,236-46*abre-(k%2)*14,18+8*abre,18+8*abre,14,'rgba(255,253,244,'+(.92*(1-abre)).toFixed(2)+')');
        if(index>=0&&(found||remember)){
          const a=found?(index===n-1&&!remember?u:1):u;
          if(a>.01)toy(animals[index],x,191+73*a-26*Math.sin(a*Math.PI),Math.min(97,637/count)*(.35+.65*a));
@@ -598,9 +643,12 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
        guideStar(c,313,51,20);toy(animals[n],379,50,83);
        label('?',447,65,41);
      }
+     // A Una, dona da brincadeira, observa e pula quando todos aparecem.
+     // Com muitas casinhas não sobra lugar na calçada: ela fica só no retrato.
+     if(count<5){const w=count===3?84:66;toy('convidado_una',count===3?47:33,318-(ready?22*Math.abs(Math.sin(u*Math.PI*2)):0),w,w,false,vazia?-.5:.35)}
      if(ready)for(let i=0;i<total;i++)guideStar(c,380+(i-(total-1)/2)*60,56,25);
    }
-   draw(true);hint(total>1?'Guarde a casa de cada bichinho.':'Onde está o '+nome(animals[0])+'? Guarde bem.');
+   draw(true);hint(total>1?'Olhe bem a casinha de cada cachorro.':'Onde está '+quem(amigos[0])+'? Olhe bem.');
    const hide=()=>animate(u=>u<1?draw(true,1-u):draw(),550);
    let escondido=false;
    const esconder=button('Esconder','',()=>{
@@ -618,22 +666,22 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
      });
      for(let j=0;j<count;j++)buttons[j]=button('Casa '+(j+1),'',b=>{
        if(j!==houses[n]){
-         checked.add(j);tries++;b.disabled=true;animate(()=>draw(),1);
-         return miss(b,total>1?'Procure o bichinho da figura em outra casa.':'Essa casa está vazia. Tente outro telhado.');
+         checked.add(j);tries++;b.disabled=true;animate(u=>{vazia=u<1?{j,u}:null;draw()},1000);
+         return miss(b,total>1?'Procure o bichinho da figura em outra casa.':'Essa casinha está vazia. Tente outra.');
        }
        n++;tries=0;checked.clear();SFX.pop();
        // Uma casa descartada para o primeiro amigo pode ser a do próximo.
        buttons.forEach((el,i)=>el.disabled=houses.slice(0,n).includes(i));
        animate(u=>draw(false,u),450);
-       if(n===total)win('Achou o '+nome(animals[n-1])+'!',b);
+       if(n===total)win('Achou '+quem(amigos[n-1])+'!',b);
        else hint(looking);
      },'<b>'+(j+1)+'</b>');
    },'<b>ESCONDER</b>');
    ensinar(({meio,cena})=>n<total&&[escondido?cena(xHouse(houses[n]),230):meio(esconder)]);
  });
- game('metade','PIQUENIQUE','Reparta o lanche igualmente entre os amigos.','biscoito',({ensinar,level,animate,dragPreview,base,toy,label,hint,miss,win,button,rect,board})=>{
-   const total=2*level,snack=shuffle(['biscoito','maca','morango'])[0];
-   const friends=shuffle(['convidado_coelho','convidado_pato','convidado_gato','convidado_unicornio']).slice(0,2),count=[0,0];
+ game('metade','CAIXA DE ROSQUINHAS','Reparta as rosquinhas da Tia Lê: o mesmo tanto para cada um.','rosquinhaMorango',({ensinar,level,animate,dragPreview,base,fundo,gente,toy,label,hint,miss,win,button,rect,board})=>{
+   const total=2*level,snack=shuffle(['rosquinhaMorango','rosquinhaCacau','rosquinhaLimao'])[0];
+   const friends=['lorena',shuffle(['max','romeu'])[0]],count=[0,0],nomeDe={lorena:'a Lolo',max:'o Max',romeu:'o Romeuzinho'};
    const plate=(x,y)=>y>=132&&y<=348&&x>=30&&x<=730?(x<308?0:x>452?1:-1):-1;
    function tray(x,y){
      if(!(x>=307&&x<=453&&y>=5&&y<=365))return false;
@@ -647,12 +695,17 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
    const source=j=>[380+(total>6?j%2*52-26:0),56+57*(total>6?Math.floor(j/2):j)];
    let dropped;
    function draw(u=1,who=-1,hand=null,from=source(left())){
-    base('#ffe9b5','#ea928c');
-    for(let i=0;i<13;i++)rect(i*61,190,30,200,0,'#fff4');
-    for(let j=0;j<4;j++)rect(0,190+55*j,760,25,0,'#ffffff55');
+    if(!fundo('rosquinhas'))base('#ffe9b5','#ea928c');
     for(let k of [0,1]){
       const x=k?581:179,lift=who===k?Math.sin(u*Math.PI):0;
-      toy(friends[k],x,102-14*lift,165);
+      gente(friends[k],x,212-14*lift,190,{yaw:k?-.3:.3,alegre:!left()&&u===1||who===k&&u<1,t:u*.9,sombra:false});
+    }
+    // Mesa da lojinha, com toalha xadrez, na frente dos dois.
+    rect(0,176,760,214,0,'#f3a0b6');rect(0,170,760,13,0,'#fff7ea');
+    for(let i=0;i<13;i++)rect(i*61,183,30,207,0,'#fff4');
+    for(let j=0;j<4;j++)rect(0,190+55*j,760,25,0,'#ffffff55');
+    for(let k of [0,1]){
+      const x=k?581:179;
       if(hand&&plate(...hand)===k)rect(x-119,187,238,119,52,'#ffda62');
       toy('prato',x,257,246,183);
       for(let j=0;j<count[k];j++){
@@ -662,8 +715,9 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
       rect(x-37,306,74,67,22,count[k]===level?'#91efd5':count[k]<count[1-k]?'#ffe472':'#fff8e2');
       label(count[k],x,356);
     }
-    rect(310,15,140,361,39,'#b9684d');rect(310,10,140,357,39,'#ffe3ac');
-    rect(319,21,122,335,32,'#fff3cf');
+    // A caixa rosa da Tia Lê, com a tampa aberta atrás.
+    rect(304,2,152,26,12,'#d9567f');rect(310,15,140,361,22,'#b93f68');rect(310,10,140,357,22,'#f47ba0');
+    rect(320,22,120,334,16,'#fff3e6');for(let i=0;i<5;i++)rect(332+i*22,350,10,10,5,'#ffd3e0');
     for(let j=0;j<left()-(hand?1:0);j++)toy(snack,...source(j),55);
     if(!left())label('=',380,213,80);
     if(hand)toy(snack,hand[0],hand[1]-27,79);
@@ -679,18 +733,19 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
      }
      return plate(x,y);
    });
-   draw();hint('Arraste o lanche do meio até o prato de cada amigo.');
+   draw();hint('Arraste as rosquinhas da caixa até o prato de cada um.');
    ensinar(({cena})=>left()&&[cena(...source(left()-1)),cena(count[0]<=count[1]?179:581,245)]);
-   friends.forEach((id,k)=>button('Dar para o '+nome(id),id,b=>{
+   friends.forEach((id,k)=>button('Dar para '+nomeDe[id],'',b=>{
     const from=dropped||source(left()-1);dropped=null;
-    if(count[k]>count[1-k])return miss(b,'Agora é a vez do outro amigo.');
+    // Pode servir na ordem que quiser. Só não dá para passar da metade.
+    if(count[k]>=level)return miss(b,'Agora é a vez do outro amigo.');
     count[k]++;animate(u=>draw(u,k,null,from));SFX.pop();
-    if(!left())win('Cada amigo ganhou '+count[0]+'!',b);
+    if(!left())win('Cada um ganhou '+count[0]+'!',b);
    }));
  });
- game('ritmo','JARDIM','Colha os itens iguais ao modelo e leve à cesta.','flor',({ensinar,level,animate,dragPreview,board,base,toy,label,rect,choose,hint,miss,win,button,panel,demo})=>{
-   const garden=['flor','girassol','cogumelo','morango','folhinha'];
-   const names=['flor','girassol','cogumelo','morango','folha'];
+ game('ritmo','COLHEITA DA TIA JUH','Colha na horta da Tia Juh o que combina com a placa.','cenoura',({ensinar,level,animate,dragPreview,board,base,fundo,gente,toy,label,rect,choose,hint,miss,win,button,panel,demo})=>{
+   const garden=['cenoura','tomate','milho','morango','girassol'];
+   const names=['cenoura','tomate','milho','morango','girassol'];
    const target=choose(garden.slice(0,Math.min(5,level+2))),qty=level+1;
    const others=shuffle(garden.filter(k=>k!==target)).slice(0,Math.min(4,9-qty));
    const sample=[...Array(qty).fill(target),...others];
@@ -701,13 +756,14 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
      const [a,b]=at(i);return !taken.has(i)&&Math.abs(x-a)<=57&&Math.abs(y-b)<=step/2;
    });
    const basket=(x,y)=>x>519&&y>112&&y<346;
-   let dropped;
+   let dropped,olhe=0;
    function draw(u=1,last=-1,hand=null,from=null){
-     base('#90dcf5','#80c56b');
+     if(!fundo('horta'))base('#90dcf5','#80c56b');
+     gente('juh',640,222,206,{yaw:-.35,alegre:taken.size===qty,t:u*1.2,erro:!!olhe,sombra:false});
      // Pedido à esquerda, canteiro no meio, cesta à direita.
      rect(71,230,24,111,12,'#925338');
-     rect(8,72,151,190,31,'#a4623e');rect(14,78,139,174,29,'#fffae8');
-     toy(target,84,168,128);
+     rect(8,72,151,190,31,olhe?'#ffb52e':'#a4623e');rect(14,78,139,174,29,'#fffae8');
+     toy(target,84,168,128*(1+.14*Math.sin(olhe*Math.PI)));
      rect(169,22,354,340,38,'#a76348');rect(169,14,354,339,38,'#d89056');
      for(let j=0;j<list.length;j++){
        const [x,y]=at(j);
@@ -721,7 +777,7 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
      }
      const swing=17*Math.sin(Math.PI*u),n=taken.size;
      if(hand&&basket(hand.x,hand.y))rect(530,109,219,203,70,'#ffe487');
-     toy('cesta',638,209+swing*.45,211);
+     toy('cesta',638,220+swing*.45,196);
      for(let j=0;j<n;j++){
        const progress=j===n-1&&last>=0?u:1,x=590+47*(j%3),y=194-42*Math.floor(j/3);
        const [a,b]=progress<1?from||at(last):[x,y];
@@ -752,14 +808,14 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
    list.forEach((id,j)=>{
      button(names[garden.indexOf(id)],id,b=>{
        const from=dropped;dropped=null;
-       if(id!==target)return miss(b,'Compare com o desenho da placa.');
+       if(id!==target){animate(u=>{olhe=u<1?u*2%1:0;draw()},900);return miss(b,'Compare com o desenho da placa.')}
        taken.add(j);b.disabled=true;animate(u=>draw(u,j,null,from));SFX.pop();
        if(taken.size===qty)win('Que colheita linda!',b);
      });
    });
  });
  // Vitral • cada contorno define ao mesmo tempo o molde, a peça e o encaixe.
- game('vitral','JANELA MÁGICA','Segure a peça, arraste e solte no lugar.','janela',({ensinar,level,c,art,rect,animate,dragPreview,hint,miss,win,board,demo})=>{
+ game('vitral','VITRAL DO ATELIÊ','Monte a janela colorida do ateliê da Tia Mariana.','janela',({ensinar,level,c,art,rect,fundo,toy,animate,dragPreview,hint,miss,win,board,demo})=>{
    const pink=['#ff98cb','#e63582'],sun=['#fff69b','#ff9628'],sky=['#6ce9ff','#2986df'],
      mint=['#8ff3c6','#0ab2a0'],violet=['#dfbaff','#9957de'],peach=['#ffbf7d','#fb6b59'];
    // As peças têm o mesmo sentido na bandeja e no vidro. O reflexo nunca
@@ -840,8 +896,10 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
    }
    const stroke='#674664';
    function landscape(){
-     rect(0,0,760,390,0,gradient('#ffd7cb','#fff2d5',0,390));
-     for(let x=-50;x<760;x+=76)rect(x,0,35,390,0,'#e9909a30');
+     if(!fundo('atelie')){
+       rect(0,0,760,390,0,gradient('#ffd7cb','#fff2d5',0,390));
+       for(let x=-50;x<760;x+=76)rect(x,0,35,390,0,'#e9909a30');
+     }
      rect(30,16,396,354,[162,162,35,35],'#ad6555');
      rect(30,8,396,354,[162,162,35,35],'#eb9e58');
      rect(38,15,380,339,[155,155,31,31],'#ffe28e');
@@ -866,6 +924,9 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
      c.restore();
      rect(16,349,424,28,12,'#b46450');rect(12,341,432,25,12,'#efaa5a');rect(18,343,420,7,4,'#fff1b1');
      rect(460,16,290,363,39,'#b96c50');rect(460,9,290,361,39,'#edac69');rect(466,15,278,345,34,'#fff1cc');
+     // Bandeja pespontada, com um botão em cada canto; no peitoril, as coisas de costura.
+     c.save();c.setLineDash([9,8]);c.lineWidth=3;c.strokeStyle='#e58aa2';c.beginPath();c.roundRect(474,23,262,329,27);c.stroke();c.restore();
+     if(Cena)for(const [x,k]of [[42,'novelo'],[404,'carretel']])toy(k,x,322,46);
    }
    function finish(){
      if(level===1){
@@ -894,7 +955,7 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
      const ready=parts.every(p=>p.done);
      for(const p of parts){
        const here=moving===p;
-       if(!p.done||here)shape(p,p.x,p.y,1,true,here);
+       if(!p.done||here)shape(p,p.x,p.y,1,true,here&&(level<4||fits(p,x,y)));
        else shape(p,p.x,p.y);
        if(demo)continue;
        rect(p.tx-60,p.ty-49,120,100,20,'#d9986c');

@@ -292,6 +292,7 @@ body #modal .mbox.settings20{width:min(660px,96vw)}
 .picks21 img,.brincar18 img{object-fit:contain;max-height:100%;max-width:100%;pointer-events:none;filter:drop-shadow(0 4px 2px #69354d28)}
 .picks21 .seta21{font-size:clamp(34px,10vmin,64px);line-height:1}
 .peca21{border-radius:12px;height:58%;box-shadow:inset 0 7px #fff5,inset 0 -7px #30264b40}
+.bloco52{position:relative}.bloco52::before{content:"";position:absolute;left:8%;right:8%;top:-7px;height:9px;border-radius:4px 4px 0 0;background:repeating-linear-gradient(90deg,var(--cor) 0 16px,transparent 16px 24px)}
 .ponte21,.lote21{display:flex;width:100%;justify-content:center;height:82%;gap:4%}
 .lote21{height:57%}
 .lote21 img{width:29%}
@@ -513,7 +514,8 @@ body #modal .mbox.vale24{width:min(94vw,494px);text-align:center;color:#633951}
 #screen .arena .dz.pop{animation:fit25 .36s ease-out}
 @keyframes fit25{50%{transform:translate(-50%,-50%) scale(1.07)}}
 #screen .wait29{pointer-events:none}
-#screen .feedback20.retry{top:25%;font-size:clamp(18px,3vmin,28px);padding:12px 18px;box-shadow:0 6px 20px #59223e55}
+/* No alto, para não tampar a peça e o lugar certo que o jogo mostra depois do erro. */
+#screen .feedback20.retry{font-size:clamp(16px,3.8vmin,28px);padding:7px 16px;box-shadow:0 6px 20px #59223e55}
 .dwrap .tabs19,.shop .tabs.wrap{max-width:100%;overflow:auto;flex-flow:row nowrap;justify-content:flex-start;touch-action:pan-x;overscroll-behavior:contain;scrollbar-width:thin}
 .dwrap .tabs19 button,.shop .tabs.wrap button{flex:0 0 auto;min-height:48px;padding-inline:13px;white-space:nowrap}
 .scard.selected29{outline:3px solid #508b7b;outline-offset:-4px}

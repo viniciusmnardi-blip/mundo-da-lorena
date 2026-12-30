@@ -55,7 +55,7 @@ const Guia47=(()=>{
  // A mão é um elemento só, reaproveitado. Não recebe toque nenhum.
  function criar({tela,sessao,pausado,falar,fps}){
    let no=null,rastro=null,inicio=0,gesto=null,ultimo=0,turno=null,vez=0,visto=null,pedido=false;
-   const espera=()=>pedido?0:vez?9000:turno?.level===1&&!turno.earned?3600:6500;
+   const espera=()=>pedido?0:turno?.pressa52?(vez?3200:1500):vez?9000:turno?.level===1&&!turno.earned?3600:6500;
    function apagar(){if(no)no.hidden=true;gesto=null;visto=null;pedido=false}
    function mexeu(){ultimo=performance.now();apagar()}
    tela.addEventListener('pointerdown',e=>{

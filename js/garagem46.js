@@ -43,9 +43,10 @@ const Garagem46=(()=>{
    if(id==='pintura46'){
      g.steps=order[level-1];g.body=-1;
    }else if(id==='adesivos46'){
+     // Dois adesivos já no primeiro nível: um só acabava antes de a brincadeira começar.
      const n=Math.min(5,2+level),first=Math.floor(random()*n);
      g.deck=Array.from({length:n},(_,i)=>(first+i)%n);
-     g.steps=Array.from({length:level},(_,i)=>g.deck[n-1-i]);
+     g.steps=Array.from({length:[2,3,4,4,5][level-1]},(_,i)=>g.deck[n-1-i]);
    }else{
      g.steps=level===1?[2]:level===2?[0,2]:level===3?[0,1,2]:[0,1,2,3];
    }
@@ -95,7 +96,7 @@ const Garagem46=(()=>{
    const i=hit(g,x,y);
    if(i>=0){
      const picked=g.tools[i];
-     if(g.id===keys[2]&&picked!==g.part||g.id===keys[1]&&g.placed.includes(picked)){g.warn=g.time+.45;g.hold=null;return}
+     if(g.id===keys[2]&&picked!==g.part||g.id===keys[1]&&g.placed.includes(picked)){g.warn=g.time+.6;g.nega={k:picked,t:g.time};g.hold=null;return}
      g.choice=picked;d.fromTool=true;
    }else if(g.choice<0){g.warn=g.time+.55;g.hold=null;return}
    if(g.id===keys[0])fill(g,x,y,1);
@@ -117,6 +118,10 @@ const Garagem46=(()=>{
    if(g.touchPass||g.id===keys[1]||g.choice<0)return;
    // Interpolar o gesto evita pular pontos nos celulares mais lentos.
    const n=Math.ceil(Math.min(len,1200)/10);
+   if(g.id===keys[2]&&g.part!==1){
+     // Passar por cima também vale: o jato, a espuma e o pano limpam por onde andam.
+     for(let i=n-1;i>=0&&g.hold;i--)fill(g,x-dx*i/n,y-dy*i/n,Math.min(len/n,10)/96);
+   }
    if(g.id===keys[0]||g.part===1){
      for(let i=n-1;i>=0&&g.hold;i--)fill(g,x-dx*i/n,y-dy*i/n,g.id===keys[0]?1:Math.min(len/n,10)/124);
    }
@@ -127,7 +132,7 @@ const Garagem46=(()=>{
    move(g,x,y,id);if(!g.hold)return;
    g.hold=null;
    if(g.ready){
-     if(d.finish&&nearby(x,y,finishPoint,94)){g.win=true;sparkle(g,finishPoint)}
+     if(d.finish&&nearby(x,y,finishPoint,94)){g.win=true;for(const q of [[250,330],[360,300],[470,330]])sparkle(g,q)}
      return;
    }
    if(g.id!==keys[1])return;
@@ -139,7 +144,7 @@ const Garagem46=(()=>{
      sparkle(g,[u,v]);
      if(g.level>=3){g.touchPass=true;g.choice=-1}
      else next(g);
-   }else if(!nearby(x,y,[d.ox,d.oy],17)||!d.fromTool){g.choice=-1;g.warn=g.time+.58}
+   }else if(!nearby(x,y,[d.ox,d.oy],17)||!d.fromTool){if(d.fromTool&&g.choice!==g.part&&nearby(x,y,[u,v],68))g.erros=(g.erros||0)+1;g.choice=-1;g.warn=g.time+.58}
  }
  function tick(g,dt){
    dt=Math.max(0,Math.min(.1,dt));
@@ -244,6 +249,8 @@ const Garagem46=(()=>{
    function vehicle(body,parts){
      Volume.put(c,Drift46.model(angle,body<0?0xb9c6da:colors[body],shade(body),{livery:g.id!==keys[1]&&body>=0,...parts}).large(820),360,260,scale)
    }
+   // O Tio Japa cuida do box ao lado do carro.
+   if(typeof Cenas52!=='undefined')Cenas52.gente(c,'japa',664,360,146,{yaw:-.45,t,act:g.ready?'':'carry',alegre:g.ready||g.win,erro:g.warn>t});
    vehicle(g.body,g.parts);
    if(!g.ready&&!wash&&!sticker&&g.choice>=0&&g.values.includes(1)){
      c.save();c.beginPath();
@@ -305,7 +312,10 @@ const Garagem46=(()=>{
    box(0,371,720,120,0,dark);box(0,369,720,6,0,'#acc2e2');
    if(!g.ready){
      g.tools.forEach((k,i)=>{
-       const [x,y]=tool(i,g.tools.length);
+       let [x,y]=tool(i,g.tools.length);
+       // Ferramenta fora de hora balança que não; a certa cresce e pula.
+       if(g.nega?.k===k&&t-g.nega.t<.45)x+=7*Math.sin((t-g.nega.t)*44)*(1-(t-g.nega.t)/.45);
+       if(g.warn>t&&g.choice<0&&(k===g.part||g.id===keys[0]))y-=9*Math.abs(Math.sin((g.warn-t)*9));
        const active=g.choice===k,help=(wash&&k===g.part||sticker&&g.warn>t&&k===g.part)&&g.choice<0;
        const muted=sticker&&g.placed.includes(k);
        const radius=42+(help?pulse:0);
@@ -396,6 +406,7 @@ const Garagem46=(()=>{
        area.innerHTML='<button class="say" id="sayLine"></button><canvas class="bath42 garage46" aria-label="'+desc+'"></canvas><div class="bathStep42" role="status"></div>';
        const board=area.querySelector('.garage46'),label=area.querySelector('.bathStep42');
        turn.gesto=()=>({el:board,p:gesto(g)});
+       turn.tabuleiro=g;
        board.width=1080;board.height=720;
        const ctx=board.getContext('2d');
        let done=false,prev='',last=null,dirty=true;
@@ -404,6 +415,7 @@ const Garagem46=(()=>{
          const tip=hint(g);if(!g.win&&prev!==tip){prev=tip;setLine(tip,tip,tip)}
          const line=status(g);
          if(label.textContent!==line)label.textContent=line;
+         if(g.erros){turn.erros=(turn.erros||0)+g.erros;g.erros=0}
          Ritmo47.medir(()=>draw(ctx,g));dirty=false;
          if(g.win){
            done=true;

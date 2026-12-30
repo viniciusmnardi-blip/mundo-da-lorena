@@ -6,10 +6,15 @@ const Locucao39=(()=>{
    vitral:'janela40',banho42:'torneira42',arrumar:'cama43',pao:'farinha',
    batedeira:'farinha',rosquinhas:'farinha',discos:'disco42'
  };
+ // A gravação destes ainda fala do cenário antigo (submarino, frutas). A voz do aparelho lê a frase nova.
+ const VESTIDOS=['formas','contas','balanca'];
  function guide(id,level=1){
+   if(VESTIDOS.includes(id))return;
    if(id==='rosquinhas'&&level<=2)return 'furar';
    if(id==='pintar'&&level>1)return 'misturar43';
    if(id==='arrumar'&&level===1)return 'ajuda';
+   // O controle novo não combina com as gravações antigas: fala a voz do aparelho.
+   if(id==='voo'||id==='pista')return;
    const key=intro[id]||id;
    if(Object.hasOwn(Falas39,key))return key;
  }
@@ -38,7 +43,7 @@ const Locucao39=(()=>{
   [/^Arraste a bola até o aro/,'busca43'],[/^Deslize a lupa seguindo/,'tesouro43'],
   [/^Deslize os carros para abrir/,'patio43'],[/^Escolha a cor do lenço do modelo/,'lacos43'],
   [/^Gire as peças até ligar/,'vias43'],[/^Passe o fio .+ até a seta/,'tear43'],
-  [/^Leve o Otto até a marca/,'gol43'],
+  [/^Leve o Otto até a marca|^Arraste o Otto para/,'gol43'],
   [/^Toque no lanche para levar/,'legal'],
   [/^Oi, Lorena!$/,'volta'],[/^Pronto! Agora é a sua vez\./,'acabou'],
   [/^Passe o regador sobre/,'regar'],[/^Arraste cada tijolo até a fileira acesa/,'cima'],
@@ -54,7 +59,6 @@ const Locucao39=(()=>{
   [/^Puxe a cenoura/,'cenoura'],[/^Arraste a maior camada/,'camadas'],[/^Arraste o frasco mais baixo/,'perfumaria'],
   [/^Arraste o fio/,'fios'],[/^Arraste a pilha/,'luz'],[/^Arraste a próxima peça/,'pulseira'],
   [/^Leve a caixa até a casa/,'entregas'],[/^Gire para a direita/,'direita'],[/^Gire para a esquerda/,'esquerda'],
-  [/^Segure o botão vermelho até o arco 1\./,'voo'],[/^Segure o botão vermelho até a bandeira 1\./,'pista'],
   [/^Arraste a forma para o círculo/,'circuito'],[/^Deslize da estrela 1/,'estrelas'],
   [/^Encaixe as peças no submarino/,'formas'],[/^Vire uma carta/,'memoria'],[/^Ache o par dela/,'par'],
   [/^Leve cada comida/,'bichos'],[/^Arraste o ursinho pelos números/,'mover'],[/^Arraste a xícara/,'cha'],

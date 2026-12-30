@@ -43,7 +43,7 @@ test('Arrastar o brinquedo errado, tocar fora ou perder captura preserva o alvo'
  const g=B.create(5);B.down(g,360,341,1);B.tick(g,4);
  assert.equal(g.water,0);fill(g);
  const [wrong,right]=B.slots(g);
- for(const [which,cancel,x,y] of [[wrong,false,181,273],[right,false,502,410],[right,true,237,296]]){
+ for(const [which,cancel,x,y] of [[wrong,false,360,60],[right,false,502,410],[right,true,237,296]]){
    B.down(g,which[0],which[1],1);B.release(g,x,y,1,cancel);assert.deepEqual(g.toys,[]);
  }
  B.down(g,right[0],right[1],1);B.release(g,180,290,2);

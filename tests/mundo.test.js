@@ -34,7 +34,7 @@ const context={document,ImageData:Elem,devicePixelRatio:2.75,innerWidth:390,inne
 context.window=context;
 const read=n=>fs.readFileSync(n,'utf8');
 vm.createContext(context);
-for(const f of ['js/planta51.js','js/guia47.js','js/vida36.js','js/bairro.js','js/vila40.js','js/progresso.js','js/mesa42.js','js/tela48.js','js/polir51.js','js/falas.js','js/locucao.js','js/volume.js','js/vilapoly.js','js/bonecos.js','js/objetos.js','js/vale.js','js/fazenda.js','js/pilotos.js','js/bancada.js','js/padaria.js','js/banho42.js','js/autos43.js','js/amigos43.js','js/drift46.js','js/garagem46.js','js/herois46.js','js/novos47.js','js/desafios48.js','js/partida48.js','js/diario47.js','js/cuidados.js','js/historias.js','js/obra.js','js/bosque44.js','js/missoes.js','js/oficinas29.js','js/familia.js','js/passeios.js','js/arquitetura.js','js/estradas.js','js/parque.js','js/quintais.js','js/recantos51.js','js/ludoteca.js','js/pedidos51.js','js/aquario51.js','js/colecoes51.js','js/arte.js','js/palacio.js','js/orienta50.js','js/ceu.js','js/amigo50.js','js/noite50.js','js/fonte50.js','js/janelas.js','js/interiores.js','js/vila.js','js/paisagem.js','js/rotina.js','index.html']){
+for(const f of ['js/planta51.js','js/guia47.js','js/vida36.js','js/bairro.js','js/vila40.js','js/progresso.js','js/mesa42.js','js/tela48.js','js/polir51.js','js/sons52.js','js/paleta52.js','js/falas.js','js/locucao.js','js/volume.js','js/vilapoly.js','js/bonecos.js','js/objetos.js','js/cenas52.js','js/vale.js','js/fazenda.js','js/pilotos.js','js/motor52.js','js/cabine52.js','js/bancada.js','js/padaria.js','js/banho42.js','js/autos43.js','js/amigos43.js','js/drift46.js','js/garagem46.js','js/herois46.js','js/novos47.js','js/acervo52.js','js/mundos52.js','js/desafios48.js','js/partida48.js','js/diario47.js','js/cuidados.js','js/roupas52.js','js/historias.js','js/obra.js','js/gente52.js','js/bosque44.js','js/missoes.js','js/oficinas29.js','js/familia.js','js/passeios.js','js/arquitetura.js','js/estradas.js','js/parque.js','js/quintais.js','js/recantos51.js','js/ludoteca.js','js/pedidos51.js','js/aquario51.js','js/colecoes51.js','js/arte.js','js/palacio.js','js/orienta50.js','js/ceu.js','js/amigo50.js','js/noite50.js','js/fonte50.js','js/janelas.js','js/interiores.js','js/vila.js','js/paisagem.js','js/rotina.js','index.html']){
   const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={Planta51,fishingZone,outing:()=>outing45,walkThere45,nextNew45,catalogo30,portrait43,npcPortrait,drawTitle,CAPA,Familia,venues,rotas43:{FORAGE,GBOX_SPOTS,RESERVED,BLOCK,SIGNS,TREES,treeIndex},say,pocket29,neighbors41,chooseFriend41,Estrada41,follow41,endRide41,watching:()=>watching41,Vila40,encomendas40,openSelection40,STATIC,drawNpc,wings38,queueSize38,trails37,progress37,tours37,trip37,nextTrip37,misturas36,preparar36,track36,vida36,dragTo,cancelDrag,moving:()=>dragPlaced,enterShop,startMusic,stopMusic,soften35,title:v=>{const old=titleOff;if(v!=null)titleOff=v;return old},resetAudio:()=>{song35=null},Bairro,agenda,sampleCastle,pocketTravel29,meet29,shopTalk,zone29,Ceu,fieldAct,Familia,Oficinas29,badTry,session:()=>G2,Progresso,progress,save,defaultState,GOODS,CROPS,SWEETS,ROOMS,DEFLOOK,PAINTS,MW,MH,Interiores,roomParts,roomPick,SHOPS,Vista,Quintais,fw,fh,snapInto,album25,earn25,trilha25,presentes25,openAlbum25,finishGame,REGIONS,street,streetTarget,Passeios,Vale,farmTarget,FENCE,gates23,Parque,swimming,swimmable,counterStaff42,placedAt,gardenFrame42,assignBoxes,drawItem,talkTarget,shore23,useTarget,speed,resize,closeModal,setZoom,openSky22,paintSky22,panes22,w2s,s2w,weather:()=>weather,cam:()=>[camX,camY,VW,VH,scene],brinquedos21,S,ITEMS,openDress,drawDressPreview,openBoutique,modelos19,vestir19,provar19,trajeAtual,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,clearControls,tilePixels,goTo,goNear,cancelRoute,fishFromShore,pullFish,stopFishing,updateFish,fieldAct,findFront,treeCovers,recoverHeld,liftItem,dropCarry,numOpts,gameBack,setSide,changing:()=>changingRoom,fish:()=>FISH};routine=Rotina.mount({'):read(f);
   vm.runInContext(code,context,{filename:f});
 }
@@ -583,7 +583,7 @@ suite('Balcões • os 17 comércios têm placa e atendimento, sem duplicar fami
      assert.ok(targetAt(72,56,4,3,true)?.run,b.id);
      if(staff.attendant){
        test.shopTalk(b.id);
-       assert.match(ids['#modal'].innerHTML,b.id==='venda'?/VENDER/:b.id==='escola'?/gcard/:b.id==='autos'?/shophead/:s.game?/data-level/:/shophead/,b.id);
+       assert.match(ids['#modal'].innerHTML,b.id==='venda'?/VENDER/:s.keeper.attendant&&s.keeper.games?/gcard/:b.id==='autos'?/shophead/:s.game?/data-level/:/shophead/,b.id);
        test.closeModal();
      }
    }
@@ -1066,7 +1066,7 @@ suite('Pausa • não deixa dois dedos pontuarem nem reabre uma partida encerrad
  cv.onpointerdown(first);cv.onpointerdown(second);cv.onpointerup(second);cv.onpointerup(first);
  assert.ok(turn.retry);assert.ok(turn.lock);
  cv.onpointerdown(second);cv.onpointerup(second);assert.equal(S.stars,stars);
- const retry=timers.filter(e=>e.ms===820).at(-1);retry.f();assert.equal(turn.lock,false);
+ const retry=timers.filter(e=>e.ms===520).at(-1);retry.f();assert.equal(turn.lock,false);
  cv.onpointerdown(tap(360,405,2));cv.onpointercancel(tap(360,405,2));
  for(const [x,y] of [[204,274],[360,274],[516,274],[165,183],[282,183],[438,183],[555,183]]){
     cv.onpointerdown(tap(360,405,4));cv.onpointermove(tap(x,y,4));cv.onpointerup(tap(x,y,4));
@@ -1169,24 +1169,35 @@ suite('Pista • acesso pelo parque e pés imóveis durante gestos e controles',
    }
  }finally{V.mesh=mesh}
 });
-suite('Pista • eventos reais do canvas e pausa ao sair antes de pontuar',()=>{
+suite('Pista • alavanca e pedais reais, segundo dedo, pausa e saída antes de pontuar',()=>{
  const P=vm.runInContext('Pilotos',context),create=P.create;
  let g;
  P.create=(...args)=>(g=create(...args));
+ const caixa=(sel,left,top,w)=>{(ids[sel]??=new Elem()).getBoundingClientRect=()=>({left,top,width:w,height:w})};
+ const ponto=(pointerId,clientX,clientY)=>({pointerId,clientX,clientY,preventDefault:noop});
  try{
    for(const id of ['pista','voo']){
      test.openGame(id);
-     const cv=ids['.touch29'],turn=test.session(),points=S.stars;
+     caixa('.alavanca52',0,200,130);caixa('.acel52',700,280,100);caixa('.re52',710,190,80);
+     const alav=ids['.alavanca52'],pedais=ids['.pedais52'],turn=test.session(),points=S.stars;
      let now=1000;
      function tick(){const frame=callbacks.pop();assert.equal(frame.name,'tick');frame(now+=40)}
-     const press=(x,y,id)=>({pointerId:id,preventDefault:noop,clientX:30+x*300/720,clientY:240+y*300/480});
-     const x=g.x;cv.onpointerdown(press(103,393,11));cv.onpointermove(press(150,374,11));cv.onpointerdown(press(625,393,12));
+     alav.onpointerdown(ponto(11,120,265));assert.equal(g.cmd.x,0,'no preparo os controles esperam');
+     P.partir(g);tick();
+     const x=g.x,y=g.y;
+     alav.onpointerdown(ponto(11,65+50*Math.cos(g.angle),265+50*Math.sin(g.angle)));pedais.onpointerdown(ponto(12,750,330));
+     assert.ok(Math.hypot(g.cmd.x,g.cmd.y)>.9&&g.cmd.acel);
      for(let j=0;j<22;j++)tick();
-     assert.notEqual(g.x,x);assert.equal(g.power,12);cv.onpointerup(press(625,393,12));cv.onpointercancel(press(103,393,11));
-     assert.equal(g.power,null);assert.equal(g.steer,null);
+     assert.ok(Math.hypot(g.x-x,g.y-y)>20);
+     // O polegar escorrega do acelerador para a ré sem levantar (no voo, SOLTAR ainda não existe).
+     pedais.onpointermove(ponto(12,750,230));assert.equal(g.cmd.re,g.car);assert.equal(g.cmd.acel,!g.car);
+     pedais.onpointerup(ponto(12,750,230));alav.onpointercancel(ponto(11,0,0));
+     assert.deepEqual({...g.cmd},{x:0,y:0,acel:false,re:false});
+     pedais.onpointerdown(ponto(13,750,330));document.hidden=true;tick();assert.equal(g.cmd.acel,false,'pausa solta o pedal');document.hidden=false;tick();
+     pedais.onpointerup(ponto(13,750,330));
      test.closeScreen();tick();assert.equal(g.base,null);assert.equal(S.stars,points);assert.equal(turn.earned,0);
    }
- }finally{P.create=create}
+ }finally{P.create=create;for(const k of ['.alavanca52','.acel52','.re52'])delete ids[k]}
 });
 suite('As capas e os 75 jogos têm mapeamento um a um',()=>{
  const ids30=vm.runInContext('Object.keys(window.test.GAMES)',context);
@@ -1254,7 +1265,7 @@ suite('O nível desbloqueado acompanha cada atividade, a cópia e a restauraçã
 suite('Subir nível mantém o jogo, de novo conserva a escolha e a voz não repete a cada curva',()=>{
  const pilots=vm.runInContext('Pilotos',context),create=pilots.create;
  const saved={voice:S.voice,levels:S.levels},lines=[];
- let g,now=2000;
+ let g,now=2000,lido=false;
  S.levels={};S.voice=true;
  const old=context.LorenaVoz;
  context.LorenaVoz={say:s=>lines.push(s),cancel:noop};
@@ -1265,30 +1276,15 @@ suite('Subir nível mantém o jogo, de novo conserva a escolha e a voz não repe
      assert.equal(test.session().id,'voo');assert.equal(test.session().level,level);
      assert.ok(ids['#prog'].innerHTML.includes('NÍVEL '+level));
      assert.equal(g.pts.length,level+4);
-     const cv=ids['.touch29'];
-     for(let k=1;k<g.pts.length;k++){
-       const [x,y]=g.pts[k];
-       const e={pointerId:3,preventDefault:noop,clientX:30+x*300/720,clientY:240+y*300/480};
-       cv.onpointerdown(e);
-       for(let j=0;j<100&&g.n<k;j++){
-         const tick=callbacks.pop();assert.equal(tick.name,'tick');tick(now+=50);
+     for(let j=0;j<4000&&!g.won;j++){
+       // Preparo de um aperto por vez; depois a alavanca segue o rumo e SOLTAR entrega.
+       if(g.fase==='preparo')pilots.apertar(g);
+       else{
+         const m=g.mission44,d=m?.stage==='flight'?m.targetX-m.wind-m.x:0,a=m?0:pilots.rumo(g).a;
+         pilots.comandar(g,m?{x:Math.abs(d)>16?Math.sign(d):0,y:0,re:m.stage==='flight'&&Math.abs(d)<=16}:{x:Math.cos(a),y:Math.sin(a),re:false});
        }
-       cv.onpointerup(e);
-       assert.equal(g.n,k);
-       if(k===2&&level===1){
-         assert.match(ids['#sayLine'].textContent,/arco 3/);
-         assert.equal(lines.length,1);ids['#sayLine'].onclick();
-         assert.match(lines[1],/arco 3/);
-       }
-     }
-     const stroke44=(x,y,X=x,Y=y)=>{
-       const event=(x,y)=>({pointerId:3,preventDefault:noop,clientX:30+x*300/720,clientY:240+y*300/480});
-       cv.onpointerdown(event(x,y));cv.onpointermove(event(X,Y));cv.onpointerup(event(X,Y));
-     };
-     const wait44=()=>{for(let j=0;j<40&&!g.won;j++)callbacks.pop()(now+=50)};
-     for(let parcel=0;parcel<(level>=4?2:1);parcel++){
-       const m=g.mission44;assert.ok(m);const x=m.targetX;
-       stroke44(x,399);wait44();assert.equal(m.stage,'winch');stroke44(x,155,x,394);wait44();
+       const tick=callbacks.pop();assert.equal(tick.name,'tick');tick(now+=50);
+       if(level===1&&g.n===2&&!lido){lido=true;assert.match(ids['#sayLine'].textContent,/arco 3/);const n=lines.length;ids['#sayLine'].onclick();assert.equal(lines.length,n+1);assert.match(lines.at(-1),/arco 3/)}
      }
      assert.equal(g.won,true);
      timers.filter(t=>t.ms===2200).at(-1).f();
@@ -1299,7 +1295,9 @@ suite('Subir nível mantém o jogo, de novo conserva a escolha e a voz não repe
        test.closeScreen();test.openGame('voo');
      }else if(level<5)ids['#more'].onclick();
    }
-   assert.deepEqual(lines.filter(t=>t.includes('arco')),['Segure o botão vermelho até o arco 1.','Segure o botão vermelho até o arco 3.','Segure o botão vermelho até o arco 1.']);
+   // Uma fala por assunto: o número do arco muda na tela, a voz não repete a cada arco.
+   const doArco=lines.filter(t=>t.includes('arco'));assert.ok(lido&&doArco.length>=2&&doArco.length<=3,doArco.join('|'));
+   assert.ok(lines.some(t=>/alavanca/.test(t))&&lines.some(t=>/SOLTAR/.test(t))&&!lines.some(t=>/botão vermelho/.test(t)));
    test.closeScreen();test.openGame('voo',1);test.finishGame();
    assert.equal(S.levels.voo,5);
    ids['#home'].onclick();assert.equal(test.session(),null);
@@ -1317,9 +1315,9 @@ suite('A voz não relê a instrução ao errar, mas avisa quando muda a ação',
      cv.onpointerdown(e);const dest={...e,clientX:30+u*300/720,clientY:240+v*300/480};cv.onpointermove(dest);cv.onpointerup(dest);
    };
    tap(571,278);assert.ok(test.session().retry);
-   timers.filter(t=>t.ms===820).at(-1).f();
+   timers.filter(t=>t.ms===520).at(-1).f();
    tap(141,278,360,294);tap(571,278,360,264);
-   assert.deepEqual(lines,['Arraste a semente até a terra.','Leve o regador até a semente.','Espere brotar.']);
+   assert.deepEqual(lines,['Arraste a semente até a terra.','Leve o regador até a semente.','Espere brotar. Toque na terra!']);
  }finally{test.closeScreen();context.LorenaVoz=old;S.voice=voice}
 });
 suite('Banho no tablet • segue a Una, ignora o segundo dedo e encerra a animação ao sair',()=>{
@@ -2181,7 +2179,8 @@ suite('Cozinha • arrastar até o segundo prato respeita cancelamento, outro de
 suite('As 75 atividades têm uma dica inicial gravada e as contas usam o leitor só quando solicitado',()=>{
  const {say}=test,{Locucao39,Falas39}=vm.runInContext('({Locucao39,Falas39})',context);
  assert.equal(test.trilha25.length,75);
- for(const id of test.trilha25)assert.ok(Falas39[Locucao39.guide(id)],id);
+ // Carrinho e drone mudaram de controle, formas e contas mudaram de cenário: a dica nova usa a voz do aparelho.
+ for(const id of test.trilha25)if(!['voo','pista','formas','contas','balanca'].includes(id))assert.ok(Falas39[Locucao39.guide(id)],id);
  const old=context.LorenaVoz,voice=S.voice,reader=S.reader42,lines=[];
  context.LorenaVoz={say:t=>lines.push(t),cancel:noop};S.voice=true;delete S.reader42;
  try{
@@ -2316,13 +2315,15 @@ suite('Vila • convites exclusivos dos familiares, cães e atendentes',()=>{
  }
  for(const n of Object.values(Familia.profiles))for(const id of n.games)add(id,n.id);
  for(const pet of Familia.dogs){
-   assert.equal(Familia.petGames[pet].length,1);
-   add(Familia.petGames[pet][0],pet);
+   for(const id of Familia.petGames[pet])add(id,pet);
    if(pet!=='kurt')assert.deepEqual(NPCS.find(n=>n.id===pet).games,Familia.petGames[pet]);
  }
- for(const [shop,,id] of venues){
-   if(Familia.stores[shop])assert.equal(assigned.get(id),Familia.stores[shop][0]);
-   else if(test.GAMES[id])add(id,shop);
+ for(const n of [...Object.values(Familia.staff).filter(n=>n.games),Familia.lolo])for(const id of n.games)add(id,n.id);
+ assert.equal(assigned.size,75,'todo jogo tem quem convide');
+ for(const [shop,,id] of venues)if(test.GAMES[id]){
+   // O jogo da loja é de quem atende ou vem com o recado de quem cuida daquilo.
+   const quem=Familia.stores[shop]?.[0]||(Familia.staff[shop].games?.includes(id)?Familia.staff[shop].id:null);
+   if(quem)assert.equal(assigned.get(id),quem);else assert.ok(Familia.convites[shop].includes(Familia.profiles[assigned.get(id)].name),shop);
  }
  assert.deepEqual([...Familia.profiles.debs.games],['garagem','patio43','pneus43']);
 });
@@ -2407,7 +2408,7 @@ suite('Catálogo • manter o tema ao subir de nível, experimentar uma novidade
    assert.equal(test.session().id,'vitral');
    test.finishGame();
    assert.match(ids['#gbody'].innerHTML,/id="other45"/);
-   assert.equal(test.nextNew45('vitral','arte'),'pintar');
+   assert.equal(test.nextNew45('vitral','arte'),'colorir47','primeiro, outro jogo da Tia Mariana');
    ids['#more'].onclick();
    assert.equal(test.session().level,2);
    pane.scrollTop=0;ids['#gx'].onclick();
@@ -2416,7 +2417,7 @@ suite('Catálogo • manter o tema ao subir de nível, experimentar uma novidade
    assert.equal(pane.scrollTop,123);
    card.onclick();ids['#go18'].onclick();test.finishGame();
    ids['#other45'].onclick();ids['#go18'].onclick();
-   assert.equal(test.session().id,'pintar');
+   assert.equal(test.session().id,'colorir47');
    S.done=Object.fromEntries(test.trilha25.map(id=>[id,true]));
    assert.equal(test.nextNew45('pintar','arte'),undefined);
    test.finishGame();

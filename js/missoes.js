@@ -25,11 +25,16 @@ const Missoes=(()=>{
    }else if(id==='garagem'){
      g.dirt=[[235,212],[448,236],[330,145],[545,217],[178,246],[406,142],[334,251]].slice(0,level+2);
      g.tyres=[[218,287],[492,287]];g.count=g.dirt.length+3;
+     g.suja=g.dirt.map(()=>0);
+     // Do nível 3 em diante cada roda tem o seu miolo e só serve no eixo igual.
+     if(level>=3){g.miolos=[order[0],order[1]];g.fila=level%2?[1,0]:[0,1]}
    }else if(id==='pulseira'){
      const rules=[[0,1],[0,1,2],[0,0,2],[0,1,2,1],[0,1,1,2]][level-1];
      g.sequence=Array.from({length:10},(_,i)=>order[rules[i%rules.length]]);
      g.count=level+1;g.start=10-g.count;
    }else{
+     // As caixas dos níveis mais altos vêm sem cor: vale só o desenho.
+     g.cinza=level>=3;
      g.count=level+1;
      g.sequence=Array.from({length:g.count},(_,i)=>order[(i+Math.floor(i/3)+(level%3))%3]);
      g.houses=order.slice().reverse();
@@ -40,14 +45,16 @@ const Missoes=(()=>{
    if(g.id==='luz')return Bosque44.prompt(g);
    if(g.won)return 'Muito bem!';
    if(g.id==='fios')return g.n<g.count-2?'Arraste o fio até o desenho igual.':g.n===g.count-2?'Aperte o botão para acender a luz.':'Qual peça tem a cor da luz?';
-   if(g.id==='garagem')return g.n<g.dirt.length?'Passe a esponja na lama.':g.n<g.count-1?'Arraste uma roda até cada encaixe.':'Toque no farol para testar a luz.';
-   if(g.n===g.count)return g.id==='pulseira'?'Toque no coração para fechar a pulseira.':'Carimbe a carta para o Vovô. Toque ou arraste o carimbo.';
+   if(g.id==='garagem')return g.n<g.dirt.length?'Passe a esponja na lama.':g.n<g.count-1?g.miolos?'Arraste uma roda até o desenho igual.':'Arraste uma roda até cada encaixe.':'Toque no farol para testar a luz.';
+   if(g.n===g.count)return g.id==='pulseira'?'Toque no coração para fechar a pulseira.':'Carimbe a carta! Toque no carimbo.';
    return g.id==='pulseira'?'Arraste a próxima peça até o ponto verde.':'Leve a caixa até a casa com o mesmo símbolo.';
  }
  function beadPos(i){
    const a=(i-4.5)*.279;
    return [360+277*Math.sin(a),48+205*Math.cos(a)];
  }
+ // Miolo da roda que está na mão da criança.
+ const daVez=g=>g.miolos?.[g.fila[g.n-g.dirt.length]];
  const housePos=i=>[134+226*i,201];
  function done(g){
    g.n++;g.change=g.clock;g.drag=null;g.selected=false;
@@ -89,6 +96,9 @@ const Missoes=(()=>{
        if(g.found.has(i))continue;
        const [a,b]=g.dirt[i],u=len?clamp(((a-px)*ux+(b-py)*uy)/len):0;
        if(Math.hypot(a-px-u*ux,b-py-u*uy)>49)continue;
+       // A lama vai sumindo enquanto a esponja esfrega: uma encostada não limpa tudo.
+       g.suja[i]+=Math.min(42,Math.sqrt(len));
+       if(g.suja[i]<42)continue;
        g.found.add(i);(g.splashes??=[])[i]=g.clock;
        r=done(g);
      }
@@ -117,7 +127,7 @@ const Missoes=(()=>{
      if(g.n===g.count-1)return near(x,y,[571,226],69)?done(g):'miss';
      const k=g.tyres.findIndex((p,i)=>near(x,y,p,63)&&!g.found.has('r'+i));
      if(!moved)return;
-     if(k===-1||!near(d.ox,d.oy,[355,408],83))return 'miss';
+     if(k===-1||!near(d.ox,d.oy,[355,408],83)||g.miolos&&g.miolos[k]!==daVez(g))return 'miss';
      g.found.add('r'+k);g.wheel=k;return done(g);
    }
    if(g.n===g.count){
@@ -161,12 +171,13 @@ const Missoes=(()=>{
      const wash=c.createLinearGradient(0,0,0,480);wash.addColorStop(0,a);wash.addColorStop(1,b);
      box(0,0,720,480,0,wash);
    }
-   function gem(i,x,y,s=1){
+   function gem(i,x,y,s=1,cinza=false){
+     const [coral,blue,ouro,claro]=cinza?['#8b6f62','#8b6f62','#8b6f62','#a78a7b']:[palette[0],palette[1],'#ffad24','#ffe986'];
      place(x,y,s,()=>{
-       dot(0,6,33,'#653e5533');
+       if(i!==2)dot(0,6,33,'#653e5533');else star(0,6,39,'#653e5533');
        if(i===0){dot(0,0,34,ivory);dot(0,0,29,coral);dot(-8,-9,8,'#fff9')}
        if(i===1){box(-31,-31,62,62,12,ivory);box(-26,-26,52,52,9,blue);line(-13,-14,10,-14,6,'#fff9')}
-       if(i===2){star(0,0,39,ivory);star(0,0,31,'#ffad24');star(-4,-5,11,'#ffe986')}
+       if(i===2){star(0,0,39,ivory);star(0,0,31,ouro);star(-4,-5,11,claro)}
      });
    }
    function reward(x,y){
@@ -208,6 +219,19 @@ const Missoes=(()=>{
        if(i===3)path([[-15,11],[0,-15],[15,11]],ivory);
        if(i===4){line(-12,0,12,0,7,ivory);line(0,-12,0,12,7,ivory)}
      });
+     // A lâmpada do poste espera no meio, apagada. Cada fio ligado acende um pontinho em volta dela.
+     if(n<g.plugs.length&&!cover){
+       // O poste da rua, com o Vovô Airton esperando a luz voltar.
+       dot(360,430,168,'#3d4778',13);box(352,300,16,128,6,'#565f8f');box(338,412,44,17,6,'#46507e');box(330,300,60,9,4,'#565f8f');
+       Gente52.pessoa(c,g,'airton',276,432,126,{yaw:.5,acao:'carry',olha:.8});
+       c.save();c.globalAlpha=.75;
+       box(334,262,52,46,10,'#b9c6e6');for(let k=0;k<2;k++)line(336,274+k*12,384,274+k*12,4,'#2d3457');
+       dot(360,214,58,'#7f8fbd');dot(360,214,52,'#5a6a9e');dot(340,193,11,'#ffffff66');
+       if(Math.sin(t*2.2)>.86){line(340,214,350,214,4,'#dfe7ff');line(370,214,380,214,4,'#dfe7ff')}
+       else for(const x of [345,375]){c.beginPath();c.arc(x,212,7,.2,Math.PI-.2);c.strokeStyle='#dfe7ff';c.lineWidth=4;c.stroke()}
+       c.restore();
+       g.plugs.forEach((_,k)=>{const a=-Math.PI/2+(k-(g.plugs.length-1)/2)*.5;star(360+88*Math.cos(a),214+88*Math.sin(a),13,k<n?sun:'#46548a')});
+     }
      for(const i of g.plugs){
        const connected=g.found.has(i),pick=g.pin===i;
        const y=port(g,i),target=port(g,g.slots.indexOf(i));
@@ -238,6 +262,7 @@ const Missoes=(()=>{
        if(g.found.has(z))star(660,port(g,i),12,sun);
      }
      if(n>=g.count-2||cover){
+       Gente52.pessoa(c,g,'airton',207,462,136,{yaw:.5,acao:'wave',olha:.7,capa:cover});
        const on=n===g.count-1||bright||cover;
        box(243,44,234,395,57,'#53679d');box(255,52,210,376,49,'#364477');
        if(on)dot(360,153,90+4*Math.sin(t*5),palette[g.bulb]+'50');
@@ -260,8 +285,13 @@ const Missoes=(()=>{
      back('#bceaf9','#ffefd9');
      for(let j=0;j<6;j++)box(86,28+j*42,548,36,9,'#f7faff');
      for(const x of [44,630])box(x,10,45,319,12,'#339ca5');
-     box(0,288,720,192,0,'#79b6c9');dot(349,318,270,'#39537456',25);
+     box(0,288,720,192,0,'#79b6c9');
      const lamp=n===g.count-1||bright;
+     // Farol testado, o carro treme, recua um tiquinho e sai da garagem.
+     const saindo=bright?clamp((t-g.change-.3)/.95):0,vai=saindo<.22?-16*Math.sin(Math.PI*saindo/.22):900*((saindo-.22)/.78)**2;
+     c.save();c.translate(vai,bright&&saindo<.3?2*Math.sin(t*60):0);
+     if(saindo>.2)for(let j=0;j<6;j++)dot(80-j*26,300-j%3*13,(20-j*2)*Math.sin(Math.PI*saindo),'#ffffffb0');
+     dot(349,318,270,'#39537456',25);
      box(193,83,298,174,71,'#6b89a5');box(200,81,284,169,64,'#ffffff');
      box(217,100,248,126,51,'#467297');
      for(const x of [237,375])line(x,151,x+37,114,10,'#8ac9e3');
@@ -276,8 +306,13 @@ const Missoes=(()=>{
        star(571,226,20+Math.sin(t*5)*5,ivory);
        if(!bright){halo(571,226,36);arrow(571,145,Math.PI/2)}
      }
-     function wheel(x,y){
+     const giro=Math.max(0,vai)/52;
+     // A Tia Debs lava e aperta parafusos. O Kurt espera o carro sair.
+     Gente52.pessoa(c,g,'debs',54,384,190,{yaw:.5,acao:'dj',capa:cover});
+     Gente52.pessoa(c,g,'kurt',664,384,112,{yaw:-.5,capa:cover});
+     function wheel(x,y,m){
        dot(x,y,52,'#282e4b');dot(x,y,38,'#49536e');dot(x,y,29,'#dce6e9');
+       if(m!=null)return gem(m,x,y,.72);
        for(let j=0;j<5;j++)dot(x+18*Math.cos(j*1.257),y+18*Math.sin(j*1.257),5,'#7793ad');
        dot(x,y,9,blue);
      }
@@ -285,14 +320,15 @@ const Missoes=(()=>{
        dot(x,y,55,'#6d849b');dot(x,y,31,'#cddfe4');
        if(g.found.has('r'+i)||cover){
          const spin=g.wheel===i&&!bright?1-e:0;
-         place(x,y-12*Math.sin(spin*Math.PI),1+.12*Math.sin(spin*Math.PI),()=>wheel(0,0),spin*2.8);
+         place(x,y-12*Math.sin(spin*Math.PI),1+.12*Math.sin(spin*Math.PI),()=>wheel(0,0,g.miolos?.[i]),spin*2.8+giro);
        }else if(n>=g.dirt.length){
-         dot(x,y,42+3*Math.sin(t*4),sun);dot(x,y,32,ivory);dot(x,y,15,blue);
-       }
+         dot(x,y,42+3*Math.sin(t*4),sun);dot(x,y,32,ivory);if(g.miolos)gem(g.miolos[i],x,y,.72);else dot(x,y,15,blue);
+       }else if(g.miolos)gem(g.miolos[i],x,y,.6);
      });
+     c.restore();
      if(n<g.dirt.length||e<1&&n===g.dirt.length){
        g.dirt.forEach(([x,y],k)=>{
-         if(!g.found.has(k))for(let j=0;j<6;j++)dot(x+15*Math.cos(2*j),y+13*Math.sin(2*j),11+j*2,'#ac7047');
+         if(!g.found.has(k)){const z=1-.55*(g.suja?.[k]||0)/42;for(let j=0;j<6;j++)dot(x+15*z*Math.cos(2*j),y+13*z*Math.sin(2*j),(11+j*2)*z,'#ac7047');if(z<1)for(let j=0;j<5;j++)dot(x+30*Math.cos(j*1.3),y+22*Math.sin(j*1.3),8+j%3*3,'#f3fdffcc')}
          else if(g.splashes?.[k]!=null){
            const q=clamp((g.clock-g.splashes[k])/.5);
            if(q<1)for(let j=0;j<7;j++){
@@ -303,10 +339,13 @@ const Missoes=(()=>{
          }
        });
        place(d?.x||355,d?.y||401,1,()=>{box(-57,-25,114,59,16,'#d48732');box(-57,-33,114,55,16,sun);for(let k=0;k<5;k++)dot(k*18-36,8-7*(k%3),6,'#ffe294');for(let k=0;k<4;k++)dot(k*25-35,-26,15,'#fff9')},-.13);
-     }else if(!lamp)wheel(d?.x||355,d?.y||408);
+     }else if(!lamp)wheel(d?.x||355,d?.y||408,daVez(g));
    }else if(g.id==='pulseira'){
      back('#fbccdb','#e3bcff');
-     for(let j=0;j<8;j++)star(j*101+9,44+j%2*239,13,'#fff6');
+     // Mesa do ateliê da Tia Mariana: botões e novelos em volta da pulseira.
+     const K=Gente52.coisas(c);
+     for(let j=0;j<8;j++)K.botao([20,24,18,22,700,698,702,697][j],[40,120,200,280,60,140,220,296][j],15,palette[j%5]);
+     K.novelo(42,452,.9,coral);K.novelo(684,452,.9,blue);
      box(42,18,636,304,57,'#b474a3');box(42,12,636,301,57,ivory);
      dot(360,159,178,'#fbe5da',75);
      const row=Array.from({length:10},(_,i)=>beadPos(i)),closing=n>=g.count;
@@ -321,6 +360,8 @@ const Missoes=(()=>{
          c.strokeStyle='#ffe18c';c.lineWidth=7;c.stroke();
        }
      }
+     // Ela abre espaço para o coração quando chega a hora de fechar.
+     Gente52.pessoa(c,g,'mariana',closing?218:360,closing?196:200,closing?142:160,{yaw:closing?.4:0,acao:'dj',capa:cover});
      path(row,'#e19e5b',9);
      const here=Math.min(10,g.start+n);
      for(const [i,[x,y]] of row.entries()){
@@ -372,12 +413,30 @@ const Missoes=(()=>{
          path([[-101,-73],[0,-151],[101,-73],[101,-55],[-101,-55]],palette[k]);
          box(-34,-33,68,92,14,'#9f6651');box(-29,-27,58,80,13,'#da9761');
          for(let j of [-1,1]){box(j*55-14,-26,28,37,5,'#8bcaeb');line(j*55,-26,j*55,11,3,ivory);line(j*55-14,-8,j*55+14,-8,3,ivory)}
-         gem(k,0,2,.78);box(-49,54,98,10,4,'#ffe8b4');
+         // Quem mora ali abre a porta e agradece com um pulinho.
+         const abre=g.sequence[n-1]===k&&n>0&&t-g.change<1.5&&!cover?Math.sin(Math.PI*clamp((t-g.change-.25)/1.2)):0;
+         if(abre>0){
+           const u=Math.min(1,abre*1.7);
+           c.save();c.beginPath();c.roundRect(-29,-27,58,80,13);c.clip();
+           box(-29,-27,58,80,0,'#5d3a45');
+           if(typeof Bonecos!=='undefined')Objetos.fit(c,Bonecos.pet(['joe','una','teslinha'][k],.15,Number(Math.sin(t*14)>0)),0,20+44*(1-u)-6*Math.abs(Math.sin(t*9)),72,72);
+           c.restore();
+           box(-29,-27,58*(1-u)+5,80,8,'#c98653');
+         }else gem(k,0,2,.78);
+         box(-49,54,98,10,4,'#ffe8b4');
        });
      }
      const parcel=(x,y,k,scale)=>place(x,y,scale,()=>{
-       box(-67,-40,134,94,7,'#9b5543');box(-67,-44,134,90,7,'#e69e5c');box(-71,-50,142,20,6,'#ffc681');box(-12,-50,24,96,4,'#fff1b0');gem(k,0,4,.85);
+       box(-67,-40,134,94,7,'#9b5543');box(-67,-44,134,90,7,'#e69e5c');box(-71,-50,142,20,6,'#ffc681');box(-12,-50,24,96,4,'#fff1b0');gem(k,0,4,.85,g.cinza&&!cover);
      });
+     // As caixas saem da caçamba. Na hora da carta a caminhonete dá a vez para a mesa.
+     const partiu=n>=g.count?clamp((t-g.change-.35)/.9)**2:0;
+     if(partiu<1){
+       const im=Familia.prop('pickup',0),k=6.7,X=273-720*partiu,Y=440;
+       const fig=im.large?.(480)||im;
+       dot(X,Y+4,190,'#7a4b3b44',15);c.drawImage(fig,X-fig.ox*k,Y-fig.oy*k,fig.w*k,fig.h*k);
+     }
+     Gente52.pessoa(c,g,'vitorio',66,462,172,{yaw:.5,acao:'carry',capa:cover});
      for(let i=0;i<g.count;i++)star(360+(i-(g.count-1)/2)*49,29,19,i<n?sun:'#5086ae');
      if(n&&n<=g.count&&e<1){
        const k=g.sequence[n-1],[x,y]=housePos(g.houses.indexOf(k));
@@ -432,7 +491,6 @@ const Missoes=(()=>{
          if(lift<1)stampTool(a+(X-a)*h,b+(Y-48-b)*h-61*Math.sin(h*Math.PI)-68*lift,1-lift,-.12*(1-h));
        }
      }else{
-       dot(360,436,96,'#93513f45',14);
        const held=d&&Math.hypot(d.ox-360,d.oy-386)<115;
        if(!cover&&!held&&t-Math.max(g.change,0)>3.8){
          const [x,y]=housePos(g.houses.indexOf(g.sequence[n]));
@@ -454,9 +512,9 @@ const Missoes=(()=>{
      return [[111,port(g,i)],[608,port(g,g.slots.indexOf(i))]];
    }
    if(g.id==='garagem'){
-     if(n<g.dirt.length)return Guia47.passar(g.dirt.filter((_,i)=>!g.found.has(i)));
+     if(n<g.dirt.length){const [x,y]=g.dirt.find((_,i)=>!g.found.has(i));return Guia47.esfregar([x,y],30,3)}
      if(n===g.count-1)return [[571,226]];
-     return [[355,408],g.tyres.find((_,i)=>!g.found.has('r'+i))];
+     return [[355,408],g.tyres.find((_,i)=>!g.found.has('r'+i)&&(!g.miolos||g.miolos[i]===daVez(g)))];
    }
    if(n===g.count)return [g.id==='pulseira'?clasp:stamp];
    if(g.id==='pulseira')return [choose(g.sequence[g.start+n]),beadPos(g.start+n)];

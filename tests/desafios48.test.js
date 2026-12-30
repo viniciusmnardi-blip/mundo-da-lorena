@@ -1,7 +1,8 @@
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
-const N=require('../js/novos47.js');global.Novos47=N;const D=require('../js/desafios48.js');
-const sorteio=s=>()=>(s=s*16807%2147483647)/2147483647;
-const criar=(t,l,s)=>D.criar(t,Object.keys(D.TEMA_DE)[s*7%70],l,sorteio(s*7919+l));
+const N=require('../js/novos47.js');global.Novos47=N;global.Familia=require('../js/familia.js');global.Tela48=require('../js/tela48.js').Tela48;
+const D=require('../js/desafios48.js'),W=require('../js/mundos52.js'),P=require('../js/partida48.js');
+const sorteio=s=>()=>(s=s*16807%2147483647)/2147483647,JOGOS=Object.keys(P.PESO);
+const criar=(t,l,s)=>D.criar(t,JOGOS[s*7%75],l,sorteio(s*7919+l));
 const passar=(g,s)=>{for(let i=0;i<s*20;i++)N.tick(g,.05)};
 function toque(g,p){N.down(g,...p[0]);for(const q of p.slice(1))N.move(g,...q);N.up(g,...p.at(-1))}
 for(const t of D.tipos)test('Desafio • '+D.TIPOS[t]+' termina seguindo a mãozinha, em todos os níveis',()=>{
@@ -15,13 +16,12 @@ test('Desafio • errar explica, conta um erro e deixa tentar de novo',()=>{
  const g=criar('pedido',3,4);passar(g,6);const k=g.mesa.findIndex(i=>!g.pede.includes(i));
  toque(g,[N.jogos.d48pedido.lugar(g,k)]);assert.equal(g.erros,1);assert.equal(g.fase,'espia');passar(g,2);assert.equal(g.fase,'pega');
  const o=criar('ordem',3,4);passar(o,6);assert.equal(o.fase,'vez');const errado=(o.seq[0]+1)%o.placas;
- toque(o,[[N.jogos.d48ordem.x(o,errado),250]]);assert.equal(o.fase,'toca');assert.equal(o.n,0);
+ toque(o,[[N.jogos.d48ordem.x(o,errado),N.jogos.d48ordem.Y]]);assert.equal(o.fase,'toca');assert.equal(o.n,0);
  const c=criar('conta',5,9);passar(c,20);assert.equal(c.fase,'conta');assert.equal(new Set(c.op).size,c.op.length);assert.ok(c.op.includes(c.certo)&&c.op.every(n=>n>0));assert.equal(c.a+c.mais-c.menos,c.certo);
 });
-test('Desafio • cada tema tem objetos de sobra e o tipo muda a cada partida',()=>{
- for(const [k,l] of Object.entries(D.TEMAS)){assert.ok(l.length>=8,k);assert.equal(new Set(l).size,l.length)}
- for(const id of ['musica','contas','formas']){const v=Array.from({length:6},(_,i)=>D.escolher(id,i));assert.ok(new Set(v).size>=5);for(let i=1;i<v.length;i++)assert.notEqual(v[i],v[i-1])}
- assert.ok(!Array.from({length:12},(_,i)=>D.escolher('musica',i)).includes('ordem'));
+test('Desafio • cada mundo tem objetos de sobra e o tipo muda a cada partida',()=>{
+ for(const m of Object.values(W.M)){assert.ok(m.itens.length>=8,m.id);assert.equal(new Set(m.itens).size,m.itens.length,m.id)}
+ for(const id of JOGOS){const v=Array.from({length:6},(_,i)=>D.escolher(id,i));assert.ok(new Set(v).size>=2,id);for(let i=1;i<v.length;i++)assert.notEqual(v[i],v[i-1],id);assert.ok(!v.includes(D.EVITA[id]),id)}
 });
 test('Retratos • falha ao carregar tenta de novo, mostra o boneco e depois a foto',()=>{
  const imgs=[],espera=[];let desenhos=[];

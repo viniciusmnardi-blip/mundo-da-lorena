@@ -38,7 +38,7 @@ for a,b in [
 assets=json.dumps(files,separators=(',',':'))
 s=s.replace('</head>', '<script>const asset44=(()=>{const files='+assets+";return p=>files[p]||'data:,'})();</script>\n</head>")
 assert not re.search(r'<link |<script src=|src="assets|url\(assets',s)
-out=src/'build'/'Jogar-Lorena-5.1.html'
+out=src/'build'/'Jogar-Lorena-5.2.html'
 out.parent.mkdir(exist_ok=True)
 out.write_text(s,encoding='utf-8')
 print(out.name)

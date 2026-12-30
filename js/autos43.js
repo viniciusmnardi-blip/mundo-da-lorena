@@ -76,6 +76,20 @@ const Autos43=(()=>{
    ['..B..','..B.C','HHA.C','..A..','..DD.'],
    ['.....','..BCC','HHB.A','..D.A','..DEE']
  ];
+ // Mais plantas por nível, geradas e resolvidas por busca com o mesmo número de
+ // movimentos da primeira. Cada partida sorteia uma e pode espelhar a fila.
+ const outras=[
+   ['....A|....A|HH...|...BB|.....','.A...|.A...|HH...|...B.|...B.','.....|.....|HH...|...B.|AA.B.'],
+   ['.....|...C.|HH.C.|.BA..|.BA..','.CA..|.CAB.|HH.B.|.....|.....','.....|.....|HH.B.|.C.B.|.CAA.','AA...|....C|HH..C|.....|..BB.'],
+   ['B....|B....|HH.AC|...AC|.....','.....|...B.|HHCB.|..CAA|.....','.....|.....|HHAC.|.BAC.|.B...','...CC|...B.|HHAB.|..A..|.....'],
+   ['.....|....C|HHDAC|..DAB|....B','.....|..CDD|HHC.A|....A|...BB','..B..|..B.D|HHACD|..AC.|.....','.....|..C..|HHCDA|..BDA|..B..'],
+   ['....C|..B.C|HHB.E|..A.E|..ADD','..CEE|..CD.|HHBD.|..BAA|.....','..CAA|..C.E|HHD.E|..DBB|.....','....D|..A.D|HHA.E|..B.E|..BCC']
+ ];
+ function planta(level,random){
+   if(!random)return layouts[level-1];
+   const todas=[layouts[level-1],...outras[level-1].map(s=>s.split('|'))],p=todas[Math.floor(random()*todas.length)];
+   return random()<.5?p.slice().reverse():p;
+ }
  const step=81,left=147,top=38;
  const palette=['#fc7b32','#3dbae0','#b886e9','#58c496','#ee6984','#f3c447','#6584cb'];
  function parse(rows){
@@ -99,6 +113,12 @@ const Autos43=(()=>{
      if(u<a)lo=Math.max(lo,u+(parallel?p.len:1));else hi=Math.min(hi,u-len);
    });
    return [lo-a,hi-a];
+ }
+ // Quem segura o carro i naquele sentido. -1 é a borda do pátio.
+ function barreira(cars,i,s){
+   const p=cars[i],[lo,hi]=bounds(cars,i),d=s<0?lo-1:hi+1,v=p.vertical,frente=s<0?0:p.len-1;
+   const x=p.x+(v?0:d+frente),y=p.y+(v?d+frente:0);
+   return cars.findIndex((c,j)=>j!==i&&x>=c.x&&x<c.x+(c.vertical?1:c.len)&&y>=c.y&&y<c.y+(c.vertical?c.len:1));
  }
  function shift(cars,i,d){
    const out=cars.slice(),p=cars[i];out[i]={...p,[p.vertical?'y':'x']:(p.vertical?p.y:p.x)+d};return out;
@@ -127,10 +147,10 @@ const Autos43=(()=>{
  function center(p){
    return [left+step*(p.x+(p.vertical?1:p.len)/2),top+step*(p.y+(p.vertical?p.len:1)/2)];
  }
- function create(id,level){
-   const g={id,level,t:0,last:0,hold:null,moves:0,reject:0,done:false,trail:[],stars:[]};
+ function create(id,level,random=null){
+   const g={id,level,random,t:0,last:0,hold:null,moves:0,reject:0,done:false,trail:[],stars:[],bate:null,erros:0};
    if(id==='patio43'){
-     g.cars=parse(layouts[level-1]);g.solution=solve(g.cars);g.best=g.solution.length;
+     g.cars=parse(planta(level,random));g.solution=solve(g.cars);g.best=g.solution.length;
    }else{
      g.wheel=0;g.total=wheels[level-1].length;prepare(g);
    }
@@ -148,7 +168,12 @@ const Autos43=(()=>{
  ];
  function prepare(g){
    g.phase=0;g.tight=0;g.last=g.t;g.reject=0;
-   const [cap,slot,air,goal]=wheels[g.level-1][g.wheel];
+   let [cap,slot,air,goal]=wheels[g.level-1][g.wheel];
+   if(g.random){
+     // Calota, bandeja e pressão mudam a cada partida, sem mudar o esforço do nível.
+     const r=n=>Math.floor(g.random()*n);
+     cap=r(g.level>1?3:2);slot=r(g.level>1?3:2);if(g.level>1&&r(2)){air=Math.min(5,air+1);goal=Math.min(6,goal+1)}
+   }
    Object.assign(g,{cap,air,goal,bolts:[2,3,3,4,5][g.level-1]});
    const count=g.level>1?3:2,dir=(g.level+g.wheel)%2?1:-1;
    g.choices=Array.from({length:count},(_,i)=>({x:544,y:238+(i-(count-1)/2)*148,cap:(cap+dir*(i-slot)+count)%count}));
@@ -207,6 +232,7 @@ const Autos43=(()=>{
  }
  function down(g,x,y,id=1){
    if(g.hold||g.exiting||g.done||g.phase===3)return;
+   g.volta=null;
    const p={x,y,ox:x,oy:y,id};
    if(g.id==='patio43'){
      if(near(x,y,66,98,58))p.action='hint';
@@ -235,6 +261,9 @@ const Autos43=(()=>{
    if(p.i!=null){
      const d=(p.vertical?y-p.oy:x-p.ox)/step;
      p.delta=clamp(d,...p.range);
+     // Empurrou além do espaço: o carro que está no caminho balança e mostra o porquê.
+     if(Math.abs(d-p.delta)>.3){if(!p.forcou){p.forcou=true;const j=barreira(g.cars,p.i,Math.sign(d));if(j>=0)g.bate={i:j,t:g.t}}}
+     else p.forcou=false;
    }
  }
  function release(g,x,y,id=1,cancel=false){
@@ -259,12 +288,12 @@ const Autos43=(()=>{
      else g.solution=solve(g.cars);
    }else if(g.phase===0){
      if(!near(x,y,...hub,155))return;
-     if(p.choice.cap!==g.cap){g.reject=g.t+.66;return}
+     if(p.choice.cap!==g.cap){g.reject=g.t+1.1;g.volta={cap:p.choice.cap,x,y,ax:p.choice.x,ay:p.choice.y-5,t:g.t};g.erros++;return}
      g.phase=1;sparkle(g,...hub);
    }else if(g.phase===1){
      const target=bolt(g,g.tight);
      if(!near(x,y,...target,58))return;
-     sparkle(g,...target);
+     sparkle(g,...target);g.giro={x:target[0],y:target[1],t:g.t};
      if(++g.tight===g.bolts)g.phase=2;
    }else{
      if(p.action==='deflate'&&tap)g.air=Math.max(0,g.air-1);
@@ -365,17 +394,24 @@ const Autos43=(()=>{
      let [x,y]=center(car);
      if(i===p?.i){if(car.vertical)y+=p.delta*step;else x+=p.delta*step}
      if(i===0&&g.exiting)x+=370*Math.pow(Math.min(1,(g.t-g.last)/.75),1.5);
-     c.save();c.translate(x,y);overhead(c,car,i);c.restore();
+     const q=g.bate&&g.bate.i===i?g.t-g.bate.t:9,treme=q<.4?Math.sin(q*48)*7*(1-q/.4):0;
+     c.save();c.translate(x+(car.vertical?treme:0),y+(car.vertical?0:treme));
+     if(i===p?.i)c.scale(1.04,1.04);
+     overhead(c,car,i);
+     if(q<.5)for(const s of [-1,1])star(c,s*30,-34-20*q,9*(1-q*2),sun);
+     c.restore();
    }
    const h=hint(g);
-   if(!p&&!g.exiting&&h&&(demo||g.show||g.level<3||g.t-g.last>4)){
+   if(!p&&!g.exiting&&h&&(demo||g.show||g.level===1||g.t-g.last>[0,5,9,12,14][g.level-1])){
      const a=Math.atan2(h.dy,h.dx),d=44+Math.sin(g.t*4)*4;
      const x=h.x+d*Math.cos(a),y=h.y+d*Math.sin(a);
      for(let dist=step;dist<=(Math.abs(h.d)+.45)*step;dist+=step/3)
        dot(c,h.x+dist*Math.cos(a),h.y+dist*Math.sin(a),5,white);
      dot(c,x,y,32,white);arrow(c,x,y,a,.93);
    }
-   if(g.exiting)check(c,628,345,37);
+   // A Tia Debs acompanha da saída e comemora quando o hatch passa.
+   if(typeof Cenas52!=='undefined'){Cenas52.gente(c,'debs',650,452,150,{yaw:-.4,t:g.t,alegre:!!g.exiting,erro:g.bate&&g.t-g.bate.t<.5});Objetos.fit(c,Cenas52.modelo('cone'),592,436,38,42)}
+   else if(g.exiting)check(c,628,345,37);
  }
  function tire(c,x,y,r,id,done=true){
    c.save();c.translate(x,y);c.scale(r/120,r/120);
@@ -418,6 +454,7 @@ const Autos43=(()=>{
    dot(c,g.wheel===0?139:261,117,21,'#ffffffaf');
    dot(c,g.wheel===0?139:261,117,16,'#f98939');
    if(g.wheel===1)check(c,139,117,15);
+   if(typeof Cenas52!=='undefined')Cenas52.gente(c,'debs',318,104,102,{yaw:-.35,t:g.t,alegre:g.phase===3||g.done,erro:g.reject>g.t,sombra:false});
    dot(c,u,433,137,'#34567644',19);
    dot(c,u,v,144,'#397b91');dot(c,u,v,137,'#f9f7dc');
    if(g.phase===0){
@@ -428,7 +465,13 @@ const Autos43=(()=>{
      for(const a of g.choices){
        box(c,394,a.y-68,293,136,28,'#6798ad');box(c,394,a.y-72,293,136,28,white);
        if(g.reject>g.t&&g.cap===a.cap)box(c,398,a.y-68,285,128,23,'#c5f4d0');
-       if(p?.choice!==a)tire(c,a.x,a.y-5,61,a.cap);
+       if(p?.choice!==a&&!(g.volta&&g.volta.cap===a.cap))tire(c,a.x,a.y-5,61,a.cap);
+     }
+     if(g.volta){
+       // O pneu errado bate na roda e volta rolando para a prateleira.
+       const v=g.volta,q=clamp((g.t-v.t)/.45,0,1),e=q*(2-q);
+       c.save();c.translate(v.x+(v.ax-v.x)*e,v.y+(v.ay-v.y)*e-40*Math.sin(q*Math.PI));c.rotate(q*5);tire(c,0,0,82-21*e,v.cap);c.restore();
+       if(q===1)g.volta=null;
      }
      if(p)tire(c,p.x,p.y,82,p.choice.cap);
      else if(demo||g.t-g.last>3.6){
@@ -441,7 +484,7 @@ const Autos43=(()=>{
      if(g.phase===1){
        box(c,385,43,295,392,35,slate);box(c,389,43,287,381,31,'#fff5df');
        for(let i=0;i<g.bolts;i++){
-         const [x,y]=bolt(g,i),a=536+(i-(g.bolts-1)/2)*59;
+         const [x,y]=bolt(g,i),a=533+(i-(g.bolts-1)/2)*54;
          dot(c,a,360,23,'#ced8d9');if(i<g.tight)check(c,a,360,22);
          else if(i===g.tight)star(c,a,360,22,'#f6a721');
          const pts=[];for(let j=0;j<6;j++)pts.push(x+17*Math.cos(j*tau/6),y+17*Math.sin(j*tau/6));
@@ -449,7 +492,9 @@ const Autos43=(()=>{
          poly(c,ink,...pts);dot(c,x,y,11,'#c0d1d9');dot(c,x-2,y-2,7,white);
          if(i<g.tight)check(c,x,y,17);
        }
+       const q=g.giro?(g.t-g.giro.t)/.42:1;
        if(p)wrench(c,p.x,p.y,-.65);
+       else if(q<1)wrench(c,g.giro.x,g.giro.y,.5+q*(2-q)*4.2); // a chave gira e aperta
        else wrench(c,...toolPose(g,demo));
      }else{
        // Tubo, marcador de pressão com estrela e bomba de pistão.
@@ -505,10 +550,11 @@ const Autos43=(()=>{
      const [name,desc,thanks]=catalog[id];
      G15[id]=[name.toUpperCase(),desc,4];
      GAMES[id]={name,thanks,icon:id==='patio43'?'🚗':'🛞',rounds:1,next(){
-       const turn=current(),area=body(),g=create(id,turn.level);
+       const turn=current(),area=body(),g=create(id,turn.level,Math.random);
        area.innerHTML='<button class="say" id="sayLine"></button><canvas class="bath42 auto43" aria-label="'+desc+'"></canvas><div class="bathStep42" role="status"></div>';
        const board=area.querySelector('.auto43'),label=area.querySelector('.bathStep42');
        turn.gesto=()=>({el:board,p:gesto(g)});
+       turn.tabuleiro=g;
        board.width=1080;board.height=720;
        const c=board.getContext('2d');c.scale(1.5,1.5);
        let last=null,was='',stopped=false,dirty=true;
@@ -518,6 +564,7 @@ const Autos43=(()=>{
          if(label.textContent!==state)label.textContent=state;
          if(!g.done&&was!==tip){setLine(tip,tip);was=tip}
          Ritmo47.medir(()=>draw(c,g));dirty=false;
+         if(g.erros){turn.erros=(turn.erros||0)+g.erros;g.erros=0}
          if(g.done){stopped=true;success(thanks)}
        }
        function frame(now){
@@ -554,6 +601,6 @@ const Autos43=(()=>{
    return g.air>g.goal?[valve]:[press,[press[0],press[1]+90]];
  }
  return {gesto,keys,create,model,showroom,props,inProp,floor,prompt,draw,tick,down,move,release,cover,install,
-   hint,center,bounds,step,bolt,hub,press,valve};
+   hint,center,bounds,barreira,step,bolt,hub,press,valve};
 })();
 if(typeof module!=='undefined')module.exports=Autos43;

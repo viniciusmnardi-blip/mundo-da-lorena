@@ -16,10 +16,13 @@ test('Som • as quatro regiões têm temas diferentes e cada fala tem um interv
      assert.ok(from>=end&&to<=seconds,name);end=to;
    }
  }
- for(const [text,id] of [['Toque na borboleta lilás.','Lilás'],['Passe a esponja nas manchas da Una.','banhoPet'],['Segure o botão vermelho até o arco 1.','voo'],['Arraste a semente até a terra.','hortinha'],['Olhe lá fora. Como está o tempo?','tempo']]){
+ for(const [text,id] of [['Toque na borboleta lilás.','Lilás'],['Passe a esponja nas manchas da Una.','banhoPet'],['Arraste a semente até a terra.','hortinha'],['Olhe lá fora. Como está o tempo?','tempo']]){
    assert.equal(Locucao39.key(text),id);
  }
  assert.equal(Locucao39.key('Quanto é 3 mais 2?'),undefined);
+ // As gravações do piloto automático não podem mais tocar no carrinho nem no drone.
+ for(const id of ['voo','pista'])assert.equal(Locucao39.guide(id),undefined);
+ for(const t of ['Empurre a alavanca para virar o carrinho.','Agora segure ACELERA para andar.','Siga as estrelas até a bandeira 1.','Segure a RÉ para sair do canto.'])assert.equal(Locucao39.key(t),undefined);
 });
 test('Narração • não sobrepõe falas, reaproveita o áudio e cancela o carregamento quando o painel fecha',async()=>{
  const pending=[],spoken=[],released=[],events=[];
