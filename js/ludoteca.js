@@ -163,7 +163,7 @@ function Ludoteca({GAMES,G15,session,body,shuffle,setLine,goodRound,badTry,SFX,p
       panel.appendChild(b);return b;
     }
     const level=g?.level||1;
-    const hint=s=>{if(!demo)setLine(s,s,id==='visita'?'ler:'+s:id==='balanca'?'ler:'+id:id)};
+    const hint=s=>{if(!demo)setLine(s,s,s.replace(/^Faltam? .*/,'faltam'))};
     const miss=(b,s)=>{badTry(b,s);setLine(s,s,false)};
     // A faixa conta o que aconteceu, em vez de repetir a instrução já cumprida.
    const win=(s,b)=>{setLine(s,s,false);goodRound(s,b)};

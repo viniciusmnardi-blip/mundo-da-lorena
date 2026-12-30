@@ -32,7 +32,7 @@ const Fonte50=(()=>{
      d.addParts(X*16,Y*16-14,'💦',3,{size:14,up:46});
      d.setAct(4,1.2);d.SFX.magic();
      const nome={petalas:'🌸 PÉTALAS!',coracoes:'💗 CORAÇÕES!',flutuar:'✨ VOCÊ FLUTUA!',arcoiris:'🌈 ARCO-ÍRIS!',passarinhos:'🐦 PASSARINHOS!'}[k];
-     d.toast(nome);d.say('Seu desejo!',true,'legal');
+     d.toast(nome);d.say('Seu desejo!',true);
      if(k==='petalas')d.petalas();
      else if(k==='coracoes')d.efeito('hearts',18);
      else if(k==='flutuar')d.efeito('float',18);

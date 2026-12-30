@@ -194,10 +194,10 @@ const Amigo50=(()=>{
      if(novo){
        d.save();d.burst(40);d.SFX.win();d.setAct(4,1.4);
        d.toast(total===TESOUROS.length?'👑 OS 8 TESOUROS!':'⭐ '+TESOUROS[k]+' · '+total+'/'+TESOUROS.length);
-       d.say(total===TESOUROS.length?'Você achou todos os tesouros!':'Você achou um tesouro!',true,total===TESOUROS.length?'legal':'muito');
+       d.say(total===TESOUROS.length?'Você achou todos os tesouros!':'Você achou um tesouro!',true);
      }else{
        // addStars também grava a partida.
-       d.addStars(1);d.toast(TESOUROS[k]+' DE NOVO · +1 🪙');d.say('Mais uma moeda!',true,'isso48');
+       d.addStars(1);d.toast(TESOUROS[k]+' DE NOVO · +1 🪙');d.say('Mais uma moeda!',true);
      }
    }
    function sync(dt,t){
@@ -244,7 +244,7 @@ const Amigo50=(()=>{
      mandar(true);
      S.amigo50=id;cao=null;d.save();sync(0,agora);
      if(cao&&!cao.fora)d.addParts(cao.fx*16,cao.fy*16-10,'💕',3);
-     d.au();d.toast('🐾 '+n.name.toUpperCase()+' VAI COM VOCÊ!');d.say('Vamos passear!',true,'isso48');
+     d.au();d.toast('🐾 '+n.name.toUpperCase()+' VAI COM VOCÊ!');d.say('Vamos passear!',true);
    }
    function mandar(calado){
      const id=S.amigo50;if(!id)return;

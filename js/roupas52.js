@@ -301,8 +301,6 @@ const Roupas52=(()=>{
    silabas:['AULA DE SÍLABAS','Junte os pedacinhos da palavra na lousa. Depois, conte as sílabas.'],
    palavras:['AULA DE PALAVRAS','Monte na lousa a palavra da figura.']
  };
- // Frases novas ainda sem gravação: a voz do aparelho lê.
- const semVoz=t=>/caminhão|^(Junte|Leve \d|Guarde \d)/.test(t);
- return {modelo,cenario,pincel,rosto,FAMILIA,TITULOS,semVoz,objetos:Object.keys(MALHAS),cenas:Object.keys(CENA)};
+ return {modelo,cenario,pincel,rosto,FAMILIA,TITULOS,objetos:Object.keys(MALHAS),cenas:Object.keys(CENA)};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=Roupas52;

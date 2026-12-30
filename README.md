@@ -2,6 +2,13 @@
 
 Jogo infantil em low poly feito para a Lorena (5 anos), com exploração, decoração, falas e atividades ilustradas para ajudar na leitura.
 
+## Versão 5.3 • Uma narradora só
+
+- **A mesma voz em tudo.** As gravações antigas (duas vozes diferentes) e a voz do aparelho saíram do jogo. Toda fala vem de `assets/sons/voz53-*.mp3`, gravadas com a mesma voz.
+- **Tudo é narrado.** Instruções, erros, desafios surpresa, conversas, avisos, janelas e nomes. A narradora lê o texto que está na tela.
+- **Sem atropelo.** A instrução começa na hora. Um comentário espera a fala atual terminar (`js/voz53.js`).
+- **Frase nova.** Escreva o texto no código, rode os três passos de `scripts/narracao/LEIA.md` e publique. Os testes reprovam instrução de desafio sem gravação.
+
 ## Versão 5.2 • Ela dirige, tudo tem som e cada jogo tem dono
 
 - **Carrinho e drone.** A alavanca dirige e o botão vermelho só acelera. O carrinho tem **ré**, freio com os dois pedais e uma vaga para estacionar a partir do nível 3. Bateria e presente são preparados antes de sair. O drone solta o presente em um botão próprio (`js/pilotos.js`, `js/cabine52.js`, `js/motor52.js`).

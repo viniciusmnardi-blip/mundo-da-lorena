@@ -1131,7 +1131,6 @@ const Oficinas29=(()=>{
          if(id==='frutas'&&g.n<g.total)key='colher'+g.total;
          if(id==='palavras'||id==='silabas'&&(!g.phase||g.phase==='word'))key='montar'+g.word;
          if(id==='carga'&&g.n<g.value+2)key=g.manifest?'carga por cor':'caçamba'+g.value;
-         if(special(id)&&Roupas52.semVoz(msg))key='ler:'+key;
          setLine(msg,msg,key);
        }
        function quadro(){

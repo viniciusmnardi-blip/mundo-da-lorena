@@ -598,7 +598,7 @@ const Novos47=(()=>{
     g.pedido.forEach(p=>p.q=p.falta);g.outras=q.slice(g.pedido.length,g.pedido.length+[1,2,2,2,3][L-1]);
     g.x=360;g.alvo=360;g.frutas=[];g.prox=.3;g.ciclo=0;g.total=g.pedido.reduce((s,p)=>s+p.falta,0);g.n=0;g.vento=0;g.balanco=0;
   },
-  hint(g){const p=g.pedido.filter(p=>p.falta);return p.length?'Pegue '+p.map(p=>NOMEF[p.k]).join(' e ')+' com a cesta.':'A cesta está cheia!'},
+  hint(g){const p=g.pedido.filter(p=>p.falta);return p.length?'Pegue '+NOMEF.filter((_,k)=>p.some(q=>q.k===k)).join(', ').replace(/, (?=[^,]*$)/,' e ')+' com a cesta.':'A cesta está cheia!'},
   gesto(g){
     const f=g.frutas.filter(f=>!f.fora&&f.y<350&&(f.k===9||g.pedido.some(p=>p.k===f.k&&p.falta))).sort((a,b)=>b.y-a.y)[0];
     return f?Object.assign([[g.x,392],[clamp(f.x+f.vx*.1,70,650),392]],{seguir:true}):null;
@@ -906,7 +906,7 @@ const Novos47=(()=>{
        }
        function refresh(){
          const line=hint(g);
-         if(!g.win&&line!==prev){prev=line;setLine(line,line,(g.ler?'ler:':'')+(g.aviso?.texto===line?'aviso47'+line:line))}
+         if(!g.win&&line!==prev){prev=line;setLine(line,line,g.aviso?.texto===line?'aviso47'+line:line)}
          Ritmo47.medir(()=>draw(ctx,g));dirty=false;tocar();
          if(g.erros){turn.erros=(turn.erros||0)+g.erros;g.erros=0}
          if(g.win){done=true;success('Conseguiu!',board)}

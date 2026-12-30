@@ -211,7 +211,7 @@ test('Som • tudo que a física anota tem um som próprio',()=>{
 });
 test('Ligação • módulos e estilo carregados, e o roteiro antigo não aparece mais',()=>{
   const h=fs.readFileSync('index.html','utf8');
-  for(const s of ['js/motor52.js?v=52','js/cabine52.js?v=52','js/pilotos52.css?v=52'])assert.ok(h.includes(s),s);
+  for(const s of ['js/motor52.js?v=53','js/cabine52.js?v=53','js/pilotos52.css?v=53'])assert.ok(h.includes(s),s);
   assert.ok(h.indexOf('js/pilotos.js')<h.indexOf('js/cabine52.js'));
   for(const f of ['js/pilotos.js','js/cabine52.js','js/oficinas29.js'])assert.doesNotMatch(fs.readFileSync(f,'utf8'),/[Bb]otão vermelho até/);
 });

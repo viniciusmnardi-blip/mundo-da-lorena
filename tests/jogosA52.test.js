@@ -115,8 +115,6 @@ test('Mundos • os 21 jogos têm título e fala do mundo certo, sem restos do c
  const antigos=/submarino|frutas na bandeja|para a cesta/;
  for(const id of H.keys)for(let nivel=1;nivel<=5;nivel++)for(let i=1;i<12;i++)assert.doesNotMatch(H.prompt(H.create(id,sorte(i*77),nivel)),antigos,id);
  // Tudo o que fala do mundo novo e não tem gravação é lido pela voz do aparelho.
- assert.ok(W.semVoz('Encaixe as peças no caminhão.'));assert.ok(W.semVoz('Junte os robôs na mesa.'));assert.ok(W.semVoz('Guarde 2 na caixa.'));
- assert.ok(!W.semVoz('Guarde cada coisa com as suas amigas.'));assert.ok(!W.semVoz('Escolha uma receita.'));
 });
 test('Correio • as cartas vão para a família e as três iniciais nunca se repetem',()=>{
  const nomes=new Set(W.FAMILIA.map(([n])=>n));assert.equal(nomes.size,W.FAMILIA.length);

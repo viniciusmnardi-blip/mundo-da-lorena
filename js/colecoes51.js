@@ -151,7 +151,7 @@ const Colecoes51=(()=>{
      d.showModal('<div class="ganhou51"><div class="luz51"></div><div id="ganho51"></div><b>'+itens[item].n+'!</b><div class="cfg"><button class="cbtn" id="ver51" aria-label="Ver na mochila">🎒 VER</button><button class="cbtn green" id="ok51" aria-label="Voltar às coleções">👍</button></div></div>','colecoes51 festa51');
      d.$('#ganho51').appendChild(d.item(item,150));
      d.$('#ver51').onclick=()=>{d.SFX.pop();d.mochila(item)};d.$('#ok51').onclick=()=>abrir(id);
-     soltar(d.$('#modal'));d.SFX.win();d.say('Olha! Você ganhou um presente pro castelo!',true,'presente');
+     soltar(d.$('#modal'));d.SFX.win();d.say('Olha! Você ganhou um presente pro castelo!',true);
      return item;
    }
    // Uma célula: colorida e tocável quando já é dela, sombra quando falta.

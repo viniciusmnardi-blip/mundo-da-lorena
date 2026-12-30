@@ -34,8 +34,8 @@ const context={document,ImageData:Elem,devicePixelRatio:2.75,innerWidth:390,inne
 context.window=context;
 const read=n=>fs.readFileSync(n,'utf8');
 vm.createContext(context);
-for(const f of ['js/planta51.js','js/guia47.js','js/vida36.js','js/bairro.js','js/vila40.js','js/progresso.js','js/mesa42.js','js/tela48.js','js/polir51.js','js/sons52.js','js/paleta52.js','js/falas.js','js/locucao.js','js/volume.js','js/vilapoly.js','js/bonecos.js','js/objetos.js','js/cenas52.js','js/vale.js','js/fazenda.js','js/pilotos.js','js/motor52.js','js/cabine52.js','js/bancada.js','js/padaria.js','js/banho42.js','js/autos43.js','js/amigos43.js','js/drift46.js','js/garagem46.js','js/herois46.js','js/novos47.js','js/acervo52.js','js/mundos52.js','js/desafios48.js','js/partida48.js','js/diario47.js','js/cuidados.js','js/roupas52.js','js/historias.js','js/obra.js','js/gente52.js','js/bosque44.js','js/missoes.js','js/oficinas29.js','js/familia.js','js/passeios.js','js/arquitetura.js','js/estradas.js','js/parque.js','js/quintais.js','js/recantos51.js','js/ludoteca.js','js/pedidos51.js','js/aquario51.js','js/colecoes51.js','js/arte.js','js/palacio.js','js/orienta50.js','js/ceu.js','js/amigo50.js','js/noite50.js','js/fonte50.js','js/janelas.js','js/interiores.js','js/vila.js','js/paisagem.js','js/rotina.js','index.html']){
-  const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={Planta51,fishingZone,outing:()=>outing45,walkThere45,nextNew45,catalogo30,portrait43,npcPortrait,drawTitle,CAPA,Familia,venues,rotas43:{FORAGE,GBOX_SPOTS,RESERVED,BLOCK,SIGNS,TREES,treeIndex},say,pocket29,neighbors41,chooseFriend41,Estrada41,follow41,endRide41,watching:()=>watching41,Vila40,encomendas40,openSelection40,STATIC,drawNpc,wings38,queueSize38,trails37,progress37,tours37,trip37,nextTrip37,misturas36,preparar36,track36,vida36,dragTo,cancelDrag,moving:()=>dragPlaced,enterShop,startMusic,stopMusic,soften35,title:v=>{const old=titleOff;if(v!=null)titleOff=v;return old},resetAudio:()=>{song35=null},Bairro,agenda,sampleCastle,pocketTravel29,meet29,shopTalk,zone29,Ceu,fieldAct,Familia,Oficinas29,badTry,session:()=>G2,Progresso,progress,save,defaultState,GOODS,CROPS,SWEETS,ROOMS,DEFLOOK,PAINTS,MW,MH,Interiores,roomParts,roomPick,SHOPS,Vista,Quintais,fw,fh,snapInto,album25,earn25,trilha25,presentes25,openAlbum25,finishGame,REGIONS,street,streetTarget,Passeios,Vale,farmTarget,FENCE,gates23,Parque,swimming,swimmable,counterStaff42,placedAt,gardenFrame42,assignBoxes,drawItem,talkTarget,shore23,useTarget,speed,resize,closeModal,setZoom,openSky22,paintSky22,panes22,w2s,s2w,weather:()=>weather,cam:()=>[camX,camY,VW,VH,scene],brinquedos21,S,ITEMS,openDress,drawDressPreview,openBoutique,modelos19,vestir19,provar19,trajeAtual,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,clearControls,tilePixels,goTo,goNear,cancelRoute,fishFromShore,pullFish,stopFishing,updateFish,fieldAct,findFront,treeCovers,recoverHeld,liftItem,dropCarry,numOpts,gameBack,setSide,changing:()=>changingRoom,fish:()=>FISH};routine=Rotina.mount({'):read(f);
+for(const f of ['js/planta51.js','js/guia47.js','js/vida36.js','js/bairro.js','js/vila40.js','js/progresso.js','js/mesa42.js','js/tela48.js','js/polir51.js','js/sons52.js','js/paleta52.js','js/falas53.js','js/voz53.js','js/volume.js','js/vilapoly.js','js/bonecos.js','js/objetos.js','js/cenas52.js','js/vale.js','js/fazenda.js','js/pilotos.js','js/motor52.js','js/cabine52.js','js/bancada.js','js/padaria.js','js/banho42.js','js/autos43.js','js/amigos43.js','js/drift46.js','js/garagem46.js','js/herois46.js','js/novos47.js','js/acervo52.js','js/mundos52.js','js/desafios48.js','js/partida48.js','js/diario47.js','js/cuidados.js','js/roupas52.js','js/historias.js','js/obra.js','js/gente52.js','js/bosque44.js','js/missoes.js','js/oficinas29.js','js/familia.js','js/passeios.js','js/arquitetura.js','js/estradas.js','js/parque.js','js/quintais.js','js/recantos51.js','js/ludoteca.js','js/pedidos51.js','js/aquario51.js','js/colecoes51.js','js/arte.js','js/palacio.js','js/orienta50.js','js/ceu.js','js/amigo50.js','js/noite50.js','js/fonte50.js','js/janelas.js','js/interiores.js','js/vila.js','js/paisagem.js','js/rotina.js','index.html']){
+  const code=f.endsWith('html')?read(f).split('<script>')[1].split('</script>')[0].replace('routine=Rotina.mount({','window.test={narrator53,Planta51,fishingZone,outing:()=>outing45,walkThere45,nextNew45,catalogo30,portrait43,npcPortrait,drawTitle,CAPA,Familia,venues,rotas43:{FORAGE,GBOX_SPOTS,RESERVED,BLOCK,SIGNS,TREES,treeIndex},say,pocket29,neighbors41,chooseFriend41,Estrada41,follow41,endRide41,watching:()=>watching41,Vila40,encomendas40,openSelection40,STATIC,drawNpc,wings38,queueSize38,trails37,progress37,tours37,trip37,nextTrip37,misturas36,preparar36,track36,vida36,dragTo,cancelDrag,moving:()=>dragPlaced,enterShop,startMusic,stopMusic,soften35,title:v=>{const old=titleOff;if(v!=null)titleOff=v;return old},resetAudio:()=>{song35=null},Bairro,agenda,sampleCastle,pocketTravel29,meet29,shopTalk,zone29,Ceu,fieldAct,Familia,Oficinas29,badTry,session:()=>G2,Progresso,progress,save,defaultState,GOODS,CROPS,SWEETS,ROOMS,DEFLOOK,PAINTS,MW,MH,Interiores,roomParts,roomPick,SHOPS,Vista,Quintais,fw,fh,snapInto,album25,earn25,trilha25,presentes25,openAlbum25,finishGame,REGIONS,street,streetTarget,Passeios,Vale,farmTarget,FENCE,gates23,Parque,swimming,swimmable,counterStaff42,placedAt,gardenFrame42,assignBoxes,drawItem,talkTarget,shore23,useTarget,speed,resize,closeModal,setZoom,openSky22,paintSky22,panes22,w2s,s2w,weather:()=>weather,cam:()=>[camX,camY,VW,VH,scene],brinquedos21,S,ITEMS,openDress,drawDressPreview,openBoutique,modelos19,vestir19,provar19,trajeAtual,pose18,occ,canPlace,keys,sky,update,Palacio,rotatePiece,SEATS,sitOn,standUp,lorena18,folhas18,openGame,exitInterior,updatePlayer,IM2,A2,icons17,BUILD,P,findPath,terrainPreview,NPCS,targetAt,handleTap,roomCv13,renderUI,render,sinais,updateCam,blocked,move:(sc,x,y,shop)=>{scene=sc;shopId=shop;P.fx=x+.5;P.fy=y+.5;setPix();updateCam()},Vila,restScene,openConfig,openGamesMenu,GAMES,loop,closeScreen,clearControls,tilePixels,goTo,goNear,cancelRoute,fishFromShore,pullFish,stopFishing,updateFish,fieldAct,findFront,treeCovers,recoverHeld,liftItem,dropCarry,numOpts,gameBack,setSide,changing:()=>changingRoom,fish:()=>FISH};routine=Rotina.mount({'):read(f);
   vm.runInContext(code,context,{filename:f});
 }
 vm.runInContext('globalThis.__retratos=Retratos48;globalThis.__partida=Partida48;globalThis.__bairro=Bairro',context);
@@ -1262,13 +1262,17 @@ suite('O nível desbloqueado acompanha cada atividade, a cópia e a restauraçã
  state.levels.voo=6;assert.throws(unpack);
  delete state.levels;assert.equal(Object.keys(unpack()).length,0);
 });
+// Troca a narradora por um caderno: o que ela falaria fica em lines.
+function anotar53(lines){
+ const n=test.narrator53,{falar,depois}=n;n.falar=n.depois=t=>{lines.push(t);return true};
+ return ()=>Object.assign(n,{falar,depois});
+}
 suite('Subir nível mantém o jogo, de novo conserva a escolha e a voz não repete a cada curva',()=>{
  const pilots=vm.runInContext('Pilotos',context),create=pilots.create;
  const saved={voice:S.voice,levels:S.levels},lines=[];
  let g,now=2000,lido=false;
  S.levels={};S.voice=true;
- const old=context.LorenaVoz;
- context.LorenaVoz={say:s=>lines.push(s),cancel:noop};
+  const solta=anotar53(lines);
  pilots.create=(...args)=>(g=create(...args));S.curta48=true;
  try{
    test.openGame('voo');
@@ -1302,12 +1306,12 @@ suite('Subir nível mantém o jogo, de novo conserva a escolha e a voz não repe
    assert.equal(S.levels.voo,5);
    ids['#home'].onclick();assert.equal(test.session(),null);
  }finally{
-   S.curta48=false;test.closeScreen();Object.assign(S,saved);context.LorenaVoz=old;pilots.create=create;
+   S.curta48=false;test.closeScreen();Object.assign(S,saved);solta();pilots.create=create;
  }
 });
 suite('A voz não relê a instrução ao errar, mas avisa quando muda a ação',()=>{
- const old=context.LorenaVoz,voice=S.voice,lines=[];
- context.LorenaVoz={say:s=>lines.push(s),cancel:noop};S.voice=true;
+ const voice=S.voice,lines=[];
+ const solta=anotar53(lines);S.voice=true;
  try{
    test.openGame('hortinha',1);
    const cv=ids['.touch29'],tap=(x,y,u=x,v=y)=>{
@@ -1318,7 +1322,7 @@ suite('A voz não relê a instrução ao errar, mas avisa quando muda a ação',
    timers.filter(t=>t.ms===520).at(-1).f();
    tap(141,278,360,294);tap(571,278,360,264);
    assert.deepEqual(lines,['Arraste a semente até a terra.','Leve o regador até a semente.','Espere brotar. Toque na terra!']);
- }finally{test.closeScreen();context.LorenaVoz=old;S.voice=voice}
+ }finally{test.closeScreen();solta();S.voice=voice}
 });
 suite('Banho no tablet • segue a Una, ignora o segundo dedo e encerra a animação ao sair',()=>{
  const C=vm.runInContext('Cuidados',context),create=C.create;
@@ -2176,24 +2180,13 @@ suite('Cozinha • arrastar até o segundo prato respeita cancelamento, outro de
  }
 });
 
-suite('As 75 atividades têm uma dica inicial gravada e as contas usam o leitor só quando solicitado',()=>{
- const {say}=test,{Locucao39,Falas39}=vm.runInContext('({Locucao39,Falas39})',context);
- assert.equal(test.trilha25.length,75);
- // Carrinho e drone mudaram de controle, formas e contas mudaram de cenário: a dica nova usa a voz do aparelho.
- for(const id of test.trilha25)if(!['voo','pista','formas','contas','balanca'].includes(id))assert.ok(Falas39[Locucao39.guide(id)],id);
- const old=context.LorenaVoz,voice=S.voice,reader=S.reader42,lines=[];
- context.LorenaVoz={say:t=>lines.push(t),cancel:noop};S.voice=true;delete S.reader42;
+suite('Narração • toda instrução é falada, a voz desligada cala tudo e aviso sem fala é lido',()=>{
+ const {say}=test,voice=S.voice,lines=[],solta=anotar53(lines);S.voice=true;
  try{
-   const line='Quanto é 6 mais 3?';
-   say(line,true);assert.equal(lines.length,0);
-   say(line,true,null,true);assert.deepEqual(lines,[line]);
-   test.openConfig();ids['#autoRead42'].onclick();assert.equal(S.reader42,true);
-   say(line,true);assert.equal(lines.length,2);
-   ids['#tapRead42'].onclick();say(line,true);assert.equal(lines.length,2);
-   S.voice=false;say(line,true,null,true);assert.equal(lines.length,2);
- }finally{
-   test.closeModal();S.voice=voice;S.reader42=reader;context.LorenaVoz=old;
- }
+   say('Quanto é 6 mais 3?',true);assert.deepEqual(lines,['Quanto é 6 mais 3?']);
+   test.openConfig();assert.ok(!ids['#modal'].innerHTML.includes('LEITOR DO APARELHO'));
+   lines.length=0;S.voice=false;say('Quanto é 6 mais 3?',true);assert.equal(lines.length,0);
+ }finally{test.closeModal();S.voice=voice;solta()}
 });
 
 suite('Vila • caminhada contínua por todas as casas de terreno livre, sem bolsões isolados',t=>{

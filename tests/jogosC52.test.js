@@ -179,12 +179,6 @@ test('Piquenique • vale encher um prato e depois o outro; só passar da metade
  for(let i=0;i<3;i++)q.arrasta(meio(),[580,245]);assert.deepEqual(q.events,['erro','ok']);
  assert.deepEqual(q.lines.at(-1).slice(1),['Cada um ganhou 3!',false],'a faixa conta o resultado sem repetir a voz');
 });
-test('Vozes • frases novas são lidas pelo aparelho e a do Otto usa a gravação',()=>{
- globalThis.Falas39={};const ctx=vm.createContext({module:{exports:{}}});
- vm.runInContext(fs.readFileSync(require.resolve('../js/falas'),'utf8')+'\n'+fs.readFileSync(require.resolve('../js/locucao'),'utf8')+'\n;globalThis.L=Locucao39',ctx);
- assert.equal(ctx.L.key('Arraste o Otto para defender a bola.'),'gol43');assert.equal(ctx.L.key('Desvie das nuvens escuras!'),'voaNuvem47');
- assert.match(fs.readFileSync(__dirname+'/../index.html','utf8'),/ler=typeof key==='string'&&key\.startsWith\('ler:'\)/);delete globalThis.Falas39;
-});
 // ------------------------------------------------------------------ cada jogo no mundo de quem convida
 test('Temas • objetos, cenários e fotos existem e cada jogo usa as coisas do seu personagem',()=>{
  const C=require('../js/cenas52.js'),usos=[];

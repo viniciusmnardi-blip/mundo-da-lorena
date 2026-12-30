@@ -141,7 +141,6 @@ const Amigos43=(()=>{
    return mode==='dig'?'Esfregue a areia na estrela.':g.distance<130?'Está perto! Continue procurando.':level4(g)?'A lupa fica laranja quando está perto.':'Deslize a lupa seguindo as patinhas.';
  }
  // Frases novas, ainda sem gravação: a voz do aparelho lê uma vez cada.
- const semGravacao=/^(Leve a caminhonete|A lupa fica|Pule a|Passe por baixo|Contorne|Espere chegar|Olhe o modelo|Veja o desenho do)/;
  const level4=g=>g.level>=4;
  function fail(g,why,conta=true){g.wrong=g.time+1.45;g.notice=why;g.since=g.time-2;if(conta)g.erros=(g.erros||0)+1} // toque perdido orienta, mas não tira estrela
  function flash(g,x,y){g.since=g.time;g.flash=[x,y,g.time];g.wrong=0}
@@ -664,7 +663,7 @@ const Amigos43=(()=>{
        const live=()=>!done&&current()===turn&&area.isConnected;
        function refresh(){
          let line=hint(g);
-         if(prev!==line&&!g.win){prev=line;setLine(line,line,(semGravacao.test(line)?'ler:':'')+line)}
+         if(prev!==line&&!g.win){prev=line;setLine(line,line,line)}
          if(g.erros){turn.erros=(turn.erros||0)+g.erros;g.erros=0}
          const status=g.win?'Muito bem!':id==='vias43'?(g.ready?'Estrada ligada!':'Siga o caminho verde'):
            id==='lacos43'?['Cor','Estampas','Entregar'][['color','stamp','gift'].indexOf(g.mode)]:

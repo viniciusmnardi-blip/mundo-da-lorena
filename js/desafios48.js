@@ -400,7 +400,7 @@ const Desafios48=(()=>{
  let atual=null;
  for(const [t,j] of Object.entries(jogos)){
    const chave='d48'+t,desenha=j.draw,cria=j.create;
-   N.jogos[chave]={...j,create(g,r){g.quem=atual;g.mundo=W.de(atual);g.itens=g.mundo.itens;g.ler=true;cria.call(this,g,r)},draw(T,g,capa){T.c.save();lugar(T,g);desenha.call(this,T,g,capa);T.c.restore()}};
+   N.jogos[chave]={...j,create(g,r){g.quem=atual;g.mundo=W.de(atual);g.itens=g.mundo.itens;cria.call(this,g,r)},draw(T,g,capa){T.c.save();lugar(T,g);desenha.call(this,T,g,capa);T.c.restore()}};
  }
  function criar(tipo,id,level,random=Math.random,pet=null){
    atual=convida(id,pet)||{id:'lorena',ani:'lorena',name:'Lorena'};

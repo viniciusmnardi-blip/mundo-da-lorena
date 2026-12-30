@@ -1162,7 +1162,7 @@ const RECIPES=[
    if(bom){
      g.tropecos=0;
      const texto=voz(g,before,phase);
-     if(texto&&typeof say==='function')say(texto,true,null,true);
+     if(texto&&typeof say==='function')say(texto,true);
    }
    if(result==='win'){
      // Festa curta: cada personagem ou peça dá um pulinho, um depois do outro.

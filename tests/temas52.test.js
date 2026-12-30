@@ -3,8 +3,9 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const N=require('../js/novos47.js');global.Novos47=N;
 const Familia=global.Familia=require('../js/familia.js');global.Tela48=require('../js/tela48.js').Tela48;
 const D=require('../js/desafios48.js'),W=require('../js/mundos52.js'),A=require('../js/acervo52.js'),P=require('../js/partida48.js');
-const Bairro=require('../js/bairro.js');global.Falas39=new Function(fs.readFileSync(__dirname+'/../js/falas.js','utf8')+';return Falas39')();
-const Locucao=new Function('Falas39',fs.readFileSync(__dirname+'/../js/locucao.js','utf8')+';return Locucao39')(global.Falas39);
+const Bairro=require('../js/bairro.js');
+const Voz53=require('../js/voz53.js'),Falas53=new Function(fs.readFileSync(__dirname+'/../js/falas53.js','utf8')+';return Falas53')();
+const gravada=t=>Voz53.roteiro(t,k=>Object.hasOwn(Falas53.i,k)).faltam;
 const JOGOS=Object.keys(P.PESO),sorteio=s=>()=>(s=s*16807%2147483647)/2147483647;
 // A ficha de FICHAS.md: quem convida para cada jogo.
 const FICHA={vini:'circuito torre contas fogos47',ro:'vestir cha arrumar guardar mover banho42',juh:'hortinha cultivar frutas ritmo',vi:'tijolos encaixe parede ponte',jo:'pao batedeira camadas acucar cozinhar',
@@ -48,11 +49,10 @@ test('Temas • só aparecem objetos do mundo de quem convidou, em todos os nív
 test('Temas • no banho o cachorro da tela também comanda o desafio',()=>{
  for(const pet of Familia.dogs){const q=Familia.anfitriao('banhoPet',pet);assert.equal(q.id,pet);for(let v=0;v<6;v++){const t=D.escolher('banhoPet',v,pet);assert.ok(W.M[pet].tipos.includes(t));assert.equal(D.criar(t,'banhoPet',2,sorteio(5),pet).mundo.id,pet)}}
 });
-test('Temas • as falas do desafio não pegam a gravação de outro jogo',()=>{
- const gravada=new Set(Object.keys(Falas39).filter(k=>/48$|^legal$/.test(k)));
+test('Temas • toda fala do desafio está gravada',()=>{
  for(const id of JOGOS)for(const t of D.opcoes(id))for(const l of [1,3,5]){
-  const g=D.criar(t,id,l,sorteio(31));assert.equal(g.ler,true);
-  for(let i=0;i<900&&!g.win;i++){const f=N.hint(g),k=Locucao.key(f);assert.ok(!k||gravada.has(k),id+': '+f+' → '+k);assert.ok(!/undefined|objeto/.test(f),f);const p=N.gesto(g);if(p){N.down(g,...p[0]);for(const q of p.slice(1))N.move(g,...q);N.up(g,...p.at(-1))}for(let j=0;j<4;j++)N.tick(g,.05)}
+  const g=D.criar(t,id,l,sorteio(31));
+  for(let i=0;i<900&&!g.win;i++){const f=N.hint(g);assert.deepEqual(gravada(f),[],id+': '+f);assert.ok(!/undefined|objeto/.test(f),f);const p=N.gesto(g);if(p){N.down(g,...p[0]);for(const q of p.slice(1))N.move(g,...q);N.up(g,...p.at(-1))}for(let j=0;j<4;j++)N.tick(g,.05)}
   assert.ok(g.win,id+' '+t+' '+l);
  }
 });

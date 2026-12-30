@@ -180,7 +180,7 @@ const Pedidos51=(()=>{
      d.save();const t=d.hora();
      pulos[n.id]=t+.1;festa={id:n.id,t,de,para:enche(r.coracao)};
      if(n.fx!=null)n.talk=2.8;
-     d.setAct(6);d.SFX.ok();d.say('Muito bem, Lorena!',true,'muito');
+     d.setAct(6);d.SFX.ok();d.say('Muito bem, Lorena!',true);
      d.toast('💗 '+n.name.toUpperCase()+' ADOROU!');
      if(r.presente)d.presente(r.presente);
      return r;

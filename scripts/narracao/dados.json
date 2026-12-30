@@ -1,0 +1,1217 @@
+{
+"itens": [
+"SEDÃ AZUL",
+"HATCH LARANJA",
+"CAMINHONETE BRANCA",
+"CAMA",
+"MESA",
+"TRONO",
+"LIVROS",
+"BAÚ",
+"TAPETE ROSA",
+"TAPETE AZUL",
+"TAPETE REAL",
+"CADEIRA",
+"SOFÁ",
+"PLANTA",
+"URSO",
+"UNICÓRNIO",
+"ESPELHO",
+"PIANO",
+"BOLO",
+"DOCE",
+"FLORES",
+"VELA",
+"BALÃO",
+"PRESENTE",
+"CASTELO",
+"ARCO-ÍRIS",
+"GUARDA-ROUPA",
+"FLORES",
+"GIRASSOL",
+"ÁRVORE",
+"ÁRVORE",
+"BANCO",
+"CERCA",
+"COGUMELO",
+"LANTERNA",
+"ESPANTALHO",
+"BALANÇO",
+"TENDA",
+"PEDRA",
+"FONTE",
+"LIVRO DE FIGURINHAS",
+"AQUÁRIO",
+"CÃOZINHO DE OURO",
+"JARDIM DE BORBOLETAS",
+"GLOBO DO ARCO-ÍRIS",
+"CARROSSEL",
+"CASTIÇAL",
+"TAPETE LILÁS",
+"TAPETE DE PIQUENIQUE",
+"TAPETE REDONDO",
+"TAPETE CORAÇÃO",
+"TAPETE NUVEM",
+"TAPETE URSINHO",
+"CAMA DO PAPAI E DA MAMÃE",
+"GELADEIRA",
+"FOGÃO",
+"PIA",
+"BANCADA",
+"LOUCEIRO",
+"BANHEIRA",
+"LAVATÓRIO",
+"VASO SANITÁRIO",
+"TOALHAS",
+"CESTO",
+"HARPA",
+"CAVALETE",
+"BIBLIOTECA",
+"GLOBO",
+"TRENZINHO",
+"CASA DE BONECA",
+"PUFE",
+"BRINQUEDOS",
+"FLIPERAMA",
+"GUARDA-SOL",
+"ESPREGUIÇADEIRA",
+"JARDINEIRA",
+"BOIA",
+"BALANÇO DE FLORES",
+"POLTRONA",
+"BARQUINHO DE BANHO",
+"TROFÉU DA VILA",
+"PENTEADEIRA",
+"PORTA-JOIAS",
+"FRUTEIRA",
+"LAVADORA",
+"TELESCÓPIO",
+"CAVALINHO",
+"TEATRINHO",
+"CASINHA DE PÁSSAROS",
+"PIQUENIQUE",
+"CESTA DE PRAIA",
+"TAPETE REAL",
+"TAPETE DA LUA",
+"TAPETE DE TINTAS",
+"TAPETE DE CONCHA",
+"TAPETE DE FOLHA",
+"ROBÔ EXPLORADOR",
+"BLOCOS DE MONTAR",
+"BALANÇA",
+"PONTE DE MADEIRA",
+"AVIÃO",
+"VILA EM MINIATURA",
+"CESTA DE LANCHE",
+"JARDIM DE MESA"
+],
+"bens": [
+"PERA",
+"LARANJA",
+"TRIGO",
+"FARINHA",
+"MEL",
+"LEITE",
+"SUCO",
+"TORTA",
+"MORANGO",
+"CENOURA",
+"TOMATE",
+"GIRASSOL",
+"ABÓBORA",
+"MILHO",
+"PEIXE",
+"PEIXINHO",
+"BAIACU",
+"SIRI",
+"POLVO",
+"CAMARÃO",
+"BOTA",
+"COGUMELO",
+"AMORA",
+"FLOR",
+"CONCHA",
+"MAÇÃ",
+"CEREJA",
+"OVO",
+"PÃO",
+"BOLO",
+"PIZZA",
+"XAMPU",
+"CREME",
+"SABONETE"
+],
+"colheita": [
+[
+"MORANGO",
+"um morango"
+],
+[
+"CENOURA",
+"uma cenoura"
+],
+[
+"TOMATE",
+"um tomate"
+],
+[
+"GIRASSOL",
+"um girassol"
+],
+[
+"ABÓBORA",
+"uma abóbora"
+],
+[
+"MILHO",
+"um milho"
+]
+],
+"peixes": [
+[
+"peixe",
+"um peixe"
+],
+[
+"peixinho",
+"um peixinho colorido"
+],
+[
+"baiacu",
+"um baiacu"
+],
+[
+"siri",
+"um siri"
+],
+[
+"polvo",
+"um polvo"
+],
+[
+"camarao",
+"um camarão"
+],
+[
+"bota",
+"uma bota velha! Que engraçado"
+]
+],
+"doces": [
+[
+"ROSA",
+"Leve como uma nuvem!"
+],
+[
+"CHOCOLATE",
+"Brilhos de cacau!"
+],
+[
+"LIMÃO",
+"Pulo de limão!"
+],
+[
+"ROSQUINHA",
+"Corações de açúcar!"
+],
+[
+"PIRULITO",
+"Passos de estrela!"
+],
+[
+"SORVETE",
+"Rastro de arco-íris!"
+],
+[
+"CUPCAKE",
+"Corações de amor!"
+],
+[
+"BISCOITO",
+"Super pulo!"
+],
+[
+"ALGODÃO",
+"Flutuando com brilhos!"
+]
+],
+"mist": [
+"Pizza da vila",
+"Pão de milho",
+"Bolo de cenoura",
+"Torta de abóbora",
+"Vitamina de morango",
+"Suco do bosque",
+"Pizza de cogumelos",
+"Arranjo de flores",
+"Vaso de conchas",
+"Lanche para dois",
+"Cesta da família",
+"Salada de frutas",
+"Separar 2 sementes",
+"Separar 2 sementes",
+"Separar 2 sementes",
+"Separar 2 sementes",
+"Separar 2 sementes",
+"Separar 2 sementes",
+"Devolver ao lago",
+"Devolver ao lago",
+"Devolver ao lago",
+"Devolver ao lago",
+"Devolver ao lago",
+"Devolver ao lago",
+"Reciclar a bota"
+],
+"regioes": [
+"CASTELO",
+"FAZENDA",
+"VILA",
+"LAGO",
+"FLORESTA",
+"CAMPO",
+"LOJAS",
+"BOSQUE",
+"TRILHA",
+"POMAR",
+"MOINHO",
+"APIÁRIO",
+"CASAS",
+"FESTA",
+"DRIFT"
+],
+"jogos": [
+[
+"frutas",
+"COLHEITA",
+"Que capricho!",
+"COLHEITA",
+"Colha as frutas da Tia Juh e toque na cesta. Nos próximos níveis, prepare e sirva o suco."
+],
+[
+"arrumar",
+"ARRUMAR",
+"Que capricho!",
+"ARRUMAR",
+"Arrume a cama com a Mamãe Ro. A cada nível, descubra um cuidado novo para o quarto."
+],
+[
+"cozinhar",
+"COZINHA DA VOVÓ",
+"Que capricho!",
+"COZINHA DA VOVÓ",
+"Escolha a receita da Vovó Jô, misture os ingredientes e asse no forno."
+],
+[
+"torre",
+"TORRE DE BLOCOS",
+"Ótimo trabalho, Lorena!",
+"TORRE DE BLOCOS",
+"Empilhe os blocos na sala de jogos do Papai Vini, do maior para o menor."
+],
+[
+"balanca",
+"BALANÇA DA TIA LÊ",
+"Ótimo trabalho, Lorena!",
+"BALANÇA DA TIA LÊ",
+"Ponha a mesma quantidade de rosquinhas dos dois lados."
+],
+[
+"trilha",
+"ROBÔ DAS ENTREGAS",
+"Ótimo trabalho, Lorena!",
+"ROBÔ DAS ENTREGAS",
+"Guie o robô voador do Tio Alexandre e entregue o pacote na casa."
+],
+[
+"ponte",
+"PONTE DA OBRA",
+"Ótimo trabalho, Lorena!",
+"PONTE DA OBRA",
+"Complete a ponte para o Tio Vitorinho atravessar com a obra."
+],
+[
+"sombras",
+"LANTERNA DO VOVÔ",
+"Ótimo trabalho, Lorena!",
+"LANTERNA DO VOVÔ",
+"O Vovô Airton acendeu a lanterna. Descubra de quem é cada sombra na parede."
+],
+[
+"visita",
+"CASINHAS DA UNA",
+"Ótimo trabalho, Lorena!",
+"CASINHAS DA UNA",
+"A Una brinca de esconder. Veja em qual casinha cada cachorro entrou."
+],
+[
+"metade",
+"CAIXA DE ROSQUINHAS",
+"Ótimo trabalho, Lorena!",
+"CAIXA DE ROSQUINHAS",
+"Reparta as rosquinhas da Tia Lê: o mesmo tanto para cada um."
+],
+[
+"ritmo",
+"COLHEITA DA TIA JUH",
+"Ótimo trabalho, Lorena!",
+"COLHEITA DA TIA JUH",
+"Colha na horta da Tia Juh o que combina com a placa."
+],
+[
+"vitral",
+"VITRAL DO ATELIÊ",
+"Ótimo trabalho, Lorena!",
+"VITRAL DO ATELIÊ",
+"Monte a janela colorida do ateliê da Tia Mariana."
+],
+[
+"banhoPet",
+"BANHO DOS CÃES",
+"Que capricho!",
+"BANHO DOS CÃES",
+"Passe a esponja, tire a espuma com água e seque com a toalha."
+],
+[
+"tijolos",
+"TIJOLO POR TIJOLO",
+"Que capricho!",
+"TIJOLO POR TIJOLO",
+"Ajude o Tio Vitorinho na obra. Monte o muro de baixo para cima. Depois passe cimento, reboque e pinte."
+],
+[
+"encaixe",
+"PORTA E JANELAS",
+"Que capricho!",
+"PORTA E JANELAS",
+"A casa da obra está quase pronta. Encaixe cada peça na abertura igual."
+],
+[
+"parede",
+"PINTURA DA OBRA",
+"Que capricho!",
+"PINTURA DA OBRA",
+"Pinte a casa com o Tio Vitorinho. Arraste o rolo sobre a parte clara da parede até cobrir tudo."
+],
+[
+"hortinha",
+"MINHA CENOURA",
+"Que capricho!",
+"MINHA CENOURA",
+"Plante na horta da Tia Juh. Semeie, regue e espere até poder colher."
+],
+[
+"pao",
+"PÃO DA VOVÓ",
+"Que capricho!",
+"PÃO DA VOVÓ",
+"Prepare, dobre e corte a massa. Acerte o forno de brinquedo e sirva os pães."
+],
+[
+"batedeira",
+"BATEDEIRA DA VOVÓ",
+"Que capricho!",
+"BATEDEIRA DA VOVÓ",
+"Leve os ingredientes da Vovó Jô à tigela. Depois misture."
+],
+[
+"camadas",
+"BOLO DA VOVÓ",
+"Que capricho!",
+"BOLO DA VOVÓ",
+"Monte o bolo da Vovó Jô, do maior para o menor."
+],
+[
+"acucar",
+"CHUVA DE AÇÚCAR",
+"Que capricho!",
+"CHUVA DE AÇÚCAR",
+"Enfeite o bolo da Vovó Jô. Deslize a peneira e cubra o bolo de açúcar."
+],
+[
+"rosquinhas",
+"ROSQUINHAS",
+"Que capricho!",
+"ROSQUINHAS",
+"Atenda o balcão da Tia Lê. Leve o molde até a massa. Cubra a rosquinha e decore como no pedido."
+],
+[
+"costura",
+"PONTO A PONTO",
+"Que capricho!",
+"PONTO A PONTO",
+"No ateliê da Tia Mariana, costure o vestido seguindo os números."
+],
+[
+"vestir",
+"LOOK EM DUPLA",
+"Que capricho!",
+"LOOK EM DUPLA",
+"Na Boutique da Mamãe Ro, arraste a peça com a mesma estampa da blusa."
+],
+[
+"perfumaria",
+"CADA FRASCO",
+"Que capricho!",
+"CADA FRASCO",
+"Arrume a perfumaria da Tia Du. Guarde os frascos na ordem de altura."
+],
+[
+"fios",
+"OFICINA DE LUZ",
+"Que capricho!",
+"OFICINA DE LUZ",
+"Ajude o Vovô Airton a consertar o poste. Ligue as peças iguais, acenda a luz e encontre sua cor."
+],
+[
+"garagem",
+"CARROS DA DEBS",
+"Que capricho!",
+"CARROS DA DEBS",
+"Lave a lataria, encaixe as rodas e teste os faróis."
+],
+[
+"luz",
+"LANTERNA DO VOVÔ",
+"Que capricho!",
+"LANTERNA DO VOVÔ",
+"Arraste a pilha até a lanterna do Vovô Airton e deslize o botão. Segure a luz sobre o bichinho da figura."
+],
+[
+"pulseira",
+"PULSEIRA DA LOLO",
+"Que capricho!",
+"PULSEIRA DA LOLO",
+"Complete a pulseira na ordem do modelo. Toque no coração para fechar."
+],
+[
+"entregas",
+"ENTREGA DO VOVÔ",
+"Que capricho!",
+"ENTREGA DO VOVÔ",
+"Leve cada caixa à porta com o mesmo desenho. No final, toque no carimbo ao lado da carta."
+],
+[
+"discos",
+"CABINE DO DJ",
+"Que capricho!",
+"CABINE DO DJ",
+"Toque com o Tio Matheus. Gire o disco no sentido da seta verde."
+],
+[
+"voo",
+"ENTREGA PELO AR",
+"Que capricho!",
+"ENTREGA PELO AR",
+"Prenda o presente no drone. Voe com a alavanca pelos arcos e solte o presente na casa certa."
+],
+[
+"pista",
+"PISTA DO MAX",
+"Que capricho!",
+"PISTA DO MAX",
+"Carregue o carrinho. Vire com a alavanca, segure ACELERA e siga até a bandeira. A RÉ anda para trás."
+],
+[
+"carga",
+"NA CAMINHONETE",
+"Que capricho!",
+"NA CAMINHONETE",
+"Carregue a caminhonete do Vovô Vitório. Arraste as caixas para a caçamba. Confira a quantidade e confirme."
+],
+[
+"circuito",
+"CONTROLE DO PAPAI",
+"Que capricho!",
+"CONTROLE DO PAPAI",
+"Jogue o videogame do Papai Vini. Leve o robô até a base, na ordem das formas."
+],
+[
+"estrelas",
+"ESTRELAS DA FESTA",
+"Que capricho!",
+"ESTRELAS DA FESTA",
+"Ligue as estrelas da festa da Tia Bárbara. Deslize o dedo de uma à próxima."
+],
+[
+"correio",
+"CORREIO DO VOVÔ",
+"Que capricho!",
+"CORREIO DO VOVÔ",
+"Tire as cartas da caminhonete e entregue na caixa com a mesma letra."
+],
+[
+"palavras",
+"AULA DE PALAVRAS",
+"Que capricho!",
+"AULA DE PALAVRAS",
+"Monte na lousa a palavra da figura."
+],
+[
+"pintar",
+"TINTAS DO ATELIÊ",
+"Que capricho!",
+"TINTAS DO ATELIÊ",
+"Toque nos potinhos da receita. Misture as tintas na tigela e pinte as pétalas com estrela."
+],
+[
+"formas",
+"CAMINHÃO DE ENCAIXE",
+"Que capricho!",
+"CAMINHÃO DE ENCAIXE",
+"Encaixe as formas no caminhão do Max. Toque nas peças deitadas para girar."
+],
+[
+"memoria",
+"PARES CHEIROSOS",
+"Que capricho!",
+"PARES CHEIROSOS",
+"Vire as cartas da perfumaria e procure os pares. A cada nível muda a pista."
+],
+[
+"bichos",
+"CELEIRO",
+"Que capricho!",
+"CELEIRO",
+"Leve a comida certa a cada bicho do celeiro. Depois, dê água."
+],
+[
+"mover",
+"SONINHO",
+"Que capricho!",
+"SONINHO",
+"Leve o urso até a cama pelos números."
+],
+[
+"cha",
+"CHÁ NA BOUTIQUE",
+"Que capricho!",
+"CHÁ NA BOUTIQUE",
+"Ponha as xícaras na mesa da Mamãe Ro. Leve o bule até cada uma e conte quantas serviu."
+],
+[
+"silabas",
+"AULA DE SÍLABAS",
+"Que capricho!",
+"AULA DE SÍLABAS",
+"Junte os pedacinhos da palavra na lousa. Depois, conte as sílabas."
+],
+[
+"contas",
+"CONTAS DO JOGO",
+"Que capricho!",
+"CONTAS DO JOGO",
+"Junte ou guarde as peças do Papai Vini e conte quantas ficaram."
+],
+[
+"guardar",
+"CLOSET DA BOUTIQUE",
+"Que capricho!",
+"CLOSET DA BOUTIQUE",
+"Guarde roupas, chapéus e sapatos com a Mamãe Ro. Nos níveis seguintes, puxe a fita da caixa."
+],
+[
+"cultivar",
+"GIRASSOL DA TIA JUH",
+"Que capricho!",
+"GIRASSOL DA TIA JUH",
+"Plante, regue e leve a abelha de flor em flor até a colmeia."
+],
+[
+"musica",
+"MESA DO DJ",
+"Que capricho!",
+"MESA DO DJ",
+"Escute os discos do Tio Matheus e repita a melodia."
+],
+[
+"lavar",
+"MÃOS CHEIROSAS",
+"Que capricho!",
+"MÃOS CHEIROSAS",
+"Abra a torneira. Esfregue, enxágue e seque as duas mãos."
+],
+[
+"sequencia",
+"COLAR DE BOTÕES",
+"Que capricho!",
+"COLAR DE BOTÕES",
+"Complete o colar de botões da Tia Mariana seguindo as cores."
+],
+[
+"tempo",
+"CASA DO BOSQUE",
+"Que capricho!",
+"CASA DO BOSQUE",
+"Como está o céu do bosque? Escolha o que usar lá fora."
+],
+[
+"bolhas",
+"BOLHAS DE SABÃO",
+"Que capricho!",
+"BOLHAS DE SABÃO",
+"Estoure as bolhas de sabão da Tia Du em ordem."
+],
+[
+"banho42",
+"BANHO DA LOLO",
+"A Lolo ficou cheirosa!",
+"BANHO DA LOLO",
+"Encha a banheira, leve os brinquedos à água e limpe as estrelas de tinta. Depois, penteie a Lolo."
+],
+[
+"patio43",
+"SAÍDA DO PÁTIO",
+"O hatch já pode sair!",
+"SAÍDA DO PÁTIO",
+"Deslize os carros pela vaga. Abra caminho para o hatch laranja chegar à bandeira."
+],
+[
+"pneus43",
+"PNEUS EM DIA",
+"O sedã está pronto para rodar!",
+"PNEUS EM DIA",
+"Encaixe o pneu certo, aperte os parafusos e leve o ar até a estrela."
+],
+[
+"tear43",
+"TEAR DA MARIANA",
+null,
+"TEAR DA MARIANA",
+"Veja a cor na borda. Arraste o fio até a seta e puxe o pente para baixo."
+],
+[
+"vias43",
+"ESTRADA DO VOVÔ",
+null,
+"ESTRADA DO VOVÔ",
+"Toque nos trechos para girar a estrada. Quando o caminho chegar à casa, toque na caminhonete."
+],
+[
+"busca43",
+"BUSCA, KURT!",
+null,
+"BUSCA, KURT!",
+"Arraste a bola até a estrela dentro do aro. Solte e veja o Kurt buscar."
+],
+[
+"gol43",
+"OTTO NO GOL",
+null,
+"OTTO NO GOL",
+"Arraste o Otto para a esquerda ou direita. Defenda as bolas antes que entrem no gol."
+],
+[
+"agil43",
+"PISTA DA AILA",
+null,
+"PISTA DA AILA",
+"Escolha como passar por cada obstáculo. Pule a barra, abaixe no túnel e contorne os cones."
+],
+[
+"tesouro43",
+"TESOURO DO TESLINHA",
+null,
+"TESOURO DO TESLINHA",
+"Explore a areia com a lupa. Siga as patinhas até a estrela e escave o tesouro."
+],
+[
+"lacos43",
+"LENÇO DO JOE",
+null,
+"LENÇO DO JOE",
+"Veja o modelo. Enfeite o lenço com a cor e os desenhos certos. Por fim, entregue ao Joe."
+],
+[
+"pintura46",
+"PINTURA DO JAPA",
+null,
+"PINTURA DO JAPA",
+"Escolha uma cor e passe o dedo nas estrelinhas."
+],
+[
+"adesivos46",
+"ADESIVOS DE CORRIDA",
+null,
+"ADESIVOS DE CORRIDA",
+"Arraste o adesivo até a figura que combina."
+],
+[
+"lavagem46",
+"LAVA-RÁPIDO",
+null,
+"LAVA-RÁPIDO",
+"Escolha a ferramenta que brilha. Segure o dedo nas manchas."
+],
+[
+"herois46",
+"RESGATE NO CÉU",
+null,
+"RESGATE NO CÉU",
+"Leve o herói até o cachorrinho e volte para casa."
+],
+[
+"quebra47",
+"FOTOS DA FAMÍLIA",
+"Que legal, Lorena!",
+"FOTOS DA FAMÍLIA",
+"Monte as fotos da família da Lolo. Arraste cada pedaço até o lugar dele."
+],
+[
+"sorvete47",
+"SORVETES DA TIA LÊ",
+"Que legal, Lorena!",
+"SORVETES DA TIA LÊ",
+"Ajude a Tia Lê no balcão. Veja o pedido, monte o sorvete de baixo para cima e sirva."
+],
+[
+"voa47",
+"FESTA NO CÉU",
+"Que legal, Lorena!",
+"FESTA NO CÉU",
+"Voe no unicórnio da Tia Bárbara. Pegue as estrelas e chegue à festa no castelo."
+],
+[
+"fogos47",
+"FOGOS DO PAPAI",
+"Que legal, Lorena!",
+"FOGOS DO PAPAI",
+"No terraço do castelo com o Papai Vini, solte os foguetes e encha o céu de luz."
+],
+[
+"colorir47",
+"ATELIÊ DE PINTURA",
+"Que legal, Lorena!",
+"ATELIÊ DE PINTURA",
+"No ateliê da Tia Mariana, escolha uma cor e toque no desenho. Pinte do seu jeito."
+],
+[
+"cesta47",
+"POMAR DA LOLO",
+"Que legal, Lorena!",
+"POMAR DA LOLO",
+"Leve a Lolo com a cesta. Pegue as frutas que aparecem no cartão."
+],
+[
+"labirinto47",
+"TRILHA DO TESLINHA",
+"Que legal, Lorena!",
+"TRILHA DO TESLINHA",
+"Leve o Teslinha pelo labirinto. Pegue os ossinhos e ache o tesouro na casinha."
+],
+[
+"banda47",
+"BANDA DO TIO MATHEUS",
+"Que legal, Lorena!",
+"BANDA DO TIO MATHEUS",
+"Suba ao palco com o Tio Matheus. Toque quando a nota chegar ao círculo."
+]
+],
+"salas": [
+"QUARTO",
+"SALÃO",
+"PAPAI E MAMÃE",
+"COZINHA",
+"BANHEIRO"
+],
+"npcs": [
+[
+"vini",
+"Papai Vini",
+"Vamos montar um brinquedo?",
+null,
+null,
+null
+],
+[
+"ro",
+"Mamãe Ro",
+"Vamos combinar as roupas?",
+null,
+null,
+null
+],
+[
+"juh",
+"Tia Juh",
+"Vamos plantar uma cenoura juntas?",
+null,
+null,
+null
+],
+[
+"vi",
+"Tio Vitorinho",
+"Duas pessoas estão me ajudando na obra. Vamos construir?",
+null,
+null,
+null
+],
+[
+"airton",
+"Vovô Airton",
+"Eu cuido do poste. Vamos acender a lanterna de brinquedo?",
+null,
+null,
+null
+],
+[
+"matheus",
+"Tio Matheus",
+"Vamos girar o disco juntos?",
+null,
+null,
+null
+],
+[
+"barbara",
+"Tia Bárbara",
+"Vamos iluminar a festa com estrelas?",
+null,
+null,
+null
+],
+[
+"romeu",
+"Primo Romeuzinho",
+"Vamos brincar com os meus super-heróis?",
+null,
+null,
+null
+],
+[
+"japa",
+"Tio Japa",
+"Olha a pista de drift! Vamos cuidar dos carros?",
+null,
+null,
+null
+],
+[
+"alexandre",
+"Tio Alexandre",
+"Olhe o voo do meu drone!",
+null,
+null,
+null
+],
+[
+"max",
+"Priminho Max",
+"Vrum, vrum! Vamos brincar?",
+null,
+null,
+null
+],
+[
+"vitorio",
+"Vovô Vitório",
+"Minha caminhonete está tocando música!",
+null,
+null,
+null
+],
+[
+"una",
+"Una",
+"Vamos cuidar de mim?",
+null,
+null,
+null
+],
+[
+"joe",
+"Joe",
+"Vamos escolher um laço bem bonito?",
+null,
+null,
+null
+],
+[
+"otto",
+"Otto",
+"Eu sou o goleiro! Chute a bola!",
+null,
+null,
+null
+],
+[
+"aila",
+"Aila",
+"Vamos correr na pista de saltos?",
+null,
+null,
+null
+],
+[
+"teslinha",
+"Teslinha",
+"Vamos procurar um tesouro?",
+null,
+null,
+null
+]
+],
+"perfis": [
+"Papai Vini",
+"Mamãe Ro",
+"Tia Juh",
+"Tio Vitorinho",
+"Vovó Jô",
+"Vovô Airton",
+"Tio Matheus",
+"Tia Bárbara",
+"Primo Romeuzinho",
+"Tio Japa",
+"Tio Alexandre",
+"Priminho Max",
+"Tia Mariana",
+"Tia Du",
+"Tia Lê",
+"Tia Debs",
+"Vovô Vitório"
+],
+"perfis2": "{\"vini\":{\"id\":\"vini\",\"name\":\"Papai Vini\",\"look\":{\"skin\":0,\"cor\":2697529,\"hair\":\"curto\",\"hairColor\":\"castanho\",\"crown\":\"nada\",\"shoes\":\"marrom\",\"smile\":true,\"boy\":true,\"beard\":0.72,\"eye\":4486546,\"fone\":true},\"line\":\"Vamos montar um brinquedo?\",\"games\":[\"circuito\",\"torre\",\"contas\",\"fogos47\"],\"scale\":1.12,\"hx\":45,\"hy\":14,\"fixed\":true,\"family\":true,\"kid\":false},\"ro\":{\"id\":\"ro\",\"name\":\"Mamãe Ro\",\"look\":{\"skin\":0,\"cor\":8803384,\"hair\":\"longo\",\"hairColor\":\"mel\",\"crown\":\"nada\",\"shoes\":\"marrom\",\"smile\":true,\"acc\":\"colar\",\"dress\":\"babado\"},\"line\":\"Vamos combinar as roupas?\",\"games\":[\"vestir\",\"cha\",\"arrumar\",\"guardar\",\"mover\",\"banho42\"],\"scale\":1.12,\"hx\":39,\"hy\":14,\"fixed\":true,\"family\":true,\"kid\":false},\"juh\":{\"id\":\"juh\",\"name\":\"Tia Juh\",\"look\":{\"skin\":0,\"cor\":5648697,\"hair\":\"longo\",\"hairColor\":\"cafe\",\"crown\":\"nada\",\"shoes\":\"marrom\",\"smile\":true,\"acc\":\"oculos\",\"glass\":\"clear\",\"dress\":\"macacao\"},\"line\":\"Vamos plantar uma cenoura juntas?\",\"games\":[\"hortinha\",\"cultivar\",\"frutas\",\"ritmo\"],\"scale\":1.25,\"hx\":11,\"hy\":18,\"fixed\":true,\"family\":true,\"kid\":false},\"vi\":{\"id\":\"vi\",\"name\":\"Tio Vitorinho\",\"look\":{\"skin\":0,\"cor\":2782321,\"hair\":\"curto\",\"hairColor\":\"preto\",\"crown\":\"nada\",\"shoes\":\"marrom\",\"smile\":true,\"boy\":true,\"beard\":1.1,\"glass\":\"sun\"},\"line\":\"Duas pessoas estão me ajudando na obra. Vamos construir?\",\"games\":[\"tijolos\",\"encaixe\",\"parede\",\"ponte\"],\"scale\":1.27,\"hx\":15,\"hy\":33,\"fixed\":true,\"family\":true,\"kid\":false},\"jo\":{\"id\":\"jo\",\"name\":\"Vovó Jô\",\"look\":{\"skin\":0,\"cor\":16773085,\"hair\":\"longo\",\"hairColor\":\"cinza\",\"crown\":\"nada\",\"shoes\":\"marrom\",\"smile\":true,\"acc\":\"colar\",\"neck\":\"pedra\",\"ear\":\"perola\"},\"line\":\"Hoje tem pão quentinho e bolo!\",\"games\":[\"pao\",\"batedeira\",\"camadas\",\"acucar\",\"cozinhar\"],\"scale\":1.12,\"fixed\":true,\"family\":true,\"kid\":false},\"airton\":{\"id\":\"airton\",\"name\":\"Vovô Airton\",\"look\":{\"skin\":0,\"cor\":3157560,\"hair\":\"curto\",\"hairColor\":\"prata\",\"crown\":\"nada\",\"shoes\":\"marrom\",\"smile\":true,\"acc\":\"oculos\",\"boy\":true},\"line\":\"Eu cuido do poste. Vamos acender a lanterna de brinquedo?\",\"games\":[\"fios\",\"luz\",\"sombras\"],\"scale\":1.12,\"hx\":51,\"hy\":13,\"fixed\":true,\"family\":true,\"kid\":false},\"matheus\":{\"id\":\"matheus\",\"name\":\"Tio Matheus\",\"look\":{\"skin\":0,\"cor\":16746029,\"hair\":\"curto\",\"hairColor\":\"castanho\",\"crown\":\"nada\",\"shoes\":\"branco\",\"smile\":true,\"boy\":true,\"beard\":0.77,\"fone\":true},\"line\":\"Vamos girar o disco juntos?\",\"games\":[\"discos\",\"musica\",\"banda47\"],\"scale\":1.17,\"hx\":72,\"hy\":44,\"fixed\":true,\"family\":true,\"kid\":false},\"barbara\":{\"id\":\"barbara\",\"name\":\"Tia Bárbara\",\"look\":{\"skin\":0,\"cor\":7881522,\"hair\":\"longo\",\"hairColor\":\"mel\",\"crown\":\"nada\",\"shoes\":\"branco\",\"smile\":true,\"fone\":true,\"dress\":\"macacao\",\"acc\":\"colar\",\"ear\":\"perola\"},\"line\":\"Vamos iluminar a festa com estrelas?\",\"games\":[\"estrelas\",\"voa47\"],\"scale\":1.13,\"hx\":74,\"hy\":44,\"fixed\":true,\"family\":true,\"kid\":false},\"romeu\":{\"id\":\"romeu\",\"name\":\"Primo Romeuzinho\",\"look\":{\"skin\":0,\"cor\":2386141,\"hair\":\"curto\",\"hairColor\":\"loiro\",\"crown\":\"nada\",\"shoes\":\"botas\",\"smile\":true,\"boy\":true},\"line\":\"Vamos brincar com os meus super-heróis?\",\"games\":[\"herois46\"],\"scale\":0.82,\"hx\":71,\"hy\":46,\"fixed\":true,\"family\":true,\"kid\":true},\"japa\":{\"id\":\"japa\",\"name\":\"Tio Japa\",\"look\":{\"skin\":0,\"cor\":3223380,\"hair\":\"curto\",\"hairColor\":\"preto\",\"crown\":\"nada\",\"shoes\":\"verde\",\"smile\":true,\"boy\":true},\"line\":\"Olha a pista de drift! Vamos cuidar dos carros?\",\"games\":[\"pintura46\",\"adesivos46\",\"lavagem46\"],\"scale\":1.14,\"hx\":5,\"hy\":49,\"fixed\":true,\"family\":true,\"kid\":false},\"alexandre\":{\"id\":\"alexandre\",\"name\":\"Tio Alexandre\",\"look\":{\"skin\":0,\"cor\":3027010,\"hair\":\"curto\",\"hairColor\":\"castanho\",\"crown\":\"nada\",\"shoes\":\"marrom\",\"smile\":true,\"boy\":true,\"pad\":true,\"eye\":5735831},\"line\":\"Olhe o voo do meu drone!\",\"games\":[\"voo\",\"trilha\"],\"scale\":1.18,\"hx\":60,\"hy\":45,\"fixed\":true,\"family\":true,\"kid\":false},\"max\":{\"id\":\"max\",\"name\":\"Priminho Max\",\"look\":{\"skin\":0,\"cor\":2499125,\"hair\":\"curto\",\"hairColor\":\"cafe\",\"crown\":\"nada\",\"shoes\":\"marrom\",\"smile\":true,\"boy\":true,\"pad\":true,\"max\":true},\"line\":\"Vrum, vrum! Vamos brincar?\",\"games\":[\"pista\",\"formas\"],\"scale\":0.76,\"hx\":63,\"hy\":45,\"fixed\":true,\"family\":true,\"kid\":true},\"mariana\":{\"id\":\"mariana\",\"name\":\"Tia Mariana\",\"look\":{\"skin\":0,\"cor\":16774630,\"hair\":\"longo\",\"hairColor\":\"preto\",\"crown\":\"laco\",\"shoes\":\"marrom\",\"smile\":true,\"xadrez\":true,\"ear\":\"perola\"},\"line\":\"Vamos costurar um vestido?\",\"games\":[\"costura\",\"pulseira\",\"tear43\",\"sequencia\",\"pintar\",\"vitral\",\"colorir47\"],\"scale\":1.12,\"fixed\":true,\"family\":true,\"kid\":false},\"eduarda\":{\"id\":\"eduarda\",\"name\":\"Tia Du\",\"look\":{\"skin\":0,\"cor\":4076100,\"hair\":\"longo\",\"hairColor\":\"mel\",\"crown\":\"nada\",\"shoes\":\"marrom\",\"smile\":true,\"acc\":\"oculos\",\"glass\":\"clear\"},\"line\":\"Temos frascos de muitos tamanhos!\",\"games\":[\"perfumaria\",\"lavar\",\"memoria\",\"bolhas\"],\"scale\":1.12,\"fixed\":true,\"family\":true,\"kid\":false},\"le\":{\"id\":\"le\",\"name\":\"Tia Lê\",\"look\":{\"skin\":0,\"cor\":3419197,\"hair\":\"coque\",\"hairColor\":\"castanho\",\"crown\":\"nada\",\"shoes\":\"marrom\",\"smile\":true,\"ear\":\"perola\"},\"line\":\"Vamos enfeitar rosquinhas?\",\"games\":[\"rosquinhas\",\"metade\",\"sorvete47\",\"balanca\"],\"scale\":1.12,\"fixed\":true,\"family\":true,\"kid\":false},\"debs\":{\"id\":\"debs\",\"name\":\"Tia Debs\",\"look\":{\"skin\":0,\"cor\":3683138,\"hair\":\"curto\",\"hairColor\":\"cafe\",\"crown\":\"nada\",\"shoes\":\"marrom\",\"smile\":true,\"dress\":\"macacao\",\"ear\":\"perola\"},\"line\":\"Vamos deixar os carros brilhando? O Kurt veio ajudar!\",\"games\":[\"garagem\",\"patio43\",\"pneus43\"],\"scale\":1.12,\"fixed\":true,\"family\":true,\"kid\":false},\"vitorio\":{\"id\":\"vitorio\",\"name\":\"Vovô Vitório\",\"look\":{\"skin\":0,\"cor\":15419514,\"hair\":\"curto\",\"hairColor\":\"cafe\",\"crown\":\"nada\",\"shoes\":\"marrom\",\"smile\":true,\"boy\":true,\"beard\":1.62,\"acc\":\"colar\"},\"line\":\"Minha caminhonete está tocando música!\",\"games\":[\"carga\",\"entregas\",\"vias43\",\"correio\"],\"scale\":1.17,\"hx\":4,\"hy\":32,\"fixed\":true,\"family\":true,\"kid\":false}}",
+"casas": "[{\"id\":\"vini\",\"name\":\"Papai Vini\",\"look\":{\"skin\":0,\"cor\":2697529,\"hair\":\"curto\",\"hairColor\":\"castanho\",\"crown\":\"nada\",\"shoes\":\"marrom\",\"smile\":true,\"boy\":true,\"beard\":0.72,\"eye\":4486546,\"fone\":true},\"line\":\"Vamos montar um brinquedo?\",\"games\":[\"circuito\",\"torre\",\"contas\",\"fogos47\"],\"scale\":1.12,\"hx\":45,\"hy\":14,\"fixed\":true,\"family\":true,\"kid\":false},{\"id\":\"ro\",\"name\":\"Mamãe Ro\",\"look\":{\"skin\":0,\"cor\":8803384,\"hair\":\"longo\",\"hairColor\":\"mel\",\"crown\":\"nada\",\"shoes\":\"marrom\",\"smile\":true,\"acc\":\"colar\",\"dress\":\"babado\"},\"line\":\"Vamos combinar as roupas?\",\"games\":[\"vestir\",\"cha\",\"arrumar\",\"guardar\",\"mover\",\"banho42\"],\"scale\":1.12,\"hx\":39,\"hy\":14,\"fixed\":true,\"family\":true,\"kid\":false},{\"id\":\"juh\",\"name\":\"Tia Juh\",\"look\":{\"skin\":0,\"cor\":5648697,\"hair\":\"longo\",\"hairColor\":\"cafe\",\"crown\":\"nada\",\"shoes\":\"marrom\",\"smile\":true,\"acc\":\"oculos\",\"glass\":\"clear\",\"dress\":\"macacao\"},\"line\":\"Vamos plantar uma cenoura juntas?\",\"games\":[\"hortinha\",\"cultivar\",\"frutas\",\"ritmo\"],\"scale\":1.25,\"hx\":11,\"hy\":18,\"fixed\":true,\"family\":true,\"kid\":false},{\"id\":\"vi\",\"name\":\"Tio Vitorinho\",\"look\":{\"skin\":0,\"cor\":2782321,\"hair\":\"curto\",\"hairColor\":\"preto\",\"crown\":\"nada\",\"shoes\":\"marrom\",\"smile\":true,\"boy\":true,\"beard\":1.1,\"glass\":\"sun\"},\"line\":\"Duas pessoas estão me ajudando na obra. Vamos construir?\",\"games\":[\"tijolos\",\"encaixe\",\"parede\",\"ponte\"],\"scale\":1.27,\"hx\":15,\"hy\":33,\"fixed\":true,\"family\":true,\"kid\":false},{\"id\":\"airton\",\"name\":\"Vovô Airton\",\"look\":{\"skin\":0,\"cor\":3157560,\"hair\":\"curto\",\"hairColor\":\"prata\",\"crown\":\"nada\",\"shoes\":\"marrom\",\"smile\":true,\"acc\":\"oculos\",\"boy\":true},\"line\":\"Eu cuido do poste. Vamos acender a lanterna de brinquedo?\",\"games\":[\"fios\",\"luz\",\"sombras\"],\"scale\":1.12,\"hx\":51,\"hy\":13,\"fixed\":true,\"family\":true,\"kid\":false},{\"id\":\"matheus\",\"name\":\"Tio Matheus\",\"look\":{\"skin\":0,\"cor\":16746029,\"hair\":\"curto\",\"hairColor\":\"castanho\",\"crown\":\"nada\",\"shoes\":\"branco\",\"smile\":true,\"boy\":true,\"beard\":0.77,\"fone\":true},\"line\":\"Vamos girar o disco juntos?\",\"games\":[\"discos\",\"musica\",\"banda47\"],\"scale\":1.17,\"hx\":72,\"hy\":44,\"fixed\":true,\"family\":true,\"kid\":false},{\"id\":\"barbara\",\"name\":\"Tia Bárbara\",\"look\":{\"skin\":0,\"cor\":7881522,\"hair\":\"longo\",\"hairColor\":\"mel\",\"crown\":\"nada\",\"shoes\":\"branco\",\"smile\":true,\"fone\":true,\"dress\":\"macacao\",\"acc\":\"colar\",\"ear\":\"perola\"},\"line\":\"Vamos iluminar a festa com estrelas?\",\"games\":[\"estrelas\",\"voa47\"],\"scale\":1.13,\"hx\":74,\"hy\":44,\"fixed\":true,\"family\":true,\"kid\":false},{\"id\":\"romeu\",\"name\":\"Primo Romeuzinho\",\"look\":{\"skin\":0,\"cor\":2386141,\"hair\":\"curto\",\"hairColor\":\"loiro\",\"crown\":\"nada\",\"shoes\":\"botas\",\"smile\":true,\"boy\":true},\"line\":\"Vamos brincar com os meus super-heróis?\",\"games\":[\"herois46\"],\"scale\":0.82,\"hx\":71,\"hy\":46,\"fixed\":true,\"family\":true,\"kid\":true},{\"id\":\"japa\",\"name\":\"Tio Japa\",\"look\":{\"skin\":0,\"cor\":3223380,\"hair\":\"curto\",\"hairColor\":\"preto\",\"crown\":\"nada\",\"shoes\":\"verde\",\"smile\":true,\"boy\":true},\"line\":\"Olha a pista de drift! Vamos cuidar dos carros?\",\"games\":[\"pintura46\",\"adesivos46\",\"lavagem46\"],\"scale\":1.14,",
+"paradas": [
+{
+"id": "floricultura",
+"title": "Floricultura",
+"key": "flores",
+"ask": "Qual presente tem pétalas?",
+"hint": "Procure as flores."
+},
+{
+"id": "moveis",
+"title": "Móveis",
+"key": "cadeira",
+"ask": "Onde a Lolo pode se sentar?",
+"hint": "Procure a cadeira."
+},
+{
+"id": "doceria",
+"title": "Padaria",
+"key": "bolo",
+"ask": "Qual é o doce da festa?",
+"hint": "Procure o bolo."
+}
+],
+"vila47": [
+[
+"achar",
+2,
+"cesta",
+"Ache 2 coisas pelo caminho da vila."
+],
+[
+"falar",
+2,
+"💬",
+"Converse com 2 pessoas da família."
+],
+[
+"carinho",
+1,
+"osso",
+"Faça carinho em um cachorrinho."
+],
+[
+"regar",
+1,
+"regador",
+"Regue uma plantinha da horta."
+]
+],
+"figuras": [
+[
+"p:lorena",
+"Lolo"
+],
+[
+"b:una",
+"Una"
+],
+[
+"b:kurt",
+"Kurt"
+],
+[
+"b:joe",
+"Joe"
+],
+[
+"b:otto",
+"Otto"
+],
+[
+"b:aila",
+"Aila"
+],
+[
+"b:teslinha",
+"Teslinha"
+],
+[
+"b:unicornio",
+"Unicórnio"
+],
+[
+"b:coelho",
+"Coelhinho"
+],
+[
+"b:gato",
+"Gatinho"
+],
+[
+"b:coruja",
+"Corujinha"
+],
+[
+"b:raposa",
+"Raposinha"
+],
+[
+"b:pato",
+"Patinho"
+],
+[
+"o:castelinho",
+"Castelo"
+],
+[
+"o:casinha",
+"Casinha"
+],
+[
+"o:sorvete",
+"Sorvete"
+],
+[
+"o:bolo",
+"Bolo"
+],
+[
+"o:morango",
+"Morango"
+],
+[
+"o:cogumelo",
+"Cogumelo"
+],
+[
+"o:girassol",
+"Girassol"
+],
+[
+"o:trem",
+"Trenzinho"
+],
+[
+"o:estrela",
+"Estrela"
+],
+[
+"o:lua",
+"Lua"
+],
+[
+"o:sol",
+"Sol"
+],
+[
+"o:presente",
+"Presente"
+],
+[
+"o:ursinho",
+"Ursinho"
+],
+[
+"o:piano",
+"Piano"
+],
+[
+"o:coroaReal",
+"Coroa"
+],
+[
+"o:flor",
+"Flor"
+],
+[
+"o:trofeu43",
+"Troféu"
+]
+],
+"chars": [
+"LORENA",
+"ROSA",
+"LUA"
+],
+"lojas": "{\"boutique\":{\"n\":\"BOUTIQUE DA MAMÃE RO\",\"e\":\"👗\",\"col\":\"#ff8fc7\",\"keeper\":{\"id\":\"ro\",\"name\":\"Mamãe Ro\",\"look\":{\"skin\":0,\"cor\":8803384,\"hair\":\"longo\",\"hairColor\":\"mel\",\"crown\":\"nada\",\"shoes\":\"marrom\",\"smile\":true,\"acc\":\"colar\",\"dress\":\"babado\"},\"line\":\"Vamos combinar as roupas?\",\"games\":[\"vestir\",\"cha\",\"arrumar\",\"guardar\",\"mover\",\"banho42\"],\"scale\":1.12,\"hx\":39,\"hy\":14,\"fixed\":true,\"family\":true,\"kid\":false},\"wall\":[\"#ffd1e6\",\"#ffbedc\"],\"floor\":[\"chk\",\"#ffe6f2\",\"#ffffff\"],\"counter\":\"#ff8fc7\",\"greet\":\"Vamos combinar as roupas?\",\"wk\":\"parede_rosa\",\"fk\":\"xadrez_rosa\",\"props\":[[\"arara\",0,2,3,null,null,0],[\"espelho\",7,2,null,null,null,0],[\"provador\",8,2,2,null,null,0],[\"manequim\",0,5,null,null,null,0],[\"manequim\",9,5,null,null,null,0]],\"label\":\"Boutique da Mamãe Ro\"},\"moveis\":{\"n\":\"MÓVEIS\",\"e\":\"🛋️\",\"col\":\"#c98d5a\",\"keeper\":{\"id\":\"balcao_moveis\",\"attendant\":true,\"name\":\"Marceneiro\",\"look\":{\"skin\":2,\"cor\":2519708,\"hair\":\"curto\",\"hairColor\":\"preto\",\"smile\":true,\"crown\":\"nada\",\"shoes\":\"marrom\",\"boy\":true,\"beard\":0.86,\"apron\":10770488},\"scale\":1.1},\"wall\":[\"#ffe2cf\",\"#ffd0b0\"],\"floor\":[\"wood\",\"#d8a46c\",\"#bf8a52\"],\"counter\":\"#a86b3d\",\"greet\":\"Olá, Lorena! Os móveis vão numa caixa de presente para você abrir no castelo!\",\"wk\":\"parede_creme\",\"fk\":\"madeira\",\"props\":[[\"pilha_caixas\",0,2,2,null,null,0],[\"luminaria\",0,3,null,null,null,0],[\"sofa_vitrine\",0,5,1,2,null,1],[\"pilha_caixas\",8,2,2,null,null,0],[\"luminaria\",9,4,null,null,null,0],[\"poltrona\",9,5,null,null,null,3]],\"label\":\"Móveis\"},\"floricultura\":{\"n\":\"FLORICULTURA\",\"e\":\"🌱\",\"col\":\"#5cbf4f\",\"keeper\":{\"id\":\"balcao_floricultura\",\"attendant\":true,\"name\":\"Florista\",\"look\":{\"skin\":1,\"cor\":3184492,\"hair\":\"trancas\",\"hairColor\":\"castanho\",\"smile\":true,\"crown\":\"flores\",\"shoes\":\"marrom\",\"apron\":16752300},\"scale\":1.1},\"wall\":[\"#cff7e8\",\"#b2efd8\"],\"floor\":[\"wood\",\"#e8c9a0\",\"#d2ad80\"],\"counter\":\"#5cbf4f\",\"greet\":\"Oi, Lorena! Tenho sementes e enfeites para o jardim!\",\"wk\":\"parede_verde\",\"fk\":\"madeira_natural\",\"props\":[[\"prateleira_sementes\",0,2,3,null,null,0],[\"vasos\",8,2,2,null,null,0],[\"jardineira\",0,5,1,2,null,1],[\"vasos\",9,5,1,2,null,0],[\"regador\",9,6,null,null,null,0]],\"label\":\"Floricultura\"},\"doceria\":{\"n\":\"PADARIA DA VOVÓ JÔ\",\"e\":\"🧁\",\"col\":\"#ff9ccf\",\"keeper\":{\"id\":\"jo\",\"name\":\"Vovó Jô\",\"look\":{\"skin\":0,\"cor\":16773085,\"hair\":\"longo\",\"hairColor\":\"cinza\",\"crown\":\"nada\",\"shoes\":\"marrom\",\"smile\":true,\"acc\":\"colar\",\"neck\":\"pedra\",\"ear\":\"perola\"},\"line\":\"Hoje tem pão quentinho e bolo!\",\"games\":[\"pao\",\"batedeira\",\"camadas\",\"acucar\",\"cozinhar\"],\"scale\":1.12,\"fixed\":true,\"family\":true,\"kid\":false},\"wall\":[\"#fff3b8\",\"#ffe98a\"],\"floor\":[\"chk\",\"#fff6e0\",\"#ffd6ea\"],\"counter\":\"#ffb3d9\",\"greet\":\"Hoje tem pão quentinho e bolo!\",\"wk\":\"parede_amarelo\",\"fk\":\"xadrez\",\"props\":[[\"vitrine_bolos\",0,2,3,null,null,0],[\"potes_doces\",8,2,2,null,null,0],[\"forno\",0,5,1,2,null,1],[\"mesa\",9,6,1,2,null,3],[\"cadeira\",8,6,null,null,null,1]],\"label\":\"Padaria da Vovó Jô\"},\"autos\":{\"n\":\"CARROS DA TIA DEBS\",\"e\":\"\",\"col\":\"#387fa4\",\"keeper\":{\"id\":\"debs\",\"name\":\"Tia Debs\",\"look\":{\"skin\":0,\"cor\":3683138,\"hair\":\"curto\",\"hairColor\":\"cafe\",\"crown\":\"nada\",\"shoes\":\"marrom\",\"smile\":true,\"dress\":\"macacao\",\"ear\":\"perola\"},\"line\":\"Vamos deixar os carros brilhando? O Kurt veio ajudar!\",\"games\":[\"garagem\",\"patio43\",\"pneus43\"],\"scale\":1.12,\"fixed\":true,\"family\":true,\"kid\":false},\"wall\":[\"#d3efff\",\"#bfe5ff\"],\"floor\":[\"chk\",\"#d6e8ff\",\"#ffffff\"],\"counter\":\"#a86b3d\",\"greet\":\"Vamos deixar os carros brilhando? O Kurt veio ajudar!\",\"wk\":\"parede_creme\",\"fk\":\"madeira\",\"props\":[[\"sedan\",1,6,3,2,\"pneus43\",0],[\"hatch\",8,6,3,2,\"patio43\",0],[\"planta\",0,2,null,null,null,0],[\"planta\",11,2,null,null,null,0]],\"game\":\"garagem\",\"label\":\"Carros da Tia Debs\"},\"pomar\":{\"n\":\"HORTIFRÚTI\",\"e\":\"\",\"col\":\"#5cbf4f\",\"keeper\":{\"id\":\"balcao_pomar\",\"attendant\":true,\"name\":\"Feirante\",\"look\":{\"skin\":3,\"cor\":10240048,\"hair\":\"coque\",\"hairColor\":\"preto\",\"smile\":true,\"crown\":\"chapeu\",\"shoes\":\"marrom\",\"apron\":16368742},\"scale\":1.1},\"wall\":[\"#cff7e8\",\"#b2efd8\"],\"floor\":[\"wood\",\"#e8c9a0\",\"#d2ad80\"],\"counter\":\"#5cbf4f\",\"greet\":\"Você chegou! HORTIFRÚTI. Venha falar comigo no balcão.\",\"wk\":\"parede_verde\",\"fk\":\"madeira_natural\",\"props\":[[\"jardineira\",0,2,2,null,null,0],[\"cesto\",8,2,null,null,null,0],[\"bancada\",0,5,1,2,null,1],[\"planta\",9,6,null,null,null,0]],\"game\":\"frutas\",\"layout\":\"floricultura\",\"label\":\"Hortifrúti\"},\"bombons\":{\"n\":\"ROSQUINHAS DA TIA LÊ\",\"e\":\"\",\"col\":\"#ff9ccf\",\"keeper\":{\"id\":\"le\",\"name\":\"Tia Lê\",\"look\":{\"skin\":0,\"cor\":3419197,\"hair\":\"coque\",\"hairColor\":\"castanho\",\"crown\":\"nada\",\"shoes\":\"marrom\",\"smile\":true,\"ear\":\"perola\"},\"line\":\"Vamos enfeitar rosquinhas?\",\"games\":[\"rosquinhas\",\"metade\",\"sorvete47\",\"balanca\"],\"scale\":1.12,\"fixed\":true,\"family\":true,\"kid\":false},\"wall\":[\"#fff3b8\",\"#ffe98a\"],\"floor\":[\"chk\",\"#fff6e0\",\"#ffd6ea\"],\"counter\":\"#ffb3d9\",\"greet\":\"Vamos enfeitar rosquinhas?\",\"wk\":\"parede_amarelo\",\"fk\":\"xadrez\",\"props\":[[\"vitrine_bolos\",0,2,3,null,null,0],[\"potes_doces\",8,2,2,null,null,0],[\"fogao\",0,5,1,2,null,1],[\"planta\",9,6,null,null,null,0]],\"game\":\"rosquinhas\",\"layout\":\"doceria\",\"label\":\"Rosquinhas da Tia Lê\"},\"estufa\":{\"n\":\"ESTUFA\",\"e\":\"\",\"col\":\"#5cbf4f\",\"keeper\":{\"id\":\"balcao_estufa\",\"attendant\":true,\"name\":\"Jardineiro\",\"look\":{\"skin\":0,\"cor\":3309159,\"hair\":\"curto\",\"hairColor\":\"ruivo\",\"smile\":true,\"crown\":\"bone\",\"shoes\":\"marrom\",\"boy\":true,\"apron\":9357403},\"scale\":1.1},\"wall\":[\"#cff7e8\",\"#b2efd8\"],\"floor\":[\"wood\",\"#e8c9a0\",\"#d2ad80\"],\"counter\":\"#5cbf4f\",\"greet\":\"Você chegou! ESTUFA. Venha falar comigo no balcão.\",\"wk\":\"parede_verde\",\"fk\":\"madeira_natural\",\"props\":[[\"vasos\",0,2,null,null,null,0],[\"jardineira\",8,2,2,null,null,0],[\"jardineira\",0,5,1,2,null,1],[\"regador\",9,4,null,null,null,0],[\"planta\",9,6,null,null,null,0]],\"game\":\"cultivar\",\"layout\":\"floricultura\",\"label\":\"Estufa\"},\"sucos\":{\"n\":\"CASA DO SUCO\",\"e\":\"\",\"col\":\"#ff9ccf\",\"keeper\":{\"id\":\"balcao_sucos\",\"attendant\":true,\"name\":\"Atendente de sucos\",\"look\":{\"skin\":2,\"cor\":2268068,\"hair\":\"rabo\",\"hairColor\":\"cafe\",\"smile\":true,\"crown\":\"laco\",\"shoes\":\"marrom\",\"apron\":16356661},\"scale\":1.1},\"wall\":[\"#fff3b8\",\"#ffe98a\"],\"floor\":[\"chk\",\"#fff6e0\",\"#ffd6ea\"],\"counter\":\"#ffb3d9\",\"greet\":\"Você chegou! CASA DO SUCO. Venha falar comigo no balcão.\",\"wk\":\"parede_amarelo\",\"fk\":\"xadrez\",\"props\":[[\"geladeira\",0,2,null,null,null,0],[\"pia\",0,5,1,2,null,1],[\"bancada\",8,2,2,null,null,0],[\"planta\",9,6,null,null,null,0]],\"game\":\"balanca\",\"layout\":\"doceria\",\"label\":\"Casa do Suco\"},\"gelato\":{\"n\":\"PERFUMARIA DA TIA DU\",\"e\":\"\",\"col\":\"#ff8fc7\",\"keeper\":{\"id\":\"eduarda\",\"name\":\"Tia Du\",\"look\":{\"skin\":0,\"cor\":4076100,\"hair\":\"longo\",\"hairColor\":\"mel\",\"crown\":\"nada\",\"shoes\":\"marrom\",\"smile\":true,\"acc\":\"oculos\",\"glass\":\"clear\"},\"line\":\"Temos frascos de muitos tamanhos!\",\"games\":[\"perfumaria\",\"lavar\",\"memoria\",\"bolhas\"],\"scale\":1.12,\"fixed\":true,\"family\":true,\"kid\":false},\"wall\":[\"#ffd1e6\",\"#ffbedc\"],\"floor\":[\"chk\",\"#ffe6f2\",\"#ffffff\"],\"counter\":\"#ff8fc7\",\"greet\":\"Temos frascos de muitos tamanhos!\",\"wk\":\"parede_rosa\",\"fk\":\"xadrez_rosa\",\"props\":[[\"espelho\",0,2,null,null,null,0],[\"louceiro\",8,2,2,null,null,0],[\"vasos\",0,5,null,null,null,0],[\"poltrona\",9,5,null,null,null,3]],\"game\":\"perfumaria\",\"layout\":\"boutique\",\"label\":\"Perfumaria da Tia Du\"},\"venda\":{\"n\":\"EMPÓRIO\",\"e\":\"\",\"col\":\"#c98d5a\",\"keeper\":{\"id\":\"balcao_venda\",\"attendant\":true,\"name\":\"Vendedor\",\"look\":{\"skin\":1,\"cor\":8148887,\"hair\":\"curto\",\"hairColor\":\"cinza\",\"smile\":true,\"crown\":\"nada\",\"shoes\":\"marrom\",\"boy\":true,\"glass\":\"clear\",\"acc\":\"oculos\",\"apron\":6133866},\"scale\":1.1},\"wall\":[\"#ffe2cf\",\"#ffd0b0\"],\"floor\":[\"wood\",\"#d8a46c\",\"#bf8a52\"],\"counter\":\"#a86b3d\",\"greet\":\"Você chegou! EMPÓRIO. Venha falar comigo no balcão.\",\"wk\":\"parede_creme\",\"fk\":\"madeira\",\"props\":[[\"pilha_caixas\",0,2,null,null,null,0],[\"louceiro\",0,5,1,2,null,1],[\"cesto\",8,2,null,null,null,0],[\"planta\",9,6,null,null,null,0]],\"game\":\"venda\",\"layout\":\"moveis\",\"label\":\"Empório\"},\"cogumelo\":{\"n\":\"CASA DO BOSQUE\",\"e\":\"\",\"col\":\"#5cbf4f\",\"keeper\":{\"id\":\"balcao_cogumelo\",\"attendant\":true,\"name\":\"Guia do bosque\",\"look\":{\"skin\":0,\"cor\":13126482,\"hair\":\"longo\",\"hairColor\":\"ruivo\",\"smile\":true,\"crown\":\"gorro\",\"shoes\":\"marrom\",\"acc\":\"colar\"},\"scale\":1.1,\"games\":[\"tempo\"],\"line\":\"Olhe o céu! Como está o tempo hoje?\"},\"wall\":[\"#cff7e8\",\"#b2efd8\"],\"floor\":[\"wood\",\"#e8c9a0\",\"#d2ad80\"],\"counter\":\"#5cbf4f\",\"greet\":\"Você chegou! CASA DO BOSQUE. Venha falar comigo no balcão.\",\"wk\":\"parede_verde\",\"fk\":\"madeira_natural\",\"props\":[[\"telescopio\",0,2,null,null,null,1],[\"estante\",8,2,2,null,null,0],[\"poltrona\",0,5,null,null,null,1],[\"ninho\",9,6,null,null,null,0]],\"game\":\"tempo\",\"layout\":\"floricultura\",\"label\":\"Casa do Bosque\"},\"arvore\":{\"n\":\"CASA NA ÁRVORE\",\"e\":\"\",\"col\":\"#c98d5a\",\"keeper\":{\"id\":\"balcao_arvore\",\"attendant\":true,\"name\":\"Monitor\",\"look\":{\"skin\":3,\"cor\":2524789,\"hair\":\"curto\",\"hairColor\":\"preto\",\"smile\":true,\"crown\":\"bone\",\"shoes\":\"marrom\",\"boy\":true,\"traje\":\"jardineira\"},\"scale\":1.1},\"wall\":[\"#cff7e8\",\"#b2efd8\"],\"floor\":[\"wood\",\"#d8a46c\",\"#bf8a52\"],\"counter\":\"#a86b3d\",\"greet\":\"Você chegou! CASA NA ÁRVORE. Venha falar comigo no balcão.\",\"wk\":\"parede_creme\",\"fk\":\"madeira\",\"props\":[[\"caixaT\",0,2,2,null,null,0],[\"livros\",0,5,1,2,null,1],[\"tenda\",8,2,2,null,null,0],[\"trem\",9,6,1,2,null,3]],\"game\":\"sequencia\",\"layout\":\"moveis\",\"label\":\"Casa na Árvore\"},\"conservatorio\":{\"n\":\"CASA DA MÚSICA\",\"e\":\"\",\"col\":\"#ff8fc7\",\"keeper\":{\"id\":\"balcao_conservatorio\",\"attendant\":true,\"name\":\"Maestro\",\"look\":{\"skin\":2,\"cor\":5257599,\"hair\":\"curto\",\"hairColor\":\"prata\",\"smile\":true,\"crown\":\"nada\",\"shoes\":\"marrom\",\"boy\":true,\"beard\":0.64,\"fone\":true},\"scale\":1.1},\"wall\":[\"#e6d8ff\",\"#d6c3ff\"],\"floor\":[\"wood\",\"#d8a46c\",\"#bf8a52\"],\"counter\":\"#ff8fc7\",\"greet\":\"Você chegou! CASA DA MÚSICA. Venha falar comigo no balcão.\",\"wk\":\"parede_rosa\",\"fk\":\"xadrez_rosa\",\"props\":[[\"harpa\",1,2,null,null,null,0],[\"livros\",8,2,2,null,null,0],[\"piano\",0,5,1,2,null,1],[\"pufe\",1,5,null,null,null,3],[\"poltrona\",9,5,null,null,null,3]],\"game\":\"musica\",\"layout\":\"boutique\",\"label\":\"Casa da Música\"},\"casinha\":{\"n\":\"ATELIÊ DA TIA MARIANA\",\"e\":\"\",\"col\":\"#c98d5a\",\"keeper\":{\"id\":\"mariana\",\"name\":\"Tia Mariana\",\"look\":{\"skin\":0,\"cor\":16774630,\"hair\":\"longo\",\"hairColor\":\"preto\",\"crown\":\"laco\",\"shoes\":\"marrom\",\"smile\":true,\"xadrez\":true,\"ear\":\"perola\"},\"line\":\"Vamos costurar um vestido?\",\"games\":[\"costura\",\"pulseira\",\"tear43\",\"sequencia\",\"pintar\",\"vitral\",\"colorir47\"],\"scale\":1.12,\"fixed\":true,\"family\":true,\"kid\":false},\"wall\":[\"#ffe2cf\",\"#ffd0b0\"],\"floor\":[\"wood\",\"#e8c9a0\",\"#d2ad80\"],\"counter\":\"#a86b3d\",\"greet\":\"Vamos costurar um vestido?\",\"wk\":\"parede_creme\",\"fk\":\"madeira\",\"props\":[[\"arara\",0,2,3,null,null,0],[\"manequim\",8,2,null,null,null,0],[\"espelho\",0,5,null,null,null,1],[\"pilha_caixas\",9,6,null,null,null,0]],\"game\":\"pintar\",\"layout\":\"moveis\",\"label\":\"Ateliê da Tia Mariana\"},\"escola\":{\"n\":\"ESCOLA\",\"e\":\"\",\"col\":\"#5cbf4f\",\"keeper\":{\"id\":\"balcao_escola\",\"attendant\":true,\"name\":\"Professora\",\"look\":{\"skin\":3,\"cor\":3365797,\"hair\":\"coque\",\"hairColor\":\"cafe\",\"smile\":true,\"crown\":\"nada\",\"shoes\":\"marrom\",\"glass\":\"clear\",\"acc\":\"oculos\",\"ear\":\"perola\"},\"scale\":1.1,\"games\":[\"palavras\",\"silabas\"],\"line\":\"Vamos brincar com as letras?\"},\"wall\":[\"#fff3b8\",\"#ffe98a\"],\"floor\":[\"wood\",\"#e8c9a0\",\"#d2ad80\"],\"counter\":\"#5cbf4f\",\"greet\":\"Você chegou! ESCOLA. Venha falar comigo no balcão.\",\"wk\":\"parede_verde\",\"fk\":\"madeira_natural\",\"props\":[[\"livros\",0,2,2,null,null,0],[\"cavalete\",8,2,null,null,null,0],[\"globo\",0,5,null,null,null,0],[\"mesa\",9,6,1,2,null,3],[\"cadeira\",8,6,null,null,null,1]],\"game\":\"escola\",\"layout\":\"floricultura\",\"label\":\"Escola\"},\"galinheiro\":{\"n\":\"CELEIRO\",\"e\":\"\",\"col\":\"#c98d5a\",\"keeper\":{\"id\":\"balcao_galinheiro\",\"attendant\":true,\"name\":\"Fazendeira\",\"look\":{\"skin\":1,\"cor\":3503528,\"hair\":\"trancas\",\"hairColor\":\"mel\",\"smile\":true,\"crown\":\"sol\",\"shoes\":\"marrom\",\"traje\":\"jardineira\"},\"scale\":1.1,\"games\":[\"bichos\"],\"line\":\"Os bichinhos estão com fome. Vamos ajudar?\"},\"wall\":[\"#ffe2cf\",\"#ffd0b0\"],\"floor\":[\"wood\",\"#d8a46c\",\"#bf8a52\"],\"counter\":\"#a86b3d\",\"greet\":\"Você chegou! CELEIRO. Venha falar comigo no balcão.\",\"wk\":\"parede_creme\",\"fk\":\"madeira\",\"props\":[[\"cesto\",0,2,null,null,null,0],[\"regador\",0,5,null,null,null,0],[\"pilha_caixas\",9,3,null,null,null,0],[\"planta\",9,6,null,null,null,0]],\"game\":\"bichos\",\"layout\":\"moveis\",\"label\":\"Celeiro\"},\"hortela\":{\"home\":{\"id\":\"hortela\",\"x\":9,\"y\":77,\"name\":\"Hortelã\",\"ids\":[\"juh\",\"vi\"],\"wall\":4,\"floor\":0,\"first\":\"hortinha\",\"second\":\"tijolos\",\"beds\":[{\"id\":\"juh\",\"x\":3},{\"id\":\"vi\",\"x\":7}],\"extras\":[[\"planta\",0,5,null,null,null,0],[\"cavalete\",9,2,null,null,null,0]]},\"props\":[[\"cama\",2,3,2,2,\"juh\",0],[\"cama\",6,3,2,2,\"vi\",0],[\"planta\",0,5,null,null,null,0],[\"cavalete\",9,2,null,null,null,0]],\"n\":\"CASA HORTELÃ\",\"greet\":\"Bem-vinda à Casa Hortelã!\",\"wall\":[\"#cff7e8\",\"#b2efd8\"],\"floor\":[\"wood\",\"#d8a46c\",\"#bf8a52\"],\"keeper\":null,\"e\":\"🏡\"},\"canela\":{\"home\":{\"id\":\"canela\",\"x\":21,\"y\":77,\"name\":\"Canela\",\"ids\":[\"jo\",\"airton\"],\"wall\":3,\"floor\":3,\"first\":\"pao\",\"second\":\"luz\",\"beds\":[{\"id\":\"jo\",\"x\":3},{\"id\":\"airton\",\"x\":7}],\"extras\":[[\"louceiro\",0,5,1,2,null,1],[\"luminaria\",8,2,null,null,null,0]]},\"props\":[[\"cama\",2,3,2,2,\"jo\",0],[\"cama\",6,3,2,2,\"airton\",0],[\"louceiro\",0,5,1,2,null,1],[\"luminaria\",8,2,null,null,null,0]],\"n\":\"CASA CANELA\",\"greet\":\"Bem-vinda à Casa Canela!\",\"wall\":[\"#fff3b8\",\"#ffe98a\"],\"floor\":[\"wood\",\"#e8c9a0\",\"#d2ad80\"],\"keeper\":null,\"e\":\"🏡\"},\"melodia\":{\"home\":{\"id\":\"melodia\",\"x\":33,\"y\":77,\"name\":\"Melodia\",\"ids\":[\"japa\",\"eduarda\"],\"wall\":1,\"floor\":1,\"first\":\"pintura46\",\"second\":\"perfumaria\",\"beds\":[{\"id\":\"japa\",\"x\":3},{\"id\":\"eduarda\",\"x\":7}],\"extras\":[[\"caixaT\",0,5,1,2,null,1],[\"espelho\",9,2,null,null,null,0]]},\"props\":[[\"cama\",2,3,2,2,\"japa\",0],[\"cama\",6,3,2,2,\"eduarda\",0],[\"caixaT\",0,5,1,2,null,1],[\"espelho\",9,2,null,null,null,0]],\"n\":\"CASA MELODIA\",\"greet\":\"Bem-vinda à Casa Melodia!\",\"wall\":[\"#e6d8ff\",\"#d6c3ff\"],\"floor\":[\"chk\",\"#ffd6ea\",\"#ffffff\"],\"keeper\":null,\"e\":\"🏡\"},\"cometa\":{\"home\":{\"id\":\"cometa\",\"x\":45,\"y\":77,\"name\":\"Cometa\",\"ids\":[\"alexandre\",\"mariana\",\"max\"],\"wall\":2,\"floor\":4,\"first\":\"voo\",\"second\":\"pista\",\"beds\":[{\"id\":\"alexandre\",\"x\":2},{\"id\":\"mariana\",\"x\":5},{\"id\":\"max\",\"x\":8}],\"extras\":[[\"caixaT\",0,5,1,2,null,1],[\"trem\",9,6,1,2,null,3]]},\"props\":[[\"cama\",1,3,2,2,\"alexandre\",0],[\"cama\",4,3,2,2,\"mariana\",0],[\"cama\",7,3,2,2,\"max\",0],[\"caixaT\",0,5,1,2,null,1],[\"trem\",9,6,1,2,null,3]],\"n\":\"CASA COMETA\",\"greet\":\"Bem-vinda à Casa Cometa!\",\"wall\":[\"#d3efff\",\"#bfe5ff\"],\"floor\":[\"chk\",\"#e9dcff\",\"#d4c2ff\"],\"keeper\":null,\"e\":\"🏡\"},\"cedro\":{\"home\":{\"id\":\"cedro\",\"x\":57,\"y\":77,\"name\":\"Cedro\",\"ids\":[\"vitorio\"],\"wall\":5,\"floor\":0,\"first\":\"carga\",\"second\":\"vias43\",\"beds\":[{\"id\":\"vitorio\",\"x\":5}],\"extras\":[[\"estante\",0,5,1,2,null,1],[\"poltrona\",9,5,null,null,null,3]]},\"props\":[[\"cama\",4,3,2,2,\"vitorio\",0],[\"estante\",0,5,1,2,null,1],[\"poltrona\",9,5,null,null,null,3],[\"planta\",0,2,null,null,null,0]],\"n\":\"CASA CEDRO\",\"greet\":\"Bem-vinda à Casa Cedro!\",\"wall\":[\"#ffe2cf\",\"#ffd0b0\"],\"floor\":[\"wood\",\"#d8a46c\",\"#bf8a52\"],\"keeper\":null,\"e\":\"🏡\"},\"amora\":{\"home\":{\"id\":\"amora\",\"x\":69,\"y\":77,\"name\":\"Amora\",\"ids\":[\"le\",\"debs\"],\"wall\":0,\"floor\":2,\"first\":\"rosquinhas\",\"second\":\"garagem\",\"beds\":[{\"id\":\"le\",\"x\":3},{\"id\":\"debs\",\"x\":7}],\"extras\":[[\"vasos\",9,5,null,null,null,0],[\"ursinho\",0,5,null,null,null,1]]},\"props\":[[\"cama\",2,3,2,2,\"le\",0],[\"cama\",6,3,2,2,\"debs\",0],[\"vasos\",9,5,null,null,null,0],[\"ursinho\",0,5,null,null,null,1],[\"pufe\",6,5,1,1,\"kurt\",0]],\"n\":\"CASA AMORA\",\"greet\":\"Bem-vinda à Casa Amora!\",\"wall\":[\"#ffd1e6\",\"#ffbedc\"],\"floor\":[\"chk\",\"#d6e8ff\",\"#ffffff\"],\"keeper\":null,\"e\":\"🏡\"}}",
+"loja2": "{\"autos\":[\"debs\",\"Carros da Tia Debs\"],\"doceria\":[\"jo\",\"Padaria da Vovó Jô\"],\"casinha\":[\"mariana\",\"Ateliê da Tia Mariana\"],\"bombons\":[\"le\",\"Rosquinhas da Tia Lê\"],\"gelato\":[\"eduarda\",\"Perfumaria da Tia Du\"],\"boutique\":[\"ro\",\"Boutique da Mamãe Ro\"]}",
+"staff": "{\"moveis\":{\"id\":\"balcao_moveis\",\"attendant\":true,\"name\":\"Marceneiro\",\"look\":{\"skin\":2,\"cor\":2519708,\"hair\":\"curto\",\"hairColor\":\"preto\",\"smile\":true,\"crown\":\"nada\",\"shoes\":\"marrom\",\"boy\":true,\"beard\":0.86,\"apron\":10770488},\"scale\":1.1},\"floricultura\":{\"id\":\"balcao_floricultura\",\"attendant\":true,\"name\":\"Florista\",\"look\":{\"skin\":1,\"cor\":3184492,\"hair\":\"trancas\",\"hairColor\":\"castanho\",\"smile\":true,\"crown\":\"flores\",\"shoes\":\"marrom\",\"apron\":16752300},\"scale\":1.1},\"pomar\":{\"id\":\"balcao_pomar\",\"attendant\":true,\"name\":\"Feirante\",\"look\":{\"skin\":3,\"cor\":10240048,\"hair\":\"coque\",\"hairColor\":\"preto\",\"smile\":true,\"crown\":\"chapeu\",\"shoes\":\"marrom\",\"apron\":16368742},\"scale\":1.1},\"estufa\":{\"id\":\"balcao_estufa\",\"attendant\":true,\"name\":\"Jardineiro\",\"look\":{\"skin\":0,\"cor\":3309159,\"hair\":\"curto\",\"hairColor\":\"ruivo\",\"smile\":true,\"crown\":\"bone\",\"shoes\":\"marrom\",\"boy\":true,\"apron\":9357403},\"scale\":1.1},\"sucos\":{\"id\":\"balcao_sucos\",\"attendant\":true,\"name\":\"Atendente de sucos\",\"look\":{\"skin\":2,\"cor\":2268068,\"hair\":\"rabo\",\"hairColor\":\"cafe\",\"smile\":true,\"crown\":\"laco\",\"shoes\":\"marrom\",\"apron\":16356661},\"scale\":1.1},\"venda\":{\"id\":\"balcao_venda\",\"attendant\":true,\"name\":\"Vendedor\",\"look\":{\"skin\":1,\"cor\":8148887,\"hair\":\"curto\",\"hairColor\":\"cinza\",\"smile\":true,\"crown\":\"nada\",\"shoes\":\"marrom\",\"boy\":true,\"glass\":\"clear\",\"acc\":\"oculos\",\"apron\":6133866},\"scale\":1.1},\"cogumelo\":{\"id\":\"balcao_cogumelo\",\"attendant\":true,\"name\":\"Guia do bosque\",\"look\":{\"skin\":0,\"cor\":13126482,\"hair\":\"longo\",\"hairColor\":\"ruivo\",\"smile\":true,\"crown\":\"gorro\",\"shoes\":\"marrom\",\"acc\":\"colar\"},\"scale\":1.1,\"games\":[\"tempo\"],\"line\":\"Olhe o céu! Como está o tempo hoje?\"},\"arvore\":{\"id\":\"balcao_arvore\",\"attendant\":true,\"name\":\"Monitor\",\"look\":{\"skin\":3,\"cor\":2524789,\"hair\":\"curto\",\"hairColor\":\"preto\",\"smile\":true,\"crown\":\"bone\",\"shoes\":\"marrom\",\"boy\":true,\"traje\":\"jardineira\"},\"scale\":1.1},\"conservatorio\":{\"id\":\"balcao_conservatorio\",\"attendant\":true,\"name\":\"Maestro\",\"look\":{\"skin\":2,\"cor\":5257599,\"hair\":\"curto\",\"hairColor\":\"prata\",\"smile\":true,\"crown\":\"nada\",\"shoes\":\"marrom\",\"boy\":true,\"beard\":0.64,\"fone\":true},\"scale\":1.1},\"escola\":{\"id\":\"balcao_escola\",\"attendant\":true,\"name\":\"Professora\",\"look\":{\"skin\":3,\"cor\":3365797,\"hair\":\"coque\",\"hairColor\":\"cafe\",\"smile\":true,\"crown\":\"nada\",\"shoes\":\"marrom\",\"glass\":\"clear\",\"acc\":\"oculos\",\"ear\":\"perola\"},\"scale\":1.1,\"games\":[\"palavras\",\"silabas\"],\"line\":\"Vamos brincar com as letras?\"},\"galinheiro\":{\"id\":\"balcao_galinheiro\",\"attendant\":true,\"name\":\"Fazendeira\",\"look\":{\"skin\":1,\"cor\":3503528,\"hair\":\"trancas\",\"hairColor\":\"mel\",\"smile\":true,\"crown\":\"sol\",\"shoes\":\"marrom\",\"traje\":\"jardineira\"},\"scale\":1.1,\"games\":[\"bichos\"],\"line\":\"Os bichinhos estão com fome. Vamos ajudar?\"},\"autos\":{\"id\":\"balcao_autos\",\"attendant\":true,\"name\":\"Mecânica\",\"look\":{\"skin\":2,\"cor\":2249845,\"hair\":\"rabo\",\"hairColor\":\"castanho\",\"smile\":true,\"crown\":\"bone\",\"shoes\":\"marrom\",\"traje\":\"jeans\"},\"scale\":1.1},\"doceria\":{\"id\":\"balcao_doceria\",\"attendant\":true,\"name\":\"Padeira\",\"look\":{\"skin\":3,\"cor\":16773591,\"hair\":\"coque\",\"hairColor\":\"preto\",\"smile\":true,\"crown\":\"nada\",\"shoes\":\"marrom\",\"apron\":12137040,\"chef\":true},\"scale\":1.1},\"casinha\":{\"id\":\"balcao_casinha\",\"attendant\":true,\"name\":\"Costureiro\",\"look\":{\"skin\":0,\"cor\":3968682,\"hair\":\"curto\",\"hairColor\":\"cafe\",\"smile\":true,\"crown\":\"nada\",\"shoes\":\"marrom\",\"boy\":true,\"glass\":\"clear\",\"acc\":\"oculos\"},\"scale\":1.1},\"bombons\":{\"id\":\"balcao_bombons\",\"attendant\":true,\"name\":\"Confeiteiro\",\"look\":{\"skin\":1,\"cor\":16775391,\"hair\":\"curto\",\"hairColor\":\"ruivo\",\"smile\":true,\"crown\":\"nada\",\"shoes\":\"marrom\",\"boy\":true,\"apron\":9783402,\"chef\":true},\"scale\":1.1},\"gelato\":{\"id\":\"balcao_gelato\",\"attendant\":true,\"name\":\"Perfumista\",\"look\":{\"skin\":0,\"cor\":7762360,\"hair\":\"longo\",\"hairColor\":\"cafe\",\"smile\":true,\"crown\":\"nada\",\"shoes\":\"marrom\",\"ear\":\"gota\"},\"scale\":1.1},\"boutique\":{\"id\":\"balcao_boutique\",\"attendant\":true,\"name\":\"Modista\",\"look\":{\"skin\":1,\"cor\":11810161,\"hair\":\"coque\",\"hairColor\":\"ruivo\",\"smile\":true,\"crown\":\"nada\",\"shoes\":\"marrom\",\"acc\":\"colar\"},\"scale\":1.1}}",
+"aprende": "{\"step\":-1,\"time\":0,\"stage\":-1}",
+"roupas": [],
+"tab": {
+"traje": "Roupas",
+"vestido": "Lacinhos",
+"cabelo": "Cabelo",
+"crown": "Chapéus",
+"shoes": "Calçados",
+"acc": "Extras",
+"ear": "Brincos",
+"neck": "Colares",
+"hands": "Luvas",
+"umbrella": "Chuva"
+},
+"dt": [
+"VESTIDO",
+"CABELO",
+"CABEÇA",
+"SAPATO",
+"EXTRA",
+"PELE"
+],
+"dia": [
+"domingo",
+"segunda-feira",
+"terça-feira",
+"quarta-feira",
+"quinta-feira",
+"sexta-feira",
+"sábado"
+],
+"clima": {
+"sol": [
+"☀️",
+"Céu limpo",
+"As plantas usam a luz do sol para crescer."
+],
+"chuva": [
+"🌧️",
+"Chuva",
+"As gotinhas de água molham a terra e ajudam as sementes."
+],
+"neve": [
+"❄️",
+"Neve",
+"Os flocos de neve são feitos de pequenos cristais de gelo."
+],
+"petalas": [
+"🌸",
+"Pétalas",
+"O vento leva as pétalas das flores."
+],
+"brisa": [
+"🍃",
+"Brisa",
+"A brisa é um vento fraquinho. Ela balança as folhas."
+]
+},
+"bichos": [
+null,
+null
+],
+"passeios": "ERRO Page.evaluate: ReferenceError: passeios37 is not defined\n    at eval (eval at window.__ev "
+}

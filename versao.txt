@@ -1,5 +1,5 @@
 # Leia android/ATUALIZAR.md. Aumente "numero" a cada publicação.
-numero=5200
-versao=5.2
+numero=5300
+versao=5.3
 nativo=1
-notas=Agora a Lorena dirige de verdade o drone e o carrinho, com acelerador e ré. Todos os minijogos ganharam sons e o cenário de quem convida, e o desafio surpresa também entra no tema.
+notas=Narração toda nova: uma voz só, do começo ao fim. Agora ela lê as instruções, as conversas, os avisos e os desafios. Este download é maior, cerca de 36 MB. Prefira o Wi-Fi.

@@ -88,8 +88,7 @@ test('Obra • a parede alta já começa com a primeira fileira e cansa menos',(
  }
  assert.equal(O.create('tijolos',()=>.4,3).n,0);
 });
-test('Dicas • curtas, sem palavra que não cabe na lateral, e com gravação',()=>{
- const L=vm.runInNewContext(ler('falas')+ler('locucao')+';Locucao39',{});
+test('Dicas • curtas, sem palavra que não cabe na lateral',()=>{
  for(const id of nosso)for(let level=1;level<=5;level++){
    const g=O.create(id,()=>.42,level);let n=0;
    while(!g.won&&n++<90){
@@ -99,8 +98,6 @@ test('Dicas • curtas, sem palavra que não cabe na lateral, e com gravação',
      fazer(g,O.gesto(g));
    }
  }
- for(const t of ['Alise o reboco da parede.','Carimbe a carta! Toque no carimbo.','Espere brotar. Toque na terra!','Arraste uma roda até o desenho igual.'])
-   assert.ok(L.key(t),t);
 });
 test('Padaria • só o que se carrega volta para a bandeja quando cai fora do lugar',()=>{
  const g=Padaria.create('rosquinhas',()=>.4,5),leva={};

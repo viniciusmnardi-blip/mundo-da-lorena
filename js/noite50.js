@@ -53,7 +53,7 @@ const Noite50=(()=>{
      pulo=agora;
      if(n<CHEIO)return d.toast('✨ '+n+'/'+CHEIO);
      acesa=agora;d.burst(40);d.SFX.magic();d.setAct(4,1.4);
-     d.toast('🏮 LANTERNA ACESA!');d.say('Você acendeu a lanterna!',true,'legal');
+     d.toast('🏮 LANTERNA ACESA!');d.say('Você acendeu a lanterna!',true);
    }
    function soltar(x,y,n=10){
      for(let i=0;i<n;i++){const a=rand()*6.28,f=30+rand()*90;brilhos.push({x,y,vx:Math.cos(a)*f,vy:Math.sin(a)*f-20,t:0,m:.6+rand()*.6,r:3+rand()*4})}
@@ -89,7 +89,7 @@ const Noite50=(()=>{
        const [x,y]=ponto(estrela);
        if(Math.hypot(sx-x,sy-y)<50){
          estrela=null;soltar(x,y,22);d.SFX.magic();d.addStars(1,x,y);
-         d.toast('🌠 +1 🪙');d.say('Uma estrela cadente!',true,'isso48');return true;
+         d.toast('🌠 +1 🪙');d.say('Uma estrela cadente!',true);return true;
        }
      }
      let melhor=null,k=32;
