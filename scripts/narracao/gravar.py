@@ -2,11 +2,12 @@
 import json,sys,os,time,hashlib,numpy as np,librosa,soundfile as sf
 from grade import B
 from cmae import estilo,k
+from fones import fones
 i,n=map(int,sys.argv[1].split('/'));fim=time.time()+float(sys.argv[2])
 st=estilo(B['c3']);os.makedirs('clipes',exist_ok=True);L=json.load(open('lista.json'))
 nome=lambda t:'clipes/'+hashlib.sha1(t.encode()).hexdigest()[:16]+'.wav'
 def grava(t,vel=.93,arq=None):
-    a,s=k.create(t,voice=st,speed=vel,lang='pt-br')
+    a,s=k.create(fones(t),voice=st,speed=vel,is_phonemes=True)
     y,_=librosa.effects.trim(a,top_db=38);y=np.concatenate([np.zeros(480),y,np.zeros(1200)])
     m=min(240,len(y));y[:m]*=np.linspace(0,1,m);y[-m:]*=np.linspace(1,0,m)
     v=y[np.abs(y)>.01];y=y*(10**(-19.2/20)/np.sqrt((v**2).mean()));p=np.abs(y).max();y=y*min(1,.92/p)

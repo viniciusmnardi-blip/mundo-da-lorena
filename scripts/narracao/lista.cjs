@@ -10,7 +10,7 @@ for(const t of JSON.parse(fs.readFileSync(V+'cap/desafios.json')))add(t,'desafio
 for(const t of Object.values(JSON.parse(fs.readFileSync(V+'falas_antigas.json'))))add(t,'geral');
 // 2. frases inteiras do código
 const lixo=/^(ABCDEF|\(prefers|wide|screen|shop|intro18|gira51|left|transform|translate|Arrow|Enter|Lorena-|planta vasos|regador cesto|presente pilha|coroaReal|espelho tv|louceiro|.*\b(aria|button|canvas|solid|serif)\b)/;
-const adulto=/aparelho|cópia|senha|internet|arquivo|aplicativo|atualiza|conexão segura|horários diferentes|Versão|versão/i;
+const adulto=/^[\dA-Fa-f ]{3,}$|#?[0-9a-f]{6}|^Bush$|^HABCDEF|aparelho|cópia|senha|internet|arquivo|aplicativo|atualiza|conexão segura|horários diferentes|Versão|versão/i;
 for(const [t,f,colado] of L){
   if(colado||lixo.test(t)||adulto.test(t)||!/[aeiouáéíóúâêôãõ]/i.test(t))continue;
   if(!/[À-Úà-ú ]/.test(t.trim())&&!/^[A-Z][A-Z]+$/.test(t)&&!/^[A-Z][a-z]+$/.test(t))continue;
@@ -76,11 +76,11 @@ for(const n of itens)add(`presente para o castelo ${m(n)}`.length?n:'' ,'nomes')
 const FALA={Joe:'Djôu',Lolo:'Lôlo',Airton:'Aírton',DJ:'dí-djei',closet:'clôset',cupcake:'câpi-quêiqui',Cupcake:'Câpi-quêiqui',Max:'Méquis',Debs:'Débs',Kurt:'Cúrti',kurt:'Cúrti',look:'luk',Look:'Luk',short:'xórti',Short:'Xórti',hatch:'rétchi',Hatch:'Rétchi',Shhh:'Xiiu'};
 function dita(f,k){
   let t=f.replace(/−/g,'-').trim();
-  t=t.replace(/[A-ZÀ-Ý][A-ZÀ-Ý-]+/g,w=>/^(DJ)$/.test(w)?w:m(w)); // tudo em maiúsculas viraria soletrado
-  t=cap(t);
+  t=f.replace(/(?<=[A-ZÀ-Ý]{2,},? )([AOEÀ])(?= [A-ZÀ-Ý]{2,})/gu,w=>m(w)).replace(/−/g,'-').trim().replace(/[A-ZÀ-Ý][A-ZÀ-Ý-]+/g,w=>/^(DJ)$/.test(w)?w:m(w)); // ARRUMAR A SALA: o A não é letra
+  t=cap(t).replace(/\?{2,}$/,'?');
   for(const [n,p] of Object.entries({joe:'Joe',max:'Max',lolo:'Lolo',airton:'Airton',debs:'Debs'}))t=t.replace(new RegExp('\\b'+n+'\\b','g'),p);
   // um/dois no feminino
-  t=t.replace(/\b([12])\s+([a-zà-ú]+)/g,(x,n,w)=>/^(moedas?|frutas|caixas?|peras?|laranjas?|maçãs?|coisas?|gotas?|sementes?|pessoas|torta|cenoura|abóbora|farinha|amora|flor|concha|cereja|pizza|bota)$/.test(w)?(n==='1'?'uma ':'duas ')+w:x);
+  t=t.replace(/\b([12])\s+([a-zà-ú]+)/g,(x,n,w)=>/^(moedas?|frutas|caixas?|peras?|laranjas?|maçãs?|coisas?|gotas?|sementes?|pessoas|torta|cenoura|abóbora|farinha|amora|flor|concha|cereja|pizza|bota|casas?|rosquinhas?|tábuas?|estrelas?|flores)$/.test(w)?(n==='1'?'uma ':'duas ')+w:x);
   for(const [n,p] of Object.entries(FALA))t=t.replace(new RegExp('(?<![\\p{L}])'+n+'(?![\\p{L}])','gu'),p);
   t=t.replace(/\bcloset\b/gi,'clôset').replace(/^Procure ([A-Z])\.$/,'Procure a letra $1.');
   if(!/[.!?]$/.test(t))t+='.';

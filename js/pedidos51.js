@@ -1,7 +1,7 @@
 // O que a família quer. Três parentes por dia mostram num balão o desenho de um
 // presente simples. Cada entrega enche o coração de quem recebeu.
 const Pedidos51=(()=>{
- const PESSOAS=['vini','ro','juh','vi','jo','airton','matheus','barbara','romeu','japa','alexandre','max','mariana','eduarda','le','debs','vitorio'];
+ const PESSOAS=['vini','ro','juh','vi','jo','airton','matheus','barbara','romeu','japa','alexandre','max','mariana','eduarda','le','debs','vitorio','tiajo'];
  const FRUTAS=['g:maca','g:pera','g:laranja'],CHAO=['g:flor','g:cogumelo','g:amora','g:concha'],PLANTAS=['c:cenoura','c:morango','c:tomate','c:milho'];
  // Para o pedido de peixe vale qualquer bicho do lago. A bota não.
  const PEIXES=['f:peixe','f:peixinho','f:baiacu','f:siri','f:polvo','f:camarao'];

@@ -12,7 +12,7 @@ test('Bolsa • um arquivo leve em todos os lugares, sem o desenho antigo do atl
 });
 test('Tiras • cada jogo tem capa e cinco níveis em arquivos próprios, e as folhas grandes saíram',()=>{
  const capas=fs.readdirSync(path.join(raiz,'assets/ui/jogos')).sort(),niveis=fs.readdirSync(path.join(raiz,'assets/ui/niveis')).sort();
- assert.equal(capas.length,75);assert.deepEqual(capas,niveis);
+ assert.equal(capas.length,99);assert.deepEqual(capas,niveis);
  for(const n of ['niveis.webp','catalogo.webp'])assert.ok(!fs.existsSync(path.join(raiz,'assets/ui',n)));
  // O VP8 guarda largura e altura no cabeçalho: 5 miniaturas de 180x120 lado a lado.
  const b=fs.readFileSync(path.join(raiz,'assets/ui/niveis/torre.webp'));

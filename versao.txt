@@ -1,5 +1,5 @@
 # Leia android/ATUALIZAR.md. Aumente "numero" a cada publicação.
-numero=5300
-versao=5.3
+numero=5400
+versao=5.4
 nativo=1
-notas=Narração toda nova: uma voz só, do começo ao fim. Agora ela lê as instruções, as conversas, os avisos e os desafios. Este download é maior, cerca de 36 MB. Prefira o Wi-Fi.
+notas=Chegou a Tia Jô, na Floricultura! São 24 jogos novos, e agora todo personagem tem três ou mais. A narração foi toda revista, com várias palavras corrigidas. O download tem cerca de 42 MB. Prefira o Wi-Fi.

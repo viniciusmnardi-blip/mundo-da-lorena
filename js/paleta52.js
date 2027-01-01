@@ -100,7 +100,32 @@ const Paleta52=(()=>{
   cesta47:{toque:1,pega:'cesto',arrasta:null,passo:'fruta',errado:'bola',etapa:null,certo:'cesto',premio:'mordida',nota:'kalimba'},
   labirinto47:{pega:'latido',arrasta:null,passo:'mordida',errado:'folha',etapa:'etapa',certo:'tesouro',premio:'latidos',nota:'kalimba',corre:g=>g.andando&&'l_areia'},
   banda47:{toque:1,pega:null,arrasta:null,passo:null,errado:null,etapa:null,certo:'prato',premio:'aplauso',soNota:1,
-    tons:(f,tipo,g)=>{const b=g?.bate||[],i=b.indexOf(Math.max(...b));return [['tambor','prato','sino','xilofone'][i]||'xilofone',i===1?1:f/523.25]}}
+    tons:(f,tipo,g)=>{const b=g?.bate||[],i=b.indexOf(Math.max(...b));return [['tambor','prato','sino','xilofone'][i]||'xilofone',i===1?1:f/523.25]}},
+  // Jogos da 5.4
+  baloes54:{pega:'bomba',arrasta:null,passo:'balao',errado:'estouro',etapa:null,certo:'balao',premio:'viva',nota:'kalimba',corre:g=>g.hold?.enche&&'l_ar'},
+  espelhos54:{pega:'clique',arrasta:null,passo:'vidro',errado:'volta',etapa:null,certo:'brilho',premio:'viva',nota:'sininho',toque:1},
+  escalada54:{pega:'pulo',arrasta:null,passo:'miado',errado:'volta',etapa:null,certo:'miado',premio:'viva',nota:'kalimba',toque:1},
+  fotos54:{pega:'bipe',arrasta:null,passo:'clique',errado:'volta',etapa:null,certo:'clique',premio:'aplauso',nota:'sininho',corre:g=>!g.fim&&'l_helice',baixo:.16},
+  trilhos54:{pega:'clique',arrasta:null,passo:'chave',errado:'volta',etapa:null,certo:'trem',premio:'trem',nota:'xilofone',toque:1,corre:g=>g.trem>=0&&!g.fim&&'l_roda'},
+  passeio54:{pega:'latido',arrasta:'l_arrasta',passo:'passo',errado:'volta',etapa:null,certo:'latidos',premio:'latidos',nota:'kalimba'},
+  look54:{pega:'tecido',arrasta:null,passo:'fita',errado:'volta',etapa:null,certo:'aplauso',premio:'latidos',nota:'sininho',toque:1},
+  danca54:{pega:'clique',arrasta:null,passo:'palma',errado:'volta',etapa:null,certo:'latidos',premio:'aplauso',nota:'xilofone',toque:1,soNota:1},
+  disco54:{pega:'mola',arrasta:null,passo:'latido',errado:'folha',etapa:null,certo:'latidos',premio:'latidos',nota:'kalimba'},
+  lago54:{pega:'splash',arrasta:null,passo:'bolha',errado:'pato',etapa:null,certo:'splash',premio:'latidos',nota:'kalimba',toque:1,corre:g=>g.hold?.nada&&'l_agua'},
+  penalti54:{pega:'bola',arrasta:null,passo:'rede',errado:'volta',etapa:null,certo:'rede',premio:'latidos',nota:'kalimba'},
+  embaixada54:{pega:'bola',arrasta:null,passo:'bola',errado:'volta',etapa:null,certo:'apito',premio:'latidos',nota:'kalimba',toque:1},
+  corrida54:{pega:'pulo',arrasta:null,passo:'passo_grama',errado:'bloco',etapa:null,certo:'latidos',premio:'latidos',nota:'kalimba',toque:1},
+  slalom54:{pega:'passo_areia',arrasta:null,passo:'fita',errado:'volta',etapa:null,certo:'latidos',premio:'latidos',nota:'kalimba',toque:1,corre:g=>g.hold?.leva&&'l_areia',baixo:.22},
+  setas54:{pega:'papel',arrasta:null,passo:'passo_areia',errado:'areia',etapa:null,certo:'tesouro',premio:'latidos',nota:'kalimba',toque:1},
+  tracos54:{pega:'giz',arrasta:'l_linha',passo:'giz',errado:'volta',etapa:null,certo:'estrela',premio:'viva',nota:'sininho'},
+  pastor54:{pega:'folha',arrasta:null,passo:'galinha',errado:'volta',etapa:null,certo:'galinha',premio:'vaca',nota:'kalimba',toque:1},
+  vozes54:{pega:'carta',arrasta:null,passo:'porta',errado:'volta',etapa:null,certo:'porta',premio:'galinha',nota:'kalimba',toque:1},
+  pegadas54:{pega:'folha',arrasta:'l_arrasta',passo:'passo_grama',errado:'folha',etapa:null,certo:'porta',premio:'passaro',nota:'flauta'},
+  vagalumes54:{pega:'kalimba',arrasta:'l_brilho',passo:'brilho',errado:'volta',etapa:null,certo:'brilho',premio:'passaro',nota:'harpa'},
+  quarto54:{pega:'clique',arrasta:null,passo:'estrela',errado:'volta',etapa:null,certo:'caixa',premio:'viva',nota:'sininho',toque:1},
+  buque54:{pega:'folha',arrasta:null,passo:'folha',errado:'volta',etapa:null,certo:'perfume',premio:'viva',nota:'kalimba',por:[[/fita/i,{pega:'fita',passo:'fita'}],[/até o cliente/i,{passo:'viva'}]]},
+  canteiro54:{pega:'folha',arrasta:null,passo:'terra',errado:'volta',etapa:null,certo:'broto',premio:'brilho',nota:'kalimba'},
+  poda54:{pega:'tesoura',arrasta:null,passo:'folha',errado:'volta',etapa:null,certo:'passaro',premio:'viva',nota:'kalimba'}
  };
  const COZINHA=[
   [/farinha|fermento/i,{pega:'farinha',passo:'farinha'}],[/ovo/i,{pega:'bloco',passo:'ovo'}],[/leite|água/i,{pega:'tigela',arrasta:'l_despejar',passo:'leite'}],
@@ -128,7 +153,8 @@ const Paleta52=(()=>{
   otto:['bola','rede','volta','oco','flauta','l_pano','apito'],aila:['passo','guizo','volta','oco','xilofone','l_pano','latido'],
   teslinha:['areia','tesouro','areia','areia','harpa','l_areia','tesouro'],professora:['papel','giz','bloco','papelao','piano','l_papel','sininho'],
   fazendeira:['folha','cesto','folha','cesto','harpa','l_areia','galinha'],guia:['folha','broto','folha','broto','harpa','l_areia','passaro'],
-  lorena:['bloco','tabua','volta','papelao','kalimba','l_pano','coracao']
+  lorena:['bloco','tabua','volta','papelao','kalimba','l_pano','coracao'],
+  tiajo:['folha','terra','folha','barro','kalimba','l_areia','perfume']
  };
  const DESAFIO={pega:'bloco',arrasta:null,passo:'tabua',errado:'volta',etapa:null,certo:'caixa',nota:'kalimba'};
  // O mesmo mundo em cada tipo de desafio: luzes, copos mexendo, contagem, esteira…
@@ -151,11 +177,11 @@ const Paleta52=(()=>{
  // Família da trilha de fundo. Só as quatro músicas que o jogo já tem, baixinhas.
  const FAMILIAS={
   cozinha:['vila','bichos cha cozinhar frutas pao batedeira camadas acucar rosquinhas sorvete47 metade cesta47'],
-  obra:['festa','tijolos encaixe parede torre ponte carga garagem fios balanca'],
-  corrida:['festa','voo pista patio43 pneus43 pintura46 adesivos46 lavagem46 vias43 gol43 agil43 busca43 discos fogos47 herois46'],
-  agua:['lago','lavar banhoPet banho42 bolhas formas hortinha cultivar ritmo tempo tesouro43 labirinto47 voa47'],
-  calma:['castelo','estrelas mover arrumar memoria luz vitral costura vestir perfumaria pulseira tear43 lacos43 quebra47 colorir47 sombras visita'],
-  letras:['vila','silabas palavras correio contas sequencia guardar pintar trilha circuito entregas']
+  obra:['festa','tijolos encaixe parede torre ponte carga garagem fios balanca trilhos54 espelhos54'],
+  corrida:['festa','voo pista patio43 pneus43 pintura46 adesivos46 lavagem46 vias43 gol43 agil43 busca43 discos fogos47 herois46 escalada54 fotos54 disco54 penalti54 embaixada54 corrida54 slalom54 danca54 look54'],
+  agua:['lago','lavar banhoPet banho42 bolhas formas hortinha cultivar ritmo tempo tesouro43 labirinto47 voa47 lago54 setas54 pastor54 passeio54 pegadas54'],
+  calma:['castelo','estrelas mover arrumar memoria luz vitral costura vestir perfumaria pulseira tear43 lacos43 quebra47 colorir47 sombras visita baloes54 vagalumes54 quarto54 buque54 canteiro54 poda54 vozes54'],
+  letras:['vila','silabas palavras correio contas sequencia guardar pintar trilha circuito entregas tracos54']
  };
  const trilha={};for(const [fam,[faixa,ids]]of Object.entries(FAMILIAS))for(const id of ids.split(' '))trilha[id]=[faixa,fam==='corrida'||fam==='obra'?.13:.15];
  // Nos jogos de tocar, a trilha cala: quem faz a música é a criança.

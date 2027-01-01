@@ -867,6 +867,7 @@ const Novos47=(()=>{
    if(id==='colorir47')g.cores=ambiente.perfil()?.arte47?.[level]?.slice()||g.cores.map((_,i)=>(i*3+level)%9);
    if(id==='cesta47'){passar(46);g.fx=[];g.n=3}
    if(id==='labirinto47'){const r=jogos.labirinto47.meta(g);g.caminho=r.slice(0,2);passar(12)}
+   jogos[id].amostra?.(g,passar);
    if(id==='banda47'){g.pos=1.6;g.time=2;g.bate[1]=1.95}
    g.sons=[];g.aviso=null;return g;
  }
@@ -882,11 +883,11 @@ const Novos47=(()=>{
    return cartas.get(k);
  }
  let abrir=()=>{};
- function install({GAMES,G15,body,current,setLine,success,paused,SFX,tone,chiado,capa,profile,save,look}){
+ function install({GAMES,G15,body,current,setLine,success,paused,SFX,tone,chiado,toca,capa,profile,save,look}){
    ambiente={capa:capa||(()=>null),perfil:profile||(()=>null),look:look||(()=>({})),guardar:save};
    for(const id of keys){
      const [name,desc]=catalog[id];
-     G15[id]=[name,desc,6];
+     G15[id]=[name,desc,/54$/.test(id)?6:5];
      GAMES[id]={name,rounds:1,icon:'estrela',thanks:'Que legal, Lorena!',next(){const turn=current();abrir(turn,create(id,turn.level),desc)}};
    }
    // O mesmo tabuleiro atende aos jogos do catálogo e aos desafios surpresa.
@@ -901,7 +902,7 @@ const Novos47=(()=>{
        turn.tabuleiro=g;
        function tocar(){
          for(const [k,...a]of g.sons.splice(0)){
-           if(k==='nota')tone?.(...a);else if(k==='chiado')chiado?.();else SFX?.[k]?.();
+           if(k==='nota')tone?.(...a);else if(k==='chiado')chiado?.();else if(k==='toca')toca?.(...a);else SFX?.[k]?.();
          }
        }
        function refresh(){
@@ -939,6 +940,6 @@ const Novos47=(()=>{
        refresh();requestAnimationFrame(frame);
    };
  }
- return {tintas,brilha,som,nota,aviso,lab,cores:{ink,creme,rosa,azul,ouro,verde,roxo,laranja},abrir:(...a)=>abrir(...a),keys,catalog,create,hint,gesto,down,move,up,tick,draw,preview,cover,install,PALETA,DESENHOS,jogos};
+ return {look:()=>ambiente.look(),tintas,brilha,som,nota,aviso,lab,cores:{ink,creme,rosa,azul,ouro,verde,roxo,laranja},abrir:(...a)=>abrir(...a),keys,catalog,create,hint,gesto,down,move,up,tick,draw,preview,cover,install,PALETA,DESENHOS,jogos};
 })();
 if(typeof module!=='undefined')module.exports=Novos47;

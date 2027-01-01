@@ -1,7 +1,7 @@
 // Bonecos articulados. Uma pose é compartilhada por todos os quadros iguais.
 const Bonecos=(()=>{
  const {mesh,get,pi,shade}=Volume,iv=0xfff1da,ouro=0xffc453,olho=0x422536;
- const cabelo={cinza:0xc2b8ac,prata:0x766f73,cafe:0x382732,mel:0x88512f,loiro:0xe9ad54,preto:0x332038,castanho:0x5a342b,ruivo:0xc54c2c,rosa:0xf784a8,azul:0x5599ed,lilas:0xa17adc};
+ const cabelo={cinza:0xc2b8ac,prata:0x766f73,cafe:0x382732,mel:0x88512f,loiro:0xe9ad54,dourado:0xcf9550,preto:0x332038,castanho:0x5a342b,ruivo:0xc54c2c,rosa:0xf784a8,azul:0x5599ed,lilas:0xa17adc};
  const cores={vermelho:0xb32951,rosa:0xf67db0,lilas:0x9d77eb,azul:0x499eee,amarelo:0xffbd35,verde:0x47c49e,branco:iv,dourado:ouro,noite:0x404493,marrom:0x885239,prata:0xa7bada};
  // A mesma coleção aparece nas mãos do Romeu e no tabuleiro.
  const tinies46=[[0x1f69bd,0xffbb31],[0x322c4e,0x46e1c1],[0xa061d1,0xff816e],[0x159da8,0xffdf55]];
@@ -340,17 +340,19 @@ const Bonecos=(()=>{
           ball(0,1.2,-.4,7.71*bochecha,6.98,toddler?7.22:7.55,pele,16,10);
           if(l.hair==='coque')ball(0,-4,7,5.3,5.3,5.6,h);
           if(l.hair==='longo')for(let k of [-1,1])ball(k*6,-3,-4,2.8,3.7,8.2,h);
+          // Pontas mais escuras, como mechas que já cresceram.
+          if(l.pontas)for(const k of [-1,1])ball(k*6.1,-2.6,-8.6,2.9,3.6,4.1,l.pontas);
           if(l.hair==='rabo')ball(1,-4,6,4.3,4.8,5,h);
           if(!menino&&!tranca&&l.hair!=='curto'){
             ball(0,-6,2,5.85,4.48,5.2,h);
             if(l.hair!=='coque')ball(0,-7.5,-3.4,5.2,4.7,6.6,h);
-            if(l.hair!=='coque')ball(.6+anda,-7.9,-7,4,3.45,3.8,shade(h,.09));
+            if(l.hair!=='coque')ball(.6+anda,-7.9,-7,4,3.45,3.8,l.pontas||shade(h,.09));
           }
           for(const k of [-1,1]){
             ball(k*7.44,1.55,-1.9,1.28,1.26,1.76,pele);
             ball(k*7,2.8,1.7,1.38,2.16,menino?2.5:4.3,h);
             if(tranca)for(let j=0;j<4;j++)ball(k*(7.5+.34*(j%2)),0,-3-j*2.35,1.9,2,2.2,j===3?d:h);
-            if(!menino&&l.ear!=='nada')ball(k*7.8,2.95,-3.16,l.ear?1:.65,.81,l.ear==='gota'?1.7:.88,l.ear==='gota'?0x368ed3:l.ear==='perola'?iv:ouro);
+            if(!menino&&l.ear!=='nada')ball(k*7.8,2.95,-3.16,l.ear?1:.65,.81,l.ear==='gota'?1.7:.88,l.ear==='gota'?0x368ed3:l.ear==='perola'?iv:l.ear==='argola'?0xdfe4ec:ouro);
             if(l.fone&&dj){
               const edge=id==='matheus'?turq:0xff9db2;
               const center=id==='matheus'?8.2:9.09;

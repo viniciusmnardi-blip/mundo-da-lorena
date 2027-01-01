@@ -109,7 +109,11 @@ const Mundos52=(()=>{
    K.cerca(330,'#fff3dc');K.chao('#93c95c','#71ae48','folhas','#ffffff3a');obj('feno',50,352,100);obj('feno',672,352,100);obj('feno',664,292,76)},
   bosque(K){const {box,dot,obj}=K;K.ceu('#bfe9e0','#f6fbdc');for(let i=0;i<9;i++)box(i*88-10,0,30,CHAO,8,i%2?'#a98a6455':'#8c745a44');for(const [x,y,r,k]of [[20,40,96,'#5fae7a'],[170,-6,70,'#7cc08a'],[330,-26,66,'#6cb680'],[520,-8,74,'#5fae7a'],[700,36,96,'#6cb680']])K.cloud(x,y,r,k);
    box(48,176,112,164,30,'#f2dfc0');dot(104,184,92,'#e0453f',62);for(const [x,y,r]of [[70,160,13],[120,146,16],[150,186,10],[92,196,8]])dot(x,y,r,creme);box(84,252,42,88,20,'#8a5138');dot(118,296,3.4,ouro);K.arvore(646,326,92,'#58a873');K.mata(560,334,34,'#6cc062');K.chao('#8cc56b','#649f55','folhas','#ffffff3a');obj('cogumelo',212,350,58);obj('cogumelo',246,362,40);obj('folhaSeca',604,430,44);obj('folhaSeca',38,430,40)},
-  quarto(K){const {box,dot,obj}=K;K.parede('#ffe0ef','#fff2e4','bolas','#ffffffaa');K.janela(300,46,120,92);K.prat(28,118,176,['ursinho','brinquedo_boneca','coroa'],64,'#e58ab0');K.prat(28,208,176,['bola','foto','piao'],56,'#e58ab0');box(512,196,196,120,18,'#fffaf0');box(512,150,26,170,12,'#e58ab0');box(690,190,20,130,10,'#e58ab0');box(530,214,164,70,18,'#f27aa6');dot(566,206,36,'#fff',20);for(let i=0;i<4;i++)K.heart(584+i*30,250,8,'#ffd1e2');for(const x of [230,470])K.star(x,54,14,'#ffd76b');K.rodape('#fffaf0');K.chao('#f0bfa0','#dda083','tabuas');K.tapete('#fff0f6','#f7a3c1')}
+  floricultura(K){const {box,dot,obj,line,path}=K;K.parede('#e2f4de','#fbf6e2','listras','#ffffff88');K.toldo(0,'#57b56b','#fffaf0');K.janela(292,66,136,104);
+   K.prat(26,136,190,['vaso','girassol','vaso'],62,'#b9774a');K.prat(26,226,190,['flor','regador','flor'],58,'#b9774a');K.prat(504,136,190,['girassol','vaso','flor'],62,'#b9774a');K.prat(504,226,190,['vaso','flor','regador'],58,'#b9774a');
+   for(const x of [246,476])for(let i=0;i<5;i++){line(x,46,x+((i%2)*16-8),70+i*26,3,'#5aa868');dot(x+((i%2)*16-8),72+i*26,9,i%2?'#7cc88a':'#5fb871',7);if(i%2===0)dot(x+((i%2)*16-8)+4,80+i*26,5,'#ff9cc0')}
+   K.rodape('#8fcf9a');K.chao('#e9cf9f','#cfa871','xadrez','#ffffff48');for(const [x,k]of [[44,'#e8365d'],[676,'#8d63cf']]){path([[x-26,300],[x+26,300],[x+19,352],[x-19,352]],'#9fb2c4');for(const [a,b]of [[-14,-10],[14,-10],[0,-24]])for(let j=0;j<5;j++)dot(x+a+7*Math.cos(j*1.26),292+b+7*Math.sin(j*1.26),6,k)}},
+  quarto(K,m){const {box,dot,obj}=K;K.parede('#ffe0ef','#fff2e4','bolas','#ffffffaa');K.janela(300,46,120,92);K.prat(28,118,176,m.limpo?[]:['ursinho','brinquedo_boneca','coroa'],64,'#e58ab0');K.prat(28,208,176,m.limpo?[]:['bola','foto','piao'],56,'#e58ab0');box(512,196,196,120,18,'#fffaf0');box(512,150,26,170,12,'#e58ab0');box(690,190,20,130,10,'#e58ab0');box(530,214,164,70,18,'#f27aa6');dot(566,206,36,'#fff',20);for(let i=0;i<4;i++)K.heart(584+i*30,250,8,'#ffd1e2');for(const x of [230,470])K.star(x,54,14,'#ffd76b');K.rodape('#fffaf0');K.chao('#f0bfa0','#dda083','tabuas');K.tapete('#fff0f6','#f7a3c1')}
  };
  // Faixa clara na areia molhada.
  function c0(K,cor){K.dot(360,342,420,cor,15)}
@@ -185,6 +189,10 @@ const Mundos52=(()=>{
   itens:['caixote','carta','pacote','caminhonete','placa','caixa_correio','mapa','corda','presente'],grupos:[g('as cartas',rosa,'carta','cartaAzul','cartaRosa'),g('as caixas',laranja,'pacote','caixote','presente')],
   copo:['papelao','a','caixa'],luz:['largada','as luzes'],caixa:['a','caçamba','rodas','#b8485f','#f0b0bd','pacote'],esteira:'estrada',tipos:['pedido','conta','copos','esteira'],conta:['pacote','caixote','carta','presente'],
   titulos:{pedido:'LISTA DE ENTREGAS',conta:'ENCOMENDAS NA CAÇAMBA',copos:'CAIXAS DE PAPELÃO',esteira:'CARTAS E CAIXAS'},pergunta:'O que vai na caminhonete?'});
+ D('tiajo',{lugar:'FLORICULTURA',cena:'floricultura',cor:'#3f9a6a',mesa:['#e6b27c','#a8714a'],
+  itens:['flor','girassol','regador','vaso','pa','cesta','laco','arvore','tesoura'],grupos:[g('as plantas',rosa,'flor','girassol','arvore'),g('as coisas de jardim',verde,'regador','pa','tesoura')],
+  copo:['vasoBarro','o','vaso'],luz:['vaso','as flores'],caixa:['a','cesta','alca','#b9774a','#e6ac70','flor'],esteira:'terra',tipos:['pedido','ordem','copos','esteira'],conta:['flor','girassol','vaso'],
+  titulos:{pedido:'LISTA DE FLORES',ordem:'FLORES QUE BRILHAM',copos:'VASOS DE BARRO',esteira:'ARRUMAR A FLORICULTURA'},vez:'Toque nas flores na mesma ordem!',pergunta:'O que eu pedi para o jardim?'});
  // Os cães não falam: quem conta é a voz da brincadeira.
  const cao=(id,nome,m)=>D(id,{cao:true,nome,copo:['tigelaCaoVirada','a','tigela'],luz:['pad','as luzes'],esteira:'terra',mesa:['#d9965a','#a5673f'],cena:'quintal',...m});
  cao('una','Una',{lugar:'BANHO DA UNA',cor:'#e83771',tom:['#a9dcfa','#f3fbff'],enfeites:[['banheira',116,284,126],['casinhaCao',596,276,116]],
@@ -204,7 +212,7 @@ const Mundos52=(()=>{
   tipos:['copos','esteira','intruso'],titulos:{copos:'CONES DA PISTA',esteira:'MONTAR O CIRCUITO',intruso:'PISTA TROCADA'}});
  cao('teslinha','Teslinha',{lugar:'PRAIA DO TESOURO',cor:'#d9822b',cena:'praia',esteira:'areia',mesa:['#f7dca0','#d9a860'],
   itens:['mapaTesouro','lupa','joia','coroa','moeda','chaveOuro','pa','ossinho'],grupos:[g('o tesouro',ouro,'joia','moeda','coroa'),g('as coisas de explorar',azul,'lupa','pa','mapaTesouro')],copo:['montinho','o','montinho'],caixa:['o','baú','bau','#8a5138','#c98455','moeda'],
-  tipos:['copos','conta','pedido'],conta:['moeda','joia','coroa','ossinho'],titulos:{copos:'MONTINHOS DE AREIA',conta:'BAÚ DO TESOURO',pedido:'PISTAS DO MAPA'},pergunta:'O que a Teslinha achou?'});
+  tipos:['copos','conta','pedido'],conta:['moeda','joia','coroa','ossinho'],titulos:{copos:'MONTINHOS DE AREIA',conta:'BAÚ DO TESOURO',pedido:'PISTAS DO MAPA'},pergunta:'O que o Teslinha achou?'});
  D('professora',{lugar:'',cena:'escola',cor:'#2f7d64',mesa:['#e2b27c','#b27c4a'],
   itens:['letraA','livro','lapis','lousa','mochila','globo','maca','regua','letraE'],grupos:[g('as letras',rosa,'letraA','letraE','letraL','letraO'),g('o material',azul,'lapis','livro','regua')],
   copo:['estojo','o','estojo'],luz:['lousa','as letras'],luzes:['letraA','letraE','letraL','letraO','maca'],caixa:['a','mochila','alca','#e0588c','#f98bb0','letraA'],esteira:'borracha',tipos:['ordem','pedido','esteira','intruso'],intruso:['letraA','letraE','letraL','letraO'],

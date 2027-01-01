@@ -102,7 +102,7 @@ test('Cópia • os quatro campos novos voltam inteiros e valores estranhos vira
  const a=Progresso.unpack(Progresso.pack(velho),{...base},regras).state;assert.deepEqual(a.peixes51,[3]);assert.deepEqual(a.premios51,[]);assert.deepEqual(a.carinho51,{});
 });
 test('Página • carrega os três módulos antes do jogo e os estilos por último',()=>{
- const h=ler('index.html');for(const k of ['pedidos51','aquario51','colecoes51'])assert.ok(h.indexOf('js/'+k+'.js?v=53')<h.indexOf('js/interiores.js?v=53'));
+ const h=ler('index.html');for(const k of ['pedidos51','aquario51','colecoes51'])assert.ok(h.indexOf('js/'+k+'.js?v=54')<h.indexOf('js/interiores.js?v=54'));
  assert.ok(h.indexOf('js/novidades51.css')>h.indexOf('js/interface50.css'));
  for(const k of ['pedidos51','carinho51','peixes51','premios51'])assert.match(h,new RegExp('function defaultState[\\s\\S]{0,500}'+k+':'));
 });

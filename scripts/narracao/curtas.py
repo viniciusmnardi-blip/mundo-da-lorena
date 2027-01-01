@@ -8,7 +8,7 @@ F={}
 for q in (0,1):F.update(json.load(open(f"refeitas_{q}.json")))
 C=json.load(open('curtas.json')) if os.path.exists('curtas.json') else {}
 def corta(t,frase,vel):
-    a,s=k.create(frase+' '+t,voice=st,speed=vel,lang='pt-br');a=librosa.effects.trim(a,top_db=38)[0]
+    a,s=k.create(fones(frase)+' '+fones(t),voice=st,speed=vel,is_phonemes=True);a=librosa.effects.trim(a,top_db=38)[0]
     q=[i for i in librosa.effects.split(a,top_db=34,frame_length=512,hop_length=128)]
     # emenda pedaços separados por menos de 110 ms: são sons da mesma palavra
     J=[list(q[0])]

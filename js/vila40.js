@@ -2,12 +2,12 @@
 const Vila40=(()=>{
  const themes=[
    ['todos','Todos','estrela',[]],
-   ['arte','Criar','pincel',['vitral','pintar','formas','costura','vestir','pulseira','sequencia','musica','discos','tear43','colorir47','fogos47','banda47']],
+   ['arte','Criar','pincel',['vitral','pintar','formas','costura','vestir','pulseira','sequencia','musica','discos','tear43','colorir47','fogos47','banda47','look54','danca54','poda54']],
    ['receita','Cozinha','bolo',['pao','batedeira','camadas','acucar','rosquinhas','cozinhar','metade','cha','sorvete47']],
-   ['letras','ABC e 123','letra_A',['correio','palavras','silabas','estrelas','contas','frutas','balanca','mover','cesta47']],
-   ['afeto','Cuidar','ursinho',['banhoPet','banho42','bichos','visita','lavar','arrumar','guardar','perfumaria','hortinha','cultivar','ritmo','tempo','bolhas','busca43','agil43','gol43','tesouro43','lacos43']],
-   ['viagem','Pilotar','carrinho',['voo','pista','trilha','garagem','entregas','carga','circuito','patio43','pneus43','vias43','lavagem46','pintura46','adesivos46','voa47']],
-   ['obra','Descobrir','casinha',['tijolos','encaixe','parede','ponte','torre','fios','luz','sombras','memoria','herois46','quebra47','labirinto47']]
+   ['letras','ABC e 123','letra_A',['correio','palavras','silabas','estrelas','contas','frutas','balanca','mover','cesta47','tracos54','setas54','vozes54','vagalumes54','buque54','canteiro54']],
+   ['afeto','Cuidar','ursinho',['banhoPet','banho42','bichos','visita','lavar','arrumar','guardar','perfumaria','hortinha','cultivar','ritmo','tempo','bolhas','busca43','agil43','gol43','tesouro43','lacos43','baloes54','passeio54','penalti54','embaixada54','pastor54']],
+   ['viagem','Pilotar','carrinho',['voo','pista','trilha','garagem','entregas','carga','circuito','patio43','pneus43','vias43','lavagem46','pintura46','adesivos46','voa47','escalada54','fotos54','disco54','lago54','corrida54','slalom54']],
+   ['obra','Descobrir','casinha',['tijolos','encaixe','parede','ponte','torre','fios','luz','sombras','memoria','herois46','quebra47','labirinto47','espelhos54','trilhos54','pegadas54','quarto54']]
  ];
  function group(key){return themes.find(a=>a[0]===key)||themes[0]}
  const shops=[

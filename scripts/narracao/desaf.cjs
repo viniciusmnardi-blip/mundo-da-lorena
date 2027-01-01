@@ -1,4 +1,4 @@
-// Todas as frases possíveis dos 27 desafios, tiradas dos próprios dados do jogo.
+// Todas as frases possíveis dos 28 desafios, tiradas dos próprios dados do jogo.
 const R='/home/claude/proj/Projeto/js/',M=require(R+'mundos52.js').M,A=require(R+'acervo52.js');
 const F=new Set(),em=([a,n])=>'n'+a+' '+n,de=([a,n])=>'d'+a+' '+n;
 for(const m of Object.values(M)){

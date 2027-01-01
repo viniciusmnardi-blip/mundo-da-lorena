@@ -2,6 +2,12 @@
 
 Jogo infantil em low poly feito para a Lorena (5 anos), com exploração, decoração, falas e atividades ilustradas para ajudar na leitura.
 
+## Versão 5.4 • Tia Jô e 24 jogos novos
+
+- **Tia Jô.** Dona da Floricultura, com retrato, mundo próprio nos desafios e três jogos: Buquê da Tia Jô, Canteiro Colorido e Tesoura de Jardim. Mora na Casa Cedro. Não é a Vovó Jô, que segue na padaria.
+- **Todo personagem com três jogos ou mais.** São 99 jogos e 33 aventuras. Os novos ficam em `js/jogos54.js`, com cinco níveis cada, no motor de `js/novos47.js`. `tests/jogos54.test.js` joga todos e confere que nenhum se vence sozinho.
+- **Narração revista.** `scripts/narracao/fones.py` guarda a pronúncia do Brasil: o "l" de "sol" e "solte" soa como "u", e palavras como pera, piloto, rolo e boutique foram corrigidas. `validar.py` ouve cada gravação sozinha.
+
 ## Versão 5.3 • Uma narradora só
 
 - **A mesma voz em tudo.** As gravações antigas (duas vozes diferentes) e a voz do aparelho saíram do jogo. Toda fala vem de `assets/sons/voz53-*.mp3`, gravadas com a mesma voz.

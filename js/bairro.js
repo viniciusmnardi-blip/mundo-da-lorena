@@ -9,7 +9,7 @@ const Bairro=(()=>{
    ['canela','Canela',['jo','airton'],3,3,['louceiro',0,5,1,2],['luminaria',8,2],'pao','luz'],
    ['melodia','Melodia',['japa','eduarda'],1,1,['caixaT',0,5,1,2],['espelho',9,2],'pintura46','perfumaria'],
    ['cometa','Cometa',['alexandre','mariana','max'],2,4,['caixaT',0,5,1,2],['trem',9,6,1,2],'voo','pista'],
-   ['cedro','Cedro',['vitorio'],5,0,['estante',0,5,1,2],['poltrona',9,5],'carga','vias43'],
+   ['cedro','Cedro',['vitorio','tiajo'],5,0,['estante',0,5,1,2],['poltrona',9,5],'carga','vias43'],
    ['amora','Amora',['le','debs'],0,2,['vasos',9,5],['ursinho',0,5],'rosquinhas','garagem']
  ].map(([id,name,ids,wall,floor,a,b,first,second])=>({
    id,x:planta.casas[id],y:planta.casaY,name,ids,wall,floor,first,second,

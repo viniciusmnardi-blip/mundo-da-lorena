@@ -13,18 +13,20 @@ const Familia=(()=>{
  person('jo','Vovó Jô',0xffefdd,'cinza','longo',{acc:'colar',neck:'pedra',ear:'perola'},['pao','batedeira','camadas','acucar','cozinhar'],'Hoje tem pão quentinho e bolo!');
  person('airton','Vovô Airton',0x302e38,'prata','curto',{acc:'oculos',boy:true},['fios','luz','sombras'],'Eu cuido do poste. Vamos acender a lanterna de brinquedo?');
  person('matheus','Tio Matheus',0xff862d,'castanho','curto',{boy:true,beard:.77,fone:true,shoes:'branco'},['discos','musica','banda47'],'Vamos girar o disco juntos?',1.17);
- person('barbara','Tia Bárbara',0x784332,'mel','longo',{fone:true,dress:'macacao',acc:'colar',ear:'perola',shoes:'branco'},['estrelas','voa47'],'Vamos iluminar a festa com estrelas?',1.13);
- person('romeu','Primo Romeuzinho',0x2468dd,'loiro','curto',{boy:true,shoes:'botas'},['herois46'],'Vamos brincar com os meus super-heróis?',.82);
+ person('barbara','Tia Bárbara',0x784332,'mel','longo',{fone:true,dress:'macacao',acc:'colar',ear:'perola',shoes:'branco'},['estrelas','voa47','baloes54'],'Vamos iluminar a festa com estrelas?',1.13);
+ person('romeu','Primo Romeuzinho',0x2468dd,'loiro','curto',{boy:true,shoes:'botas'},['herois46','espelhos54','escalada54'],'Vamos brincar com os meus super-heróis?',.82);
  person('japa','Tio Japa',0x312f54,'preto','curto',{boy:true,shoes:'verde'},['pintura46','adesivos46','lavagem46'],'Olha a pista de drift! Vamos cuidar dos carros?',1.14);
- person('alexandre','Tio Alexandre',0x2e3042,'castanho','curto',{boy:true,pad:true,eye:0x578597},['voo','trilha'],'Olhe o voo do meu drone!',1.18);
- person('max','Priminho Max',0x262235,'cafe','curto',{boy:true,pad:true,max:true},['pista','formas'],'Vrum, vrum! Vamos brincar?',.76);
+ person('alexandre','Tio Alexandre',0x2e3042,'castanho','curto',{boy:true,pad:true,eye:0x578597},['voo','trilha','fotos54'],'Olhe o voo do meu drone!',1.18);
+ person('max','Priminho Max',0x262235,'cafe','curto',{boy:true,pad:true,max:true},['pista','formas','trilhos54'],'Vrum, vrum! Vamos brincar?',.76);
  person('mariana','Tia Mariana',0xfff5e6,'preto','longo',{xadrez:true,crown:'laco',ear:'perola'},['costura','pulseira','tear43','sequencia','pintar','vitral','colorir47'],'Vamos costurar um vestido?');
  person('eduarda','Tia Du',0x3e3244,'mel','longo',{acc:'oculos',glass:'clear'},['perfumaria','lavar','memoria','bolhas'],'Temos frascos de muitos tamanhos!');
  person('le','Tia Lê',0x342c3d,'castanho','coque',{ear:'perola'},['rosquinhas','metade','sorvete47','balanca'],'Vamos enfeitar rosquinhas?');
  person('debs','Tia Debs',0x383342,'cafe','curto',{dress:'macacao',ear:'perola'},['garagem','patio43','pneus43'],'Vamos deixar os carros brilhando? O Kurt veio ajudar!');
  person('vitorio','Vovô Vitório',0xeb487a,'cafe','curto',{boy:true,beard:1.62,acc:'colar'},['carga','entregas','vias43','correio'],'Minha caminhonete está tocando música!',1.17);
+ // Cabelo loiro comprido com as pontas escuras, argolas, blusa branca e calça jeans.
+ person('tiajo','Tia Jô',0xfff7ea,'dourado','longo',{pontas:0x4a2a1e,ear:'argola',dress:'macacao',shoes:'branco',apron:0x3f9a6a},['buque54','canteiro54','poda54'],'Oi, Lorena! Vamos montar um buquê bem bonito?');
  const dogs=['una','joe','kurt','otto','aila','teslinha'];
- const stores={autos:['debs','Carros da Tia Debs'],doceria:['jo','Padaria da Vovó Jô'],casinha:['mariana','Ateliê da Tia Mariana'],bombons:['le','Rosquinhas da Tia Lê'],gelato:['eduarda','Perfumaria da Tia Du'],boutique:['ro','Boutique da Mamãe Ro']};
+ const stores={autos:['debs','Carros da Tia Debs'],doceria:['jo','Padaria da Vovó Jô'],casinha:['mariana','Ateliê da Tia Mariana'],bombons:['le','Rosquinhas da Tia Lê'],gelato:['eduarda','Perfumaria da Tia Du'],boutique:['ro','Boutique da Mamãe Ro'],floricultura:['tiajo','Floricultura da Tia Jô']};
  // A equipe do balcão não entra no mapa da família. Cada loja mantém o
  // próprio atendimento ao receber um familiar ou quando ele sai para passear.
  const staff={};
@@ -52,15 +54,15 @@ const Familia=(()=>{
  const places=planta.visitas;
  // Quem atende estas três lojas também convida para brincar do que faz ali.
  for(const [shop,games,line] of [
-  ['escola',['palavras','silabas'],'Vamos brincar com as letras?'],
-  ['galinheiro',['bichos'],'Os bichinhos estão com fome. Vamos ajudar?'],
-  ['cogumelo',['tempo'],'Olhe o céu! Como está o tempo hoje?']
+  ['escola',['palavras','silabas','tracos54'],'Vamos brincar com as letras?'],
+  ['galinheiro',['bichos','pastor54','vozes54'],'Os bichinhos estão com fome. Vamos ajudar?'],
+  ['cogumelo',['tempo','pegadas54','vagalumes54'],'Olhe o céu! Como está o tempo hoje?']
  ])Object.assign(staff[shop],{games,line});
  // As outras lojas entregam o recado de quem cuida daquela brincadeira.
  const convites={pomar:'A Tia Juh trouxe frutas da horta. Vamos contar?',estufa:'A Tia Juh planta flores aqui. Vamos ajudar?',sucos:'A Tia Lê quer pesar os doces na balança.',arvore:'A Tia Mariana guarda os colares dela aqui.',conservatorio:'O Tio Matheus ensaia aqui. Vamos tocar?'};
  // A própria Lolo chama para a foto da família e para as frutas preferidas dela.
- const lolo={id:'lorena',ani:'lorena',name:'Lorena',games:['quebra47','cesta47'],line:'Vamos brincar no meu quarto?'};
- const petGames={una:['banhoPet','visita'],joe:['lacos43'],kurt:['busca43'],otto:['gol43'],aila:['agil43'],teslinha:['tesouro43','labirinto47']};
+ const lolo={id:'lorena',ani:'lorena',name:'Lorena',games:['quebra47','cesta47','quarto54'],line:'Vamos brincar no meu quarto?'};
+ const petGames={una:['banhoPet','visita','passeio54'],joe:['lacos43','look54','danca54'],kurt:['busca43','disco54','lago54'],otto:['gol43','penalti54','embaixada54'],aila:['agil43','corrida54','slalom54'],teslinha:['tesouro43','labirinto47','setas54']};
  const NOMES={una:'Una',joe:'Joe',kurt:'Kurt',otto:'Otto',aila:'Aila',teslinha:'Teslinha'};
  // Um anfitrião por jogo. O desafio surpresa e o retrato da tela saem daqui.
  const donos=new Map();
@@ -92,7 +94,7 @@ const Familia=(()=>{
    vitorio:[-1.13,-.27,.55,9,5], una:[-.96,0,0,7,2], joe:[.7,0,0,9,6],
    jo:[.1,.18,.58,10,7], mariana:[-.61,-.18,.53,8,2],
    eduarda:[.21,.17,.44,11,1], le:[-.87,-.19,.61,9,3],
-   debs:[.18,-.28,.45,9,4], boutique:[-.32,.22,.52,10,5]
+   debs:[.18,-.28,.45,9,4], tiajo:[-.24,.2,.5,10,3], boutique:[-.32,.22,.52,10,5]
  };
  // Pausas na fala deixam o outro personagem responder. Os gestos usam
  // o mesmo relógio dos balões, sem timers ou sorteios a cada quadro.

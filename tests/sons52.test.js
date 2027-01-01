@@ -2,7 +2,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 globalThis.window??=globalThis;
 const Sons52=require('../js/sons52.js'),Paleta52=require('../js/paleta52.js');
 const {PALETA,DESAFIO,MUNDOS,RETRATO,trilha}=Paleta52;
-const IDS=['formas','bichos','arrumar','frutas','pintar','guardar','memoria','estrelas','lavar','correio','cultivar','cha','musica','mover','tempo','torre','cozinhar','sequencia','contas','bolhas','sombras','silabas','balanca','ponte','ritmo','metade','visita','palavras','trilha','banhoPet','tijolos','encaixe','parede','hortinha','pao','batedeira','camadas','acucar','rosquinhas','costura','vestir','perfumaria','fios','garagem','luz','pulseira','entregas','discos','voo','pista','carga','circuito','vitral','banho42','patio43','pneus43','tear43','vias43','busca43','gol43','agil43','tesouro43','lacos43','pintura46','adesivos46','lavagem46','herois46','quebra47','sorvete47','voa47','fogos47','colorir47','cesta47','labirinto47','banda47'];
+const IDS=['formas','bichos','arrumar','frutas','pintar','guardar','memoria','estrelas','lavar','correio','cultivar','cha','musica','mover','tempo','torre','cozinhar','sequencia','contas','bolhas','sombras','silabas','balanca','ponte','ritmo','metade','visita','palavras','trilha','banhoPet','tijolos','encaixe','parede','hortinha','pao','batedeira','camadas','acucar','rosquinhas','costura','vestir','perfumaria','fios','garagem','luz','pulseira','entregas','discos','voo','pista','carga','circuito','vitral','banho42','patio43','pneus43','tear43','vias43','busca43','gol43','agil43','tesouro43','lacos43','pintura46','adesivos46','lavagem46','herois46','quebra47','sorvete47','voa47','fogos47','colorir47','cesta47','labirinto47','banda47','baloes54','espelhos54','escalada54','fotos54','trilhos54','passeio54','look54','danca54','disco54','lago54','penalti54','embaixada54','corrida54','slalom54','setas54','tracos54','pastor54','vozes54','pegadas54','vagalumes54','quarto54','buque54','canteiro54','poda54'];
 const CAMPOS=['pega','passo','junto','errado','etapa','certo','premio','nota'];
 
 // Um AudioContext de mentira, com relógio que o teste adianta.
@@ -28,8 +28,8 @@ function palco(id){
  return {...m,e,G,SFX,jogo,tocados,antigos,vib,manda,passa,documento,f};
 }
 
-test('A paleta cobre os 75 minijogos e só usa sons que existem',()=>{
- assert.equal(IDS.length,75);
+test('A paleta cobre os 99 minijogos e só usa sons que existem',()=>{
+ assert.equal(IDS.length,99);
  const src=fs.readFileSync('index.html','utf8');
  for(const id of ['formas','bichos','trilha','vitral','banho42'])assert.ok(src.includes("'"+id+"'"));
  for(const id of IDS){
@@ -128,9 +128,9 @@ test('Tabuleiros sem aviso: o retrato percebe passo e erro',()=>{
  const p=palco('patio43');p.G.tabuleiro={hold:null,moves:0,exiting:false};p.passa(100);p.G.tabuleiro.moves=1;p.passa(100);assert.ok(p.tocados.includes('rodinhas'));
  const q=palco('tear43');q.G.tabuleiro={touch:null,n:0,mode:'move',wrong:0};q.passa(100);q.G.tabuleiro.wrong=3;q.passa(100);assert.ok(q.tocados.includes('ops'));
 });
-test('O desafio veste os 27 mundos, com luz afinada, recipiente e esteira do lugar',()=>{
+test('O desafio veste os 28 mundos, com luz afinada, recipiente e esteira do lugar',()=>{
  const W=require('../js/mundos52.js');
- assert.deepEqual(Object.keys(MUNDOS).sort(),Object.keys(W.M).sort());assert.equal(Object.keys(MUNDOS).length,27);
+ assert.deepEqual(Object.keys(MUNDOS).sort(),Object.keys(W.M).sort());assert.equal(Object.keys(MUNDOS).length,28);
  for(const [k,[pega,certo,errado,copo,luz,anda,fim]]of Object.entries(MUNDOS)){
   for(const n of [pega,certo,errado,copo,luz,fim])assert.ok(Sons52.nomes.includes(n)&&!Sons52.ehLaco(n),k+' '+n);
   assert.ok(Sons52.ehLaco(anda),k+' '+anda);assert.notEqual(certo,errado,k);

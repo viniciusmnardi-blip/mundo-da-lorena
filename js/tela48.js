@@ -2,7 +2,7 @@
 // O desenho vai para um canvas: não some se o aparelho descartar imagens nem espera
 // a decodificação. Se o arquivo falhar, tenta de novo e mostra o boneco enquanto isso.
 const Retratos48=(()=>{
- const IDS=['lorena','vini','ro','jo','airton','vitorio','juh','vi','debs','matheus','barbara','romeu','japa','alexandre','max','mariana','eduarda','le','una','joe','kurt','otto','aila','teslinha'];
+ const IDS=['lorena','vini','ro','jo','airton','vitorio','juh','vi','debs','matheus','barbara','romeu','japa','alexandre','max','mariana','eduarda','le','tiajo','una','joe','kurt','otto','aila','teslinha'];
  const LADO=320,TENTATIVAS=7,fotos=new Map();
  const caminho=id=>'assets/ui/rosto/'+id+'.webp';
  let fonte=caminho;

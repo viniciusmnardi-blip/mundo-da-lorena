@@ -9,14 +9,14 @@ const gravada=t=>Voz53.roteiro(t,k=>Object.hasOwn(Falas53.i,k)).faltam;
 const JOGOS=Object.keys(P.PESO),sorteio=s=>()=>(s=s*16807%2147483647)/2147483647;
 // A ficha de FICHAS.md: quem convida para cada jogo.
 const FICHA={vini:'circuito torre contas fogos47',ro:'vestir cha arrumar guardar mover banho42',juh:'hortinha cultivar frutas ritmo',vi:'tijolos encaixe parede ponte',jo:'pao batedeira camadas acucar cozinhar',
- airton:'fios luz sombras',matheus:'discos musica banda47',barbara:'estrelas voa47',romeu:'herois46',japa:'pintura46 adesivos46 lavagem46',alexandre:'voo trilha',max:'pista formas',
+ airton:'fios luz sombras',matheus:'discos musica banda47',barbara:'estrelas voa47 baloes54',romeu:'herois46 espelhos54 escalada54',japa:'pintura46 adesivos46 lavagem46',alexandre:'voo trilha fotos54',max:'pista formas trilhos54',
  mariana:'costura pulseira tear43 sequencia pintar vitral colorir47',eduarda:'perfumaria lavar memoria bolhas',le:'rosquinhas metade sorvete47 balanca',debs:'garagem patio43 pneus43',vitorio:'carga entregas vias43 correio',
- una:'banhoPet visita',joe:'lacos43',kurt:'busca43',otto:'gol43',aila:'agil43',teslinha:'tesouro43 labirinto47',professora:'palavras silabas',fazendeira:'bichos',guia:'tempo',lorena:'quebra47 cesta47'};
+ una:'banhoPet visita passeio54',joe:'lacos43 look54 danca54',kurt:'busca43 disco54 lago54',otto:'gol43 penalti54 embaixada54',aila:'agil43 corrida54 slalom54',teslinha:'tesouro43 labirinto47 setas54',professora:'palavras silabas tracos54',fazendeira:'bichos pastor54 vozes54',guia:'tempo pegadas54 vagalumes54',lorena:'quebra47 cesta47 quarto54',tiajo:'buque54 canteiro54 poda54'};
 const donoDe=Object.fromEntries(Object.entries(FICHA).flatMap(([p,l])=>l.split(' ').map(id=>[id,p])));
-test('Temas • os 75 jogos têm um anfitrião só, o da ficha, e o desafio é no mundo dele',()=>{
- assert.equal(JOGOS.length,75);assert.equal(Object.keys(donoDe).length,75);assert.equal(Familia.donos.size,75);
+test('Temas • os 99 jogos têm um anfitrião só, o da ficha, e o desafio é no mundo dele',()=>{
+ assert.equal(JOGOS.length,99);assert.equal(Object.keys(donoDe).length,99);assert.equal(Familia.donos.size,99);
  const todos=[...Object.values(Familia.profiles),...Object.values(Familia.staff).filter(s=>s.games),Familia.lolo].flatMap(p=>p.games).concat(Object.values(Familia.petGames).flat());
- assert.equal(todos.length,75,'nenhum jogo é de duas pessoas');assert.equal(new Set(todos).size,75);
+ assert.equal(todos.length,99,'nenhum jogo é de duas pessoas');assert.equal(new Set(todos).size,99);
  for(const id of JOGOS){
   const quem=Familia.anfitriao(id);assert.ok(quem?.name,id);assert.equal(W.de(quem).id,donoDe[id],id);assert.equal(global.Tela48.anfitriao(id),quem);
   for(const t of D.opcoes(id)){const g=D.criar(t,id,3,sorteio(77));assert.equal(g.mundo.id,donoDe[id],id+' '+t);assert.equal(g.quem,quem);assert.ok(W.M[donoDe[id]].tipos.includes(t));assert.ok(D.titulo(t,id).length>4)}
@@ -37,7 +37,7 @@ test('Temas • cada personagem tem cenário, objetos, recipiente, dois grupos e
   assert.ok(m.itens.filter(i=>A.nome(i)[1]!==m.copo[2]).length>=5,m.id);
   titulos.add(m.cena+(m.tom||m.lugar));
  }
- assert.equal(titulos.size,27,'nenhum cenário se repete');
+ assert.equal(titulos.size,28,'nenhum cenário se repete');
 });
 test('Temas • só aparecem objetos do mundo de quem convidou, em todos os níveis',()=>{
  for(const id of JOGOS)for(const t of D.opcoes(id))for(let l=1;l<=5;l++){
@@ -59,7 +59,7 @@ test('Temas • toda fala do desafio está gravada',()=>{
 test('Temas • cada casa e cada loja chama para o jogo de quem está lá',()=>{
  const html=fs.readFileSync(__dirname+'/../index.html','utf8');
  for(const h of Bairro.homes)for(const id of [h.first,h.second])assert.ok(h.ids.includes(Familia.anfitriao(id).id),h.id+' '+id);
- for(const [shop,games] of [['escola',['palavras','silabas']],['galinheiro',['bichos']],['cogumelo',['tempo']]])assert.deepEqual(Familia.staff[shop].games,games);
+ for(const [shop,games] of [['escola',['palavras','silabas','tracos54']],['galinheiro',['bichos','pastor54','vozes54']],['cogumelo',['tempo','pegadas54','vagalumes54']]])assert.deepEqual(Familia.staff[shop].games,games);
  for(const [shop,quem] of [['pomar','Juh'],['estufa','Juh'],['sucos','Lê'],['arvore','Mariana'],['conservatorio','Matheus']]){
   const jogo=html.match(new RegExp("\\['"+shop+"','[^']+','(\\w+)'"))[1];assert.ok(Familia.anfitriao(jogo).name.includes(quem),shop);assert.ok(Familia.convites[shop].includes(quem))}
  assert.match(html,/from\(Familia\.anfitriao\(id\)\?\.games\|\|\[\]\)\|\|from\(themed\)/);
